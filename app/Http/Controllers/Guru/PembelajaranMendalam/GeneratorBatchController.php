@@ -12,7 +12,6 @@ use App\Models\PembelajaranMendalam\ProtaItem;
 use App\Models\PembelajaranMendalam\TujuanPembelajaranPm;
 use App\Models\Perangkat\JurnalMengajar;
 use App\Models\Perangkat\PerangkatPembelajaran;
-use App\Models\Rombel;
 use App\Models\User;
 use App\Services\PembelajaranMendalam\GeminiPembelajaranService;
 use App\Services\PembelajaranMendalam\GeneratorRencanaService;

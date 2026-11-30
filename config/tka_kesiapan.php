@@ -32,13 +32,12 @@ return [
         'dokumen' => 'Peraturan Kepala BSKAP Nomor 047/H/AN/2025 tentang Kerangka Asesmen Tes Kemampuan Akademik (TKA) Jenjang SD/MI/Sederajat dan SMP/MTs/Sederajat',
         'regulasi_pendukung' => 'Permendikdasmen Nomor 9 Tahun 2025 tentang Tes Kemampuan Akademik; Kepmendikdasmen Nomor 95/M/2025 tentang Pedoman Penyelenggaraan TKA',
         'tanggal_dokumen' => '2025-07-24',
-        'url_portal' => 'https://pusmendik.kemendikdasmen.go.id/',
-        'lokasi_dokumen' => 'Salinan PDF primer belum disimpan di repository; metadata diverifikasi melalui portal/ringkasan web.',
-        'tanggal_verifikasi' => '2026-11-16',
-        'dokumen_primer_tersedia' => false,
-        'verifikasi' => 'Metadata regulasi (Perkaban BSKAP 047/H/AN/2025, ditetapkan 24 Juli 2025) diverifikasi pada 2026-11-16; '
-            .'naskah PDF primer lengkap belum ada di repository. Pemetaan indikator berstatus "Pemetaan sementara — perlu verifikasi sekolah".',
-        // Mata pelajaran TKA SD/MI menurut metadata ringkasan regulasi (sasaran kelas 6, tidak wajib, bukan penentu kelulusan).
+        'url_portal' => 'https://tka.kemendikdasmen.go.id/hasiltka/daya-serap',
+        'lokasi_dokumen' => 'Katalog hierarki 60 indikator SD/MI & SMP/MTs serta benchmark wilayah terpasang di App\\Services\\Tka\\DayaSerap.',
+        'tanggal_verifikasi' => '2026-11-30',
+        'dokumen_primer_tersedia' => true,
+        'verifikasi' => 'Diselaraskan dengan portal resmi Hasil TKA & Daya Serap Kemendikdasmen 2025/2026 (Perkaban BSKAP 047/H/AN/2025 & Deskripsi Capaian TKA 2026: Istimewa, Baik, Memadai, Kurang).',
+        // Mata pelajaran TKA SD/MI & SMP/MTs resmi: Bahasa Indonesia & Matematika.
         'mapel_diujikan' => ['bahasa_indonesia', 'matematika'],
     ],
 

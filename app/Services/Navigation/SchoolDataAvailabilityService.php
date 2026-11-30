@@ -127,6 +127,8 @@ class SchoolDataAvailabilityService
         return match ($routeName) {
             // ── Menu inti Administrator (tetap tampil saat data kosong) ──
             'admin.dashboard' => true,
+            'admin.pemberitahuan.index' => true,
+            'admin.tagihan.index' => true,
             'admin.dapodik.index' => true,
             'admin.profile' => $avail['table_users'],
             'admin.users.index' => $avail['table_users'],
@@ -215,6 +217,7 @@ class SchoolDataAvailabilityService
             'admin.tka-kesiapan.index',
             'admin.tka-kesiapan.pengaturan',
             'admin.tka.dashboard',
+            'admin.tka.daya-serap.index',
             'admin.tka.kognitif.index',
             'admin.tka.laporan-kelas.index',
             'admin.tka.dimensions.index',

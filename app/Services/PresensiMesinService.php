@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\PresensiPegawai;
 use App\Models\User;
+use App\Services\MesinPresensi\PresensiMesinKaryawanService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -43,7 +44,7 @@ class PresensiMesinService
 
         // Bila file log mesin juga memuat kolom Nama dan opsi Buat Akun Otomatis aktif,
         // cocokkan/buatkan akun pegawai terlebih dahulu sebelum memproses scan kehadiran.
-        $karyawanService = app(\App\Services\MesinPresensi\PresensiMesinKaryawanService::class);
+        $karyawanService = app(PresensiMesinKaryawanService::class);
         if ($namaPerNik !== [] && $karyawanService->pengaturanAutoAkun()['aktif']) {
             $pasanganAuto = [];
             foreach ($namaPerNik as $nikItem => $namaItem) {

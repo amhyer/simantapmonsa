@@ -5,9 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\SekolahSettings;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Models\Tenant;
 use App\Services\Navigation\SchoolDataAvailabilityService;
+use App\Support\SchoolLevel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 
 class SekolahController extends Controller
 {
@@ -120,12 +124,12 @@ class SekolahController extends Controller
         $validated['pengaturan'] = $pengaturan;
 
         if (! empty($validated['jenjang'])) {
-            $validated['jenjang'] = \App\Support\SchoolLevel::normalize($validated['jenjang'], $validated['jenjang']);
+            $validated['jenjang'] = SchoolLevel::normalize($validated['jenjang'], $validated['jenjang']);
         }
 
-        \Illuminate\Support\Facades\DB::transaction(function () use (&$sekolahSettings, $tenantId, $validated): void {
+        DB::transaction(function () use (&$sekolahSettings, $tenantId, $validated): void {
             if ($tenantId !== null) {
-                $tenantModel = \App\Modules\Tenant\Models\Tenant::query()
+                $tenantModel = Tenant::query()
                     ->whereKey($tenantId)
                     ->lockForUpdate()
                     ->first();
@@ -170,9 +174,9 @@ class SekolahController extends Controller
         });
 
         if ($tenantId !== null) {
-            \Illuminate\Support\Facades\Cache::forget('tenant-nama-'.$tenantId);
+            Cache::forget('tenant-nama-'.$tenantId);
         }
-        \Illuminate\Support\Facades\Cache::forget('root-sekolah-nama');
+        Cache::forget('root-sekolah-nama');
 
         SchoolDataAvailabilityService::forget($tenantId !== null ? (int) $tenantId : null);
 
@@ -190,9 +194,9 @@ class SekolahController extends Controller
         $query->delete();
 
         if ($tenantId !== null) {
-            \Illuminate\Support\Facades\Cache::forget('tenant-nama-'.$tenantId);
+            Cache::forget('tenant-nama-'.$tenantId);
         }
-        \Illuminate\Support\Facades\Cache::forget('root-sekolah-nama');
+        Cache::forget('root-sekolah-nama');
 
         SchoolDataAvailabilityService::forget($tenantId !== null ? (int) $tenantId : null);
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\ImportDapodikJob;
+use App\Models\Aktivitas;
 use App\Models\ApiKey;
 use App\Models\DapodikSyncLog;
 use App\Models\Siswa;
@@ -10,8 +11,10 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -142,7 +145,7 @@ class DapodikTenantIsolationTest extends TestCase
 
     public function test_backup_per_sekolah_terisolasi_log_aktivitas_dan_api_key_sekolah_lain_dilindungi(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('local');
+        Storage::fake('local');
         config(['simantap.multi_tenant_enabled' => true]);
         $a = $this->school('Sekolah A', '10000001');
         $b = $this->school('Sekolah B', '10000002');
@@ -159,8 +162,8 @@ class DapodikTenantIsolationTest extends TestCase
         ]));
 
         // Simpan file backup palsu milik global dan Sekolah B; Admin A tidak boleh melihat atau mengunduhnya.
-        \Illuminate\Support\Facades\Storage::disk('local')->put('backups/backup-global.json', '{"metadata":{"version":"1.0"}}');
-        \Illuminate\Support\Facades\Storage::disk('local')->put("backups/tenant-{$b->id}/backup-milik-b.json", '{"metadata":{"version":"1.0"}}');
+        Storage::disk('local')->put('backups/backup-global.json', '{"metadata":{"version":"1.0"}}');
+        Storage::disk('local')->put("backups/tenant-{$b->id}/backup-milik-b.json", '{"metadata":{"version":"1.0"}}');
 
         $this->actingAs($adminA)->get(route('admin.backup.index'))
             ->assertOk()
@@ -175,9 +178,9 @@ class DapodikTenantIsolationTest extends TestCase
         $this->actingAs($adminA)->post(route('admin.backup.export'))
             ->assertRedirect(route('admin.backup.index'));
 
-        $filesA = \Illuminate\Support\Facades\Storage::disk('local')->files("backups/tenant-{$a->id}");
+        $filesA = Storage::disk('local')->files("backups/tenant-{$a->id}");
         $this->assertCount(1, $filesA);
-        $jsonA = (string) \Illuminate\Support\Facades\Storage::disk('local')->get($filesA[0]);
+        $jsonA = (string) Storage::disk('local')->get($filesA[0]);
         $this->assertStringContainsString('Siswa Backup A', $jsonA);
         $this->assertStringNotContainsString('Siswa Rahasia B', $jsonA);
 
@@ -187,7 +190,7 @@ class DapodikTenantIsolationTest extends TestCase
         $this->actingAs($adminB)->get(route('admin.backup.download', $namaFileA))->assertNotFound();
 
         // Admin B mencoba merestore file backup milik Sekolah A -> harus ditolak dan data Sekolah A utuh.
-        $tmpUpload = \Illuminate\Http\UploadedFile::fake()->createWithContent('backup-a.json', $jsonA);
+        $tmpUpload = UploadedFile::fake()->createWithContent('backup-a.json', $jsonA);
         $this->actingAs($adminB)->post(route('admin.backup.import'), ['backup_file' => $tmpUpload])
             ->assertRedirect(route('admin.backup.index'))
             ->assertSessionHas('error');
@@ -195,16 +198,16 @@ class DapodikTenantIsolationTest extends TestCase
         $this->assertDatabaseHas('siswa', ['id' => $siswaB->id, 'tenant_id' => $b->id, 'nama_peserta_didik' => 'Siswa Rahasia B']);
 
         // Log Aktivitas kini terisolasi per sekolah: Admin A hanya melihat aktivitas Sekolah A.
-        TenantContext::run($a->id, fn () => \App\Models\Aktivitas::create([
-            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+        TenantContext::run($a->id, fn () => Aktivitas::create([
+            'uuid' => (string) Str::uuid(),
             'guru_id' => $adminA->id,
             'nama_guru' => 'Admin A',
             'jenis' => 'pengaturan',
             'judul' => 'Aktivitas Milik Sekolah A',
             'deskripsi' => 'Log internal A',
         ]));
-        TenantContext::run($b->id, fn () => \App\Models\Aktivitas::create([
-            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+        TenantContext::run($b->id, fn () => Aktivitas::create([
+            'uuid' => (string) Str::uuid(),
             'guru_id' => $adminB->id,
             'nama_guru' => 'Admin B',
             'jenis' => 'pengaturan',

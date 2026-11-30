@@ -506,7 +506,7 @@ class PresensiMesinImportController extends Controller
 
         return back()->with(
             'success',
-            "{$res['dibuat']} akun baru (".strtoupper($validated['peran']).") berhasil dibuat dan langsung terhubung dengan PIN mesin masing-masing.",
+            "{$res['dibuat']} akun baru (".strtoupper($validated['peran']).') berhasil dibuat dan langsung terhubung dengan PIN mesin masing-masing.',
         );
     }
 

@@ -63,6 +63,7 @@
             ]],
             ['label' => 'Asesmen & Simulasi TKA', 'icon' => 'lucide-award', 'open' => request()->routeIs('tka.*', 'guru.tka.*', 'guru.tka-kesiapan.*'), 'children' => [
                 ['route' => 'guru.tka-kesiapan.index', 'kesiapan_tka' => true, 'icon' => 'lucide-compass', 'label' => 'Pemantauan Kesiapan TKA'],
+                ['route' => 'guru.tka.daya-serap.index', 'icon' => 'lucide-chart-column', 'label' => 'Daya Serap & Benchmark TKA'],
                 ['route' => 'guru.tka.index', 'icon' => 'lucide-gauge', 'label' => 'Monitoring Kesiapan TKA'],
                 ['route' => 'guru.tka.kognitif.index', 'icon' => 'lucide-brain', 'label' => 'Rekap Kognitif & Rekomendasi'],
                 ['route' => 'guru.tka.integrasi-erapor.index', 'icon' => 'lucide-refresh-cw', 'label' => 'Integrasi TKA ke e-Rapor'],
@@ -98,9 +99,12 @@
 @endphp
 
 @foreach($menuGuru as $group)
-    @continue(($group['walas'] ?? false) && !$adalahWaliKelas)
+    @continue(($group['walas'] ?? false) && (!$adalahWaliKelas || !tenantFeatureEnabled('erapor')))
+    @continue(($group['label'] ?? '') === 'CBT, TRYOUT & TKA' && !tenantFeatureEnabled('cbt'))
     <x-sidebar-label>{{ $group['label'] }}</x-sidebar-label>
     @foreach($group['items'] as $item)
+        @continue(($item['route'] ?? '') === 'presensi.pegawai.index' && !tenantFeatureEnabled('presensi'))
+        @continue(($item['label'] ?? '') === 'Laporan & Rapor' && !tenantFeatureEnabled('erapor'))
         @continue(($item['asesmen'] ?? false) && !modulAsesmenAktif())
         @continue(($item['kesiapan_tka'] ?? false) && !kesiapanTkaAktif())
         @continue(!isset($item['children']) && !\Illuminate\Support\Facades\Route::has($item['route']))

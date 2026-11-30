@@ -138,6 +138,7 @@ class GeneratorRencanaService
             $isLibur = $liburRows->contains(fn (HariLibur $hl) => $tgl->between($hl->tanggal_mulai, $hl->tanggal_selesai));
             if ($isLibur) {
                 $liburDilewati++;
+
                 continue;
             }
             $hariEfektifSemua[] = $tgl->copy();

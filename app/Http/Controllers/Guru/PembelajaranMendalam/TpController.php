@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Guru\PembelajaranMendalam;
 
 use App\Http\Controllers\Controller;
-use App\Models\PengaturanGuru;
 use App\Models\PembelajaranMendalam\CapaianPembelajaran;
 use App\Models\PembelajaranMendalam\TujuanPembelajaranPm;
+use App\Models\PengaturanGuru;
 use App\Models\User;
 use App\Services\PembelajaranMendalam\GeminiPembelajaranService;
 use App\Services\PembelajaranMendalam\GuruScopeService;
@@ -423,6 +423,7 @@ class TpController extends Controller
             $key = mb_strtolower(trim($tp->nama_mapel)).'|'.mb_strtolower($desk);
             if (isset($sudahAdaKeys[$key])) {
                 $skipped++;
+
                 continue;
             }
 

@@ -21,6 +21,8 @@ use App\Http\Controllers\Admin\PresensiLaporanController;
 use App\Http\Controllers\Admin\PresensiMesinImportController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RaporMerdekaController;
+use App\Http\Controllers\Admin\SchoolBillingController;
+use App\Http\Controllers\Admin\SchoolNotificationController;
 use App\Http\Controllers\Admin\SekolahController;
 use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\SheetController;
@@ -77,8 +79,15 @@ use App\Http\Controllers\Media\PegawaiFotoController;
 use App\Http\Controllers\Media\SiswaFotoController;
 use App\Http\Controllers\Pegawai\PresensiController;
 use App\Http\Controllers\Security\CspReportController;
+use App\Http\Controllers\SuperAdmin\PlatformBillingController;
+use App\Http\Controllers\SuperAdmin\PlatformMonitoringController;
+use App\Http\Controllers\SuperAdmin\PlatformNotificationController;
+use App\Http\Controllers\SuperAdmin\PlatformReferenceController;
+use App\Http\Controllers\SuperAdmin\PlatformSettingsController;
+use App\Http\Controllers\SuperAdmin\PlatformSystemController;
 use App\Http\Controllers\SuperAdmin\TenantController;
 use App\Http\Controllers\Tka\KesiapanController;
+use App\Http\Controllers\Tka\TkaDayaSerapController;
 use App\Http\Controllers\TkaController as TkaStatsController;
 use App\Http\Middleware\CspReportOnlyHeaders;
 use App\Http\Middleware\IdentifyTenant;
@@ -171,7 +180,7 @@ Route::middleware(['auth', 'force.password.change', 'mfa.setup'])->prefix('akun'
 });
 
 // Presensi mandiri pegawai (guru, kepala sekolah, dan tendik): kartu identitas QR & geofence sekolah.
-Route::middleware(['auth', 'role:guru,kepsek,tendik', 'force.password.change', 'mfa.setup', 'school.context', 'menu.telemetry'])
+Route::middleware(['auth', 'role:guru,kepsek,tendik', 'force.password.change', 'mfa.setup', 'school.context', 'tenant.feature:presensi', 'menu.telemetry'])
     ->prefix('presensi/pegawai')->name('presensi.pegawai.')->group(function () {
         Route::get('/', [PresensiController::class, 'index'])->name('index');
         Route::get('/kartu-identitas', [PresensiController::class, 'kartuSaya'])->name('kartu');
@@ -200,9 +209,40 @@ Route::middleware(['auth', 'role:super_admin', 'force.password.change', 'mfa.set
     Route::post('/tenants/{tenant}/reset-admin-password', [TenantController::class, 'resetAdminPassword'])->middleware('throttle:10,1')->name('tenants.reset-admin-password');
     Route::post('/tenants/{tenant}/reset-admin-mfa', [TenantController::class, 'resetAdminMfa'])->middleware('throttle:10,1')->name('tenants.reset-admin-mfa');
     Route::get('/users', [TenantController::class, 'users'])->name('users.index');
+    Route::post('/users/{user}/reset-password', [PlatformSystemController::class, 'resetUserPassword'])->middleware('throttle:20,1')->name('users.reset-password');
+    Route::post('/users/{user}/reset-mfa', [PlatformSystemController::class, 'resetUserMfa'])->middleware('throttle:20,1')->name('users.reset-mfa');
+    Route::post('/users/{user}/toggle-active', [PlatformSystemController::class, 'toggleUserActive'])->middleware('throttle:30,1')->name('users.toggle-active');
     Route::delete('/users/{user}', [TenantController::class, 'destroyUser'])->middleware('throttle:20,1')->name('users.destroy');
     Route::post('/users/bulk-destroy', [TenantController::class, 'bulkDestroyUsers'])->middleware('throttle:10,1')->name('users.bulk-destroy');
     Route::post('/users/{user}/assign-tenant', [TenantController::class, 'assignTenant'])->middleware('throttle:30,1')->name('users.assign-tenant');
+
+    // Monitoring Kesiapan, Backup Terpusat, Feature Flags, Tagihan SPJ BOS, Referensi & Pengaturan Global
+    Route::get('/monitoring', [PlatformMonitoringController::class, 'index'])->name('monitoring.index');
+    Route::post('/monitoring/{tenant}/backup', [PlatformMonitoringController::class, 'triggerBackup'])->middleware('throttle:15,1')->name('monitoring.backup');
+    Route::put('/tenants/{tenant}/features', [PlatformMonitoringController::class, 'updateFeatures'])->middleware('throttle:30,1')->name('tenants.features.update');
+    Route::get('/sistem', [PlatformSystemController::class, 'index'])->name('system.index');
+
+    Route::get('/tagihan', [PlatformBillingController::class, 'index'])->name('billing.index');
+    Route::post('/tagihan', [PlatformBillingController::class, 'store'])->middleware('throttle:20,1')->name('billing.store');
+    Route::post('/tagihan/{invoice}/verifikasi', [PlatformBillingController::class, 'verify'])->middleware('throttle:30,1')->name('billing.verify');
+    Route::get('/tagihan/{invoice}/bukti', [PlatformBillingController::class, 'downloadProof'])->name('billing.proof');
+    Route::get('/tagihan/{invoice}/pdf', [PlatformBillingController::class, 'cetakPdf'])->name('billing.pdf');
+
+    Route::get('/referensi', [PlatformReferenceController::class, 'index'])->name('references.index');
+    Route::post('/referensi/hari-libur', [PlatformReferenceController::class, 'pushHoliday'])->middleware('throttle:15,1')->name('references.push-holiday');
+    Route::post('/referensi/mapel', [PlatformReferenceController::class, 'pushSubjects'])->middleware('throttle:15,1')->name('references.push-subjects');
+    Route::post('/referensi/tanggal-rapor', [PlatformReferenceController::class, 'pushTanggalRapor'])->middleware('throttle:15,1')->name('references.push-rapor-date');
+    Route::post('/referensi/tka-framework', [PlatformReferenceController::class, 'pushTkaFramework'])->middleware('throttle:15,1')->name('references.push-tka');
+
+    Route::get('/pengaturan', [PlatformSettingsController::class, 'index'])->name('settings.index');
+    Route::put('/pengaturan', [PlatformSettingsController::class, 'update'])->middleware('throttle:20,1')->name('settings.update');
+
+    // Pemberitahuan & Siaran ke Admin Sekolah + Tiket Bantuan Masuk
+    Route::get('/pemberitahuan', [PlatformNotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/pemberitahuan', [PlatformNotificationController::class, 'store'])->middleware('throttle:20,1')->name('notifications.store');
+    Route::post('/pemberitahuan/tiket/{ticket}/balas', [PlatformNotificationController::class, 'replyTicket'])->middleware('throttle:30,1')->name('notifications.reply-ticket');
+    Route::post('/pemberitahuan/{notification}/toggle', [PlatformNotificationController::class, 'toggle'])->middleware('throttle:30,1')->name('notifications.toggle');
+    Route::delete('/pemberitahuan/{notification}', [PlatformNotificationController::class, 'destroy'])->middleware('throttle:20,1')->name('notifications.destroy');
 });
 
 Route::post('/superadmin/impersonate/leave', [TenantController::class, 'leaveImpersonate'])
@@ -215,11 +255,20 @@ Route::post('/admin/impersonate/leave', [UserController::class, 'leaveGuruImpers
 
 // ==================== ADMIN ROUTES ====================
 Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', 'school.context', 'menu.telemetry'])->prefix('admin')->name('admin.')->group(function () {
-    // Dasbor
+    // Dasbor & Pemberitahuan Pusat dari Super Admin
     Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+    Route::get('/pemberitahuan', [SchoolNotificationController::class, 'index'])->name('pemberitahuan.index');
+    Route::post('/pemberitahuan/tiket', [SchoolNotificationController::class, 'storeTicket'])->middleware('throttle:15,1')->name('pemberitahuan.ticket.store');
+    Route::post('/pemberitahuan/{notification}/konfirmasi', [SchoolNotificationController::class, 'acknowledge'])->middleware('throttle:30,1')->name('pemberitahuan.acknowledge');
+
+    // Tagihan, Langganan & Dokumen SPJ BOS Sekolah
+    Route::get('/tagihan', [SchoolBillingController::class, 'index'])->name('tagihan.index');
+    Route::post('/tagihan/minta-invoice', [SchoolBillingController::class, 'requestInvoice'])->middleware('throttle:15,1')->name('tagihan.request');
+    Route::post('/tagihan/{invoice}/bukti', [SchoolBillingController::class, 'uploadProof'])->middleware('throttle:15,1')->name('tagihan.upload-proof');
+    Route::get('/tagihan/{invoice}/pdf', [SchoolBillingController::class, 'cetakPdf'])->name('tagihan.pdf');
 
     // Presensi pegawai, area geofence, dan pemetaan QR kartu siswa.
-    Route::prefix('presensi')->name('presensi.')->group(function () {
+    Route::prefix('presensi')->name('presensi.')->middleware('tenant.feature:presensi')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\PresensiController::class, 'index'])->name('index');
         Route::get('/dashboard-mesin', [App\Http\Controllers\Admin\PresensiController::class, 'dashboardMesin'])->name('dashboard.mesin');
         Route::get('/laporan', [PresensiLaporanController::class, 'index'])->name('laporan');
@@ -357,44 +406,43 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     Route::put('/kokurikuler/kelompok/{kelompok}/anggota', [KokurikulerController::class, 'updateAnggota'])->middleware('throttle:30,1')->name('kokurikuler.anggota.update');
     Route::delete('/kokurikuler/kelompok/{kelompok}', [KokurikulerController::class, 'destroyKelompok'])->middleware('throttle:30,1')->name('kokurikuler.kelompok.destroy');
 
-    // Penilaian (agregasi read-only)
-    Route::get('/penilaian/status', [PenilaianController::class, 'status'])->name('penilaian.status');
-    Route::get('/penilaian/statistik', [PenilaianController::class, 'statistik'])->name('penilaian.statistik');
+    // Penilaian, Perkembangan, Transkrip & Cetak Rapor (dikawal Feature Flag erapor)
+    Route::middleware('tenant.feature:erapor')->group(function () {
+        Route::get('/penilaian/status', [PenilaianController::class, 'status'])->name('penilaian.status');
+        Route::get('/penilaian/statistik', [PenilaianController::class, 'statistik'])->name('penilaian.statistik');
 
-    // Perkembangan Nilai (tren + grafik, agregasi read-only)
-    Route::get('/perkembangan', [PerkembanganController::class, 'index'])->name('perkembangan.index');
-    Route::get('/perkembangan/grafik', [PerkembanganController::class, 'grafik'])->name('perkembangan.grafik');
+        Route::get('/perkembangan', [PerkembanganController::class, 'index'])->name('perkembangan.index');
+        Route::get('/perkembangan/grafik', [PerkembanganController::class, 'grafik'])->name('perkembangan.grafik');
 
-    // Transkrip Ijazah
-    Route::get('/transkrip/setting', [TranskripController::class, 'setting'])->name('transkrip.setting');
-    Route::put('/transkrip/setting', [TranskripController::class, 'updateSetting'])->middleware('throttle:30,1')->name('transkrip.setting.update');
-    Route::get('/transkrip/nomor', [TranskripController::class, 'nomor'])->name('transkrip.nomor');
-    Route::put('/transkrip/nomor/{siswa}', [TranskripController::class, 'updateNomor'])->middleware('throttle:30,1')->name('transkrip.nomor.update');
-    Route::post('/transkrip/nomor/import', [TranskripController::class, 'importNomor'])->middleware('throttle:10,1')->name('transkrip.nomor.import');
-    Route::get('/transkrip/input', [TranskripController::class, 'input'])->name('transkrip.input');
-    Route::get('/transkrip/input/{siswa}', [TranskripController::class, 'formInput'])->name('transkrip.input.form');
-    Route::put('/transkrip/input/{siswa}', [TranskripController::class, 'storeInput'])->middleware('throttle:30,1')->name('transkrip.input.store');
-    Route::get('/transkrip/import', [TranskripController::class, 'importNilai'])->name('transkrip.import');
-    Route::get('/transkrip/import/template', [TranskripController::class, 'templateNilai'])->name('transkrip.import.template');
-    Route::post('/transkrip/import', [TranskripController::class, 'storeImportNilai'])->middleware('throttle:10,1')->name('transkrip.import.store');
-    Route::get('/transkrip/cetak', [TranskripController::class, 'cetak'])->name('transkrip.cetak');
-    Route::get('/transkrip/cetak/{siswa}', [TranskripController::class, 'showCetak'])->name('transkrip.cetak.show');
+        Route::get('/transkrip/setting', [TranskripController::class, 'setting'])->name('transkrip.setting');
+        Route::put('/transkrip/setting', [TranskripController::class, 'updateSetting'])->middleware('throttle:30,1')->name('transkrip.setting.update');
+        Route::get('/transkrip/nomor', [TranskripController::class, 'nomor'])->name('transkrip.nomor');
+        Route::put('/transkrip/nomor/{siswa}', [TranskripController::class, 'updateNomor'])->middleware('throttle:30,1')->name('transkrip.nomor.update');
+        Route::post('/transkrip/nomor/import', [TranskripController::class, 'importNomor'])->middleware('throttle:10,1')->name('transkrip.nomor.import');
+        Route::get('/transkrip/input', [TranskripController::class, 'input'])->name('transkrip.input');
+        Route::get('/transkrip/input/{siswa}', [TranskripController::class, 'formInput'])->name('transkrip.input.form');
+        Route::put('/transkrip/input/{siswa}', [TranskripController::class, 'storeInput'])->middleware('throttle:30,1')->name('transkrip.input.store');
+        Route::get('/transkrip/import', [TranskripController::class, 'importNilai'])->name('transkrip.import');
+        Route::get('/transkrip/import/template', [TranskripController::class, 'templateNilai'])->name('transkrip.import.template');
+        Route::post('/transkrip/import', [TranskripController::class, 'storeImportNilai'])->middleware('throttle:10,1')->name('transkrip.import.store');
+        Route::get('/transkrip/cetak', [TranskripController::class, 'cetak'])->name('transkrip.cetak');
+        Route::get('/transkrip/cetak/{siswa}', [TranskripController::class, 'showCetak'])->name('transkrip.cetak.show');
 
-    // Cetak Nilai (leger, pelengkap, nilai rapor — agregasi read-only)
-    Route::get('/cetak/leger', [CetakController::class, 'leger'])->name('cetak.leger');
-    Route::get('/cetak/pelengkap', [CetakController::class, 'pelengkap'])->name('cetak.pelengkap');
-    Route::get('/cetak/nilai', [CetakController::class, 'nilai'])->name('cetak.nilai');
-    Route::get('/cetak/nilai-kelas', [CetakController::class, 'showNilaiKelas'])->name('cetak.nilai.kelas');
-    Route::get('/cetak/nilai/{siswa}', [CetakController::class, 'showNilai'])->name('cetak.nilai.show');
-    Route::get('/cetak/kelengkapan', [CetakController::class, 'kelengkapan'])->name('cetak.kelengkapan');
-    Route::get('/cetak/pengaturan-rapor', [CetakController::class, 'pengaturanRapor'])->name('cetak.pengaturan-rapor');
-    Route::post('/cetak/pengaturan-rapor', [CetakController::class, 'simpanPengaturanRapor'])->name('cetak.pengaturan-rapor.simpan');
-    Route::get('/cetak/modifikasi-tampilan', [CetakController::class, 'modifikasiTampilan'])->name('cetak.modifikasi-tampilan');
-    Route::post('/cetak/modifikasi-tampilan', [CetakController::class, 'simpanModifikasiTampilan'])->name('cetak.modifikasi-tampilan.simpan');
-    Route::get('/cetak/modifikasi-tampilan/preview', [CetakController::class, 'previewModifikasiTampilan'])->name('cetak.modifikasi-tampilan.preview');
-    Route::get('/cetak/pts/{siswa}', [CetakController::class, 'showPts'])->name('cetak.pts.show');
-    Route::get('/cetak/buku-induk/{siswa}', [CetakController::class, 'showBukuInduk'])->name('cetak.buku-induk.show');
-    Route::get('/cetak/p5bk/{siswa}', [CetakController::class, 'showP5bk'])->name('cetak.p5bk.show');
+        Route::get('/cetak/leger', [CetakController::class, 'leger'])->name('cetak.leger');
+        Route::get('/cetak/pelengkap', [CetakController::class, 'pelengkap'])->name('cetak.pelengkap');
+        Route::get('/cetak/nilai', [CetakController::class, 'nilai'])->name('cetak.nilai');
+        Route::get('/cetak/nilai-kelas', [CetakController::class, 'showNilaiKelas'])->name('cetak.nilai.kelas');
+        Route::get('/cetak/nilai/{siswa}', [CetakController::class, 'showNilai'])->name('cetak.nilai.show');
+        Route::get('/cetak/kelengkapan', [CetakController::class, 'kelengkapan'])->name('cetak.kelengkapan');
+        Route::get('/cetak/pengaturan-rapor', [CetakController::class, 'pengaturanRapor'])->name('cetak.pengaturan-rapor');
+        Route::post('/cetak/pengaturan-rapor', [CetakController::class, 'simpanPengaturanRapor'])->name('cetak.pengaturan-rapor.simpan');
+        Route::get('/cetak/modifikasi-tampilan', [CetakController::class, 'modifikasiTampilan'])->name('cetak.modifikasi-tampilan');
+        Route::post('/cetak/modifikasi-tampilan', [CetakController::class, 'simpanModifikasiTampilan'])->name('cetak.modifikasi-tampilan.simpan');
+        Route::get('/cetak/modifikasi-tampilan/preview', [CetakController::class, 'previewModifikasiTampilan'])->name('cetak.modifikasi-tampilan.preview');
+        Route::get('/cetak/pts/{siswa}', [CetakController::class, 'showPts'])->name('cetak.pts.show');
+        Route::get('/cetak/buku-induk/{siswa}', [CetakController::class, 'showBukuInduk'])->name('cetak.buku-induk.show');
+        Route::get('/cetak/p5bk/{siswa}', [CetakController::class, 'showP5bk'])->name('cetak.p5bk.show');
+    });
 
     // Fitur Rapor Merdeka: Naik Kelas, Teknik Penilaian, Siswa Belajar, P5BK, Forum
     Route::get('/rapor/naik-kelas', [RaporMerdekaController::class, 'naikKelas'])->name('rapor.naik-kelas');
@@ -498,7 +546,7 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     });
 
     // Pemantauan Kesiapan TKA (agregat sekolah + konfigurasi aturan & pemetaan)
-    Route::prefix('tka-kesiapan')->name('tka-kesiapan.')->group(function () {
+    Route::prefix('tka-kesiapan')->name('tka-kesiapan.')->middleware('tenant.feature:cbt')->group(function () {
         Route::get('/', [KesiapanController::class, 'index'])->name('index');
         Route::get('/ekspor', [KesiapanController::class, 'ekspor'])->name('ekspor');
         Route::get('/pengaturan', [KesiapanController::class, 'pengaturan'])->name('pengaturan');
@@ -700,7 +748,7 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
     Route::get('/nilai-erapor/export', [ImportErapotController::class, 'export'])->name('nilai-erapor.export');
 
     // Generate e-Rapor (PDF & Excel)
-    Route::prefix('erapor')->name('erapor.')->group(function () {
+    Route::prefix('erapor')->name('erapor.')->middleware('tenant.feature:erapor')->group(function () {
         Route::get('/', [ErapotGeneratorController::class, 'index'])->name('index');
         Route::get('/pdf/{siswa}', [ErapotGeneratorController::class, 'generatePdf'])->name('pdf');
         Route::post('/pdf-bulk', [ErapotGeneratorController::class, 'generateBulkPdf'])->middleware('throttle:15,1')->name('pdf-bulk');
@@ -746,11 +794,13 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
     Route::get('/tka/integrasi-erapor', [TkaInovasiController::class, 'integrasiErapor'])->name('tka.integrasi-erapor.index');
     Route::post('/tka/integrasi-erapor/sync', [TkaInovasiController::class, 'syncErapor'])->middleware('throttle:30,1')->name('tka.integrasi-erapor.sync');
     Route::get('/tka/laporan-kelas', [TkaInovasiController::class, 'laporanKelas'])->name('tka.laporan-kelas.index');
+    Route::get('/tka/daya-serap', [TkaDayaSerapController::class, 'index'])->name('tka.daya-serap.index');
+    Route::get('/tka/daya-serap/ekspor', [TkaDayaSerapController::class, 'exportCsv'])->name('tka.daya-serap.export');
     Route::get('/tka/{id}', [TKAController::class, 'show'])->name('tka.show');
     Route::post('/tka', [TKAController::class, 'store'])->name('tka.store');
 
     // Pemantauan Kesiapan Siswa Menghadapi TKA Kementerian (kelas 4 → 5 → 6)
-    Route::prefix('tka-kesiapan')->name('tka-kesiapan.')->group(function () {
+    Route::prefix('tka-kesiapan')->name('tka-kesiapan.')->middleware('tenant.feature:cbt')->group(function () {
         Route::get('/', [KesiapanController::class, 'index'])->name('index');
         Route::get('/ekspor', [KesiapanController::class, 'ekspor'])->name('ekspor');
         Route::get('/siswa/{uuid}', [KesiapanController::class, 'siswa'])->name('siswa');
@@ -783,7 +833,7 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
 
     Route::get('/cek-penilaian', [WaliKelasController::class, 'cekPenilaian'])->name('cek-penilaian.index');
 
-    Route::prefix('walas')->name('walas.')->group(function () {
+    Route::prefix('walas')->name('walas.')->middleware('tenant.feature:erapor')->group(function () {
         Route::get('/ekskul', [WaliKelasController::class, 'ekskul'])->name('ekskul');
         Route::post('/ekskul', [WaliKelasController::class, 'simpanEkskul'])->middleware('throttle:30,1')->name('ekskul.simpan');
         Route::get('/naik-kelas', [WaliKelasController::class, 'naikKelas'])->name('naik-kelas');

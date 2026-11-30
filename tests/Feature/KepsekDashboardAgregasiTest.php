@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Dimensi;
-use App\Models\Kehadiran;
 use App\Models\Kebiasaan;
+use App\Models\Kehadiran;
 use App\Models\NilaiErapot;
 use App\Models\Siswa;
 use App\Models\User;

@@ -42,6 +42,56 @@
     </div>
 </div>
 
+{{-- Profil 4 Kategori Capaian Resmi TKA Kemendikdasmen 2026 (Untuk Siswa, Orang Tua, Guru & Admin) --}}
+@php
+    $siswaModelForTka = $siswa ?? ($anak ?? null);
+    $officialCategories = $siswaModelForTka
+        ? app(\App\Services\Tka\DayaSerap\TkaDayaSerapService::class)->buildStudentOfficialCategories($siswaModelForTka)
+        : null;
+@endphp
+@if($officialCategories)
+    <div class="card" style="margin-bottom:20px;border-left:4px solid #EA580C">
+        <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div>
+                <h3 style="margin:0"><i class="fas fa-award" style="color:#EA580C;margin-right:8px"></i>Profil Capaian Standar TKA Kemendikdasmen 2026 ({{ $officialCategories['bahasa_indonesia']['jenjang'] }})</h3>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">Klasifikasi 4 Predikat Resmi Pusmendik (Istimewa &ge; 95, Baik, Memadai, Kurang) &amp; Pembanding Rerata Kota Makassar</div>
+            </div>
+            <span class="tag" style="background:#FFEDD5;color:#C2410C;font-weight:700">#JujurGembira</span>
+        </div>
+        <div class="card-body">
+            <div class="grid grid-2" style="gap:16px">
+                @foreach($officialCategories as $mKey => $oc)
+                    <div style="border:1.5px solid {{ $oc['predikat']['border'] ?? '#E2E8F0' }};border-radius:12px;padding:15px;background:#FAFAFA">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+                            <div style="font-weight:800;font-size:14px;color:var(--navy)">
+                                <i class="fas {{ $mKey === 'bahasa_indonesia' ? 'fa-book-open' : 'fa-square-root-variable' }}" style="margin-right:6px;color:#EA580C"></i>
+                                {{ $oc['nama_mapel'] }}
+                            </div>
+                            @if($oc['terukur'] && $oc['predikat'])
+                                <span style="padding:4px 12px;border-radius:999px;background:{{ $oc['predikat']['badge_bg'] }};color:{{ $oc['predikat']['badge_text'] }};font-weight:800;font-size:12px">
+                                    Kategori {{ $oc['predikat']['label'] }} ({{ number_format((float) $oc['skor'], 1) }})
+                                </span>
+                            @else
+                                <span class="tag tag-secondary">Belum Terukur</span>
+                            @endif
+                        </div>
+
+                        <div style="font-size:12.5px;line-height:1.55;color:#334155;margin-bottom:10px">
+                            {{ $oc['narasi'] ?? 'Selesaikan latihan Simulasi TKA Literasi/Numerasi atau asesmen guru untuk menampilkan deskripsi capaian resmi Kemendikdasmen.' }}
+                        </div>
+
+                        <div style="display:flex;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #CBD5E1;font-size:11.5px;color:#475569">
+                            <span>Acuan Kota Makassar: <b>{{ number_format((float) $oc['rerata_makassar'], 2) }}</b></span>
+                            <span>&bull; Sulsel: <b>{{ number_format((float) $oc['rerata_sulsel'], 2) }}</b></span>
+                            <span>&bull; Nasional: <b>{{ number_format((float) $oc['rerata_nasional'], 2) }}</b></span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+@endif
+
 {{-- Rekap Per Indikator Kognitif & Tren Perkembangan --}}
 <div class="grid grid-2" style="margin-bottom:20px">
     <div class="card">

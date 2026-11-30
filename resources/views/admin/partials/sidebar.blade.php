@@ -10,6 +10,33 @@
     // Status sinkron dipisah menggunakan tenant_id yang ditetapkan server.
     $lastSyncAt = \App\Services\Dapodik\SidebarSyncStatus::latest()['created_at'] ?? null;
     $multiSchoolMode = \App\Modules\Tenant\Support\TenantMode::isMultiSchool();
+    $currSidebarTenantId = \App\Modules\Tenant\Contexts\TenantContext::check()
+        ? (int) \App\Modules\Tenant\Contexts\TenantContext::id()
+        : (auth()->user()?->tenant_id !== null ? (int) auth()->user()->tenant_id : null);
+
+    $unreadPlatformCount = 0;
+    $hasCriticalUnread = false;
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('platform_notifications')) {
+            $pendingItems = \App\Models\PlatformNotification::query()
+                ->forSchool($currSidebarTenantId)
+                ->with(['receipts' => fn ($q) => $q->where('tenant_id', $currSidebarTenantId)])
+                ->limit(15)
+                ->get()
+                ->filter(function ($n) {
+                    $rc = $n->receipts->first();
+                    if (! $rc || ! $rc->acknowledged_at) {
+                        return true;
+                    }
+
+                    return $n->wajib_tindak_lanjut && empty($rc->tanggapan_sekolah);
+                });
+            $unreadPlatformCount = $pendingItems->count();
+            $hasCriticalUnread = $pendingItems->contains(fn ($n) => $n->tingkat === 'critical');
+        }
+    } catch (\Throwable) {
+        $unreadPlatformCount = 0;
+    }
     // Aturan: grup yang punya 'children' dirender sebagai header lipat
     // (<details>), TANPA label grup terpisah — persis pola e-Rapor.
     // Item 'planned' => true berarti backend belum ada (Fase 2): tampil
@@ -29,7 +56,7 @@
     $menuAdmin = [
         'erapor' => [
             ['label' => 'UTAMA', 'items' => [
-                ['route' => 'admin.profile', 'icon' => 'lucide-id-card', 'label' => 'Profil'],
+                ['route' => 'admin.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor Sekolah'],
             ]],
             ['label' => 'STATUS PENILAIAN', 'icon' => 'lucide-graduation-cap', 'children' => [
                 ['route' => 'admin.penilaian.status', 'icon' => 'lucide-check-circle', 'label' => 'Status per Guru'],
@@ -66,6 +93,7 @@
         ],
         'cbt' => [
             ['label' => 'UTAMA', 'items' => [
+                ['route' => 'admin.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor Sekolah'],
                 ['route' => 'admin.tryout.statistics', 'icon' => 'lucide-bar-chart-3', 'label' => 'Statistik Ujian'],
             ]],
             ['label' => 'MANAJEMEN UJIAN CBT', 'icon' => 'lucide-monitor', 'children' => array_values(array_filter([
@@ -79,10 +107,14 @@
             ]],
         ],
         'tka' => [
+            ['label' => 'UTAMA', 'items' => [
+                ['route' => 'admin.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor Sekolah'],
+            ]],
             [
                 'label' => 'TES KEMAMPUAN AKADEMIK (TKA)', 'icon' => 'lucide-award', 'children' => [
                     ['route' => 'admin.tka-kesiapan.index', 'kesiapan_tka' => true, 'icon' => 'lucide-compass', 'label' => 'Pemantauan Kesiapan TKA'],
                     ['route' => 'admin.tka-kesiapan.pengaturan', 'kesiapan_tka' => true, 'icon' => 'lucide-sliders-horizontal', 'label' => 'Pengaturan & Pemetaan TKA'],
+                    ['route' => 'admin.tka.daya-serap.index', 'icon' => 'lucide-chart-column', 'label' => 'Daya Serap & Benchmark TKA'],
                     ['route' => 'admin.tka.dashboard', 'icon' => 'lucide-gauge', 'label' => 'Dashboard Kesiapan TKA'],
                     ['route' => 'admin.tka.kognitif.index', 'icon' => 'lucide-brain', 'label' => 'Analisis Kognitif Siswa'],
                     ['route' => 'admin.tka.laporan-kelas.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Laporan Kelas & Heatmap'],
@@ -95,6 +127,15 @@
         'setup' => [
             ['label' => 'UTAMA', 'items' => [
                 ['route' => 'admin.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor'],
+                [
+                    'route' => 'admin.pemberitahuan.index',
+                    'icon' => 'lucide-bell',
+                    'label' => 'Pemberitahuan Pusat',
+                    'badge' => $unreadPlatformCount > 0 ? (string) $unreadPlatformCount : null,
+                    'badge_type' => $hasCriticalUnread ? 'bad' : 'warn',
+                ],
+                ['route' => 'admin.tagihan.index', 'icon' => 'lucide-receipt', 'label' => 'Tagihan & Langganan'],
+                ['route' => 'admin.profile', 'icon' => 'lucide-id-card', 'label' => 'Profil Akun'],
             ]],
             ['label' => 'INTEGRASI & IMPOR DATA', 'icon' => 'lucide-database-zap', 'children' => [
                 ['route' => 'admin.dapodik.index', 'icon' => 'lucide-refresh-cw', 'label' => 'Dapodik & Impor Data', 'badge' => $lastSyncAt ? \Carbon\Carbon::parse($lastSyncAt)->diffForHumans() : 'Belum sync', 'badge_type' => $lastSyncAt ? 'ok' : 'warn'],
@@ -151,6 +192,19 @@
     // Sembunyikan fitur data global yang belum aman untuk tenant, modul yang
     // dimatikan, serta menu yang tabel/datanya belum terisi di sekolah ini.
     $dataAvail = \App\Services\Navigation\SchoolDataAvailabilityService::status();
+    if (!tenantFeatureEnabled('erapor')) {
+        $menuAdmin['erapor'] = [];
+    }
+    if (!tenantFeatureEnabled('cbt')) {
+        $menuAdmin['cbt'] = [];
+        $menuAdmin['tka'] = [];
+    }
+    if (!tenantFeatureEnabled('presensi')) {
+        $menuAdmin['setup'] = array_values(array_filter(
+            $menuAdmin['setup'],
+            fn (array $g) => ($g['label'] ?? '') !== 'PRESENSI'
+        ));
+    }
     foreach ($menuAdmin as &$groups) {
         $filteredGroups = [];
         foreach ($groups as $group) {
@@ -197,3 +251,10 @@
 @endphp
 
 <x-admin-menu :groups="$grupMenu" />
+
+@if($tabSekarang === 'setup' && !($dataAvail['has_any_data'] ?? false))
+    <div style="margin:14px 12px 6px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.07);border:1px dashed rgba(255,255,255,0.2);font-size:11.5px;color:rgba(255,255,255,0.75);line-height:1.45">
+        <i class="fas fa-sparkles" style="color:var(--gold);margin-right:4px"></i>
+        Menu akademik akan tampil otomatis begitu sinkronisasi selesai.
+    </div>
+@endif

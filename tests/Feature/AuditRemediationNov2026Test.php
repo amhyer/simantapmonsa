@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\TarikSemuaPresensiJob;
 use App\Models\Aktivitas;
 use App\Models\CbtQuestion;
 use App\Models\CbtQuestionBank;
@@ -15,10 +16,6 @@ use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\TanggalRapor;
 use App\Models\TemaKokurikuler;
-use App\Jobs\TarikSemuaPresensiJob;
-use App\Policies\CbtQuestionPolicy;
-use App\Policies\CbtResultPolicy;
-use App\Services\MesinPresensi\PresensiMesinPullService;
 use App\Models\Tka\Dimension;
 use App\Models\Tka\EarlyWarning;
 use App\Models\Tka\ParentReport;
@@ -29,6 +26,9 @@ use App\Models\Tryout\Session as TryoutSession;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Policies\CbtQuestionPolicy;
+use App\Policies\CbtResultPolicy;
+use App\Services\MesinPresensi\PresensiMesinPullService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;

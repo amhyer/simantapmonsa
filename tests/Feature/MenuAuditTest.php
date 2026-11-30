@@ -46,10 +46,10 @@ class MenuAuditTest extends TestCase
 
         $map = [
             'super_admin' => [$superAdmin, [
-                'superadmin.dashboard', 'superadmin.tenants.index', 'superadmin.users.index',
+                'superadmin.dashboard', 'superadmin.notifications.index', 'superadmin.tenants.index', 'superadmin.billing.index', 'superadmin.monitoring.index', 'superadmin.references.index', 'superadmin.users.index', 'superadmin.system.index', 'superadmin.settings.index',
             ]],
             'admin' => [$admin, [
-                'admin.dashboard', 'admin.profile', 'admin.dapodik.index',
+                'admin.dashboard', 'admin.pemberitahuan.index', 'admin.tagihan.index', 'admin.profile', 'admin.dapodik.index',
                 'admin.users.index', 'admin.sekolah.index', 'admin.validasi-data.index', 'admin.referensi.guru',
                 'admin.users.siswa', 'admin.peta-kelas.index', 'admin.mapel.index',
                 'admin.referensi.pembelajaran', 'admin.referensi.ekstrakurikuler',
@@ -75,6 +75,7 @@ class MenuAuditTest extends TestCase
                 'admin.presensi.kartu.pegawai.cetak-massal',
                 'admin.tka-kesiapan.index',
                 'admin.tka-kesiapan.pengaturan',
+                'admin.tka.daya-serap.index',
                 'admin.pm.alokasi.index',
                 'admin.pm.kalender.index',
             ]],
@@ -84,7 +85,7 @@ class MenuAuditTest extends TestCase
                 'guru.pm.kalender.index', 'guru.pm.prota.index', 'guru.pm.prosem.index',
                 'guru.pm.generate.index', 'guru.pm.kokurikuler.index', 'guru.pm.ttd.index',
                 'guru.perangkat.index', 'guru.perangkat.create', 'guru.perangkat.jurnal.index', 'guru.tp.index', 'guru.materi.index', 'guru.dimensi.index',
-                'guru.tka.index', 'guru.tka-kesiapan.index', 'guru.input-nilai.index', 'guru.nilai-erapor.index',
+                'guru.tka.index', 'guru.tka.daya-serap.index', 'guru.tka-kesiapan.index', 'guru.input-nilai.index', 'guru.nilai-erapor.index',
                 'guru.p5.index', 'guru.cek-penilaian.index',
                 'guru.walas.ekskul', 'guru.walas.naik-kelas', 'guru.walas.status-penilaian',
                 'guru.walas.leger', 'guru.walas.transkrip',
@@ -108,7 +109,7 @@ class MenuAuditTest extends TestCase
             'kepsek' => [$kepsek, [
                 'kepsek.dashboard', 'kepsek.supervisi-pm.index', 'kepsek.ttd.index', 'kepsek.perangkat.index', 'kepsek.rekap.index', 'kepsek.peta-kelas.index',
                 'kepsek.hasil-belajar.index', 'kepsek.pantau.index',
-                'kepsek.kebiasaan.index', 'kepsek.aktivitas.index', 'kepsek.tka-kesiapan.index',
+                'kepsek.kebiasaan.index', 'kepsek.aktivitas.index', 'kepsek.tka-kesiapan.index', 'kepsek.tka-daya-serap.index',
                 'presensi.pegawai.index', 'presensi.pegawai.kartu',
             ]],
             'tendik' => [$tendik, [

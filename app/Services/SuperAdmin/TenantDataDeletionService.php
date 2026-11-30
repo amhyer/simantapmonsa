@@ -2,6 +2,7 @@
 
 namespace App\Services\SuperAdmin;
 
+use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -331,7 +332,7 @@ class TenantDataDeletionService
         DB::beginTransaction();
         try {
             $this->detachAndDeleteUserDependents($userIds);
-            $count = \App\Models\User::withoutGlobalScopes()
+            $count = User::withoutGlobalScopes()
                 ->whereIn('id', $userIds)
                 ->forceDelete();
             DB::commit();

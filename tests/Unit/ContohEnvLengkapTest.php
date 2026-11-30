@@ -100,6 +100,6 @@ class ContohEnvLengkapTest extends TestCase
             fn (string $nama): bool => ! isset($terdokumentasi[$nama])
         ));
 
-        $this->assertSame([], $hilang, "Variabel berikut dipakai config/ tetapi tidak ada di {$berkas}:\\n".implode("\\n", $hilang));
+        $this->assertSame([], $hilang, "Variabel berikut dipakai config/ tetapi tidak ada di {$berkas}:\\n".implode('\\n', $hilang));
     }
 }

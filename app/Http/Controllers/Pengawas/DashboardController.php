@@ -7,6 +7,7 @@ use App\Models\PembelajaranMendalam\SupervisiPm;
 use App\Models\PembelajaranMendalam\VisitasiPengawas;
 use App\Models\SekolahSettings;
 use App\Models\User;
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\PembelajaranMendalam\PembelajaranContextService;
 use App\Services\PembelajaranMendalam\PengawasAnalyticsService;
@@ -491,13 +492,13 @@ class DashboardController extends Controller
 
         if ($sessionTenant !== null && in_array((int) $sessionTenant, $allowed, true)) {
             $activeId = (int) $sessionTenant;
-            \App\Modules\Tenant\Contexts\TenantContext::set($activeId);
+            TenantContext::set($activeId);
 
             return $activeId;
         }
 
         if ($baseTenantId !== null) {
-            \App\Modules\Tenant\Contexts\TenantContext::set($baseTenantId);
+            TenantContext::set($baseTenantId);
         }
 
         return $baseTenantId;

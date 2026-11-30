@@ -13,6 +13,7 @@ use App\Models\Semester;
 use App\Models\User;
 use App\Services\AktivitasService;
 use App\Services\Elearning\ElearningFileService;
+use App\Services\PembelajaranMendalam\GuruScopeService;
 use App\Services\Perangkat\PerangkatAccessService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -663,7 +664,7 @@ class PerangkatController extends Controller
     {
         $tenantId = $this->access->currentTenantId($guru);
 
-        return app(\App\Services\PembelajaranMendalam\GuruScopeService::class)
+        return app(GuruScopeService::class)
             ->rombelOptionsForGuru($guru, $tenantId);
     }
 

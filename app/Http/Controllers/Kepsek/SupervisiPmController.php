@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PembelajaranMendalam\SupervisiPm;
 use App\Models\SekolahSettings;
 use App\Models\User;
+use App\Modules\Tenant\Models\Tenant;
 use App\Services\AktivitasService;
 use App\Services\PembelajaranMendalam\PembelajaranContextService;
 use App\Services\PembelajaranMendalam\SupervisiPmService;
@@ -167,7 +168,7 @@ class SupervisiPmController extends Controller
 
         $sekolah = $this->ctx->sekolah($tenantId);
         if (! $sekolah) {
-            $namaSekolahDefault = ($tenantId !== null ? \App\Modules\Tenant\Models\Tenant::query()->whereKey($tenantId)->value('nama_sekolah') : null)
+            $namaSekolahDefault = ($tenantId !== null ? Tenant::query()->whereKey($tenantId)->value('nama_sekolah') : null)
                 ?: (SekolahSettings::withoutGlobalScopes()
                     ->whereNotNull('nama_sekolah')
                     ->whereNotIn('nama_sekolah', ['SDN SIMANTAP', 'Sekolah Dasar'])

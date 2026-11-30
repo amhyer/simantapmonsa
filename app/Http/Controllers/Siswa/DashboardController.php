@@ -15,6 +15,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Services\Exam\CbtDashboardProvider;
 use App\Services\NilaiService;
+use App\Support\SchoolLevel;
 use Illuminate\Support\Facades\Route;
 
 class DashboardController extends Controller
@@ -123,9 +124,9 @@ class DashboardController extends Controller
             : null;
         $nipWali = $ptkWali?->nip ?? ($waliUser && preg_match('/^\d{8,}$/', (string) $waliUser->nama_pengguna) ? $waliUser->nama_pengguna : '-');
 
-        $defaultTingkat = \App\Support\SchoolLevel::tingkatForJenjang(\App\Support\SchoolLevel::current())[0] ?? 1;
-        $tingkatAngka = \App\Support\SchoolLevel::parseTingkat($rombelRow?->tingkat, (string) ($siswa->kelas ?? '')) ?? $defaultTingkat;
-        $faseKode = \App\Support\SchoolLevel::faseUntukKelas($tingkatAngka);
+        $defaultTingkat = SchoolLevel::tingkatForJenjang(SchoolLevel::current())[0] ?? 1;
+        $tingkatAngka = SchoolLevel::parseTingkat($rombelRow?->tingkat, (string) ($siswa->kelas ?? '')) ?? $defaultTingkat;
+        $faseKode = SchoolLevel::faseUntukKelas($tingkatAngka);
         $faseLabel = "Tingkat {$tingkatAngka} (Fase {$faseKode})";
 
         $infoAkademik = [

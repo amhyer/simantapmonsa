@@ -8,6 +8,7 @@ use App\Models\Nilai;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\NilaiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -109,7 +110,7 @@ class InputNilaiController extends Controller
     public function simpanNilai(Request $request): JsonResponse
     {
         $user = Auth::user();
-        $tenantId = \App\Modules\Tenant\Contexts\TenantContext::id() ?? $user?->tenant_id;
+        $tenantId = TenantContext::id() ?? $user?->tenant_id;
         $tenantScope = fn ($q) => $tenantId !== null ? $q->where('tenant_id', $tenantId) : $q->whereNull('tenant_id');
 
         $validated = $request->validate([

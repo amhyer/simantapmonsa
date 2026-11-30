@@ -5,9 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\DapodikSyncLog;
 use App\Models\JadwalPelajaran;
-use App\Models\Kehadiran;
-use App\Models\MataPelajaran;
-use App\Models\NilaiErapot;
 use App\Models\Ptk;
 use App\Models\Rombel;
 use App\Models\SekolahSettings;
@@ -16,7 +13,9 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\Dapodik\DapodikBridgeAcademicSyncService;
 use App\Services\Navigation\SchoolDataAvailabilityService;
+use App\Services\Tenant\TenantQuotaService;
 use App\Support\InitialPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -347,7 +346,7 @@ class DapodikSyncController extends Controller
                     return 'diperbarui';
                 }
 
-                app(\App\Services\Tenant\TenantQuotaService::class)->assertCanAddStudents(TenantContext::id(), 1);
+                app(TenantQuotaService::class)->assertCanAddStudents(TenantContext::id(), 1);
                 $siswaData['uuid'] = Str::uuid();
                 Siswa::create($siswaData);
 
@@ -610,12 +609,12 @@ class DapodikSyncController extends Controller
 
     private function isClassName(string $name): bool
     {
-        return app(\App\Services\Dapodik\DapodikBridgeAcademicSyncService::class)->isClassName($name);
+        return app(DapodikBridgeAcademicSyncService::class)->isClassName($name);
     }
 
     private function syncMataPelajaran(array $data, Semester $semester): array
     {
-        return app(\App\Services\Dapodik\DapodikBridgeAcademicSyncService::class)->syncMataPelajaran(
+        return app(DapodikBridgeAcademicSyncService::class)->syncMataPelajaran(
             $data,
             fn (array $items, callable $handler, ?callable $onError = null) => $this->processInBatches($items, $handler, $onError),
             fn ($raw) => $this->normalizeJenjang($raw)
@@ -624,7 +623,7 @@ class DapodikSyncController extends Controller
 
     private function syncJadwal(array $data, Semester $semester): array
     {
-        return app(\App\Services\Dapodik\DapodikBridgeAcademicSyncService::class)->syncJadwal(
+        return app(DapodikBridgeAcademicSyncService::class)->syncJadwal(
             $data,
             $semester,
             fn (array $items, callable $handler, ?callable $onError = null) => $this->processInBatches($items, $handler, $onError)
@@ -658,6 +657,6 @@ class DapodikSyncController extends Controller
      */
     public function export(Request $request, string $modul)
     {
-        return app(\App\Services\Dapodik\DapodikBridgeAcademicSyncService::class)->export($request, $modul);
+        return app(DapodikBridgeAcademicSyncService::class)->export($request, $modul);
     }
 }

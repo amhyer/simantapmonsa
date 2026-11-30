@@ -3,8 +3,10 @@
 namespace App\Services\Navigation;
 
 use App\Models\User;
+use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Support\TenantMode;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Gelombang 7A: Satu sumber kebenaran daftar menu pencarian cepat (Ctrl+K)
@@ -76,7 +78,35 @@ class CommandPaletteService
             ];
         }
 
+        if ($user->peran === 'super_admin' && Route::has('superadmin.tenants.show') && Schema::hasTable('tenants')) {
+            try {
+                $tenants = Tenant::query()->orderBy('nama_sekolah')->limit(30)->get(['uuid', 'nama_sekolah', 'npsn', 'wilayah']);
+                foreach ($tenants as $t) {
+                    $result[] = [
+                        'title' => $t->nama_sekolah.' (NPSN: '.$t->npsn.')',
+                        'category' => 'Sekolah Terdaftar',
+                        'url' => route('superadmin.tenants.show', $t->uuid),
+                        'route' => 'superadmin.tenants.show',
+                        'icon' => 'fas fa-school',
+                        'keywords' => strtolower('sekolah tenant kelola '.$t->nama_sekolah.' '.$t->npsn.' '.($t->wilayah ?? '')),
+                    ];
+                }
+            } catch (\Throwable) {
+            }
+        }
+
         return $result;
+    }
+
+    public function placeholderFor(?User $user): string
+    {
+        return match ($user?->peran) {
+            'super_admin' => 'Cari sekolah (NPSN/nama), menu platform, pengguna, pemberitahuan, atau audit...',
+            'admin' => 'Cari menu sekolah, Dapodik, rapor, akun pengguna, atau backup...',
+            'siswa' => 'Cari materi, kelas digital, kuis, nilai, atau rapor...',
+            'ortu' => 'Cari nilai, kehadiran, catatan, atau rapor anak...',
+            default => 'Cari menu, perangkat ajar (CP/TP/ATP/RPP), atau aksi cepat...',
+        };
     }
 
     /**
@@ -91,7 +121,7 @@ class CommandPaletteService
             'kepsek' => 'Ketik "supervisi", "perangkat", "laporan", "tka", atau "guru" untuk membuka pemantauan sekolah.',
             'ortu' => 'Ketik "nilai", "kehadiran", "catatan", atau "rapor" untuk memantau perkembangan anak.',
             'tendik' => 'Ketik "presensi" atau "beranda" untuk mengakses kehadiran harian.',
-            'super_admin' => 'Ketik "sekolah", "paket", atau "audit" untuk mengelola sekolah multi-tenant.',
+            'super_admin' => 'Ketik nama sekolah/NPSN, "pemberitahuan", "monitoring", "pengguna", "paket", "audit", atau "mfa".',
             default => 'Ketik kata kunci menu lalu tekan Enter.',
         };
     }
@@ -100,9 +130,17 @@ class CommandPaletteService
     private function superAdminItems(): array
     {
         return [
-            ['title' => 'Dasbor Super Admin', 'category' => 'Platform', 'route' => 'superadmin.dashboard', 'icon' => 'fas fa-tachometer-alt', 'keywords' => 'beranda ringkasan'],
-            ['title' => 'Daftar Sekolah (Tenant)', 'category' => 'Platform', 'route' => 'superadmin.tenants.index', 'icon' => 'fas fa-school', 'keywords' => 'sekolah tenant npsn'],
-            ['title' => 'Manajemen Pengguna Lintas Sekolah', 'category' => 'Platform', 'route' => 'superadmin.users.index', 'icon' => 'fas fa-users-cog', 'keywords' => 'pengguna akun global'],
+            ['title' => 'Dasbor Eksekutif Platform', 'category' => 'Pusat Kontrol', 'route' => 'superadmin.dashboard', 'icon' => 'fas fa-tachometer-alt', 'keywords' => 'beranda ringkasan statistik'],
+            ['title' => 'Pemberitahuan & Helpdesk Sekolah', 'category' => 'Pusat Kontrol', 'route' => 'superadmin.notifications.index', 'icon' => 'fas fa-bullhorn', 'keywords' => 'pemberitahuan pengumuman siaran pesan tiket bantuan sekolah'],
+            ['title' => 'Katalog & Pendaftaran Sekolah (Tenant)', 'category' => 'Multi-Tenant', 'route' => 'superadmin.tenants.index', 'icon' => 'fas fa-school', 'keywords' => 'sekolah tenant npsn paket kuota langganan daftar'],
+            ['title' => 'Tagihan, Verifikasi & Kuitansi SPJ BOS', 'category' => 'Multi-Tenant', 'route' => 'superadmin.billing.index', 'icon' => 'fas fa-file-invoice-dollar', 'keywords' => 'tagihan invoice spj bos kuitansi pembayaran langganan bukti transfer'],
+            ['title' => 'Monitoring Kesiapan & Backup Lintas Sekolah', 'category' => 'Multi-Tenant', 'route' => 'superadmin.monitoring.index', 'icon' => 'fas fa-heartbeat', 'keywords' => 'monitoring kesiapan backup dapodik rapor progres sekolah'],
+            ['title' => 'Distribusi Referensi Pusat (Kalender, Mapel, Tanggal Rapor)', 'category' => 'Multi-Tenant', 'route' => 'superadmin.references.index', 'icon' => 'fas fa-layer-group', 'keywords' => 'referensi kalender hari libur mapel kurikulum tanggal rapor dinas'],
+            ['title' => 'Manajemen Pengguna & Pemulihan Akses', 'category' => 'Keamanan & Akun', 'route' => 'superadmin.users.index', 'icon' => 'fas fa-users-cog', 'keywords' => 'pengguna akun global reset sandi mfa orphan'],
+            ['title' => 'Audit Log & Kesehatan Sistem', 'category' => 'Keamanan & Akun', 'route' => 'superadmin.system.index', 'icon' => 'fas fa-server', 'keywords' => 'audit log riwayat impersonasi server queue sistem database'],
+            ['title' => 'Pengaturan Global Platform (Banner, Rekening, AI Key)', 'category' => 'Keamanan & Akun', 'route' => 'superadmin.settings.index', 'icon' => 'fas fa-sliders-h', 'keywords' => 'pengaturan global maintenance banner rekening bank gemini ai kuota'],
+            ['title' => 'Profil & Ubah Kata Sandi', 'category' => 'Akun Saya', 'route' => 'account.profile.show', 'icon' => 'fas fa-user-cog', 'keywords' => 'profil akun sandi password'],
+            ['title' => 'Keamanan Autentikasi Dua Faktor (MFA)', 'category' => 'Akun Saya', 'route' => 'account.mfa.show', 'icon' => 'fas fa-shield-halved', 'keywords' => 'mfa totp authenticator keamanan recovery'],
         ];
     }
 
@@ -111,6 +149,7 @@ class CommandPaletteService
     {
         return [
             ['title' => 'Dasbor Admin', 'category' => 'Utama', 'route' => 'admin.dashboard', 'icon' => 'fas fa-home', 'keywords' => 'beranda utama'],
+            ['title' => 'Tagihan, Langganan & Dokumen SPJ BOS', 'category' => 'Utama', 'route' => 'admin.tagihan.index', 'icon' => 'fas fa-file-invoice-dollar', 'keywords' => 'tagihan invoice kuitansi spj bos perpanjangan bukti bayar'],
             ['title' => 'Profil Admin', 'category' => 'Utama', 'route' => 'admin.profile', 'icon' => 'fas fa-user-shield', 'keywords' => 'akun sandi'],
             ['title' => 'Validasi & Kelengkapan Data', 'category' => 'Data Sekolah', 'route' => 'admin.validasi-data.index', 'icon' => 'fas fa-clipboard-check', 'keywords' => 'cek data kosong siswa tanpa rombel wali kelas'],
             ['title' => 'Profil Sekolah', 'category' => 'Data Sekolah', 'route' => 'admin.sekolah.index', 'icon' => 'fas fa-building', 'keywords' => 'npsn kop surat kepala sekolah'],
@@ -132,6 +171,7 @@ class CommandPaletteService
             ['title' => 'Sesi Ujian CBT', 'category' => 'CBT & Tryout', 'route' => 'admin.cbt.sessions.index', 'icon' => 'fas fa-laptop-code', 'asesmen' => true, 'keywords' => 'ujian token pengawas'],
             ['title' => modulAsesmenAktif() ? 'Bank Soal CBT' : 'Bank Soal CBT (Persiapan)', 'category' => 'CBT & Tryout', 'route' => 'admin.cbt.banks.index', 'icon' => 'fas fa-database', 'keywords' => 'soal pilihan ganda persiapan'],
             ['title' => 'Paket Tryout Sekolah', 'category' => 'CBT & Tryout', 'route' => 'admin.tryout.packages.index', 'icon' => 'fas fa-box-open', 'keywords' => 'latihan ujian'],
+            ['title' => 'Daya Serap & Benchmark Resmi TKA', 'category' => 'TKA', 'route' => 'admin.tka.daya-serap.index', 'icon' => 'fas fa-chart-column', 'keywords' => 'daya serap tka kemendikdasmen makassar sulsel nasional kompetensi elemen'],
             ['title' => 'Dashboard Kesiapan TKA', 'category' => 'TKA', 'route' => 'admin.tka.dashboard', 'icon' => 'fas fa-award', 'keywords' => 'tes kemampuan akademik'],
             ['title' => 'Pemantauan Kesiapan TKA', 'category' => 'TKA', 'route' => 'admin.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'keywords' => 'siap tka'],
             ['title' => 'Presensi Pegawai & Lokasi', 'category' => 'Presensi', 'route' => 'admin.presensi.index', 'icon' => 'fas fa-map-marker-alt', 'keywords' => 'absensi gps'],

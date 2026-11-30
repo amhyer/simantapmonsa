@@ -3,8 +3,10 @@
 namespace App\Support;
 
 use App\Models\SekolahSettings;
+use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\PembelajaranMendalam\GuruScopeService;
 
 /**
  * Pusat aturan jenjang sekolah, tingkat kelas (1–12), dan Fase Kurikulum Merdeka (A–F).
@@ -214,11 +216,11 @@ final class SchoolLevel
      *
      * @return array<int, int>
      */
-    public static function allowedTingkatForUser(?\App\Models\User $user = null, ?int $tenantId = null): array
+    public static function allowedTingkatForUser(?User $user = null, ?int $tenantId = null): array
     {
         $resolvedTenantId = $tenantId ?? ($user?->tenant_id !== null ? (int) $user->tenant_id : null);
         if ($user && $user->peran === 'guru') {
-            $scope = app(\App\Services\PembelajaranMendalam\GuruScopeService::class)->resolveForGuru($user, $resolvedTenantId);
+            $scope = app(GuruScopeService::class)->resolveForGuru($user, $resolvedTenantId);
             if (! empty($scope['tingkat_list'])) {
                 return $scope['tingkat_list'];
             }

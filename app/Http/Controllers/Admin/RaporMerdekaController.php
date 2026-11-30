@@ -10,6 +10,8 @@ use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Models\SiswaBelajar;
 use App\Models\TemaKokurikuler;
+use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -44,8 +46,8 @@ class RaporMerdekaController extends Controller
 
     private function settings(): SekolahSettings
     {
-        $tenantId = \App\Modules\Tenant\Contexts\TenantContext::id() ?? auth()->user()?->tenant_id;
-        $defaultNama = ($tenantId !== null ? \App\Modules\Tenant\Models\Tenant::whereKey($tenantId)->value('nama_sekolah') : null)
+        $tenantId = TenantContext::id() ?? auth()->user()?->tenant_id;
+        $defaultNama = ($tenantId !== null ? Tenant::whereKey($tenantId)->value('nama_sekolah') : null)
             ?: config('app.name', 'SIMANTAP');
 
         return SekolahSettings::firstOrCreate(

@@ -17,6 +17,7 @@
             ]],
             ['label' => 'TKA', 'icon' => 'lucide-compass', 'open' => request()->routeIs('kepsek.tka-*'), 'children' => [
                 ['route' => 'kepsek.tka-kesiapan.index', 'kesiapan_tka' => true, 'icon' => 'lucide-compass', 'label' => 'Pemantauan Kesiapan TKA'],
+                ['route' => 'kepsek.tka-daya-serap.index', 'icon' => 'lucide-chart-column', 'label' => 'Daya Serap & Benchmark TKA'],
                 ['route' => 'kepsek.tka-laporan.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Heatmap & Laporan TKA'],
             ]],
             ['label' => 'Aktivitas Sekolah', 'icon' => 'lucide-activity', 'open' => request()->routeIs('kepsek.pantau.*', 'kepsek.kebiasaan.*', 'kepsek.aktivitas.*'), 'children' => [

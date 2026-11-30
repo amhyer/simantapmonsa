@@ -12,6 +12,7 @@ use App\Models\SekolahSettings;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\PembelajaranMendalam\TandaTanganPdfService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
@@ -287,7 +288,7 @@ class PembelajaranMendalamFase3Test extends TestCase
             ->assertSee('19880512 201503 2 004');
 
         // 3. Pastikan TandaTanganPdfService menghasilkan base64 data URI untuk ketiganya
-        $resolved = app(\App\Services\PembelajaranMendalam\TandaTanganPdfService::class)
+        $resolved = app(TandaTanganPdfService::class)
             ->resolveForPdf(null, $this->guru);
         $this->assertStringStartsWith('data:image/png;base64,', (string) $resolved['ttd_kepsek_uri']);
         $this->assertStringStartsWith('data:image/png;base64,', (string) $resolved['stempel_uri']);
@@ -302,7 +303,7 @@ class PembelajaranMendalamFase3Test extends TestCase
 
         // 5. Hapus TTD Guru
         $this->actingAs($this->guru)->delete(route('guru.pm.ttd.hapus'))->assertRedirect(route('guru.pm.ttd.index'));
-        $resolvedAfter = app(\App\Services\PembelajaranMendalam\TandaTanganPdfService::class)
+        $resolvedAfter = app(TandaTanganPdfService::class)
             ->resolveForPdf(null, $this->guru);
         $this->assertNull($resolvedAfter['ttd_guru_uri']);
     }

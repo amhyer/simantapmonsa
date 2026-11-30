@@ -189,6 +189,7 @@ class KalenderPendidikanService
                 $slot = &$slots[$slotIdx];
                 if ($slot['sisa_jp'] <= 0) {
                     $slotIdx++;
+
                     continue;
                 }
 

@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AlokasiWaktuController extends Controller
@@ -168,7 +169,7 @@ class AlokasiWaktuController extends Controller
         $daftarMapel = $this->ctx->daftarMapel();
         $jenjang = SchoolLevel::current($tenantId);
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($jenjang, $daftarMapel, $tenantId, $tahunAjaran, $guru): void {
+        DB::transaction(function () use ($jenjang, $daftarMapel, $tenantId, $tahunAjaran, $guru): void {
             foreach (AlokasiWaktu::standarUntukJenjang($jenjang) as $namaStandar => $perTingkat) {
                 // Cocokkan dengan nama mapel aktual sekolah (misal: "Matematika" -> "Matematika (Umum)")
                 $matched = $daftarMapel->first(function ($m) use ($namaStandar): bool {

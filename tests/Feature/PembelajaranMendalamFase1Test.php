@@ -3,11 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\MataPelajaran;
-use App\Models\PembelajaranMendalam\AlokasiWaktu;
 use App\Models\PembelajaranMendalam\BukuPaketSibi;
 use App\Models\PembelajaranMendalam\CapaianPembelajaran;
-use App\Models\PembelajaranMendalam\KktpInterval;
-use App\Models\PembelajaranMendalam\KktpItem;
 use App\Models\PembelajaranMendalam\TujuanPembelajaranPm;
 use App\Models\SekolahSettings;
 use App\Models\User;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Controller;
+use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Models\Tka\AdaptiveSimulation;
 use App\Services\Tka\TkaAdaptiveBankService;
@@ -354,7 +355,7 @@ class TkaSimulasiController extends Controller
     private function proctorConfiguredToken(): string
     {
         try {
-            $sekolah = \App\Models\SekolahSettings::query()->first();
+            $sekolah = SekolahSettings::query()->first();
             $pengaturan = is_array($sekolah?->pengaturan) ? $sekolah->pengaturan : [];
 
             return strtoupper(trim((string) ($pengaturan['tka_simulasi_token'] ?? '')));

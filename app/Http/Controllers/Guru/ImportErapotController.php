@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Guru;
 use App\Http\Controllers\Controller;
 use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
+use App\Models\Rombel;
 use App\Models\Siswa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,7 @@ class ImportErapotController extends Controller
             'tahun_ajaran' => 'required|string',
         ]);
 
-        if (\App\Models\Rombel::apakahTerkunciUntukKelas($request->kelas)) {
+        if (Rombel::apakahTerkunciUntukKelas($request->kelas)) {
             return response()->json([
                 'success' => false,
                 'message' => "Input nilai rapor untuk kelas {$request->kelas} sedang dikunci oleh Admin Sekolah.",
@@ -112,7 +113,7 @@ class ImportErapotController extends Controller
                     continue;
                 }
 
-                if ($siswa->kelas && \App\Models\Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
+                if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
                     $errors[] = 'Baris '.($index + 2).": Kelas {$siswa->kelas} sedang dikunci.";
 
                     continue;

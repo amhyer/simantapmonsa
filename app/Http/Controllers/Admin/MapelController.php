@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\DapodikConfig;
 use App\Models\JadwalPelajaran;
+use App\Models\Kuis;
 use App\Models\MataPelajaran;
-use App\Models\SekolahSettings;
+use App\Models\Materi;
+use App\Models\Nilai;
 use App\Services\AktivitasService;
 use App\Services\Dapodik\DapodikClient;
 use App\Support\SchoolLevel;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class MapelController extends Controller
 {
@@ -267,10 +268,10 @@ class MapelController extends Controller
             ->toArray();
 
         $sources = [
-            \App\Models\JadwalPelajaran::query()->distinct()->pluck('mata_pelajaran'),
-            \App\Models\Materi::query()->distinct()->pluck('mata_pelajaran'),
-            \App\Models\Kuis::query()->distinct()->pluck('mata_pelajaran'),
-            \App\Models\Nilai::query()->distinct()->pluck('mata_pelajaran'),
+            JadwalPelajaran::query()->distinct()->pluck('mata_pelajaran'),
+            Materi::query()->distinct()->pluck('mata_pelajaran'),
+            Kuis::query()->distinct()->pluck('mata_pelajaran'),
+            Nilai::query()->distinct()->pluck('mata_pelajaran'),
         ];
 
         $found = collect();

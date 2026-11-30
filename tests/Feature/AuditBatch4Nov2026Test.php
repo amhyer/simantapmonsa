@@ -3,21 +3,32 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\Siswa\HasSiswaLookup;
+use App\Mail\SchoolRegistrationStatusMail;
+use App\Mail\SchoolRegistrationVerificationMail;
+use App\Models\ApiKey;
+use App\Models\DapodikImportLog;
+use App\Models\Exam\Bank;
+use App\Models\Exam\Engine;
+use App\Models\Exam\Session;
 use App\Models\HasilKuis;
 use App\Models\Kuis;
+use App\Models\MataPelajaran;
 use App\Models\Nilai;
 use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
-use App\Models\SekolahSettings;
 use App\Models\Semester;
 use App\Models\Siswa;
+use App\Models\TemaKokurikuler;
+use App\Models\TranskripNilai;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -99,7 +110,7 @@ class AuditBatch4Nov2026Test extends TestCase
         config(['simantap.school_registration_enabled' => true]);
 
         foreach (['www', 'app', 'api', '-awalan'] as $invalidSubdomain) {
-            \Illuminate\Support\Facades\RateLimiter::clear('register-sekolah:127.0.0.1');
+            RateLimiter::clear('register-sekolah:127.0.0.1');
             $res = $this->from('/daftar-sekolah')->post('/daftar-sekolah', [
                 'nama_sekolah' => 'SDN Uji Subdomain',
                 'npsn' => '88776655',
@@ -591,7 +602,7 @@ class AuditBatch4Nov2026Test extends TestCase
             ->assertSessionHasNoErrors()
             ->assertSessionHas('new_key');
 
-        $apiKey = \App\Models\ApiKey::where('user_id', $admin1->id)->latest('id')->firstOrFail();
+        $apiKey = ApiKey::where('user_id', $admin1->id)->latest('id')->firstOrFail();
         $this->assertSame(['dapodik:import', 'presensi:import'], $apiKey->abilities);
     }
 
@@ -622,7 +633,7 @@ class AuditBatch4Nov2026Test extends TestCase
         ]);
 
         // 1. P0-2: Isolasi TemaKokurikuler lintas tenant (Admin B tidak bisa menghapus tema milik Sekolah A)
-        $temaA = TenantContext::run($t1->id, fn () => \App\Models\TemaKokurikuler::create([
+        $temaA = TenantContext::run($t1->id, fn () => TemaKokurikuler::create([
             'tenant_id' => $t1->id,
             'nama' => 'Gaya Hidup Berkelanjutan A',
             'deskripsi' => 'Tema khusus Sekolah A',
@@ -635,7 +646,7 @@ class AuditBatch4Nov2026Test extends TestCase
         $this->assertDatabaseHas('tema_kokurikuler', ['id' => $temaA->id]);
 
         // 2. P0-3: Isolasi MataPelajaran::destroySelected lintas tenant (Admin B tidak bisa menghapus mapel Sekolah A)
-        $mapelA = TenantContext::run($t1->id, fn () => \App\Models\MataPelajaran::create([
+        $mapelA = TenantContext::run($t1->id, fn () => MataPelajaran::create([
             'tenant_id' => $t1->id,
             'kode' => 'MTK-A',
             'nama' => 'Matematika Sekolah A',
@@ -723,7 +734,7 @@ class AuditBatch4Nov2026Test extends TestCase
 
         // 6. P1-5 & P0-2: Alur Persetujuan Pendaftaran Sekolah (school_registration_require_approval=true), Mailable Verifikasi Email (tanpa bocor ke session guest), Halaman Status Tunggu, & Notifikasi Super Admin
         auth()->logout();
-        \Illuminate\Support\Facades\Mail::fake();
+        Mail::fake();
         config([
             'simantap.school_registration_enabled' => true,
             'simantap.school_registration_require_approval' => true,
@@ -741,7 +752,7 @@ class AuditBatch4Nov2026Test extends TestCase
         ]);
 
         // NPSN palsu (8 digit kembar / diawali 0) harus ditolak
-        \Illuminate\Support\Facades\RateLimiter::clear('register-sekolah:127.0.0.1');
+        RateLimiter::clear('register-sekolah:127.0.0.1');
         $this->from('/daftar-sekolah')->post('/daftar-sekolah', [
             'nama_sekolah' => 'SDN NPSN Palsu',
             'npsn' => '11111111',
@@ -756,7 +767,7 @@ class AuditBatch4Nov2026Test extends TestCase
         ])->assertSessionHasErrors('npsn');
 
         // Pendaftaran dengan NPSN valid saat require_approval=true -> masuk status pending (aktif = false), diarahkan ke halaman status tunggu, dan mengirim Mailable sungguhan
-        \Illuminate\Support\Facades\RateLimiter::clear('register-sekolah:127.0.0.1');
+        RateLimiter::clear('register-sekolah:127.0.0.1');
         $regRes = $this->post('/daftar-sekolah', [
             'nama_sekolah' => 'SDN Bintang Timur 07',
             'npsn' => '40398765',
@@ -775,7 +786,7 @@ class AuditBatch4Nov2026Test extends TestCase
         $this->assertNull(session('email_verification_url'), 'Token verifikasi tidak boleh dibocorkan ke session guest');
 
         $verifyUrl = null;
-        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\SchoolRegistrationVerificationMail::class, function ($mail) use (&$verifyUrl) {
+        Mail::assertSent(SchoolRegistrationVerificationMail::class, function ($mail) use (&$verifyUrl) {
             $verifyUrl = $mail->verifyUrl;
 
             return $mail->hasTo('op@bintang07.sch.id');
@@ -783,7 +794,7 @@ class AuditBatch4Nov2026Test extends TestCase
         $this->assertNotEmpty($verifyUrl);
 
         // Super Admin juga menerima email notifikasi pendaftaran sekolah baru
-        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\SchoolRegistrationStatusMail::class, function ($mail) {
+        Mail::assertSent(SchoolRegistrationStatusMail::class, function ($mail) {
             return $mail->hasTo('sa@simantap.sch.id') && $mail->status === 'new_registration_admin_alert';
         });
 
@@ -814,7 +825,7 @@ class AuditBatch4Nov2026Test extends TestCase
         $resendRes->assertRedirect(route('sekolah.status', $pendingTenant->uuid));
         $this->assertNull(session('email_verification_url'));
 
-        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\SchoolRegistrationVerificationMail::class, function ($mail) use (&$newVerifyUrl) {
+        Mail::assertSent(SchoolRegistrationVerificationMail::class, function ($mail) use (&$newVerifyUrl) {
             $newVerifyUrl = $mail->verifyUrl;
 
             return $mail->hasTo('op@bintang07.sch.id');
@@ -847,12 +858,12 @@ class AuditBatch4Nov2026Test extends TestCase
         );
 
         // Email pemberitahuan persetujuan dikirim ke operator sekolah
-        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\SchoolRegistrationStatusMail::class, function ($mail) {
+        Mail::assertSent(SchoolRegistrationStatusMail::class, function ($mail) {
             return $mail->hasTo('op@bintang07.sch.id') && $mail->status === 'approved';
         });
 
         // 7. Isolasi TranskripNilai dengan kolom tenant_id langsung & BelongsToTenant
-        $transkripA = TenantContext::run($t1->id, fn () => \App\Models\TranskripNilai::create([
+        $transkripA = TenantContext::run($t1->id, fn () => TranskripNilai::create([
             'tenant_id' => $t1->id,
             'siswa_id' => $siswa1->id,
             'mata_pelajaran_id' => $mapelA->id,
@@ -861,8 +872,8 @@ class AuditBatch4Nov2026Test extends TestCase
             'predikat' => 'A',
         ]));
         $this->assertSame($t1->id, (int) $transkripA->tenant_id);
-        $this->assertSame(0, TenantContext::run($t2->id, fn () => \App\Models\TranskripNilai::count()));
-        $this->assertSame(1, TenantContext::run($t1->id, fn () => \App\Models\TranskripNilai::count()));
+        $this->assertSame(0, TenantContext::run($t2->id, fn () => TranskripNilai::count()));
+        $this->assertSame(1, TenantContext::run($t1->id, fn () => TranskripNilai::count()));
     }
 
     public function test_exam_engine_unique_kode_dan_dapodik_import_log_terisolasi_per_tenant(): void
@@ -879,29 +890,29 @@ class AuditBatch4Nov2026Test extends TestCase
 
         // Poin #3: exam_banks.kode, exam_sessions.kode, dan dapodik_data_cache.dapodik_id
         // boleh memakai kode yang sama di dua sekolah berbeda tanpa bentrok unique constraint.
-        $engine = \App\Models\Exam\Engine::updateOrCreate(
+        $engine = Engine::updateOrCreate(
             ['kode' => 'tryout'],
             ['nama' => 'Tryout', 'jenis' => 'tryout', 'aktif' => true]
         );
 
-        $bankA = TenantContext::run($sekolahA->id, fn () => \App\Models\Exam\Bank::create([
+        $bankA = TenantContext::run($sekolahA->id, fn () => Bank::create([
             'engine_id' => $engine->id,
             'kode' => 'TO-2026-01',
             'nama' => 'Paket Tryout Sekolah A',
         ]));
-        $bankB = TenantContext::run($sekolahB->id, fn () => \App\Models\Exam\Bank::create([
+        $bankB = TenantContext::run($sekolahB->id, fn () => Bank::create([
             'engine_id' => $engine->id,
             'kode' => 'TO-2026-01',
             'nama' => 'Paket Tryout Sekolah B',
         ]));
 
-        $sesiA = TenantContext::run($sekolahA->id, fn () => \App\Models\Exam\Session::create([
+        $sesiA = TenantContext::run($sekolahA->id, fn () => Session::create([
             'bank_id' => $bankA->id,
             'kode' => 'SESI-01',
             'nama' => 'Sesi 1 Sekolah A',
             'status' => 'draft',
         ]));
-        $sesiB = TenantContext::run($sekolahB->id, fn () => \App\Models\Exam\Session::create([
+        $sesiB = TenantContext::run($sekolahB->id, fn () => Session::create([
             'bank_id' => $bankB->id,
             'kode' => 'SESI-01',
             'nama' => 'Sesi 1 Sekolah B',
@@ -934,14 +945,14 @@ class AuditBatch4Nov2026Test extends TestCase
         $this->assertSame(2, DB::table('dapodik_data_cache')->where('dapodik_id', 'DAPO-SISWA-001')->count());
 
         // Poin #4: DapodikImportLog terisolasi per tenant dan tampil aman di /admin/api-keys
-        $importLogA = TenantContext::run($sekolahA->id, fn () => \App\Models\DapodikImportLog::create([
+        $importLogA = TenantContext::run($sekolahA->id, fn () => DapodikImportLog::create([
             'user_id' => $adminA->id,
             'nama_sekolah' => 'Riwayat Import Sekolah A',
             'total_siswa' => 42,
             'berhasil' => 40,
             'gagal' => 2,
         ]));
-        $importLogB = TenantContext::run($sekolahB->id, fn () => \App\Models\DapodikImportLog::create([
+        $importLogB = TenantContext::run($sekolahB->id, fn () => DapodikImportLog::create([
             'user_id' => $adminB->id,
             'nama_sekolah' => 'Riwayat Import Rahasia B',
             'total_siswa' => 55,
@@ -951,8 +962,8 @@ class AuditBatch4Nov2026Test extends TestCase
 
         $this->assertTrue((bool) $importLogA->tenant_owned);
         $this->assertSame(42, $importLogA->total_data);
-        $this->assertSame([$importLogA->id], TenantContext::run($sekolahA->id, fn () => \App\Models\DapodikImportLog::pluck('id')->all()));
-        $this->assertSame([$importLogB->id], TenantContext::run($sekolahB->id, fn () => \App\Models\DapodikImportLog::pluck('id')->all()));
+        $this->assertSame([$importLogA->id], TenantContext::run($sekolahA->id, fn () => DapodikImportLog::pluck('id')->all()));
+        $this->assertSame([$importLogB->id], TenantContext::run($sekolahB->id, fn () => DapodikImportLog::pluck('id')->all()));
 
         $this->actingAs($adminA)->get(route('admin.api-keys.index'))
             ->assertOk()

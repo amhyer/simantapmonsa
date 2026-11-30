@@ -13,7 +13,6 @@ use App\Models\SekolahSettings;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\User;
-use App\Modules\Tenant\Contexts\TenantContext;
 use Illuminate\View\View;
 
 class DapodikPushController extends Controller

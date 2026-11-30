@@ -14,6 +14,7 @@ use App\Models\MataPelajaran;
 use App\Models\Materi;
 use App\Models\Rombel;
 use App\Models\Semester;
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\Elearning\ElearningFileService;
 use App\Services\Elearning\KelasDigitalAccessService;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class KelasDigitalController extends Controller
 
     private function tenantScope($guru): \Closure
     {
-        $tenantId = \App\Modules\Tenant\Contexts\TenantContext::id() ?? $guru?->tenant_id;
+        $tenantId = TenantContext::id() ?? $guru?->tenant_id;
 
         return fn ($q) => $tenantId !== null ? $q->where('tenant_id', $tenantId) : $q->whereNull('tenant_id');
     }
