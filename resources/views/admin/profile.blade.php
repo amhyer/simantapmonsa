@@ -1,28 +1,33 @@
 @extends('layouts.admin-with-tabs')
 
-@section('title', 'Profile - SIMANTAP')
+@section('title', 'Profil Admin - SIMANTAP')
 
-@section('page_title', 'Profile Pengguna')
-@section('page_subtitle', 'Detail akun dan ubah password')
+@section('page_title', 'Profil Pengguna')
+@section('page_subtitle', 'Detail akun dan keamanan kata sandi Administrator')
 
 @section('content')
-    <div class="grid grid-2" style="align-items:start">
-        <div class="card">
-            <div class="card-body" style="text-align:center;padding:32px 20px">
+    <div class="grid grid-2" style="align-items:stretch">
+        <div class="card" style="display:flex;align-items:center;justify-content:center">
+            <div class="card-body" style="text-align:center;padding:32px 20px;width:100%">
                 <div class="avatar avatar-lg" style="margin:0 auto 12px;background:var(--navy);color:#fff">
                     {{ substr($user->nama_lengkap, 0, 2) }}
                 </div>
-                <h3 style="font-size:20px;font-weight:700">{{ $user->nama_lengkap }}</h3>
-                <div style="color:var(--muted);font-size:13px;margin-top:4px">
-                    Username: {{ $user->nama_pengguna }}<br>
-                    Level: <span class="tag tag-primary">{{ labelPeran($user->peran) }}</span>
+                <h3 style="font-size:20px;font-weight:700;margin:0">{{ $user->nama_lengkap }}</h3>
+                <div style="color:var(--muted);font-size:13px;margin-top:6px;line-height:1.7">
+                    Username: <b>{{ $user->nama_pengguna }}</b><br>
+                    Peran: <span class="tag tag-primary">{{ labelPeran($user->peran) }}</span>
+                </div>
+                <div style="margin-top:14px">
+                    <a href="{{ route('account.mfa.show') }}" class="btn btn-sm btn-ghost">
+                        <i class="fas fa-shield-halved"></i> Pengaturan Keamanan &amp; MFA
+                    </a>
                 </div>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" data-no-search>
             <div class="card-header">
-                <h3>Detail Pengguna</h3>
+                <h3><i class="fas fa-id-card" style="margin-right:8px;color:var(--navy)"></i>Detail Pengguna</h3>
             </div>
             <div class="card-body tight">
                 <div class="table-wrapper">
@@ -43,13 +48,13 @@
         </div>
     </div>
 
-    <div class="grid grid-2" style="margin-top:16px;align-items:start">
+    <div class="grid grid-2" style="margin-top:16px;align-items:stretch">
         <div class="card">
             <div class="card-header">
-                <h3><i class="fas fa-lock" style="margin-right:8px;color:var(--navy)"></i>Ubah Password</h3>
+                <h3><i class="fas fa-lock" style="margin-right:8px;color:var(--navy)"></i>Ubah Kata Sandi</h3>
             </div>
             <div class="card-body">
-                <form action="{{ route('admin.profile.password') }}" method="POST" style="display:grid;gap:12px;max-width:420px">
+                <form action="{{ route('admin.profile.password') }}" method="POST" style="display:grid;gap:12px">
                     @csrf
                     @method('PUT')
                     <div>

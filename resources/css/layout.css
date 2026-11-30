@@ -379,13 +379,29 @@
             .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
             .sidebar-overlay.active { display: block; }
             .main-content { margin-left: 0; }
+            .topbar { padding: 8px 14px; gap: 8px 10px; }
+            .topbar-left { min-width: 0; flex: 1 1 150px; gap: 10px; }
             .topbar-toggle { display: block; }
-            .topbar-title h1 { font-size: 16px; }
+            .topbar-title h1 { font-size: 15.5px; white-space: normal; line-height: 1.25; }
+            .topbar-right { gap: 6px; max-width: 100%; }
+            .topbar-right:has(.header-actions) { flex: 1 1 100%; justify-content: flex-end; }
+            .topbar-right .header-actions {
+                flex: 1 1 100%;
+                order: 10;
+                padding-top: 6px;
+                border-top: 1px solid var(--line);
+                justify-content: flex-start;
+                gap: 6px;
+            }
+            .topbar-right .header-actions .btn { padding: 5px 10px; font-size: 12px; }
             .topbar-right .user-name { display: none; }
+            .impersonate-banner { padding: 10px 14px !important; gap: 8px !important; }
+            .impersonate-banner-form { width: 100%; }
+            .impersonate-banner-form .btn { width: 100%; justify-content: center; }
             .page-content { padding: 16px; }
         }
         @media (max-width: 480px) {
-            .topbar { padding: 0 12px; }
+            .topbar { padding: 8px 12px; }
             .topbar-title .subtitle { display: none; }
         }
         .page-title { margin-bottom: 24px; }
@@ -486,9 +502,12 @@
         .btn-ghost:hover { background: var(--bg); border-color: var(--navy); }
         .btn-ghost-violet { background: #fff; color: var(--violet); border-color: var(--line); }
         .btn-ghost-violet:hover { background: var(--bg); border-color: var(--violet); }
-        .btn-danger { background: var(--bad); color: #fff; border-color: var(--bad); }
-        .btn-danger:hover { background: #8f1a12; border-color: #8f1a12; }
+        .btn-danger, .btn-bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+        .btn-danger:hover, .btn-bad:hover { background: #8f1a12; border-color: #8f1a12; color: #fff; }
+        .btn-warn { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+        .btn-warn:hover { background: #FDE68A; color: #78350F; border-color: #D97706; }
         .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 6px; min-height: 32px; }
+        .btn-xs { padding: 4px 10px; font-size: 11.5px; border-radius: 6px; min-height: 26px; gap: 5px; }
         .btn-block { width: 100%; justify-content: center; }
         .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
         .btn-secondary { background: #fff; color: var(--text); border-color: var(--line); }

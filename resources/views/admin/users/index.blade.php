@@ -6,15 +6,14 @@
 @section('page_subtitle', 'Kelola akun Administrator, Guru, Siswa, Orang Tua, Kepala Sekolah, dan Tendik')
 
 @section('header_actions')
-    <button type="button" onclick="bukaModalTambah()" class="btn btn-sm btn-primary">
-        <i class="fas fa-user"></i> Tambah Pengguna
+    <button type="button" onclick="bukaModalTambah()" class="btn btn-sm" style="background:#059669;border-color:#059669;color:#fff">
+        <i class="fas fa-user-plus"></i> Tambah Pengguna
     </button>
-    <span style="color:var(--muted);font-weight:700">||</span>
     <button type="button" onclick="generateSemuaPengguna()" class="btn btn-sm btn-secondary">
-        <i class="fas fa-user-plus"></i> Generate Semua Pengguna
+        <i class="fas fa-wand-magic-sparkles"></i> Generate Semua Pengguna
     </button>
     <button type="button" onclick="document.getElementById('modalResetMassal').style.display='flex'" class="btn btn-sm btn-secondary">
-        <i class="fas fa-key"></i> Reset &amp; Ekspor Sandi Massal
+        <i class="fas fa-key"></i> Reset &amp; Ekspor Massal
     </button>
     <a href="{{ route('admin.users.akun-massal') }}" class="btn btn-sm btn-ghost">Akun Massal</a>
 @endsection
@@ -59,6 +58,23 @@
             return true;
         });
         $ptkData = isset($ptkList) ? $ptkList : collect();
+        $siswaByIdMap = $siswa->keyBy('id');
+        $siswaByKeyMap = [];
+        foreach ($siswa as $sw) {
+            if (!empty($sw->nisn)) $siswaByKeyMap[strtolower(trim((string) $sw->nisn))] = $sw->kelas;
+            if (!empty($sw->nis)) {
+                $kNis = strtolower(trim((string) $sw->nis));
+                $siswaByKeyMap[$kNis] = $sw->kelas;
+                $siswaByKeyMap['siswa' . $kNis] = $sw->kelas;
+            }
+        }
+        $daftarKelasFilter = $siswa->pluck('kelas')
+            ->merge($users->pluck('kelas_mata_pelajaran'))
+            ->filter(fn ($v) => !empty(trim((string) $v)))
+            ->map(fn ($v) => trim((string) $v))
+            ->unique()
+            ->sort()
+            ->values();
     @endphp
 
     <div class="grid grid-4" style="margin-bottom:16px">
@@ -117,9 +133,16 @@
                         <option value="100">100</option>
                         <option value="999999">Semua</option>
                     </select>
-                    data
                 </label>
-                <input type="text" id="searchUser" placeholder="Cari username, nama, email..." style="padding:6px 12px;border:1px solid #E4E7EC;border-radius:8px;width:220px" oninput="filterUsers(this.value)">
+                @if($daftarKelasFilter->isNotEmpty())
+                    <select id="filterKelasSelect" onchange="filterUsers()" aria-label="Filter Kelas" style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:12.5px;color:var(--text);background:#fff;cursor:pointer">
+                        <option value="">Semua Kelas / Mapel</option>
+                        @foreach($daftarKelasFilter as $klsOpt)
+                            <option value="{{ strtolower($klsOpt) }}">{{ $klsOpt }}</option>
+                        @endforeach
+                    </select>
+                @endif
+                <input type="text" id="searchUser" placeholder="Cari username, nama, kelas..." style="padding:6px 12px;border:1px solid #E4E7EC;border-radius:8px;width:220px" oninput="filterUsers()">
             </div>
         </div>
         <div class="card-body tight">
@@ -148,8 +171,13 @@
                                 $rawEmail = $u->email ?: ($u->nama_pengguna . '@simantap.sch.id');
                                 $emailTampil = str_replace('@erapor.id', '@simantap.sch.id', $rawEmail);
                                 $isOnline = $u->terakhir_masuk && $u->terakhir_masuk->greaterThanOrEqualTo(now()->subMinutes(15));
+                                $userKelasLabel = trim((string) ($u->kelas_mata_pelajaran ?? ''));
+                                if ($userKelasLabel === '' && $u->peran === 'siswa') {
+                                    $firstLinked = is_array($u->terhubung_dengan) && !empty($u->terhubung_dengan) ? ($siswaByIdMap->get((int) $u->terhubung_dengan[0])?->kelas ?? '') : '';
+                                    $userKelasLabel = $firstLinked ?: ($siswaByKeyMap[strtolower((string) $u->nama_pengguna)] ?? '');
+                                }
                             @endphp
-                            <tr data-role="{{ $u->peran }}" data-search="{{ strtolower($u->nama_lengkap . ' ' . $u->nama_pengguna . ' ' . $emailTampil) }}" style="{{ $idx >= 10 ? 'display:none' : '' }}">
+                            <tr data-role="{{ $u->peran }}" data-kelas="{{ strtolower(trim((string) $userKelasLabel)) }}" data-search="{{ strtolower($u->nama_lengkap . ' ' . $u->nama_pengguna . ' ' . $emailTampil . ' ' . $userKelasLabel) }}" style="{{ $idx >= 10 ? 'display:none' : '' }}">
                                 <td style="padding:10px 12px;border-bottom:1px solid #E4E7EC;text-align:center;font-size:12.5px" class="col-no">{{ $idx + 1 }}</td>
                                 <td style="padding:10px 12px;border-bottom:1px solid #E4E7EC">
                                     <code style="background:#EEF2F9;padding:2px 8px;border-radius:6px;font-size:12.5px;font-weight:700">{{ $u->nama_pengguna }}</code>
@@ -192,7 +220,7 @@
                                             Opsi <i class="fas fa-caret-down" style="margin-left:4px"></i>
                                         </button>
                                         <div class="opsi-dropdown" style="display:none;position:absolute;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #E4E7EC;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.14);min-width:175px;z-index:120;text-align:left;overflow:hidden">
-                                            <button type="button" onclick="resetPassPengguna('{{ $u->id }}', @js($u->nama_lengkap))" style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:none;background:none;font-size:12.5px;cursor:pointer;color:var(--text)">
+                                            <button type="button" onclick="resetPassPengguna('{{ $u->id }}', @js($u->nama_lengkap), @js($u->nama_pengguna))" style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:none;background:none;font-size:12.5px;cursor:pointer;color:var(--text)">
                                                 <i class="fas fa-key" style="width:14px;color:#D97706"></i> Reset Password
                                             </button>
                                             @if($u->nama_pengguna !== 'admin' && $u->id !== auth()->id())
@@ -384,10 +412,13 @@
             </div>
             <h3 style="margin:0 0 8px;font-size:18px">Ubah Password!</h3>
             <p id="reset_pass_text" style="font-size:13.5px;color:var(--text);line-height:1.6;margin-bottom:14px"></p>
-            <div style="background:#F8FAFC;border:1.5px dashed var(--navy);border-radius:8px;padding:10px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px">
+            <div style="background:#F8FAFC;border:1.5px dashed var(--navy);border-radius:8px;padding:10px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
                 <code id="reset_pass_code" style="font-size:18px;font-weight:800;color:var(--navy);letter-spacing:1px"></code>
-                <button type="button" onclick="salinPasswordBaru()" class="btn btn-xs btn-ghost" title="Salin Password">
-                    <i class="fas fa-copy"></i> Salin
+                <button type="button" onclick="salinPasswordBaru()" class="btn btn-xs btn-ghost" title="Salin Password Saja">
+                    <i class="fas fa-copy"></i> Salin Sandi
+                </button>
+                <button type="button" onclick="salinInfoLoginWa()" class="btn btn-xs" style="background:#059669;border-color:#059669;color:#fff" title="Salin Format Pesan Siap Kirim WhatsApp">
+                    <i class="fas fa-share-nodes"></i> Salin Info Login (WA)
                 </button>
             </div>
             <button type="button" onclick="document.getElementById('modal_reset_pass').style.display='none'" class="btn btn-primary" style="min-width:120px;justify-content:center">
@@ -530,6 +561,7 @@
 
     function applyFilterAndLimit() {
         const s = (document.getElementById('searchUser')?.value || '').toLowerCase();
+        const klsFilter = (document.getElementById('filterKelasSelect')?.value || '').toLowerCase();
         const activeTab = document.querySelector('.active-tab')?.id?.replace('tab-', '') || 'all';
         const limit = parseInt(document.getElementById('pageSizeSelect')?.value || '10', 10);
 
@@ -539,7 +571,8 @@
         allRows.forEach(r => {
             const roleMatch = activeTab === 'all' || r.dataset.role === activeTab;
             const searchMatch = (r.dataset.search || '').includes(s);
-            if (roleMatch && searchMatch) {
+            const kelasMatch = !klsFilter || (r.dataset.kelas || '') === klsFilter;
+            if (roleMatch && searchMatch && kelasMatch) {
                 matchedRows.push(r);
             } else {
                 r.style.display = 'none';
@@ -732,8 +765,10 @@
         });
     }
 
-    // Reset Password Instan
-    async function resetPassPengguna(id, nama) {
+    // Reset Password Instan + Salin Format WhatsApp
+    let lastResetMeta = { nama: '', username: '', password: '' };
+
+    async function resetPassPengguna(id, nama, username) {
         const ok = await window.simantapConfirm('Reset password untuk pengguna ' + nama + '?', { title: 'Reset Kata Sandi', confirmText: 'Ya, Reset' });
         if (!ok) return;
         fetch('/admin/users/' + id + '/reset-password', {
@@ -744,6 +779,7 @@
             }
         }).then(r => r.json()).then(d => {
             if (d.success) {
+                lastResetMeta = { nama: nama || '', username: username || '', password: d.password_baru || '' };
                 document.getElementById('reset_pass_text').textContent = d.message;
                 document.getElementById('reset_pass_code').textContent = d.password_baru;
                 document.getElementById('modal_reset_pass').style.display = 'flex';
@@ -759,6 +795,22 @@
         if (navigator.clipboard && code) {
             navigator.clipboard.writeText(code);
             showToast('Password disalin: ' + code, 'success');
+        }
+    }
+
+    function salinInfoLoginWa() {
+        const code = lastResetMeta.password || document.getElementById('reset_pass_code').textContent;
+        const pesanWa = [
+            '*Info Akses Login SIMANTAP*',
+            'Nama: ' + (lastResetMeta.nama || '-'),
+            'Username: ' + (lastResetMeta.username || '-'),
+            'Password Baru: ' + code,
+            'Link Login: ' + window.location.origin + '/login',
+            '_Harap segera mengganti kata sandi setelah berhasil masuk._'
+        ].join('\n');
+        if (navigator.clipboard && code) {
+            navigator.clipboard.writeText(pesanWa);
+            showToast('Format info login siap tempel ke WhatsApp!', 'success');
         }
     }
 

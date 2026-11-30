@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\PlatformNotification;
+use App\Models\PlatformNotificationReceipt;
+use App\Models\SchoolSupportTicket;
+use App\Modules\Tenant\Contexts\TenantContext;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\View\View;
+
+class SchoolNotificationController extends Controller
+{
+    private function currentTenantId(): ?int
+    {
+        return TenantContext::check()
+            ? (int) TenantContext::id()
+            : (auth()->user()?->tenant_id !== null ? (int) auth()->user()->tenant_id : null);
+    }
+
+    public function index(): View
+    {
+        $tenantId = $this->currentTenantId();
+
+        $notifications = PlatformNotification::query()
+            ->forSchool($tenantId)
+            ->with([
+                'sender:id,nama_lengkap',
+                'receipts' => fn ($q) => $q->where('tenant_id', $tenantId)->with('reader:id,nama_lengkap'),
+            ])
+            ->latest()
+            ->paginate(15);
+
+        $tickets = Schema::hasTable('school_support_tickets')
+            ? SchoolSupportTicket::query()
+                ->where('tenant_id', $tenantId)
+                ->with(['sender:id,nama_lengkap', 'replier:id,nama_lengkap'])
+                ->latest()
+                ->limit(15)
+                ->get()
+            : collect();
+
+        return view('admin.pemberitahuan.index', compact('notifications', 'tenantId', 'tickets'));
+    }
+
+    public function storeTicket(Request $request): RedirectResponse
+    {
+        $tenantId = $this->currentTenantId();
+
+        $validated = $request->validate([
+            'kategori' => ['required', 'in:kuota,langganan,sinkronisasi,keamanan,umum'],
+            'subjek' => ['required', 'string', 'max:180'],
+            'pesan' => ['required', 'string', 'max:2500'],
+        ], [
+            'subjek.required' => 'Subjek permohonan wajib diisi.',
+            'pesan.required' => 'Rincian kendala atau permohonan wajib diisi.',
+        ]);
+
+        SchoolSupportTicket::create([
+            'tenant_id' => $tenantId,
+            'user_id' => auth()->id(),
+            'kategori' => $validated['kategori'],
+            'subjek' => trim($validated['subjek']),
+            'pesan' => trim($validated['pesan']),
+            'status' => 'menunggu',
+        ]);
+
+        return back()->with('success', 'Permohonan bantuan berhasil dikirim ke Super Admin. Balasan akan tampil di halaman ini.');
+    }
+
+    public function acknowledge(Request $request, PlatformNotification $notification): RedirectResponse
+    {
+        $tenantId = $this->currentTenantId();
+        abort_unless(
+            $notification->aktif && ($notification->tenant_id === null || (int) $notification->tenant_id === $tenantId),
+            403
+        );
+
+        $validated = $request->validate([
+            'tanggapan_sekolah' => ['nullable', 'string', 'max:1500'],
+        ]);
+
+        $tanggapan = trim((string) ($validated['tanggapan_sekolah'] ?? ''));
+
+        if ($notification->wajib_tindak_lanjut && $tanggapan === '') {
+            $existing = PlatformNotificationReceipt::query()
+                ->where('notification_id', $notification->id)
+                ->where('tenant_id', $tenantId)
+                ->first();
+
+            if (! $existing || empty($existing->tanggapan_sekolah)) {
+                return back()->withErrors([
+                    'tanggapan_sekolah' => 'Pemberitahuan ini berstatus Wajib Tindak Lanjut. Mohon isi keterangan tindak lanjut / konfirmasi sekolah terlebih dahulu.',
+                ]);
+            }
+        }
+
+        $payload = [
+            'read_by_user_id' => auth()->id(),
+            'read_at' => now(),
+            'acknowledged_at' => now(),
+        ];
+
+        if ($tanggapan !== '') {
+            $payload['tanggapan_sekolah'] = $tanggapan;
+            $payload['replied_at'] = now();
+        }
+
+        PlatformNotificationReceipt::query()->updateOrCreate(
+            [
+                'notification_id' => $notification->id,
+                'tenant_id' => $tenantId,
+            ],
+            $payload
+        );
+
+        return back()->with('success', $tanggapan !== ''
+            ? 'Konfirmasi & laporan tindak lanjut sekolah berhasil dikirim ke Super Admin.'
+            : 'Pemberitahuan ditandai sudah dibaca dan dipahami.');
+    }
+}

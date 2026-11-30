@@ -77,19 +77,29 @@ Alpine.start();
     function initReveal() {
         const els = [...document.querySelectorAll('.page-title, .card, .stat-card, .stat, .note')];
         if (!els.length) return;
+        const viewportH = window.innerHeight || document.documentElement.clientHeight || 800;
+        const belowFold = [];
         const groups = new Map();
         els.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < viewportH * 1.05) {
+                // Elemen yang sudah terlihat saat muat awal langsung tampil penuh agar tidak tampak kosong/pudar
+                el.classList.add('in');
+                return;
+            }
             const parent = el.parentElement;
             if (!groups.has(parent)) groups.set(parent, []);
             groups.get(parent).push(el);
+            belowFold.push(el);
         });
+        if (!belowFold.length) return;
         groups.forEach((list) =>
             list.forEach((el, i) => {
                 el.classList.add('reveal');
-                el.style.transitionDelay = Math.min(i * 70, 350) + 'ms';
+                el.style.transitionDelay = Math.min(i * 45, 180) + 'ms';
             }),
         );
-        observeOnce(els, (el) => el.classList.add('in'));
+        observeOnce(belowFold, (el) => el.classList.add('in'));
     }
 
     // --- Angka mencacah naik (hanya untuk angka biasa, abaikan tahun/kode/tanda baca) ---
@@ -238,6 +248,7 @@ Alpine.start();
         const tables = [...document.querySelectorAll('.page-content table')]
             .filter((t) => !t.closest('[data-no-search]'));
         tables.forEach((table) => {
+            if (!table.querySelector('thead')) return;
             const bodies = [...table.querySelectorAll('tbody')];
             if (!bodies.length) return;
             const rows = bodies.flatMap((b) =>

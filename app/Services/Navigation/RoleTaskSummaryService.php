@@ -7,11 +7,14 @@ use App\Models\Elearning\KelasDigitalTugas;
 use App\Models\PengajuanIzinPresensi;
 use App\Models\Perangkat\JurnalMengajar;
 use App\Models\Perangkat\PerangkatPembelajaran;
+use App\Models\PlatformNotification;
+use App\Models\PlatformNotificationReceipt;
 use App\Models\Rombel;
+use App\Models\SchoolSupportTicket;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
-use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Dapodik\SidebarSyncStatus;
 use App\Services\Elearning\SiswaMateriVisibilityService;
 use Carbon\Carbon;
@@ -46,6 +49,7 @@ class RoleTaskSummaryService
             : ($user->tenant_id !== null ? (int) $user->tenant_id : null);
 
         return match ($user->peran) {
+            'super_admin' => $this->forSuperAdmin(),
             'admin' => $this->forAdmin($tenantId),
             'guru' => $this->forGuru($user, $tenantId),
             'siswa' => $this->forSiswa($user, $tenantId),
@@ -57,9 +61,97 @@ class RoleTaskSummaryService
     /**
      * @return array<int, array{icon: string, teks: string, waktu: string, url: ?string}>
      */
+    private function forSuperAdmin(): array
+    {
+        $notifs = [];
+
+        try {
+            if (Schema::hasTable('school_support_tickets')) {
+                $tiketMenunggu = SchoolSupportTicket::query()
+                    ->with('tenant:id,nama_sekolah')
+                    ->where('status', 'menunggu')
+                    ->latest()
+                    ->limit(5)
+                    ->get();
+
+                foreach ($tiketMenunggu as $tk) {
+                    $sekolah = $tk->tenant?->nama_sekolah ?? 'Sekolah Utama';
+                    $notifs[] = [
+                        'icon' => 'fas fa-headset',
+                        'teks' => "[TIKET] {$sekolah}: {$tk->subjek}",
+                        'waktu' => $tk->created_at ? $tk->created_at->diffForHumans() : 'baru',
+                        'url' => Route::has('superadmin.notifications.index') ? route('superadmin.notifications.index') : null,
+                    ];
+                }
+            }
+
+            if (Schema::hasTable('platform_notification_receipts') && Schema::hasTable('platform_notifications')) {
+                $balasan = PlatformNotificationReceipt::query()
+                    ->with(['notification:id,judul', 'tenant:id,nama_sekolah'])
+                    ->whereNotNull('tanggapan_sekolah')
+                    ->latest('replied_at')
+                    ->limit(5)
+                    ->get();
+
+                foreach ($balasan as $rc) {
+                    $sekolah = $rc->tenant?->nama_sekolah ?? 'Sekolah';
+                    $judul = $rc->notification?->judul ?? 'Pemberitahuan';
+                    $notifs[] = [
+                        'icon' => 'fas fa-reply',
+                        'teks' => "Tindak lanjut {$sekolah}: {$judul}",
+                        'waktu' => $rc->replied_at ? $rc->replied_at->diffForHumans() : 'baru',
+                        'url' => Route::has('superadmin.notifications.index') ? route('superadmin.notifications.index') : null,
+                    ];
+                }
+            }
+        } catch (\Throwable) {
+            // Aman saat migrasi awal.
+        }
+
+        return $notifs;
+    }
+
+    /**
+     * @return array<int, array{icon: string, teks: string, waktu: string, url: ?string}>
+     */
     private function forAdmin(?int $tenantId): array
     {
         $notifs = [];
+
+        try {
+            if (Schema::hasTable('platform_notifications')) {
+                $platformItems = PlatformNotification::query()
+                    ->forSchool($tenantId)
+                    ->with(['receipts' => fn ($q) => $q->where('tenant_id', $tenantId)])
+                    ->latest()
+                    ->limit(5)
+                    ->get();
+
+                foreach ($platformItems as $pn) {
+                    $rc = $pn->receipts->first();
+                    $sudahSelesai = $rc && $rc->acknowledged_at && (! $pn->wajib_tindak_lanjut || ! empty($rc->tanggapan_sekolah));
+                    if ($sudahSelesai) {
+                        continue;
+                    }
+
+                    $icon = match ($pn->tingkat) {
+                        'critical' => 'fas fa-radiation',
+                        'warning' => 'fas fa-exclamation-triangle',
+                        default => 'fas fa-bullhorn',
+                    };
+
+                    $prefix = $pn->wajib_tindak_lanjut ? '[WAJIB TINDAK LANJUT] ' : '[PUSAT] ';
+                    $notifs[] = [
+                        'icon' => $icon,
+                        'teks' => $prefix.$pn->judul,
+                        'waktu' => $pn->created_at ? $pn->created_at->diffForHumans() : 'baru',
+                        'url' => Route::has('admin.pemberitahuan.index') ? route('admin.pemberitahuan.index') : null,
+                    ];
+                }
+            }
+        } catch (\Throwable) {
+            // Aman saat migrasi awal.
+        }
 
         $last = SidebarSyncStatus::latest();
         if ($last) {
@@ -99,7 +191,7 @@ class RoleTaskSummaryService
         }
 
         if ($tenantId === null && ! TenantContext::check()
-            && ! \App\Modules\Tenant\Support\TenantMode::isMultiSchool()
+            && ! TenantMode::isMultiSchool()
             && Schema::hasTable('failed_jobs')) {
             $gagal = DB::table('failed_jobs')->count();
             if ($gagal > 0) {

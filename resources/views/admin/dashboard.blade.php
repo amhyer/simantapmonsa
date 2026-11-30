@@ -2,10 +2,28 @@
 
 @section('title', 'Admin Dashboard - SIMANTAP')
 
-@section('page_title', 'Dasbor Admin')
+@section('page_title', 'Dasbor Admin Sekolah')
 @section('page_subtitle', $sekolahSettings ? $sekolahSettings->nama_sekolah : 'Kelola seluruh sistem')
 
+@section('header_actions')
+    <a href="{{ route('admin.dapodik.index') }}" class="btn btn-sm" style="background:#059669;border-color:#059669;color:#fff">
+        <i class="fas fa-sync-alt"></i> Dapodik
+    </a>
+    <a href="{{ route('admin.backup.index') }}" class="btn btn-sm btn-ghost">
+        <i class="fas fa-database"></i> Backup / Restore
+    </a>
+@endsection
+
 @section('content')
+    <style>
+        :root {
+            --navy: #065F46;
+            --navy-light: #059669;
+            --navy-dark: #064E3B;
+        }
+    </style>
+    @include('admin.partials.platform-notifications-banner')
+
     @php
         $kunciGlobal = $kunciRaporGlobal ?? false;
         $dashAvail = \App\Services\Navigation\SchoolDataAvailabilityService::status();

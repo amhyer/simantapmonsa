@@ -2,7 +2,6 @@
 
 namespace App\Services\Admin;
 
-use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
 use App\Models\Siswa;
 use App\Models\User;

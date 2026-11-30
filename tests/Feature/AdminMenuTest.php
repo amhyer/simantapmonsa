@@ -24,7 +24,7 @@ class AdminMenuTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/profile')
             ->assertOk()
-            ->assertSee('Profile Pengguna')
+            ->assertSee('Profil Pengguna')
             ->assertSee($admin->nama_lengkap);
     }
 
@@ -142,14 +142,16 @@ class AdminMenuTest extends TestCase
             'aktif' => true,
         ]);
 
-        // Tab e-Rapor (diakses melalui admin.profile — item top-level UTAMA).
-        $htmlErapor = $this->actingAs($admin)->get('/admin/profile')
+        // Halaman Profil Admin kini tetap berada di tab Pengaturan (setup) agar menu tidak hilang.
+        $htmlProfile = $this->actingAs($admin)->get('/admin/profile')
             ->assertOk()
             ->getContent();
+        preg_match('/<nav class="sidebar-nav">(.*?)<\/nav>/s', $htmlProfile, $mProfile);
+        $this->assertNotEmpty($mProfile);
+        $this->assertStringContainsString('Integrasi &amp; Impor Data', $mProfile[1]);
 
-        preg_match('/<nav class="sidebar-nav">(.*?)<\/nav>/s', $htmlErapor, $mErapor);
-        $this->assertNotEmpty($mErapor, 'Blok sidebar-nav tab e-Rapor tidak ditemukan.');
-        $sidebarErapor = $mErapor[1];
+        // Render tab e-Rapor dalam kondisi tanpa rute anak e-Rapor aktif (semua <details> tertutup by default).
+        $sidebarErapor = view('admin.partials.sidebar', ['tab' => 'erapor'])->render();
 
         // Grup lipat di sidebar e-Rapor:
         // PERKEMBANGAN NILAI dicek terpisah di bawah (muncul 2x: induk + anak).

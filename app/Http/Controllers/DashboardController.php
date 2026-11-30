@@ -24,11 +24,12 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Support\TenantMode;
+use App\Services\Admin\AdminTenantDashboardService;
+use App\Services\Backup\BackupDirectory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 
 class DashboardController extends Controller
 {
@@ -38,20 +39,7 @@ class DashboardController extends Controller
     {
         $tenantId = TenantContext::id();
         if ($tenantId !== null) {
-            // Dashboard lama menggunakan beberapa tabel global yang belum
-            // memiliki tenant_id. Tampilkan hanya metrik yang benar-benar
-            // memiliki pemilik sekolah sampai tabel-tabel itu diisolasi.
-            $data = Cache::remember('admin-dashboard:tenant:v3:'.$tenantId, 120, function () use ($tenantId) {
-                return [
-                    'totalUsers' => User::where('tenant_id', $tenantId)->count(),
-                    'guru' => User::where('tenant_id', $tenantId)->where('peran', 'guru')->where('aktif', true)->count(),
-                    'siswa' => Siswa::count(),
-                    'siswaAktif' => Siswa::where('aktif', true)->count(),
-                    'rombel' => Rombel::count(),
-                ];
-            });
-            $data['tenant'] = Tenant::findOrFail($tenantId);
-            $data['syncLogs'] = DapodikSyncLog::orderByDesc('created_at')->orderByDesc('id')->take(5)->get();
+            $data = app(AdminTenantDashboardService::class)->build((int) $tenantId);
 
             return view('admin.dashboard-tenant', $data);
         }
@@ -91,8 +79,8 @@ class DashboardController extends Controller
             // Info backup: pada mode multi-sekolah hanya memindai folder milik sekolah aktif
             // (`backups/tenant-{id}`), tidak pernah membaca folder backup global (`backups/`).
             $backupTenantId = $canSeeGlobalQueue ? null : (auth()->user()?->tenant_id ?? TenantContext::id());
-            $backupDisk = \App\Services\Backup\BackupDirectory::disk();
-            $backupDir = \App\Services\Backup\BackupDirectory::forTenant($backupTenantId !== null ? (int) $backupTenantId : null);
+            $backupDisk = BackupDirectory::disk();
+            $backupDir = BackupDirectory::forTenant($backupTenantId !== null ? (int) $backupTenantId : null);
             $backupFiles = ($canSeeGlobalQueue || $backupTenantId !== null)
                 ? $backupDisk->files($backupDir)
                 : [];
