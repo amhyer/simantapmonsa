@@ -13,6 +13,9 @@
     <a href="{{ route('superadmin.tenants.index') }}" class="btn btn-sm btn-ghost" style="border:1px solid #E4E7EC">
         <i class="fas fa-arrow-left"></i> Kembali
     </a>
+    <a href="{{ route('superadmin.notifications.index', ['tenant_id' => $tenant->id]) }}" class="btn btn-sm btn-ghost" style="border:1px solid #4338CA;color:#4338CA">
+        <i class="fas fa-paper-plane"></i> Kirim Pesan
+    </a>
     @if($admin)
         <form method="POST" action="{{ route('superadmin.tenants.impersonate', $tenant->uuid) }}" style="display:inline">
             @csrf
@@ -45,7 +48,7 @@
 @endphp
 
 {{-- Kartu Ringkasan Status Resource & Langganan --}}
-<div class="grid grid-4" style="margin-bottom:20px">
+<div class="grid grid-4" style="margin-bottom:20px;align-items:stretch">
     <div class="stat-card" style="border-left:4px solid #4338CA">
         <i class="fas fa-cubes stat-icon" style="color:#4338CA"></i>
         <div class="stat-label">Paket Layanan SaaS</div>
@@ -149,31 +152,30 @@
                 @csrf
                 @method('PUT')
 
-                <div class="grid grid-2" style="gap:12px;margin-bottom:14px">
-                    <div class="form-group">
-                        <label for="fld-tenants-show-nama-sekolah" class="form-label">Nama Sekolah Resmi <span style="color:var(--bad)">*</span></label>
-                        <input id="fld-tenants-show-nama-sekolah" type="text" name="nama_sekolah" class="form-control" value="{{ old('nama_sekolah', $tenant->nama_sekolah) }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="fld-tenants-show-wilayah" class="form-label">Wilayah / Kecamatan</label>
-                        <input id="fld-tenants-show-wilayah" type="text" name="wilayah" class="form-control" value="{{ old('wilayah', $tenant->wilayah) }}" placeholder="Contoh: Kec. Makasar / Wilayah 1">
-                    </div>
+                <div class="form-group" style="margin-bottom:14px">
+                    <label for="fld-tenants-show-nama-sekolah" class="form-label">Nama Sekolah Resmi <span style="color:var(--bad)">*</span></label>
+                    <input id="fld-tenants-show-nama-sekolah" type="text" name="nama_sekolah" class="form-control" value="{{ old('nama_sekolah', $tenant->nama_sekolah) }}" required>
                 </div>
 
                 <div class="grid grid-2" style="gap:12px;margin-bottom:14px">
                     <div class="form-group">
-                        <label for="fld-tenants-show-paket" class="form-label">Tingkat Paket SaaS <span style="color:var(--bad)">*</span></label>
-                        <select id="fld-tenants-show-paket" name="paket" class="form-control">
-                            <option value="standar" {{ old('paket', $tenant->paket) === 'standar' ? 'selected' : '' }}>Standar (Shared Cloud)</option>
-                            <option value="pro" {{ old('paket', $tenant->paket) === 'pro' ? 'selected' : '' }}>Pro (Custom Domain Sendiri)</option>
-                            <option value="enterprise" {{ old('paket', $tenant->paket) === 'enterprise' ? 'selected' : '' }}>Enterprise (Dedicated Hosting/DB)</option>
-                        </select>
+                        <label for="fld-tenants-show-wilayah" class="form-label">Wilayah / Kecamatan</label>
+                        <input id="fld-tenants-show-wilayah" type="text" name="wilayah" class="form-control" value="{{ old('wilayah', $tenant->wilayah) }}" placeholder="Contoh: Kec. Makasar">
                     </div>
                     <div class="form-group">
-                        <label for="fld-tenants-show-domain-kustom" class="form-label">Domain Kustom Sekolah</label>
-                        <input id="fld-tenants-show-domain-kustom" type="text" name="domain_kustom" class="form-control @error('domain_kustom') is-invalid @enderror" value="{{ old('domain_kustom', $tenant->domain_kustom) }}" placeholder="cbt.smpn1.sch.id">
-                        @error('domain_kustom') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <label for="fld-tenants-show-paket" class="form-label">Tingkat Paket SaaS <span style="color:var(--bad)">*</span></label>
+                        <select id="fld-tenants-show-paket" name="paket" class="form-control" style="width:100%">
+                            <option value="standar" {{ old('paket', $tenant->paket) === 'standar' ? 'selected' : '' }}>Standar (Shared Cloud)</option>
+                            <option value="pro" {{ old('paket', $tenant->paket) === 'pro' ? 'selected' : '' }}>Pro (Custom Domain)</option>
+                            <option value="enterprise" {{ old('paket', $tenant->paket) === 'enterprise' ? 'selected' : '' }}>Enterprise (Dedicated)</option>
+                        </select>
                     </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:14px">
+                    <label for="fld-tenants-show-domain-kustom" class="form-label">Domain Kustom Sekolah</label>
+                    <input id="fld-tenants-show-domain-kustom" type="text" name="domain_kustom" class="form-control @error('domain_kustom') is-invalid @enderror" value="{{ old('domain_kustom', $tenant->domain_kustom) }}" placeholder="Contoh: cbt.smpn1.sch.id">
+                    @error('domain_kustom') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
 
                 @if($tenant->domain_kustom)
@@ -204,9 +206,9 @@
                 <div class="form-group" style="margin-bottom:14px">
                     <label class="form-label" for="inputTglKedaluwarsa">Tanggal Kedaluwarsa Langganan</label>
                     <input type="date" name="tgl_kedaluwarsa" id="inputTglKedaluwarsa" class="form-control" value="{{ old('tgl_kedaluwarsa', $tenant->tgl_kedaluwarsa ? $tenant->tgl_kedaluwarsa->toDateString() : '') }}">
-                    <div style="display:flex;gap:8px;margin-top:6px">
-                        <button type="button" class="btn btn-xs btn-ghost" onclick="setPerpanjang(6)">+ 6 Bulan</button>
-                        <button type="button" class="btn btn-xs btn-ghost" onclick="setPerpanjang(12)">+ 1 Tahun</button>
+                    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+                        <button type="button" class="btn btn-xs btn-ghost" onclick="setPerpanjang(6)">+6 Bulan</button>
+                        <button type="button" class="btn btn-xs btn-ghost" onclick="setPerpanjang(12)">+1 Tahun</button>
                         <button type="button" class="btn btn-xs btn-ghost" onclick="document.getElementById('inputTglKedaluwarsa').value = ''">Kosongkan (Unlimited)</button>
                     </div>
                 </div>
@@ -244,9 +246,15 @@
 
     {{-- Ringkasan Beban Resource & Aktivitas Database --}}
     <div style="display:flex;flex-direction:column;gap:20px">
-        <div class="card">
-            <div class="card-header">
+        <div class="card" data-no-search>
+            <div class="card-header" style="justify-content:space-between">
                 <h3><i class="fas fa-server" style="margin-right:8px;color:#4338CA"></i>Beban Resource Ujian &amp; Database</h3>
+                <form method="POST" action="{{ route('superadmin.monitoring.backup', $tenant->uuid) }}" style="margin:0">
+                    @csrf
+                    <button type="submit" class="btn btn-xs" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;font-weight:700">
+                        <i class="fas fa-database"></i> Buat Backup Sekolah
+                    </button>
+                </form>
             </div>
             <div class="card-body">
                 <div class="table-wrapper">
@@ -298,7 +306,7 @@
         </div>
 
         {{-- Administrator Utama --}}
-        <div class="card">
+        <div class="card" data-no-search>
             <div class="card-header">
                 <h3><i class="fas fa-user-shield" style="margin-right:8px;color:#B8860B"></i>Administrator Utama Sekolah</h3>
             </div>
@@ -371,6 +379,48 @@
                 @endif
             </div>
         </div>
+
+        {{-- Kontrol Modul Layanan Sekolah (Feature Flags per Tenant) --}}
+        @php
+            $featMeta = is_array($tenant->meta['features'] ?? null) ? $tenant->meta['features'] : [];
+            $fErapor = $featMeta['erapor'] ?? true;
+            $fCbt = $featMeta['cbt'] ?? true;
+            $fAi = $featMeta['ai'] ?? true;
+            $fPresensi = $featMeta['presensi'] ?? true;
+        @endphp
+        <div class="card">
+            <div class="card-header" style="justify-content:space-between">
+                <h3><i class="fas fa-toggle-on" style="margin-right:8px;color:#4338CA"></i>Kontrol Modul Layanan Sekolah</h3>
+                <span class="tag" style="background:#EEF2FF;color:#4338CA;font-size:11px">Feature Flags</span>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ route('superadmin.tenants.features.update', $tenant->uuid) }}">
+                    @csrf
+                    @method('PUT')
+                    <div class="grid grid-2" style="gap:10px;margin-bottom:12px;font-size:12.5px">
+                        <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #E2E8F0;border-radius:8px;cursor:pointer">
+                            <input type="checkbox" name="feat_erapor" value="1" {{ $fErapor ? 'checked' : '' }}>
+                            <span><b>e-Rapor &amp; Transkrip</b></span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #E2E8F0;border-radius:8px;cursor:pointer">
+                            <input type="checkbox" name="feat_cbt" value="1" {{ $fCbt ? 'checked' : '' }}>
+                            <span><b>CBT, Tryout &amp; TKA</b></span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #E2E8F0;border-radius:8px;cursor:pointer">
+                            <input type="checkbox" name="feat_ai" value="1" {{ $fAi ? 'checked' : '' }}>
+                            <span><b>AI Pembelajaran (Gemini)</b></span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #E2E8F0;border-radius:8px;cursor:pointer">
+                            <input type="checkbox" name="feat_presensi" value="1" {{ $fPresensi ? 'checked' : '' }}>
+                            <span><b>Presensi QR &amp; Mesin</b></span>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-xs btn-primary" style="background:#4338CA;border-color:#4338CA;width:100%;justify-content:center">
+                        <i class="fas fa-save"></i> Simpan Izin Modul Sekolah
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -427,7 +477,7 @@
 </div>
 
 {{-- Zona Bahaya: Hapus Sekolah & Tarik Data ke Pusat --}}
-<div class="card" style="margin-top:20px;border:1px solid #FECACA">
+<div class="card" style="margin-top:20px;margin-bottom:44px;border:1px solid #FECACA">
     <div class="card-header" style="background:#FEF2F2;justify-content:space-between">
         <h3 style="color:var(--bad)"><i class="fas fa-exclamation-triangle" style="margin-right:8px"></i>Tindakan Khusus: Hapus / Lepas Sekolah</h3>
         <span class="tag tag-bad">Zona Bahaya</span>

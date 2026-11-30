@@ -39,12 +39,11 @@ class TenantController extends Controller
         $query = Tenant::query();
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_sekolah', 'like', "%{$search}%")
-                    ->orWhere('npsn', 'like', "%{$search}%")
-                    ->orWhere('subdomain', 'like', "%{$search}%")
-                    ->orWhere('domain_kustom', 'like', "%{$search}%");
-            });
+            $needle = '%'.mb_strtolower($search, 'UTF-8').'%';
+            $query->where(fn ($q) => $q->whereRaw('LOWER(nama_sekolah) LIKE ?', [$needle])
+                ->orWhereRaw('LOWER(npsn) LIKE ?', [$needle])
+                ->orWhereRaw('LOWER(subdomain) LIKE ?', [$needle])
+                ->orWhereRaw('LOWER(COALESCE(domain_kustom, \'\')) LIKE ?', [$needle]));
         }
 
         if ($status !== null && $status !== '') {
@@ -496,11 +495,10 @@ class TenantController extends Controller
         $query = User::withoutGlobalScopes()->whereNull('deleted_at')->with('tenant');
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('nama_lengkap', 'like', "%{$search}%")
-                    ->orWhere('nama_pengguna', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-            });
+            $needle = '%'.mb_strtolower($search, 'UTF-8').'%';
+            $query->where(fn ($q) => $q->whereRaw('LOWER(nama_lengkap) LIKE ?', [$needle])
+                ->orWhereRaw('LOWER(nama_pengguna) LIKE ?', [$needle])
+                ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$needle]));
         }
 
         if ($peran !== null && $peran !== '') {

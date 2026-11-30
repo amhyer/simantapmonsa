@@ -75,4 +75,32 @@ class AktivitasService
     {
         return self::log('lihat', $judul, $deskripsi, $tabel, $recordId);
     }
+
+    /**
+     * Catat jejak audit tindakan Super Admin secara eksplisit (lintas sekolah / otoritas pusat).
+     */
+    public static function auditPlatform(
+        string $judul,
+        ?string $deskripsi = null,
+        ?int $tenantId = null,
+        ?string $tabel = null,
+        $recordId = null,
+    ): ?Aktivitas {
+        $user = auth()->user();
+        if (! $user) {
+            return null;
+        }
+
+        return Aktivitas::withoutEvents(fn () => Aktivitas::withoutGlobalScopes()->create([
+            'tenant_id' => $tenantId,
+            'uuid' => (string) Str::uuid(),
+            'guru_id' => $user->id,
+            'nama_guru' => $user->nama_lengkap ?: 'Super Admin',
+            'jenis' => 'ubah',
+            'judul' => $judul,
+            'deskripsi' => $deskripsi,
+            'tabel_terkait' => $tabel,
+            'record_id' => $recordId,
+        ]));
+    }
 }

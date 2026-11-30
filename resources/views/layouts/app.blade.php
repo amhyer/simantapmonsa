@@ -60,8 +60,13 @@
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
     
     <aside class="sidebar" id="sidebar">
+        @php
+            $currentUser = $layoutUser ?? auth()->user();
+            $userFoto = $layoutUserFoto ?? null;
+            $brandHref = ($currentUser && $currentUser->peran === 'super_admin') ? route('superadmin.dashboard') : route('home');
+        @endphp
         <div class="sidebar-brand">
-            <a href="{{ route('home') }}" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+            <a href="{{ $brandHref }}" style="display:flex;align-items:center;gap:10px;text-decoration:none">
                 <img src="{{ asset('images/logo-128.png') }}" alt="Logo {{ config('app.name', 'SIMANTAP') }}" style="width:38px;height:38px;border-radius:10px;object-fit:cover;border:1.5px solid #B8860B;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.15)">
                 <div>
                     <div class="brand-text">{{ config('app.name', 'SIMANTAP') }}</div>
@@ -69,13 +74,6 @@
                 </div>
             </a>
         </div>
-        
-        {{-- $layoutUser/$layoutUserFoto disediakan ViewComposer (AppServiceProvider) + cache;
-             fallback auth()->user() agar view tetap aman saat composer tidak jalan (mis. test). --}}
-        @php
-            $currentUser = $layoutUser ?? auth()->user();
-            $userFoto = $layoutUserFoto ?? null;
-        @endphp
         <div class="sidebar-user">
             @if($userFoto)
                 <img src="{{ $userFoto }}" alt="Foto" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0">
@@ -105,12 +103,12 @@
     
     <div class="main-content">
         @if(session()->has('impersonator_id'))
-            <div style="background:linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%);color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 3px 12px rgba(67,56,202,0.3);position:sticky;top:0;z-index:999">
-                <div style="display:flex;align-items:center;gap:12px;font-size:13px">
-                    <span style="background:var(--bad);color:#fff;font-weight:800;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:0.5px">SUPER ADMIN CONNECT</span>
-                    <span>Anda terhubung masuk sebagai <b>{{ auth()->user()->nama_lengkap }}</b> ({{ auth()->user()->nama_pengguna }}). Sedang mengelola data sekolah ini.</span>
+            <div class="impersonate-banner" style="background:linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%);color:#fff;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;box-shadow:0 3px 12px rgba(67,56,202,0.3);position:sticky;top:0;z-index:999">
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px;flex:1 1 260px;min-width:0;flex-wrap:wrap">
+                    <span style="background:var(--bad);color:#fff;font-weight:800;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:0.5px;white-space:nowrap;flex-shrink:0">SUPER ADMIN CONNECT</span>
+                    <span style="min-width:0;line-height:1.45">Anda terhubung masuk sebagai <b>{{ auth()->user()->nama_lengkap }}</b> ({{ auth()->user()->nama_pengguna }}). Sedang mengelola data sekolah ini.</span>
                 </div>
-                <form method="POST" action="{{ route('superadmin.impersonate.leave') }}" style="margin:0">
+                <form method="POST" action="{{ route('superadmin.impersonate.leave') }}" class="impersonate-banner-form" style="margin:0;flex-shrink:0">
                     @csrf
                     <button type="submit" class="btn btn-sm" style="background:#fff;color:#4338CA;font-weight:700;border:none;box-shadow:0 1px 3px rgba(0,0,0,0.2);cursor:pointer;white-space:nowrap">
                         <i class="fas fa-arrow-left"></i> Kembali ke Super Admin
@@ -118,12 +116,12 @@
                 </form>
             </div>
         @elseif(session()->has('admin_impersonator_id'))
-            <div style="background:linear-gradient(135deg, #065F46 0%, #059669 100%);color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 3px 12px rgba(5,150,105,0.3);position:sticky;top:0;z-index:999">
-                <div style="display:flex;align-items:center;gap:12px;font-size:13px">
-                    <span style="background:#F59E0B;color:#111827;font-weight:800;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:0.5px">ADMIN &rarr; GURU</span>
-                    <span>Anda sedang masuk sebagai Guru <b>{{ auth()->user()->nama_lengkap }}</b> ({{ auth()->user()->nama_pengguna }}).</span>
+            <div class="impersonate-banner" style="background:linear-gradient(135deg, #065F46 0%, #059669 100%);color:#fff;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;box-shadow:0 3px 12px rgba(5,150,105,0.3);position:sticky;top:0;z-index:999">
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px;flex:1 1 260px;min-width:0;flex-wrap:wrap">
+                    <span style="background:#F59E0B;color:#111827;font-weight:800;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:0.5px;white-space:nowrap;flex-shrink:0">ADMIN &rarr; GURU</span>
+                    <span style="min-width:0;line-height:1.45">Anda sedang masuk sebagai Guru <b>{{ auth()->user()->nama_lengkap }}</b> ({{ auth()->user()->nama_pengguna }}).</span>
                 </div>
-                <form method="POST" action="{{ route('admin.impersonate.leave') }}" style="margin:0">
+                <form method="POST" action="{{ route('admin.impersonate.leave') }}" class="impersonate-banner-form" style="margin:0;flex-shrink:0">
                     @csrf
                     <button type="submit" class="btn btn-sm" style="background:#fff;color:#065F46;font-weight:700;border:none;box-shadow:0 1px 3px rgba(0,0,0,0.2);cursor:pointer;white-space:nowrap">
                         <i class="fas fa-arrow-left"></i> Kembali ke Admin
@@ -132,6 +130,7 @@
             </div>
         @endif
         @php
+            $globalMaintBanner = \App\Services\Platform\PlatformSettingService::maintenanceBanner();
             $sisaHariTenantAktif = null;
             $tglKedaluwarsaTenantAktif = null;
             if (auth()->check() && auth()->user()->peran === 'admin' && auth()->user()->tenant_id !== null) {
@@ -142,12 +141,31 @@
                 }
             }
         @endphp
+        @if($globalMaintBanner['active'])
+            @php
+                $mbBg = $globalMaintBanner['level'] === 'critical' ? '#FEF2F2' : ($globalMaintBanner['level'] === 'info' ? '#EEF2FF' : '#FFFBEB');
+                $mbBorder = $globalMaintBanner['level'] === 'critical' ? '#FCA5A5' : ($globalMaintBanner['level'] === 'info' ? '#C7D2FE' : '#FCD34D');
+                $mbText = $globalMaintBanner['level'] === 'critical' ? '#991B1B' : ($globalMaintBanner['level'] === 'info' ? '#3730A3' : '#92400E');
+            @endphp
+            <div style="background:{{ $mbBg }};border-bottom:1px solid {{ $mbBorder }};color:{{ $mbText }};padding:9px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px">
+                <div>
+                    <i class="fas fa-screwdriver-wrench"></i>
+                    <b>Informasi Platform SIMANTAP:</b> {{ $globalMaintBanner['message'] }}
+                </div>
+                @if(auth()->check() && auth()->user()->peran === 'super_admin')
+                    <a href="{{ route('superadmin.settings.index') }}" style="font-size:12px;font-weight:700;color:{{ $mbText }};text-decoration:underline;white-space:nowrap">Kelola Banner</a>
+                @endif
+            </div>
+        @endif
         @if($sisaHariTenantAktif !== null && $sisaHariTenantAktif >= 0 && $sisaHariTenantAktif <= 14)
-            <div style="background:#FFFBEB;border-bottom:1px solid #FCD34D;color:#92400E;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px">
+            <div style="background:#FFFBEB;border-bottom:1px solid #FCD34D;color:#92400E;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;flex-wrap:wrap">
                 <div>
                     <i class="fas fa-clock"></i>
-                    <b>Pengingat Masa Aktif Layanan:</b> Paket sekolah Anda akan jatuh tempo dalam <b>{{ $sisaHariTenantAktif }} hari</b> ({{ $tglKedaluwarsaTenantAktif->format('d-m-Y') }}). Hubungi Pengelola Platform untuk perpanjangan agar layanan tetap aktif.
+                    <b>Pengingat Masa Aktif Layanan:</b> Paket sekolah Anda akan jatuh tempo dalam <b>{{ $sisaHariTenantAktif }} hari</b> ({{ $tglKedaluwarsaTenantAktif->format('d-m-Y') }}).
                 </div>
+                <a href="{{ route('admin.tagihan.index') }}" class="btn btn-xs" style="background:#92400E;color:#fff;font-weight:700;border:none;text-decoration:none">
+                    <i class="fas fa-file-invoice-dollar"></i> Lihat Tagihan &amp; Perpanjang
+                </a>
             </div>
         @endif
         <header class="topbar">
@@ -235,9 +253,12 @@
                         @if($currentUser && $currentUser->peran === 'super_admin')
                             <div style="padding:10px 16px 6px;font-size:11px;font-weight:700;color:#4338CA;text-transform:uppercase;letter-spacing:0.5px">Super Administrator</div>
                             <a href="{{ route('superadmin.dashboard') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-tachometer-alt" style="width:16px;color:#4338CA"></i> Dasbor Multi-Sekolah</a>
+                            <a href="{{ route('superadmin.notifications.index') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-bullhorn" style="width:16px;color:#4338CA"></i> Pemberitahuan &amp; Tiket</a>
                             <a href="{{ route('superadmin.tenants.index') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-school" style="width:16px;color:#4338CA"></i> Katalog Sekolah</a>
                             <a href="{{ route('superadmin.users.index') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-users" style="width:16px;color:#4338CA"></i> Semua Pengguna</a>
+                            <div style="border-top:1px solid var(--line)"></div>
                             <a href="{{ route('account.profile.show') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-cog" style="width:16px;color:#4338CA"></i> Profil &amp; Ubah Sandi</a>
+                            <a href="{{ route('account.mfa.show') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-shield-halved" style="width:16px;color:#4338CA"></i> Keamanan MFA</a>
                         @elseif($currentUser && $currentUser->peran === 'admin')
                             <a href="{{ route('home') }}" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-home" style="width:16px"></i> Beranda</a>
                             <a href="{{ route('admin.profile') }}" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-shield" style="width:16px"></i> Profil Admin</a>

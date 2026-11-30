@@ -9,6 +9,9 @@ use App\Models\SekolahSettings;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\AktivitasService;
+use App\Services\Platform\PlatformSettingService;
+use App\Services\Tenant\TenantQuotaService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -97,13 +100,23 @@ class RegisterSekolahController extends Controller
         $subdomain = strtolower(trim($validated['subdomain']));
         $autoAktif = ! (bool) config('simantap.school_registration_require_approval', false);
         $verificationToken = Str::random(40);
-        $trialDays = max(0, (int) config('simantap.school_registration_trial_days', 30));
+        $platformPlain = PlatformSettingService::allPlain();
+        $trialDays = array_key_exists('default_trial_days', $platformPlain) && $platformPlain['default_trial_days'] !== ''
+            ? max(0, (int) $platformPlain['default_trial_days'])
+            : max(0, (int) config('simantap.school_registration_trial_days', 30));
         $defaultPaket = strtolower((string) config('simantap.school_registration_default_paket', 'standar'));
         if (! in_array($defaultPaket, ['standar', 'pro', 'enterprise'], true)) {
             $defaultPaket = 'standar';
         }
-        $defaultKuotaSiswa = max(10, (int) config('simantap.school_registration_default_kuota_siswa', 500));
-        $defaultKuotaStorageMb = max(100, (int) config('simantap.school_registration_default_kuota_storage_mb', 2048));
+        $defaultKuotaSiswa = ! empty($platformPlain['default_kuota_siswa'])
+            ? max(10, (int) $platformPlain['default_kuota_siswa'])
+            : max(10, (int) config('simantap.school_registration_default_kuota_siswa', 500));
+        $defaultKuotaStorageMb = ! empty($platformPlain['default_kuota_storage_mb'])
+            ? max(100, (int) $platformPlain['default_kuota_storage_mb'])
+            : max(100, (int) config('simantap.school_registration_default_kuota_storage_mb', 2048));
+        $defaultAiHarian = ! empty($platformPlain['default_kuota_ai_harian'])
+            ? max(10, (int) $platformPlain['default_kuota_ai_harian'])
+            : TenantQuotaService::defaultAiQuotaForPaket($defaultPaket);
         $trialExpiry = $trialDays > 0 ? now()->addDays($trialDays)->toDateString() : null;
 
         $result = DB::transaction(function () use (
@@ -115,6 +128,7 @@ class RegisterSekolahController extends Controller
             $defaultPaket,
             $defaultKuotaSiswa,
             $defaultKuotaStorageMb,
+            $defaultAiHarian,
             $trialExpiry,
             $request
         ) {
@@ -139,7 +153,7 @@ class RegisterSekolahController extends Controller
                     'registered_at' => now()->toIso8601String(),
                     'approval_status' => $autoAktif ? 'approved' : 'pending',
                     'is_trial' => $trialDays > 0,
-                    'kuota_ai_harian' => \App\Services\Tenant\TenantQuotaService::defaultAiQuotaForPaket($defaultPaket),
+                    'kuota_ai_harian' => $defaultAiHarian,
                     'npsn_format_valid' => true,
                     'npsn_verified' => false,
                     'email_verification_token_hash' => hash('sha256', $verificationToken),
@@ -236,7 +250,7 @@ class RegisterSekolahController extends Controller
                 ->withErrors(['nama_pengguna' => 'Tautan verifikasi email tidak valid atau sudah digunakan.']);
         }
 
-        if (! empty($meta['email_verification_expires_at']) && now()->greaterThan(\Carbon\Carbon::parse($meta['email_verification_expires_at']))) {
+        if (! empty($meta['email_verification_expires_at']) && now()->greaterThan(Carbon::parse($meta['email_verification_expires_at']))) {
             return redirect()->route('sekolah.status', $tenant->uuid)
                 ->withErrors(['email' => 'Tautan verifikasi email telah kedaluwarsa (berlaku 24 jam). Silakan minta pengiriman ulang tautan verifikasi.']);
         }

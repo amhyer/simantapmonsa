@@ -26,6 +26,14 @@
         $tabs = array_filter($tabs, fn (array $tab) => empty($tab['asesmen']));
     }
 
+    // Sembunyikan tab bila modul dimatikan pada Feature Flags sekolah oleh Super Admin.
+    if (!tenantFeatureEnabled('erapor')) {
+        unset($tabs['erapor']);
+    }
+    if (!tenantFeatureEnabled('cbt')) {
+        unset($tabs['cbt'], $tabs['tka']);
+    }
+
     // Sembunyikan tab yang datanya masih kosong (muncul otomatis saat data ditarik dari Dapodik).
     $tabs = array_filter(
         $tabs,
@@ -35,6 +43,7 @@
     );
 @endphp
 
+@if(count($tabs) > 1)
 <div class="admin-tabs" role="navigation" aria-label="Tab Modul Admin">
     @foreach($tabs as $tabKey => $tabData)
         <a href="{{ route($tabData['route']) }}" 
@@ -44,6 +53,7 @@
         </a>
     @endforeach
 </div>
+@endif
 
 <style>
 .admin-tabs {
@@ -89,14 +99,14 @@
 }
 
 .admin-tab-button.active {
-    color: var(--navy, #1F3864);
-    background: #EEF4FF;
-    border-color: #C7D7FE;
+    color: #065F46;
+    background: #ECFDF5;
+    border-color: #A7F3D0;
     font-weight: 700;
 }
 
 .admin-tab-button.active .tab-icon {
-    color: var(--gold, #B8860B);
+    color: #059669;
     opacity: 1;
 }
 

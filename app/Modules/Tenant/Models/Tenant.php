@@ -98,6 +98,16 @@ class Tenant extends Model
         return ! empty($meta['npsn_verified']) || preg_match('/^(?!(\d)\1{7}$)[1-9]\d{7}$/', (string) $this->npsn) === 1;
     }
 
+    public function hasFeature(string $feature): bool
+    {
+        $features = is_array($this->meta['features'] ?? null) ? $this->meta['features'] : [];
+        if (! array_key_exists($feature, $features)) {
+            return true;
+        }
+
+        return (bool) $features[$feature];
+    }
+
     protected static function booted(): void
     {
         static::creating(function (Tenant $tenant): void {
@@ -122,6 +132,7 @@ class Tenant extends Model
                 Cache::forget("tenant:domain:{$originalDomain}");
             }
             Cache::forget("tenant:id:{$tenant->id}");
+            Cache::forget("tenant:features:{$tenant->id}");
         });
 
         static::deleted(function (Tenant $tenant): void {
@@ -132,6 +143,7 @@ class Tenant extends Model
                 Cache::forget("tenant:domain:{$tenant->domain_kustom}");
             }
             Cache::forget("tenant:id:{$tenant->id}");
+            Cache::forget("tenant:features:{$tenant->id}");
         });
     }
 

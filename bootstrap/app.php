@@ -9,6 +9,7 @@ use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\EnsureSchoolContext;
 use App\Http\Middleware\EnsureSingleSchoolDapodik;
 use App\Http\Middleware\EnsureSingleSchoolData;
+use App\Http\Middleware\EnsureTenantFeature;
 use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\IdentifyTenant;
 use App\Http\Middleware\RecordMenuUsage;
@@ -65,6 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'cbt.enabled' => EnsureCbtEnabled::class,
             'tenant' => IdentifyTenant::class,
             'tenant.quota' => EnforceTenantQuota::class,
+            'tenant.feature' => EnsureTenantFeature::class,
             'dapodik.single-school' => EnsureSingleSchoolDapodik::class,
             'school.context' => EnsureSchoolContext::class,
             'data.single-school' => EnsureSingleSchoolData::class,

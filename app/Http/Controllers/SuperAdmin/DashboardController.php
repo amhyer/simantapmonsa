@@ -7,9 +7,11 @@ use App\Models\CbtQuestionBank;
 use App\Models\CbtTestSession;
 use App\Models\Ptk;
 use App\Models\Rombel;
+use App\Models\SchoolSupportTicket;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -21,6 +23,16 @@ class DashboardController extends Controller
         $expiredTenants = Tenant::whereNotNull('tgl_kedaluwarsa')
             ->where('tgl_kedaluwarsa', '<', now()->toDateString())
             ->count();
+        $expiringSoonTenants = Tenant::whereNotNull('tgl_kedaluwarsa')
+            ->where('tgl_kedaluwarsa', '>=', now()->toDateString())
+            ->where('tgl_kedaluwarsa', '<=', now()->addDays(30)->toDateString())
+            ->count();
+        $pendingApprovalCount = Tenant::where('aktif', false)
+            ->where('meta->approval_status', 'pending')
+            ->count();
+        $openTicketsCount = Schema::hasTable('school_support_tickets')
+            ? SchoolSupportTicket::where('status', 'menunggu')->count()
+            : 0;
 
         $totalUsers = User::withoutGlobalScopes()
             ->whereNull('deleted_at')
@@ -110,6 +122,9 @@ class DashboardController extends Controller
             'activeTenants',
             'inactiveTenants',
             'expiredTenants',
+            'expiringSoonTenants',
+            'pendingApprovalCount',
+            'openTicketsCount',
             'totalUsers',
             'totalSiswa',
             'totalKuotaSiswa',

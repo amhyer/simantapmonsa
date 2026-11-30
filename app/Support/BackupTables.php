@@ -324,8 +324,13 @@ class BackupTables
     public static function konfigurasiRahasia(): array
     {
         return [
-            'api_keys',        // hash kunci API integrasi
-            'dapodik_configs', // menyimpan token Dapodik & CF Access terenkripsi
+            'api_keys',                       // hash kunci API integrasi
+            'dapodik_configs',                // menyimpan token Dapodik & CF Access terenkripsi
+            'platform_notifications',         // pengumuman & mandat tata kelola Super Admin (lintas sekolah)
+            'platform_notification_receipts', // tanda baca & laporan tindak lanjut sekolah ke Super Admin
+            'school_support_tickets',         // tiket bantuan & permohonan Admin Sekolah ke Super Admin
+            'tenant_invoices',                // tagihan & bukti pembayaran langganan sekolah ke pusat
+            'platform_settings',              // pengaturan global & kunci layanan terenkripsi Super Admin
         ];
     }
 

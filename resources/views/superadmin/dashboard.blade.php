@@ -10,7 +10,10 @@
 @section('page_subtitle', 'Monitoring dan tata kelola platform SIMANTAP Makassar Ujian')
 
 @section('header_actions')
-    <a href="{{ route('superadmin.tenants.index') }}#tambah" class="btn btn-sm" style="background:#4338CA;color:#fff">
+    <a href="{{ route('superadmin.monitoring.index') }}" class="btn btn-sm btn-ghost" style="border:1px solid #C7D2FE;color:#4338CA">
+        <i class="fas fa-heartbeat"></i> Monitoring Kesiapan
+    </a>
+    <a href="{{ route('superadmin.tenants.index', ['tambah' => 1]) }}#tambah" class="btn btn-sm" style="background:#4338CA;color:#fff">
         <i class="fas fa-plus"></i> Tambah Sekolah Baru
     </a>
 @endsection
@@ -46,6 +49,46 @@
         </div>
     </div>
 </div>
+
+{{-- Radar Peringatan Dini Platform --}}
+@if(($pendingApprovalCount ?? 0) > 0 || ($openTicketsCount ?? 0) > 0 || ($expiringSoonTenants ?? 0) > 0 || ($expiredTenants ?? 0) > 0)
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:20px">
+        @if(($pendingApprovalCount ?? 0) > 0)
+            <div style="background:#FFFBEB;border:1px solid #F59E0B;border-left:4px solid #F59E0B;border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+                <div>
+                    <div style="font-weight:700;font-size:13px;color:#92400E">{{ $pendingApprovalCount }} Sekolah Menunggu Persetujuan</div>
+                    <div style="font-size:11.5px;color:#B45309">Verifikasi NPSN &amp; aktifkan akses tenant baru.</div>
+                </div>
+                <a href="{{ route('superadmin.tenants.index', ['status' => 'pending']) }}" class="btn btn-xs btn-warn">Tinjau</a>
+            </div>
+        @endif
+        @if(($openTicketsCount ?? 0) > 0)
+            <div style="background:#FEF2F2;border:1px solid #EF4444;border-left:4px solid #EF4444;border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+                <div>
+                    <div style="font-weight:700;font-size:13px;color:#991B1B">{{ $openTicketsCount }} Tiket Bantuan Sekolah Menunggu</div>
+                    <div style="font-size:11.5px;color:#B91C1C">Permohonan kuota/bantuan teknis dari operator sekolah.</div>
+                </div>
+                <a href="{{ route('superadmin.notifications.index') }}" class="btn btn-xs btn-bad">Balas</a>
+            </div>
+        @endif
+        @if(($expiredTenants ?? 0) > 0 || ($expiringSoonTenants ?? 0) > 0)
+            <div style="background:#EFF6FF;border:1px solid #3B82F6;border-left:4px solid #3B82F6;border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+                <div>
+                    <div style="font-weight:700;font-size:13px;color:#1E40AF">
+                        @if(($expiredTenants ?? 0) > 0)
+                            {{ $expiredTenants }} Sekolah Expired
+                        @endif
+                        @if(($expiringSoonTenants ?? 0) > 0)
+                            {{ ($expiredTenants ?? 0) > 0 ? ' • ' : '' }}{{ $expiringSoonTenants }} Jatuh Tempo &le; 30 Hari
+                        @endif
+                    </div>
+                    <div style="font-size:11.5px;color:#1D4ED8">Kirim pengingat atau perpanjang masa aktif langganan.</div>
+                </div>
+                <a href="{{ route('superadmin.tenants.index', ['langganan' => ($expiredTenants ?? 0) > 0 ? 'expired' : 'warning']) }}" class="btn btn-xs btn-ghost">Cek</a>
+            </div>
+        @endif
+    </div>
+@endif
 
 {{-- Top Statistics Cards --}}
 <div class="grid grid-4" style="margin-bottom:20px">
@@ -115,9 +158,18 @@
                 </div>
                 <div style="padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0">
                     <div style="font-size:11.5px;color:#64748B;margin-bottom:4px">Status Langganan Sekolah</div>
-                    <div style="font-weight:700;font-size:13.5px;color:{{ ($expiredTenants ?? 0) > 0 ? 'var(--bad)' : '#027A48' }}">
-                        {{ ($expiredTenants ?? 0) > 0 ? $expiredTenants . ' Sekolah Kedaluwarsa' : 'Semua Langganan Aktif' }}
-                    </div>
+                    @if(($expiredTenants ?? 0) > 0)
+                        <div style="font-weight:700;font-size:13.5px;color:var(--bad)">
+                            {{ $expiredTenants }} Sekolah Kedaluwarsa
+                        </div>
+                    @elseif(($expiringSoonTenants ?? 0) > 0)
+                        <div style="font-weight:700;font-size:13px;color:#B45309">
+                            {{ $expiringSoonTenants }} Segera Jatuh Tempo (&le;30 hr)
+                            <a href="{{ route('superadmin.tenants.index', ['langganan' => 'warning']) }}" style="font-size:11px;margin-left:4px;color:#4338CA">Lihat &rarr;</a>
+                        </div>
+                    @else
+                        <div style="font-weight:700;font-size:13.5px;color:#027A48">Semua Langganan Aman</div>
+                    @endif
                 </div>
             </div>
         </div>

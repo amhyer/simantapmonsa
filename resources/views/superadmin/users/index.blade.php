@@ -247,6 +247,7 @@
                 <div style="flex:1;min-width:140px">
                     <select name="peran" class="form-control" onchange="this.form.submit()">
                         <option value="">Semua Peran</option>
+                        <option value="super_admin" {{ $peran === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
                         <option value="admin" {{ $peran === 'admin' ? 'selected' : '' }}>Admin Sekolah</option>
                         <option value="guru" {{ $peran === 'guru' ? 'selected' : '' }}>Guru</option>
                         <option value="kepsek" {{ $peran === 'kepsek' ? 'selected' : '' }}>Kepala Sekolah</option>
@@ -408,13 +409,26 @@
                                         <td style="padding:11px 14px;text-align:right;color:var(--muted)">
                                             {{ $u->terakhir_masuk ? \Carbon\Carbon::parse($u->terakhir_masuk)->diffForHumans() : '—' }}
                                         </td>
-                                        <td style="padding:11px 14px;text-align:center">
+                                        <td style="padding:11px 14px;text-align:center;white-space:nowrap">
                                             @if($u->id !== auth()->id())
-                                                <button type="button" class="btn btn-xs btn-outline-danger" title="Hapus akun permanen" onclick="if(confirm('Yakin ingin menghapus permanen akun {{ addslashes($u->nama_lengkap ?? $u->nama_pengguna) }}?')) { document.getElementById('delete-user-{{ $u->id }}').submit(); }">
-                                                    <i class="fas fa-trash-alt"></i> Hapus
-                                                </button>
+                                                <div style="display:inline-flex;gap:4px;align-items:center">
+                                                    <button type="button" class="btn btn-xs btn-ghost" title="Reset Kata Sandi & Salin WhatsApp" onclick="resetSandiSuperAdmin({{ $u->id }}, @js($u->nama_lengkap), @js($u->nama_pengguna))">
+                                                        <i class="fas fa-key" style="color:#D97706"></i>
+                                                    </button>
+                                                    @if($u->hasMfaEnabled())
+                                                        <button type="button" class="btn btn-xs btn-warn" title="Reset MFA Darurat (Pengguna Ganti Perangkat)" onclick="if(confirm('Reset MFA untuk {{ addslashes($u->nama_lengkap) }}?')) { document.getElementById('reset-mfa-{{ $u->id }}').submit(); }">
+                                                            <i class="fas fa-shield-xmark"></i> MFA
+                                                        </button>
+                                                    @endif
+                                                    <button type="button" class="btn btn-xs btn-ghost" title="{{ $u->aktif ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}" onclick="document.getElementById('toggle-user-{{ $u->id }}').submit()">
+                                                        <i class="fas {{ $u->aktif ? 'fa-ban' : 'fa-check' }}" style="color:{{ $u->aktif ? '#64748B' : '#059669' }}"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-xs btn-outline-danger" title="Hapus akun permanen" onclick="if(confirm('Yakin ingin menghapus permanen akun {{ addslashes($u->nama_lengkap ?? $u->nama_pengguna) }}?')) { document.getElementById('delete-user-{{ $u->id }}').submit(); }">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </div>
                                             @else
-                                                <span class="tag tag-mut" style="font-size:10px">Aktif</span>
+                                                <span class="tag tag-mut" style="font-size:10px">Sesi Anda</span>
                                             @endif
                                         </td>
                                     </tr>
@@ -435,17 +449,74 @@
         </div>
     </form>
 
-    {{-- Form tersembunyi untuk delete perorangan agar valid HTML di luar tabel --}}
+    {{-- Form tersembunyi untuk aksi perorangan agar valid HTML di luar tabel --}}
     @foreach($users as $u)
         @if($u->id !== auth()->id())
             <form id="delete-user-{{ $u->id }}" method="POST" action="{{ route('superadmin.users.destroy', $u->id) }}" style="display:none">
                 @csrf
                 @method('DELETE')
             </form>
+            <form id="toggle-user-{{ $u->id }}" method="POST" action="{{ route('superadmin.users.toggle-active', $u->id) }}" style="display:none">
+                @csrf
+            </form>
+            @if($u->hasMfaEnabled())
+                <form id="reset-mfa-{{ $u->id }}" method="POST" action="{{ route('superadmin.users.reset-mfa', $u->id) }}" style="display:none">
+                    @csrf
+                </form>
+            @endif
         @endif
     @endforeach
 
+    {{-- Modal Hasil Reset Sandi Super Admin --}}
+    <div id="modalSuperResetPass" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
+        <div style="background:#fff;border-radius:12px;max-width:460px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.25)">
+            <div style="width:52px;height:52px;border-radius:50%;background:#EEF2FF;color:#4338CA;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px">
+                <i class="fas fa-key"></i>
+            </div>
+            <h3 style="margin:0 0 6px;font-size:17px">Kata Sandi Berhasil Direset</h3>
+            <p id="superResetText" style="font-size:13px;color:var(--muted);margin-bottom:14px"></p>
+            <div style="background:#F8FAFC;border:1.5px dashed #4338CA;border-radius:8px;padding:10px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
+                <code id="superResetCode" style="font-size:18px;font-weight:800;color:#4338CA;letter-spacing:1px"></code>
+                <button type="button" class="btn btn-xs" style="background:#059669;border-color:#059669;color:#fff" onclick="salinSuperResetWa()">
+                    <i class="fas fa-share-nodes"></i> Salin Info WA
+                </button>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" style="background:#4338CA;border-color:#4338CA" onclick="document.getElementById('modalSuperResetPass').style.display='none'">Selesai</button>
+        </div>
+    </div>
+
     <script>
+    let superResetMeta = { nama: '', username: '', password: '' };
+
+    async function resetSandiSuperAdmin(id, nama, username) {
+        const ok = await window.simantapConfirm('Reset kata sandi untuk ' + nama + ' (' + username + ')?', { title: 'Reset Kata Sandi Pengguna', confirmText: 'Ya, Reset' });
+        if (!ok) return;
+        fetch('/superadmin/users/' + id + '/reset-password', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+        }).then(r => r.json()).then(d => {
+            if (!d.success) throw new Error(d.message || 'Gagal mereset kata sandi.');
+            superResetMeta = { nama, username, password: d.password_baru };
+            document.getElementById('superResetText').textContent = d.message;
+            document.getElementById('superResetCode').textContent = d.password_baru;
+            document.getElementById('modalSuperResetPass').style.display = 'flex';
+        }).catch(err => showToast(err.message || 'Gagal mereset kata sandi', 'error'));
+    }
+
+    function salinSuperResetWa() {
+        const teks = [
+            '*Pemulihan Akses Akun SIMANTAP*',
+            'Nama: ' + superResetMeta.nama,
+            'Username: ' + superResetMeta.username,
+            'Password Baru: ' + superResetMeta.password,
+            'Link Login: ' + window.location.origin + '/login',
+            '_Harap segera mengganti kata sandi setelah masuk._'
+        ].join('\n');
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(teks);
+            showToast('Info login berhasil disalin untuk WhatsApp!', 'success');
+        }
+    }
     function toggleSelectAllUsers(master) {
         const checkboxes = document.querySelectorAll('.user-checkbox');
         checkboxes.forEach(cb => cb.checked = master.checked);

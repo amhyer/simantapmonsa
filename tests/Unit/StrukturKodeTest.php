@@ -27,7 +27,6 @@ class StrukturKodeTest extends TestCase
         'app/Services/Tka/TkaCognitiveAnalyticsService.php' => 1100,
         'app/Http/Controllers/Admin/PresensiLaporanController.php' => 1025,
         'app/Http/Controllers/Admin/DataReferensiController.php' => 825,
-        'app/Http/Controllers/SuperAdmin/TenantController.php' => 825,
     ];
 
     private function baris(string $path): int
@@ -50,7 +49,7 @@ class StrukturKodeTest extends TestCase
             }
         }
 
-        $this->assertSame([], $pelanggaran, "Berkas melewati ambang ".self::AMBANG_BARIS." baris:\n".implode("\n", $pelanggaran));
+        $this->assertSame([], $pelanggaran, 'Berkas melewati ambang '.self::AMBANG_BARIS." baris:\n".implode("\n", $pelanggaran));
     }
 
     public function test_berkas_baseline_tidak_bertambah_panjang(): void

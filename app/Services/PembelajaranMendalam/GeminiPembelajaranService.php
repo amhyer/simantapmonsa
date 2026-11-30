@@ -4,6 +4,8 @@ namespace App\Services\PembelajaranMendalam;
 
 use App\Models\PembelajaranMendalam\AiUsageLog;
 use App\Models\SekolahSettings;
+use App\Services\Platform\PlatformSettingService;
+use App\Services\Tenant\TenantQuotaService;
 use App\Support\SchoolLevel;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
@@ -33,7 +35,14 @@ class GeminiPembelajaranService
         }
 
         $hasOwnApiKey = $ownApiKey !== '';
-        $apiKey = $hasOwnApiKey ? $ownApiKey : trim((string) config('services.gemini.api_key', ''));
+        $platformSharedKey = $hasOwnApiKey ? '' : PlatformSettingService::geminiSharedApiKey();
+        $apiKey = $hasOwnApiKey
+            ? $ownApiKey
+            : ($platformSharedKey !== '' ? $platformSharedKey : trim((string) config('services.gemini.api_key', '')));
+
+        if ($tenantId !== null && ! tenantFeatureEnabled('ai', $tenantId)) {
+            $apiKey = '';
+        }
 
         $model = trim((string) ($pengaturan['gemini_model'] ?? ''));
         if ($model === '') {
@@ -45,7 +54,7 @@ class GeminiPembelajaranService
             $requestedQuota = 60;
         }
 
-        $quotaSummary = app(\App\Services\Tenant\TenantQuotaService::class)->aiQuotaSummary(
+        $quotaSummary = app(TenantQuotaService::class)->aiQuotaSummary(
             $tenantId,
             $requestedQuota,
             $hasOwnApiKey
@@ -347,6 +356,10 @@ class GeminiPembelajaranService
      */
     private function requestJson(string $prompt, string $fitur, ?int $tenantId, int $userId): array
     {
+        if ($tenantId !== null && ! tenantFeatureEnabled('ai', $tenantId)) {
+            throw new RuntimeException('Modul AI Pembelajaran sedang dinonaktifkan pada paket sekolah Anda oleh Pengelola Platform.');
+        }
+
         $quota = $this->quotaStatus($tenantId);
         if (! $quota['configured']) {
             throw new RuntimeException('API Key Google Gemini belum dikonfigurasi. Atur GEMINI_API_KEY di .env atau Pengaturan Sekolah.');

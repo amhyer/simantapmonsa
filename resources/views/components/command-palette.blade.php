@@ -3,13 +3,14 @@
     $paletteService = app(\App\Services\Navigation\CommandPaletteService::class);
     $commandMenu = $paletteService->itemsFor($user);
     $contextHint = $paletteService->contextualHintFor($user);
+    $placeholderHint = $paletteService->placeholderFor($user);
 @endphp
 
 <div id="commandPaletteModal" class="cp-overlay" style="display:none" onclick="if(event.target === this) closeCommandPalette()">
     <div class="cp-modal" role="dialog" aria-modal="true" aria-label="Pencarian Menu Cepat">
         <div class="cp-header">
             <i class="fas fa-search cp-search-icon"></i>
-            <input type="text" id="cpSearchInput" class="cp-input" placeholder="Cari menu, perangkat ajar (CP/TP/ATP/RPP), atau aksi cepat..." autocomplete="off">
+            <input type="text" id="cpSearchInput" class="cp-input" placeholder="{{ $placeholderHint }}" autocomplete="off">
             <button type="button" class="cp-close-btn" onclick="closeCommandPalette()" title="Tutup (Esc)">
                 <i class="fas fa-times"></i>
             </button>

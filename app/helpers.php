@@ -225,6 +225,9 @@ if (! function_exists('activeAdminTab')) {
         // Setup tab (Dasbor, Master Data Sekolah, Siswa, Guru, Rombel, Akun, Dapodik, Sistem)
         if (request()->routeIs(
             'admin.dashboard',
+            'admin.profile',
+            'admin.pemberitahuan.*',
+            'admin.tagihan.*',
             'admin.sekolah.*',
             'admin.dapodik.*',
             'admin.users.*',
@@ -258,13 +261,55 @@ if (! function_exists('activeAdminTab')) {
             'admin.transkrip.*',
             'admin.cetak.*',
             'admin.referensi.*',
-            'admin.rapor.*',
-            'admin.profile'
+            'admin.rapor.*'
         )) {
             return 'erapor';
         }
 
         return 'setup';
+    }
+}
+
+if (! function_exists('tenantFeatureEnabled')) {
+    /**
+     * Periksa apakah modul layanan tertentu (erapor, cbt, ai, presensi)
+     * diizinkan untuk sekolah aktif oleh Super Admin (Feature Flags).
+     * Default true bila belum diset atau mode sekolah tunggal.
+     */
+    function tenantFeatureEnabled(string $feature, ?int $explicitTenantId = null): bool
+    {
+        $tid = $explicitTenantId
+            ?? TenantContext::id()
+            ?? (auth()->check() && auth()->user()->tenant_id !== null ? (int) auth()->user()->tenant_id : null);
+
+        if ($tid === null) {
+            return true;
+        }
+
+        try {
+            if (! Schema::hasTable('tenants')) {
+                return true;
+            }
+
+            $compute = function () use ($tid): array {
+                $raw = Tenant::query()->whereKey($tid)->value('meta');
+                $meta = is_string($raw) ? (json_decode($raw, true) ?? []) : (is_array($raw) ? $raw : []);
+
+                return is_array($meta['features'] ?? null) ? $meta['features'] : [];
+            };
+
+            $features = app()->runningUnitTests()
+                ? $compute()
+                : Cache::remember("tenant:features:{$tid}", 300, $compute);
+
+            if (! array_key_exists($feature, $features)) {
+                return true;
+            }
+
+            return (bool) $features[$feature];
+        } catch (Throwable) {
+            return true;
+        }
     }
 }
 

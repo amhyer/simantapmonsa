@@ -82,8 +82,8 @@
         $tabs = [
             ['title' => 'Dasbor', 'route' => route('superadmin.dashboard'), 'active' => $isActive('superadmin.dashboard'), 'icon' => 'fas fa-tachometer-alt'],
             ['title' => 'Sekolah', 'route' => route('superadmin.tenants.index'), 'active' => $isActive('superadmin.tenants.*'), 'icon' => 'fas fa-school'],
+            ['title' => 'Siaran', 'route' => route('superadmin.notifications.index'), 'active' => $isActive('superadmin.notifications.*'), 'icon' => 'fas fa-bullhorn'],
             ['title' => 'Pengguna', 'route' => route('superadmin.users.index'), 'active' => $isActive('superadmin.users.*'), 'icon' => 'fas fa-users-cog'],
-            ['title' => 'Profil', 'route' => route('account.profile.show'), 'active' => $isActive('account.profile.*'), 'icon' => 'fas fa-user-shield'],
             ['title' => 'Menu', 'route' => '#', 'onclick' => 'toggleSidebar(); return false;', 'active' => false, 'icon' => 'fas fa-bars'],
         ];
     }

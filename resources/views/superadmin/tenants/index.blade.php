@@ -42,18 +42,31 @@
     <div class="card-body">
         <form method="POST" action="{{ route('superadmin.tenants.store') }}">
             @csrf
-            <div style="font-weight:700;font-size:14px;color:#4338CA;margin-bottom:12px">
-                <i class="fas fa-school"></i> 1. Identitas &amp; Domain Sekolah
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+                <div style="font-weight:700;font-size:14px;color:#4338CA">
+                    <i class="fas fa-school"></i> 1. Identitas &amp; Domain Sekolah (Auto-Lookup Kemendikdasmen)
+                </div>
+                <span id="superLookupStatus" style="font-size:12px;color:var(--muted)">Ketik 8 digit NPSN lalu klik <b>Tarik Kemdikbud</b></span>
             </div>
+            <input type="hidden" name="jenjang" id="fld-superadmin-jenjang" value="{{ old('jenjang', 'SD') }}">
+            <input type="hidden" name="kepala_sekolah" id="fld-superadmin-kepsek" value="{{ old('kepala_sekolah') }}">
+            <input type="hidden" name="alamat" id="fld-superadmin-alamat" value="{{ old('alamat') }}">
+            <input type="hidden" name="kota" id="fld-superadmin-kota" value="{{ old('kota') }}">
+            <input type="hidden" name="telepon" id="fld-superadmin-telepon" value="{{ old('telepon') }}">
             <div class="grid grid-4" style="gap:16px;margin-bottom:16px">
                 <div class="form-group">
                     <label for="fld-superadmin-tenants-npsn" class="form-label">NPSN Resmi <span style="color:var(--bad)">*</span></label>
-                    <input id="fld-superadmin-tenants-npsn" type="text" name="npsn" class="form-control @error('npsn') is-invalid @enderror" value="{{ old('npsn') }}" required placeholder="Contoh: 40307000">
+                    <div style="display:flex;gap:6px">
+                        <input id="fld-superadmin-tenants-npsn" type="text" name="npsn" maxlength="8" class="form-control @error('npsn') is-invalid @enderror" value="{{ old('npsn') }}" required placeholder="8 digit NPSN">
+                        <button type="button" id="btnSuperLookupNpsn" onclick="tarikNpsnSuperAdmin()" class="btn btn-xs" style="background:#4338CA;border-color:#4338CA;color:#fff;flex-shrink:0" title="Tarik otomatis data sekolah dari Referensi Kemendikdasmen">
+                            <i class="fas fa-cloud-download-alt"></i> Tarik
+                        </button>
+                    </div>
                     @error('npsn') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="form-group">
                     <label for="fld-superadmin-tenants-nama-sekolah" class="form-label">Nama Sekolah <span style="color:var(--bad)">*</span></label>
-                    <input id="fld-superadmin-tenants-nama-sekolah" type="text" name="nama_sekolah" class="form-control @error('nama_sekolah') is-invalid @enderror" value="{{ old('nama_sekolah') }}" required placeholder="Contoh: SMP Negeri 1 Makassar">
+                    <input id="fld-superadmin-tenants-nama-sekolah" type="text" name="nama_sekolah" oninput="autoSlugSubdomain(this.value)" class="form-control @error('nama_sekolah') is-invalid @enderror" value="{{ old('nama_sekolah') }}" required placeholder="Otomatis terisi dari NPSN">
                     @error('nama_sekolah') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="form-group">
@@ -204,15 +217,13 @@
                 <table style="width:100%;border-collapse:collapse;font-size:13px">
                     <thead>
                         <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
-                            <th style="padding:11px 14px;text-align:center;width:40px;color:#667085">No</th>
-                            <th style="padding:11px 14px;text-align:left;color:#667085">Sekolah / NPSN</th>
-                            <th style="padding:11px 14px;text-align:left;color:#667085">Akses Domain &amp; Admin</th>
-                            <th style="padding:11px 14px;text-align:center;color:#667085">Paket Layanan</th>
-                            <th style="padding:11px 14px;text-align:center;color:#667085">Kuota Siswa</th>
-                            <th style="padding:11px 14px;text-align:center;color:#667085">PTK</th>
-                            <th style="padding:11px 14px;text-align:center;color:#667085">Masa Langganan</th>
-                            <th style="padding:11px 14px;text-align:center;color:#667085">Status</th>
-                            <th style="padding:11px 14px;text-align:center;color:#667085">Aksi</th>
+                            <th style="padding:10px 12px;text-align:center;width:36px;color:#667085">No</th>
+                            <th style="padding:10px 12px;text-align:left;color:#667085">Sekolah &amp; Wilayah</th>
+                            <th style="padding:10px 12px;text-align:left;color:#667085">Domain &amp; Admin</th>
+                            <th style="padding:10px 12px;text-align:center;color:#667085">Paket &amp; Langganan</th>
+                            <th style="padding:10px 12px;text-align:center;color:#667085">Siswa &amp; PTK</th>
+                            <th style="padding:10px 12px;text-align:center;color:#667085">Status</th>
+                            <th style="padding:10px 12px;text-align:center;color:#667085">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -227,72 +238,71 @@
                                 $sisaHari = $tenant->sisaHariLangganan();
                             @endphp
                             <tr style="border-bottom:1px solid #F2F4F7">
-                                <td style="padding:11px 14px;text-align:center;color:var(--muted)">
+                                <td style="padding:10px 12px;text-align:center;color:var(--muted)">
                                     {{ $tenants->firstItem() + $i }}
                                 </td>
-                                <td style="padding:11px 14px">
-                                    <div style="font-weight:700">
+                                <td style="padding:10px 12px;max-width:250px">
+                                    <div style="font-weight:700;line-height:1.35">
                                         <a href="{{ route('superadmin.tenants.show', $tenant->uuid) }}" style="color:#4338CA;text-decoration:none">
                                             {{ $tenant->nama_sekolah }}
                                         </a>
                                     </div>
-                                    <div style="font-size:11.5px;color:var(--muted)">
+                                    <div style="font-size:11px;color:var(--muted);margin-top:2px">
                                         <span style="font-family:monospace">NPSN: {{ $tenant->npsn }}</span>
                                         @if($tenant->wilayah) &bull; {{ $tenant->wilayah }} @endif
                                     </div>
                                 </td>
-                                <td style="padding:11px 14px">
+                                <td style="padding:10px 12px;max-width:210px">
                                     <div>
-                                        <span style="background:#EEF2FF;color:#4338CA;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600">
+                                        <span style="display:inline-block;max-width:195px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;background:#EEF2FF;color:#4338CA;padding:2px 7px;border-radius:6px;font-size:11.5px;font-weight:600" title="{{ $tenant->subdomain }}.simantap.sch.id">
                                             {{ $tenant->subdomain }}.simantap.sch.id
                                         </span>
                                     </div>
                                     @if($tenant->domain_kustom)
-                                        <div style="margin-top:4px">
-                                            <span style="background:#ECFDF5;color:#047857;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:700">
+                                        <div style="margin-top:3px">
+                                            <span style="display:inline-block;max-width:195px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;background:#ECFDF5;color:#047857;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700" title="{{ $tenant->domain_kustom }}">
                                                 <i class="fas fa-globe" style="margin-right:3px"></i>{{ $tenant->domain_kustom }}
                                             </span>
                                         </div>
                                     @endif
                                     @if($adminUser)
-                                        <div style="margin-top:4px;font-size:11px;color:#64748B">
-                                            Admin: <b>{{ $adminUser->nama_pengguna }}</b> ({{ $adminUser->email ?? '—' }})
+                                        <div style="margin-top:3px;font-size:11px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:195px" title="{{ $adminUser->nama_pengguna }} ({{ $adminUser->email ?? '—' }})">
+                                            Admin: <b>{{ $adminUser->nama_pengguna }}</b>
                                         </div>
                                     @endif
                                 </td>
-                                <td style="padding:11px 14px;text-align:center">
-                                    @if($tenant->paket === 'enterprise')
-                                        <span class="tag" style="background:#F3E8FF;color:#6B21A8;font-weight:700">Enterprise</span>
-                                    @elseif($tenant->paket === 'pro')
-                                        <span class="tag" style="background:#E0E7FF;color:#3730A3;font-weight:700">Pro</span>
-                                    @else
-                                        <span class="tag" style="background:#F2F4F7;color:#344054">Standar</span>
-                                    @endif
-                                </td>
-                                <td style="padding:11px 14px;text-align:center">
-                                    <div style="font-weight:700;font-size:12.5px">
-                                        {{ $siswaCount }} <span style="font-weight:400;color:var(--muted)">/ {{ $kuotaSiswa }}</span>
+                                <td style="padding:10px 12px;text-align:center;white-space:nowrap">
+                                    <div>
+                                        @if($tenant->paket === 'enterprise')
+                                            <span class="tag" style="background:#F3E8FF;color:#6B21A8;font-weight:700;font-size:11px">Enterprise</span>
+                                        @elseif($tenant->paket === 'pro')
+                                            <span class="tag" style="background:#E0E7FF;color:#3730A3;font-weight:700;font-size:11px">Pro</span>
+                                        @else
+                                            <span class="tag" style="background:#F2F4F7;color:#344054;font-size:11px">Standar</span>
+                                        @endif
                                     </div>
-                                    <div style="width:70px;background:#E4E7EC;border-radius:4px;height:5px;margin:4px auto 0;overflow:hidden">
+                                    <div style="margin-top:4px;font-size:11px">
+                                        @if($sisaHari === null)
+                                            <span style="color:var(--muted)">Tanpa Batas</span>
+                                        @elseif($sisaHari < 0)
+                                            <span style="color:var(--bad);font-weight:700">Expired ({{ abs($sisaHari) }} hr)</span>
+                                        @elseif($sisaHari <= 30)
+                                            <span style="color:#B45309;font-weight:700">{{ $sisaHari }} hari lagi</span>
+                                        @else
+                                            <span style="color:#027A48;font-weight:600">{{ $sisaHari }} hari</span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td style="padding:10px 12px;text-align:center;white-space:nowrap">
+                                    <div style="font-weight:700;font-size:12px">
+                                        {{ $siswaCount }} <span style="font-weight:400;color:var(--muted)">/ {{ $kuotaSiswa }} siswa</span>
+                                    </div>
+                                    <div style="width:70px;background:#E4E7EC;border-radius:4px;height:4px;margin:3px auto;overflow:hidden">
                                         <div style="background:{{ $persenKuota > 90 ? 'var(--bad)' : ($persenKuota > 75 ? '#F59E0B' : '#4338CA') }};width:{{ min(100, $persenKuota) }}%;height:100%"></div>
                                     </div>
+                                    <div style="font-size:10.5px;color:#64748B">{{ $guruCount }} Guru &bull; {{ $tendikCount }} Tendik</div>
                                 </td>
-                                <td style="padding:11px 14px;text-align:center">
-                                    <div style="font-weight:700;font-size:12.5px;color:#1E293B">{{ $guruCount }} Guru</div>
-                                    <div style="font-size:11px;color:#64748B">{{ $tendikCount }} Tendik</div>
-                                </td>
-                                <td style="padding:11px 14px;text-align:center">
-                                    @if($sisaHari === null)
-                                        <span class="tag tag-mut" style="font-size:11px">Tanpa Batas</span>
-                                    @elseif($sisaHari < 0)
-                                        <span class="tag tag-bad" style="font-size:11px">Habis ({{ abs($sisaHari) }} hari lalu)</span>
-                                    @elseif($sisaHari <= 30)
-                                        <span class="tag tag-warn" style="font-size:11px">{{ $sisaHari }} hari lagi</span>
-                                    @else
-                                        <span class="tag tag-ok" style="font-size:11px">{{ $sisaHari }} hari</span>
-                                    @endif
-                                </td>
-                                <td style="padding:11px 14px;text-align:center">
+                                <td style="padding:10px 12px;text-align:center;white-space:nowrap">
                                     @if($tenant->isPendingApproval())
                                         <span class="tag tag-warn">Menunggu Persetujuan</span>
                                         <div style="font-size:10.5px;color:#64748B;margin-top:3px">
@@ -307,12 +317,12 @@
                                         <span class="tag tag-bad">Nonaktif</span>
                                     @endif
                                 </td>
-                                <td style="padding:11px 14px;text-align:center">
-                                    <div style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap">
+                                <td style="padding:11px 14px;text-align:center;white-space:nowrap">
+                                    <div style="display:inline-flex;gap:5px;justify-content:center;align-items:center">
                                         @if($tenant->isPendingApproval())
                                             <form method="POST" action="{{ route('superadmin.tenants.approve', $tenant->uuid) }}" style="display:inline">
                                                 @csrf
-                                                <button type="submit" class="btn btn-xs btn-primary" style="background:#059669;color:#fff;font-weight:700" title="Setujui pendaftaran dan aktifkan sekolah">
+                                                <button type="submit" class="btn btn-xs btn-primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:700" title="Setujui pendaftaran dan aktifkan sekolah">
                                                     <i class="fas fa-check"></i> Setujui
                                                 </button>
                                             </form>
@@ -325,17 +335,20 @@
                                         @endif
                                         <form method="POST" action="{{ route('superadmin.tenants.impersonate', $tenant->uuid) }}" style="display:inline">
                                             @csrf
-                                            <button type="submit" class="btn btn-xs" style="background:#EEF2FF;color:#4338CA;font-weight:700" title="Masuk langsung ke dasbor sekolah ini">
+                                            <button type="submit" class="btn btn-xs" style="background:#EEF2FF;border-color:#C7D2FE;color:#4338CA;font-weight:700" title="Masuk langsung ke dasbor sekolah ini">
                                                 <i class="fas fa-sign-in-alt"></i> Masuk
                                             </button>
                                         </form>
-                                        <a href="{{ route('superadmin.tenants.show', $tenant->uuid) }}" class="btn btn-ghost btn-sm">
-                                            Kelola
+                                        <a href="{{ route('superadmin.tenants.show', $tenant->uuid) }}" class="btn btn-ghost btn-xs" title="Kelola Sekolah">
+                                            <i class="fas fa-sliders-h"></i> Kelola
                                         </a>
+                                        <button type="button" class="btn btn-ghost btn-xs" onclick="salinWelcomeKit(@js($tenant->nama_sekolah), @js($tenant->npsn), @js($tenant->subdomain), @js($adminUser?->nama_pengguna ?? ('admin_' . $tenant->npsn)))" title="Salin Paket Info Akses Sekolah (WhatsApp)">
+                                            <i class="fas fa-share-nodes" style="color:#059669"></i>
+                                        </button>
                                         <form method="POST" action="{{ route('superadmin.tenants.toggle', $tenant->uuid) }}" style="display:inline">
                                             @csrf
-                                            <button type="submit" class="btn btn-xs {{ $tenant->aktif ? 'btn-ghost' : 'btn-primary' }}" onclick="return confirm('Ubah status aktifasi?')">
-                                                {{ $tenant->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                            <button type="submit" class="btn btn-xs {{ $tenant->aktif ? 'btn-warn' : 'btn-primary' }}" onclick="return confirm('Ubah status aktifasi?')" title="{{ $tenant->aktif ? 'Nonaktifkan Akses Sekolah' : 'Aktifkan Akses Sekolah' }}">
+                                                <i class="fas {{ $tenant->aktif ? 'fa-pause' : 'fa-play' }}"></i>
                                             </button>
                                         </form>
                                         <form method="POST" action="{{ route('superadmin.tenants.destroy', $tenant->uuid) }}" style="display:inline" onsubmit="return confirm('PERINGATAN: Yakin ingin menghapus permanen sekolah {{ addslashes($tenant->nama_sekolah) }}? Seluruh akun pengguna, data siswa, rombel, dan nilainya akan dihapus permanen.')">
@@ -343,7 +356,7 @@
                                             @method('DELETE')
                                             <input type="hidden" name="force" value="1">
                                             <button type="submit" class="btn btn-xs btn-outline-danger" title="Hapus permanen sekolah ini">
-                                                <i class="fas fa-trash-alt"></i> Hapus
+                                                <i class="fas fa-trash-alt"></i>
                                             </button>
                                         </form>
                                     </div>
@@ -377,5 +390,110 @@
             if (form) form.open = true;
         }
     });
+
+    function autoSlugSubdomain(nama) {
+        const subInput = document.getElementById('fld-superadmin-tenants-subdomain');
+        if (!subInput || subInput.dataset.manual === '1') return;
+        const slug = String(nama || '')
+            .toLowerCase()
+            .replace(/^upt\s+spf\s+/i, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 28);
+        subInput.value = slug;
+    }
+
+    document.getElementById('fld-superadmin-tenants-subdomain')?.addEventListener('input', function () {
+        this.dataset.manual = this.value.trim() !== '' ? '1' : '';
+    });
+
+    async function tarikNpsnSuperAdmin() {
+        const npsnEl = document.getElementById('fld-superadmin-tenants-npsn');
+        const statusEl = document.getElementById('superLookupStatus');
+        const btn = document.getElementById('btnSuperLookupNpsn');
+        const npsn = (npsnEl?.value || '').trim();
+
+        if (!/^\d{8}$/.test(npsn)) {
+            statusEl.style.color = 'var(--bad)';
+            statusEl.textContent = 'NPSN harus 8 digit angka resmi.';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        statusEl.style.color = '#4338CA';
+        statusEl.textContent = 'Menarik data dari Referensi Kemendikdasmen...';
+
+        try {
+            const resp = await fetch('{{ url("/api/sekolah/lookup") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ npsn })
+            });
+            const json = await resp.json();
+            if (!resp.ok || !json.success || !json.data) {
+                throw new Error(json.message || 'Data NPSN tidak ditemukan di Kemendikdasmen.');
+            }
+            const d = json.data;
+            const namaEl = document.getElementById('fld-superadmin-tenants-nama-sekolah');
+            const wilEl = document.getElementById('fld-superadmin-tenants-wilayah');
+            const adminNamaEl = document.getElementById('fld-superadmin-tenants-admin-nama');
+            const adminUserEl = document.getElementById('fld-superadmin-tenants-admin-user');
+            const adminEmailEl = document.getElementById('fld-superadmin-tenants-admin-email');
+
+            if (d.nama_sekolah && namaEl) {
+                namaEl.value = d.nama_sekolah;
+                autoSlugSubdomain(d.nama_sekolah);
+            }
+            if (wilEl) {
+                wilEl.value = [d.kecamatan, d.kota].filter(Boolean).join(', ');
+            }
+            if (d.jenjang) document.getElementById('fld-superadmin-jenjang').value = d.jenjang;
+            if (d.kepala_sekolah) document.getElementById('fld-superadmin-kepsek').value = d.kepala_sekolah;
+            if (d.alamat) document.getElementById('fld-superadmin-alamat').value = d.alamat;
+            if (d.kota) document.getElementById('fld-superadmin-kota').value = d.kota;
+            if (d.telepon) document.getElementById('fld-superadmin-telepon').value = d.telepon;
+
+            if (adminNamaEl && !adminNamaEl.value.trim()) {
+                adminNamaEl.value = d.nama_operator || ('Operator ' + (d.nama_sekolah || npsn));
+            }
+            if (adminUserEl && !adminUserEl.value.trim()) {
+                adminUserEl.value = 'admin_' + npsn;
+            }
+            if (adminEmailEl && !adminEmailEl.value.trim() && d.email) {
+                adminEmailEl.value = d.email;
+            }
+
+            statusEl.style.color = '#059669';
+            statusEl.innerHTML = '<i class="fas fa-check-circle"></i> Data <b>' + (d.nama_sekolah || npsn) + '</b> berhasil ditarik otomatis!';
+        } catch (e) {
+            statusEl.style.color = 'var(--bad)';
+            statusEl.textContent = e.message || 'Gagal menarik data NPSN.';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-cloud-download-alt"></i> Tarik';
+        }
+    }
+
+    function salinWelcomeKit(namaSekolah, npsn, subdomain, adminUsername) {
+        const teks = [
+            '*Paket Aktivasi Sekolah — SIMANTAP*',
+            'Sekolah: ' + namaSekolah + ' (NPSN: ' + npsn + ')',
+            'Link Portal: ' + window.location.origin + '/login',
+            'Subdomain Sekolah: https://' + subdomain + '.simantap.sch.id',
+            'Username Operator: ' + adminUsername,
+            '',
+            'Langkah Awal Operator:',
+            '1. Login menggunakan akun Operator di atas.',
+            '2. Buka Dasbor -> Tarik Data Dapodik atau Restore file .xsp e-Rapor.',
+            '3. Buka Data Pengguna -> Generate Semua Pengguna untuk Guru & Siswa.'
+        ].join('\n');
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(teks);
+            if (typeof showToast === 'function') {
+                showToast('Paket info akses sekolah disalin (siap tempel ke WhatsApp)!', 'success');
+            }
+        }
+    }
 </script>
 @endpush
