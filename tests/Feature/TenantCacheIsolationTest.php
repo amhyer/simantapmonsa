@@ -7,6 +7,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Presensi\IdentityCardService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
@@ -113,5 +114,38 @@ class TenantCacheIsolationTest extends TestCase
 
         $service = app(IdentityCardService::class);
         $this->assertSame('<svg>ok</svg>', $service->svgQr($payload, $size));
+    }
+
+    public function test_identity_card_svg_qr_expires_after_real_24h_ttl(): void
+    {
+        Cache::flush();
+
+        $tenantA = $this->createTenant('qr-ttl', 'SD QR TTL');
+        TenantContext::set($tenantA->id);
+
+        $payload = 'SIMANTAP:SISWA:99:ttl-real-test';
+        $size = 152;
+        $cacheKey = 'simantap_qr_svg:t'.$tenantA->id.':'.md5($payload.':'.$size);
+
+        $start = Carbon::create(2026, 12, 2, 8, 0, 0);
+        Carbon::setTestNow($start);
+
+        try {
+            $service = app(IdentityCardService::class);
+            $svg = $service->svgQr($payload, $size);
+
+            $this->assertStringContainsString('<svg', $svg);
+            $this->assertTrue(Cache::has($cacheKey));
+
+            // Masih valid sebelum 24 jam (23 jam 59 menit)
+            Carbon::setTestNow($start->copy()->addHours(23)->addMinutes(59));
+            $this->assertTrue(Cache::has($cacheKey));
+
+            // Kedaluwarsa tepat setelah 24 jam + 1 detik
+            Carbon::setTestNow($start->copy()->addSeconds(86401));
+            $this->assertFalse(Cache::has($cacheKey));
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

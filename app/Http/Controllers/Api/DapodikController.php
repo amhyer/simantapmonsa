@@ -267,7 +267,9 @@ class DapodikController extends Controller
 
     public function semesters(): JsonResponse
     {
-        set_time_limit(120);
+        if (! app()->runningUnitTests()) {
+            @set_time_limit(120);
+        }
 
         $config = DapodikConfig::getInstance();
 
