@@ -228,7 +228,7 @@ class DapodikResetTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $guruManualB->id]);
     }
 
-    public function test_menu_admin_tersembunyi_saat_kosong_dan_muncul_sesuai_data_dapodik_yang_ditarik(): void
+    public function test_menu_admin_tetap_tersedia_saat_kosong_dan_sesuai_data_dapodik_yang_ditarik(): void
     {
         config(['simantap.multi_tenant_enabled' => true]);
 
@@ -262,7 +262,9 @@ class DapodikResetTest extends TestCase
             ])->assertOk();
         };
 
-        // 1. Kondisi awal kosong: hanya menu inti Admin yang tampil, menu tanpa data disembunyikan
+        // 1. Kondisi awal kosong: SEMUA menu modul tetap tampil agar sekolah baru
+        //    bisa menarik data Dapodik dan menyiapkan periodenya sendiri. Halaman
+        //    yang dibuka saat data kosong wajib menampilkan empty state.
         TenantContext::set($tenant->id);
         $htmlKosong = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
         $sidebarKosong = $extractSidebar($htmlKosong);
@@ -273,16 +275,16 @@ class DapodikResetTest extends TestCase
         $this->assertStringContainsString('Data Pengguna (Manajemen Akun)', $sidebarKosong);
         $this->assertStringContainsString('Kunci API Bridge', $sidebarKosong);
 
-        $this->assertStringNotContainsString('Profil Sekolah', $sidebarKosong);
-        $this->assertStringNotContainsString('Data Guru &amp; PTK', $sidebarKosong);
-        $this->assertStringNotContainsString('Data Siswa', $sidebarKosong);
-        $this->assertStringNotContainsString('Rombel &amp; Peta Kelas', $sidebarKosong);
-        $this->assertStringNotContainsString('Mata Pelajaran', $sidebarKosong);
-        $this->assertStringNotContainsString('Data Pembelajaran', $sidebarKosong);
-        $this->assertStringNotContainsString('Laporan Presensi', $sidebarKosong);
-        $this->assertStringNotContainsString('Daftar Tema', $sidebarKosong);
-        $this->assertStringNotContainsString('Kirim Nilai Ke Dapodik', $sidebarKosong);
-        $this->assertStringNotContainsString('E-Rapor', $tabsKosong);
+        $this->assertStringContainsString('Profil Sekolah', $sidebarKosong);
+        $this->assertStringContainsString('Data Guru &amp; PTK', $sidebarKosong);
+        $this->assertStringContainsString('Data Siswa', $sidebarKosong);
+        $this->assertStringContainsString('Rombel &amp; Peta Kelas', $sidebarKosong);
+        $this->assertStringContainsString('Mata Pelajaran', $sidebarKosong);
+        $this->assertStringContainsString('Data Pembelajaran', $sidebarKosong);
+        $this->assertStringContainsString('Laporan Presensi', $sidebarKosong);
+        $this->assertStringContainsString('Daftar Tema', $sidebarKosong);
+        $this->assertStringContainsString('Kirim Nilai Ke Dapodik', $sidebarKosong);
+        $this->assertStringContainsString('E-Rapor', $tabsKosong);
 
         // 2. Tarik modul Sekolah (termasuk saat baris SekolahSettings awal sudah ada tanpa NPSN) -> Profil Sekolah & Semester muncul tanpa baris ganda
         TenantContext::set($tenant->id);
@@ -299,8 +301,6 @@ class DapodikResetTest extends TestCase
         $sidebarSekolah = $extractSidebar($this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent());
         $this->assertStringContainsString('Profil Sekolah', $sidebarSekolah);
         $this->assertStringContainsString('Data Semester &amp; Tahun Ajaran', $sidebarSekolah);
-        $this->assertStringNotContainsString('Data Guru &amp; PTK', $sidebarSekolah);
-        $this->assertStringNotContainsString('Data Siswa', $sidebarSekolah);
 
         // 3. Tarik modul PTK -> Data Guru & PTK, Kode Akses, dan Presensi muncul
         $pushDapodik('ptk', [[
@@ -314,7 +314,6 @@ class DapodikResetTest extends TestCase
         $this->assertStringContainsString('Data Guru &amp; PTK', $sidebarPtk);
         $this->assertStringContainsString('Cetak Kode Akses Login', $sidebarPtk);
         $this->assertStringContainsString('Laporan Presensi', $sidebarPtk);
-        $this->assertStringNotContainsString('Data Siswa', $sidebarPtk);
 
         // 4. Tarik modul Rombel & Mata Pelajaran & Pembelajaran -> Kelas, Mapel, Pembelajaran muncul
         $pushDapodik('rombongan-belajar', [[
@@ -358,7 +357,8 @@ class DapodikResetTest extends TestCase
         $this->assertStringContainsString('Daftar Tema', $sidebarLengkap);
         $this->assertStringContainsString('E-Rapor', $tabsLengkap);
 
-        // 6. Kosongkan Data kembali -> semua menu data kembali disembunyikan, hanya menu inti Admin yang tinggal
+        // 6. Kosongkan Data kembali -> menu modul TETAP tersedia (sekolah bisa
+        //    menarik ulang data dari Dapodik); hanya isinya yang menjadi kosong.
         $this->actingAs($admin)->post(route('admin.dapodik.reset'), [
             'konfirmasi' => 'KOSONGKAN DATA DAPODIK',
             'password' => 'password',
@@ -368,10 +368,10 @@ class DapodikResetTest extends TestCase
         $sidebarSetelahReset = $extractSidebar($htmlSetelahReset);
         $tabsSetelahReset = $extractTabs($htmlSetelahReset);
 
-        $this->assertStringNotContainsString('Data Siswa', $sidebarSetelahReset);
-        $this->assertStringNotContainsString('Data Guru &amp; PTK', $sidebarSetelahReset);
-        $this->assertStringNotContainsString('Rombel &amp; Peta Kelas', $sidebarSetelahReset);
-        $this->assertStringNotContainsString('E-Rapor', $tabsSetelahReset);
+        $this->assertStringContainsString('Data Siswa', $sidebarSetelahReset);
+        $this->assertStringContainsString('Data Guru &amp; PTK', $sidebarSetelahReset);
+        $this->assertStringContainsString('Rombel &amp; Peta Kelas', $sidebarSetelahReset);
+        $this->assertStringContainsString('E-Rapor', $tabsSetelahReset);
         $this->assertStringContainsString('Dapodik &amp; Impor Data', $sidebarSetelahReset);
     }
 

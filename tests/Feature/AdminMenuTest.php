@@ -79,7 +79,7 @@ class AdminMenuTest extends TestCase
         $this->actingAs($guru)->get('/admin/dapodik/push')->assertForbidden();
     }
 
-    public function test_sidebar_menyembunyikan_menu_tanpa_data_saat_kosong(): void
+    public function test_sidebar_tetap_menampilkan_menu_modul_saat_data_kosong(): void
     {
         $admin = User::factory()->admin()->create();
 
@@ -91,11 +91,13 @@ class AdminMenuTest extends TestCase
         $this->assertNotEmpty($mSetup, 'Blok sidebar-nav tab Setup tidak ditemukan.');
         $sidebarSetup = $mSetup[1];
 
+        // Sekolah baru / setelah "Kosongkan Data" tetap harus bisa membuka menu
+        // untuk menarik data dari Dapodik dan menyiapkan periodenya sendiri.
         $this->assertStringContainsString('Dasbor', $sidebarSetup);
         $this->assertStringContainsString('Dapodik &amp; Impor Data', $sidebarSetup);
-        $this->assertStringNotContainsString('Pendidik &amp; Peserta Didik', $sidebarSetup);
-        $this->assertStringNotContainsString('Kelas &amp; Pembelajaran', $sidebarSetup);
-        $this->assertStringNotContainsString('Data Sekolah &amp; Periode', $sidebarSetup);
+        $this->assertStringContainsString('Data Sekolah &amp; Periode', $sidebarSetup);
+        $this->assertStringContainsString('Pendidik &amp; Peserta Didik', $sidebarSetup);
+        $this->assertStringContainsString('Kelas &amp; Pembelajaran', $sidebarSetup);
     }
 
     /**
