@@ -28,7 +28,7 @@
                     Progres: {{ $activeBatch['diproses'] ?? 0 }} / {{ $activeBatch['total'] ?? 0 }} kartu ({{ $activeBatch['persen'] ?? 0 }}%)
                 </div>
                 @if(!empty($activeBatch['error']))
-                    <div data-batch-error style="font-size:12px;color:#B42318;margin-top:4px">{{ $activeBatch['error'] }}</div>
+                    <div data-batch-error style="font-size:12px;color:var(--bad);margin-top:4px">{{ $activeBatch['error'] }}</div>
                 @endif
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" data-batch-actions>
