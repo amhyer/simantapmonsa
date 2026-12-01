@@ -16,24 +16,42 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Cetak\RaporCetakService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class CetakController extends Controller
 {
     public function __construct(private readonly RaporCetakService $raporCetak) {}
 
-    private function daftarKelas()
+    private function daftarKelas(?string $tahunAjaran = null, ?string $semester = null, ?string $ensureKelas = null)
     {
-        return Siswa::whereNotNull('kelas')
-            ->distinct()
-            ->orderBy('kelas')
-            ->pluck('kelas');
+        return $this->raporCetak->daftarKelasUntukPeriode($tahunAjaran, $semester, $ensureKelas);
     }
 
     private function tahunDefault(): string
     {
-        $tahun = (int) date('Y');
+        return $this->raporCetak->periodeDefault()['tahun_ajaran'];
+    }
 
-        return $tahun.'/'.($tahun + 1);
+    private function semesterDefault(): string
+    {
+        return $this->raporCetak->periodeDefault()['semester'];
+    }
+
+    /**
+     * Pakai kelas dari request hanya bila memang ada di daftar kelas periode terpilih.
+     * Mencegah kelas dari Tahun Ajaran/Semester lama ikut terpakai setelah filter diganti.
+     *
+     * @param  Collection<int, string>  $kelasList
+     */
+    private function resolveKelas(?string $requested, Collection $kelasList): ?string
+    {
+        $requested = trim((string) $requested);
+
+        if ($requested !== '' && $kelasList->contains($requested)) {
+            return $requested;
+        }
+
+        return $kelasList->first();
     }
 
     private function rekapKehadiran(int $siswaId): array
@@ -55,29 +73,30 @@ class CetakController extends Controller
 
     public function leger(Request $request)
     {
-        $kelasList = $this->daftarKelas();
         $validated = $request->validate([
             'kelas' => 'nullable|string|max:50',
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',
         ]);
-        $kelas = $validated['kelas'] ?? $kelasList->first();
-        $semester = $validated['semester'] ?? 'Ganjil';
+        $semester = $validated['semester'] ?? $this->semesterDefault();
         $tahunAjaran = $validated['tahun_ajaran'] ?? $this->tahunDefault();
+        $tahunAjaranList = $this->raporCetak->daftarTahunAjaran($tahunAjaran);
+        $kelasList = $this->daftarKelas($tahunAjaran, $semester, $validated['kelas'] ?? null);
+        $kelas = $this->resolveKelas($validated['kelas'] ?? null, $kelasList);
 
         $siswa = collect();
         $mapel = collect();
         $matriks = [];
         if ($kelas) {
-            $siswa = Siswa::where('kelas', $kelas)
-                ->where('aktif', true)
-                ->orderBy('nama_peserta_didik')
-                ->get(['id', 'nama_peserta_didik', 'nisn']);
-            $nilai = NilaiErapot::where('kelas', $kelas)
-                ->where('semester', $semester)
-                ->where('tahun_ajaran', $tahunAjaran)
-                ->whereNotNull('nilai_akhir')
-                ->get(['siswa_id', 'mata_pelajaran', 'nilai_akhir']);
+            $siswa = $this->raporCetak->siswaUntukKelasDanPeriode($kelas, $tahunAjaran, $semester);
+            $siswaIds = $siswa->pluck('id')->all();
+            $nilai = $siswaIds !== []
+                ? NilaiErapot::whereIn('siswa_id', $siswaIds)
+                    ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                    ->where('tahun_ajaran', $tahunAjaran)
+                    ->whereNotNull('nilai_akhir')
+                    ->get(['siswa_id', 'mata_pelajaran', 'nilai_akhir'])
+                : collect();
             $mapel = $nilai->pluck('mata_pelajaran')->unique()->sort()->values();
             foreach ($nilai as $n) {
                 $matriks[$n->siswa_id][$n->mata_pelajaran] = $n->nilai_akhir;
@@ -85,7 +104,7 @@ class CetakController extends Controller
         }
 
         return view('admin.cetak.leger', compact(
-            'kelasList', 'kelas', 'semester', 'tahunAjaran', 'siswa', 'mapel', 'matriks'
+            'kelasList', 'tahunAjaranList', 'kelas', 'semester', 'tahunAjaran', 'siswa', 'mapel', 'matriks'
         ));
     }
 
@@ -93,18 +112,20 @@ class CetakController extends Controller
 
     public function pelengkap(Request $request)
     {
-        $kelasList = $this->daftarKelas();
         $validated = $request->validate([
             'kelas' => 'nullable|string|max:50',
+            'semester' => 'nullable|in:Ganjil,Genap',
+            'tahun_ajaran' => 'nullable|string|max:9',
         ]);
-        $kelas = $validated['kelas'] ?? $kelasList->first();
+        $def = $this->raporCetak->periodeDefault();
+        $semester = $validated['semester'] ?? $def['semester'];
+        $tahunAjaran = $validated['tahun_ajaran'] ?? $def['tahun_ajaran'];
+        $kelasList = $this->daftarKelas($tahunAjaran, $semester, $validated['kelas'] ?? null);
+        $kelas = $this->resolveKelas($validated['kelas'] ?? null, $kelasList);
 
         $siswa = collect();
         if ($kelas) {
-            $siswa = Siswa::where('kelas', $kelas)
-                ->where('aktif', true)
-                ->orderBy('nama_peserta_didik')
-                ->get();
+            $siswa = $this->raporCetak->siswaUntukKelasDanPeriode($kelas, $tahunAjaran, $semester);
 
             // PERBAIKAN N+1: sebelumnya 2 query dijalankan per siswa
             // (rekap kehadiran + catatan terakhir). Kini 2 query agregat
@@ -137,34 +158,30 @@ class CetakController extends Controller
             }
         }
 
-        return view('admin.cetak.pelengkap', compact('kelasList', 'kelas', 'siswa'));
+        return view('admin.cetak.pelengkap', compact('kelasList', 'kelas', 'siswa', 'semester', 'tahunAjaran'));
     }
 
     // ---------- Nilai rapor ----------
 
     public function nilai(Request $request)
     {
-        $kelasList = $this->daftarKelas();
         $validated = $request->validate([
             'kelas' => 'nullable|string|max:50',
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',
         ]);
-        $kelas = $validated['kelas'] ?? $kelasList->first();
-        $semester = $validated['semester'] ?? 'Ganjil';
+        $semester = $validated['semester'] ?? $this->semesterDefault();
         $tahunAjaran = $validated['tahun_ajaran'] ?? $this->tahunDefault();
+        $tahunAjaranList = $this->raporCetak->daftarTahunAjaran($tahunAjaran);
+        $kelasList = $this->daftarKelas($tahunAjaran, $semester, $validated['kelas'] ?? null);
+        $kelas = $this->resolveKelas($validated['kelas'] ?? null, $kelasList);
 
-        $siswa = collect();
-        if ($kelas) {
-            $siswa = Siswa::where('kelas', $kelas)
-                ->where('aktif', true)
-                ->withCount(['nilaiErapot' => fn ($q) => $q->where('semester', $semester)->where('tahun_ajaran', $tahunAjaran)])
-                ->orderBy('nama_peserta_didik')
-                ->get();
-        }
+        $siswa = $kelas
+            ? $this->raporCetak->siswaUntukKelasDanPeriode($kelas, $tahunAjaran, $semester)
+            : collect();
 
         return view('admin.cetak.nilai', compact(
-            'kelasList', 'kelas', 'semester', 'tahunAjaran', 'siswa'
+            'kelasList', 'tahunAjaranList', 'kelas', 'semester', 'tahunAjaran', 'siswa'
         ));
     }
 
@@ -182,7 +199,7 @@ class CetakController extends Controller
             'tampil_ttd' => 'nullable|in:0,1',
             'tampil_wali' => 'nullable|in:0,1',
         ]);
-        $semester = $validated['semester'] ?? 'Ganjil';
+        $semester = $validated['semester'] ?? $this->semesterDefault();
         $tahunAjaran = $validated['tahun_ajaran'] ?? $this->tahunDefault();
 
         $sekolah = SekolahSettings::first();
@@ -209,7 +226,6 @@ class CetakController extends Controller
 
     public function showNilaiKelas(Request $request)
     {
-        $kelasList = $this->daftarKelas();
         $validated = $request->validate([
             'kelas' => 'nullable|string|max:50',
             'semester' => 'nullable|in:Ganjil,Genap',
@@ -223,9 +239,10 @@ class CetakController extends Controller
             'tampil_ttd' => 'nullable|in:0,1',
             'tampil_wali' => 'nullable|in:0,1',
         ]);
-        $kelas = $validated['kelas'] ?? $kelasList->first();
-        $semester = $validated['semester'] ?? 'Ganjil';
+        $semester = $validated['semester'] ?? $this->semesterDefault();
         $tahunAjaran = $validated['tahun_ajaran'] ?? $this->tahunDefault();
+        $kelasList = $this->daftarKelas($tahunAjaran, $semester, $validated['kelas'] ?? null);
+        $kelas = $this->resolveKelas($validated['kelas'] ?? null, $kelasList);
 
         $sekolah = SekolahSettings::first();
         $tanggalRapor = TanggalRapor::where('tahun_ajaran', $tahunAjaran)
@@ -237,7 +254,7 @@ class CetakController extends Controller
         $mapelMetaMap = $this->raporCetak->loadMapelMetaMap();
 
         $siswaList = $kelas
-            ? Siswa::where('kelas', $kelas)->where('aktif', true)->orderBy('nama_peserta_didik')->get()
+            ? $this->raporCetak->siswaUntukKelasDanPeriode($kelas, $tahunAjaran, $semester)
             : collect();
 
         $raporList = $siswaList->map(
@@ -267,23 +284,18 @@ class CetakController extends Controller
 
     public function kelengkapan(Request $request)
     {
-        $kelasList = $this->daftarKelas();
         $validated = $request->validate([
             'kelas' => 'nullable|string|max:50',
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',
         ]);
-        $kelas = $validated['kelas'] ?? $kelasList->first();
-        $semester = $validated['semester'] ?? 'Ganjil';
+        $semester = $validated['semester'] ?? $this->semesterDefault();
         $tahunAjaran = $validated['tahun_ajaran'] ?? $this->tahunDefault();
+        $tahunAjaranList = $this->raporCetak->daftarTahunAjaran($tahunAjaran);
+        $kelasList = $this->daftarKelas($tahunAjaran, $semester, $validated['kelas'] ?? null);
+        $kelas = $this->resolveKelas($validated['kelas'] ?? null, $kelasList);
 
-        $siswaCounts = Siswa::where('aktif', true)
-            ->whereNotNull('kelas')
-            ->selectRaw('kelas, COUNT(*) as total')
-            ->groupBy('kelas')
-            ->pluck('total', 'kelas');
-
-        $nilaiSemua = NilaiErapot::where('semester', $semester)
+        $nilaiSemua = NilaiErapot::whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
             ->where('tahun_ajaran', $tahunAjaran)
             ->whereNotNull('nilai_akhir')
             ->get(['kelas', 'siswa_id', 'mata_pelajaran']);
@@ -292,10 +304,16 @@ class CetakController extends Controller
             ->get()
             ->keyBy('nama_rombel');
 
+        // Bulk: hitung seluruh kelas dengan 1 query nilai periode + 1 query siswa aktif,
+        // bukan memanggil siswaUntukKelasDanPeriode() per kelas (N+1).
+        $idsPerKelas = $this->raporCetak->siswaIdsUntukDaftarKelas($kelasList, $tahunAjaran, $semester);
+
         $kelasStats = [];
         foreach ($kelasList as $k) {
-            $jmlSiswa = (int) ($siswaCounts[$k] ?? 0);
-            $nilaiKelas = $nilaiSemua->where('kelas', $k);
+            $idsKelas = $idsPerKelas[$k] ?? [];
+            $jmlSiswa = count($idsKelas);
+            $idsKelasIni = array_flip($idsKelas);
+            $nilaiKelas = $nilaiSemua->filter(fn ($n) => isset($idsKelasIni[$n->siswa_id]));
             $jmlMapel = $nilaiKelas->pluck('mata_pelajaran')->unique()->count();
             $expected = $jmlSiswa * $jmlMapel;
             $filled = $nilaiKelas->unique(fn ($n) => $n->siswa_id.'|'.$n->mata_pelajaran)->count();
@@ -317,11 +335,12 @@ class CetakController extends Controller
         $rombelAktif = $kelas ? ($rombelMap[$kelas] ?? null) : null;
 
         if ($kelas) {
-            $siswa = Siswa::where('kelas', $kelas)
-                ->where('aktif', true)
-                ->orderBy('nama_peserta_didik')
-                ->get(['id', 'nama_peserta_didik', 'nis', 'nisn']);
-            $nilaiKelas = $nilaiSemua->where('kelas', $kelas);
+            $idsTerpilih = $idsPerKelas[$kelas] ?? [];
+            $siswa = $idsTerpilih !== []
+                ? Siswa::whereIn('id', $idsTerpilih)->orderBy('nama_peserta_didik')->get()
+                : collect();
+            $idsAktif = array_flip($idsTerpilih);
+            $nilaiKelas = $nilaiSemua->filter(fn ($n) => isset($idsAktif[$n->siswa_id]));
             $mapel = $nilaiKelas->pluck('mata_pelajaran')->unique()->sort()->values();
             foreach ($nilaiKelas as $n) {
                 $matriks[$n->siswa_id][$n->mata_pelajaran] = true;
@@ -329,7 +348,7 @@ class CetakController extends Controller
         }
 
         return view('admin.cetak.kelengkapan', compact(
-            'kelasList', 'kelasStats', 'kelas', 'semester', 'tahunAjaran',
+            'kelasList', 'tahunAjaranList', 'kelasStats', 'kelas', 'semester', 'tahunAjaran',
             'siswa', 'mapel', 'matriks', 'rombelAktif'
         ));
     }
@@ -420,7 +439,7 @@ class CetakController extends Controller
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',
         ]);
-        $semester = $validated['semester'] ?? 'Ganjil';
+        $semester = $validated['semester'] ?? $this->semesterDefault();
         $tahunAjaran = $validated['tahun_ajaran'] ?? $this->tahunDefault();
 
         $nilai = NilaiErapot::where('siswa_id', $siswa->id)
@@ -649,7 +668,7 @@ class CetakController extends Controller
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',
         ]);
-        $semester = $validated['semester'] ?? 'Ganjil';
+        $semester = $validated['semester'] ?? $this->semesterDefault();
         $tahunAjaran = $validated['tahun_ajaran'] ?? $this->tahunDefault();
 
         $sekolah = SekolahSettings::first();

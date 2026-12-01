@@ -17,7 +17,7 @@
             <form method="GET" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
                 <div>
                     <label for="fld-cetak-leger-kelas" class="form-label">Kelas</label>
-                    <select id="fld-cetak-leger-kelas" name="kelas" class="form-control">
+                    <select id="fld-cetak-leger-kelas" name="kelas" class="form-control" onchange="this.form.submit()">
                         @foreach($kelasList as $k)
                             <option value="{{ $k }}" @selected($k === $kelas)>{{ $k }}</option>
                         @endforeach
@@ -25,14 +25,18 @@
                 </div>
                 <div>
                     <label for="fld-cetak-leger-semester" class="form-label">Semester</label>
-                    <select id="fld-cetak-leger-semester" name="semester" class="form-control">
+                    <select id="fld-cetak-leger-semester" name="semester" class="form-control" onchange="this.form.submit()">
                         <option value="Ganjil" @selected($semester === 'Ganjil')>Ganjil</option>
                         <option value="Genap" @selected($semester === 'Genap')>Genap</option>
                     </select>
                 </div>
                 <div>
                     <label for="fld-cetak-leger-tahun-ajaran" class="form-label">Tahun Ajaran</label>
-                    <input id="fld-cetak-leger-tahun-ajaran" type="text" name="tahun_ajaran" value="{{ $tahunAjaran }}" maxlength="9" class="form-control" style="width:120px">
+                    <select id="fld-cetak-leger-tahun-ajaran" name="tahun_ajaran" class="form-control" style="min-width:135px" onchange="this.form.submit()">
+                        @foreach($tahunAjaranList as $ta)
+                            <option value="{{ $ta }}" @selected($ta === $tahunAjaran)>{{ $ta }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div>
                     <button type="submit" class="btn btn-sm">Tampilkan</button>
@@ -82,6 +86,12 @@
                         </table>
                     </div>
                 @endif
+            </div>
+        </div>
+    @else
+        <div class="card">
+            <div class="card-body">
+                <p style="color:#667085;padding:12px 4px">Belum ada kelas/rombel untuk periode ini. Tambahkan rombel reguler atau pilih Tahun Ajaran dan Semester lain.</p>
             </div>
         </div>
     @endif

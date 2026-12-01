@@ -14,7 +14,7 @@
             <form method="GET" id="filterRaporForm" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
                 <div>
                     <label for="fld-cetak-nilai-kelas" class="form-label">Kelas</label>
-                    <select id="fld-cetak-nilai-kelas" name="kelas" class="form-control">
+                    <select id="fld-cetak-nilai-kelas" name="kelas" class="form-control" onchange="this.form.submit()">
                         @foreach($kelasList as $k)
                             <option value="{{ $k }}" @selected($k === $kelas)>{{ $k }}</option>
                         @endforeach
@@ -22,14 +22,18 @@
                 </div>
                 <div>
                     <label for="fld-cetak-nilai-semester" class="form-label">Semester</label>
-                    <select id="fld-cetak-nilai-semester" name="semester" class="form-control">
+                    <select id="fld-cetak-nilai-semester" name="semester" class="form-control" onchange="this.form.submit()">
                         <option value="Ganjil" @selected($semester === 'Ganjil')>Ganjil</option>
                         <option value="Genap" @selected($semester === 'Genap')>Genap</option>
                     </select>
                 </div>
                 <div>
                     <label for="fld-cetak-nilai-tahun-ajaran" class="form-label">Tahun Ajaran</label>
-                    <input id="fld-cetak-nilai-tahun-ajaran" type="text" name="tahun_ajaran" value="{{ $tahunAjaran }}" maxlength="9" class="form-control" style="width:120px">
+                    <select id="fld-cetak-nilai-tahun-ajaran" name="tahun_ajaran" class="form-control" style="min-width:135px" onchange="this.form.submit()">
+                        @foreach($tahunAjaranList as $ta)
+                            <option value="{{ $ta }}" @selected($ta === $tahunAjaran)>{{ $ta }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div>
                     <label for="opt-kertas" class="form-label">Kertas</label>
@@ -116,7 +120,7 @@
                                     <td style="text-align:center">{{ $row->nilai_erapot_count }} mapel</td>
                                     <td style="white-space:nowrap">
                                         <div style="display:flex;gap:6px;flex-wrap:wrap">
-                                            <a href="{{ route('admin.cetak.pelengkap', ['kelas' => $kelas]) }}" target="_blank" class="btn btn-sm btn-secondary">Pelengkap</a>
+                                            <a href="{{ route('admin.cetak.pelengkap', ['kelas' => $kelas, 'semester' => $semester, 'tahun_ajaran' => $tahunAjaran]) }}" target="_blank" class="btn btn-sm btn-secondary">Pelengkap</a>
                                             <a href="{{ route('admin.cetak.pts.show', ['siswa' => $row->id, 'semester' => $semester, 'tahun_ajaran' => $tahunAjaran]) }}" target="_blank" class="btn btn-sm" style="background:#0284C7;color:#fff">Tengah Semester</a>
                                             <a href="{{ route('admin.cetak.nilai.show', ['siswa' => $row->id, 'semester' => $semester, 'tahun_ajaran' => $tahunAjaran]) }}"
                                                target="_blank"
@@ -128,12 +132,19 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr class="table-empty"><td colspan="4" style="padding:16px;text-align:center;color:#667085">Belum ada data siswa di kelas ini.</td>
+                                <tr class="table-empty"><td colspan="4" style="padding:20px;text-align:center;color:#667085">Belum ada data siswa atau nilai rapor pada Kelas {{ $kelas }} ({{ $semester }} {{ $tahunAjaran }}). Silakan pilih Tahun Ajaran / Kelas lain pada filter di atas.</td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+    @else
+        <div class="card">
+            <div class="card-body" style="text-align:center;padding:32px;color:var(--muted)">
+                <i class="fas fa-folder-open" style="font-size:28px;margin-bottom:8px;display:block"></i>
+                Belum ada rombel reguler atau data siswa aktif untuk periode {{ $semester }} {{ $tahunAjaran }}.
             </div>
         </div>
     @endif

@@ -3,6 +3,7 @@
 namespace App\Services\Cetak;
 
 use App\Models\Catatan;
+use App\Models\Ekstrakurikuler;
 use App\Models\Kehadiran;
 use App\Models\KenaikanKelas;
 use App\Models\MataPelajaran;
@@ -10,8 +11,10 @@ use App\Models\NilaiErapot;
 use App\Models\P5Penilaian;
 use App\Models\Rombel;
 use App\Models\SekolahSettings;
+use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -40,6 +43,494 @@ class RaporCetakService
             'tampil_ttd' => ($validated['tampil_ttd'] ?? '1') === '1',
             'tampil_wali' => ($validated['tampil_wali'] ?? '1') === '1',
         ];
+    }
+
+    /**
+     * Daftar seluruh Tahun Ajaran yang sudah di-generate di tabel semesters maupun nilai_erapor.
+     *
+     * @return Collection<int, string>
+     */
+    public function daftarTahunAjaran(?string $ensureIncluded = null): Collection
+    {
+        $years = collect();
+
+        if (Schema::hasTable('semesters')) {
+            $years = $years->merge(
+                Semester::query()->whereNotNull('tahun_ajaran')->pluck('tahun_ajaran')
+            );
+        }
+
+        if (Schema::hasTable('nilai_erapor')) {
+            $years = $years->merge(
+                NilaiErapot::query()->whereNotNull('tahun_ajaran')->distinct()->pluck('tahun_ajaran')
+            );
+        }
+
+        if ($ensureIncluded !== null && trim($ensureIncluded) !== '') {
+            $years->push(trim($ensureIncluded));
+        }
+
+        $cleaned = $years
+            ->map(fn ($y) => trim((string) $y))
+            ->filter(fn (string $y) => $y !== '')
+            ->unique()
+            ->sortDesc()
+            ->values();
+
+        if ($cleaned->isEmpty()) {
+            $yr = (int) date('Y');
+            $cleaned->push($yr.'/'.($yr + 1));
+        }
+
+        return $cleaned;
+    }
+
+    /**
+     * Tentukan Tahun Ajaran & Semester default dari data nilai terakhir / semester terbaru sekolah.
+     *
+     * @return array{tahun_ajaran: string, semester: string}
+     */
+    public function periodeDefault(): array
+    {
+        if (Schema::hasTable('nilai_erapor')) {
+            $latestNilai = NilaiErapot::query()
+                ->whereNotNull('tahun_ajaran')
+                ->whereNotNull('semester')
+                ->orderByDesc('tahun_ajaran')
+                ->orderByDesc('id')
+                ->first(['tahun_ajaran', 'semester']);
+
+            if ($latestNilai && ! empty($latestNilai->tahun_ajaran)) {
+                return [
+                    'tahun_ajaran' => trim((string) $latestNilai->tahun_ajaran),
+                    'semester' => stripos((string) $latestNilai->semester, 'genap') !== false ? 'Genap' : 'Ganjil',
+                ];
+            }
+        }
+
+        if (Schema::hasTable('semesters')) {
+            $latestSem = Semester::query()->orderByDesc('semester_id')->first();
+            if ($latestSem && ! empty($latestSem->tahun_ajaran)) {
+                return [
+                    'tahun_ajaran' => trim((string) $latestSem->tahun_ajaran),
+                    'semester' => stripos((string) $latestSem->nama_semester, 'genap') !== false ? 'Genap' : 'Ganjil',
+                ];
+            }
+        }
+
+        $yr = (int) date('Y');
+
+        return [
+            'tahun_ajaran' => $yr.'/'.($yr + 1),
+            'semester' => 'Ganjil',
+        ];
+    }
+
+    /**
+     * Daftar kelas reguler (menyaring keluar rombel ekstrakurikuler seperti Futsal/Seni Tari/Pramuka)
+     * yang relevan dengan Tahun Ajaran & Semester terpilih.
+     *
+     * @return Collection<int, string>
+     */
+    public function daftarKelasUntukPeriode(?string $tahunAjaran = null, ?string $semester = null, ?string $ensureKelas = null): Collection
+    {
+        $ekskulNames = $this->ekskulNamaMap();
+        $candidates = collect();
+
+        if ($tahunAjaran && $semester && Schema::hasTable('nilai_erapor')) {
+            $nilaiKelas = NilaiErapot::query()
+                ->where('tahun_ajaran', $tahunAjaran)
+                ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                ->whereNotNull('kelas')
+                ->distinct()
+                ->pluck('kelas');
+            $candidates = $candidates->merge($nilaiKelas);
+        }
+
+        if (Schema::hasTable('rombel')) {
+            // Normalisasi jenis_rombel: sumbernya bisa "1"/"01"/"Reguler" (Dapodik/import manual).
+            $rombelQ = Rombel::query()->where(function ($q) {
+                $q->whereNull('jenis_rombel')
+                    ->orWhereRaw("LOWER(TRIM(jenis_rombel)) IN ('1', '01', 'reguler')");
+            });
+            if ($tahunAjaran && $semester && Schema::hasTable('semesters')) {
+                $semIds = Semester::query()
+                    ->where('tahun_ajaran', $tahunAjaran)
+                    ->whereRaw('LOWER(nama_semester) = ?', [mb_strtolower($semester)])
+                    ->pluck('id')
+                    ->all();
+                if ($semIds !== []) {
+                    $rombelQ->whereIn('semester_id', $semIds);
+                }
+            }
+            $candidates = $candidates->merge($rombelQ->pluck('nama_rombel'));
+        }
+
+        if ($candidates->isEmpty()) {
+            $candidates = $candidates->merge(
+                Siswa::query()->where('aktif', true)->whereNotNull('kelas')->distinct()->pluck('kelas')
+            );
+        }
+
+        $filtered = $candidates
+            ->map(fn ($k) => trim((string) $k))
+            ->filter(function (string $k) use ($ekskulNames): bool {
+                if ($k === '') {
+                    return false;
+                }
+
+                return ! isset($ekskulNames[mb_strtolower($k)]);
+            })
+            ->unique()
+            ->values();
+
+        // Singkirkan entri tingkat polos yatim (mis. "1".."12") bila sub-kelas reguler tingkat tsb ("1.A", "II .A") sudah ada,
+        // kecuali user memang sedang membuka tingkat polos tersebut secara eksplisit.
+        $filtered = $filtered->reject(function (string $k) use ($filtered, $ensureKelas): bool {
+            if (! preg_match('/^([1-9]|1[0-2])$/', $k, $m)) {
+                return false;
+            }
+            if (trim((string) $ensureKelas) === $k) {
+                return false;
+            }
+            $grade = (int) $m[1];
+            $roman = [1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI', 7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'][$grade] ?? '';
+            $subPattern = '/^(?:kelas\s*)?(?:'.$grade.($roman !== '' ? '|'.preg_quote($roman, '/') : '').')[\.\-\s]*[a-z]/i';
+
+            return $filtered->contains(fn (string $other) => $other !== $k && (bool) preg_match($subPattern, $other));
+        })->values();
+
+        // Pertahankan kelas yang sedang dibuka hanya bila masih relevan dengan periode ini,
+        // supaya kelas dari Tahun Ajaran/Semester sebelumnya tidak ikut terbawa di dropdown.
+        $requested = trim((string) $ensureKelas);
+        if ($requested !== '' && ! $filtered->contains($requested) && $this->kelasCocokDenganDaftar($requested, $filtered)) {
+            $filtered->prepend($requested);
+        }
+
+        return $filtered->sortBy(fn (string $k) => $this->sortKeyKelas($k))->values();
+    }
+
+    /**
+     * Ambil koleksi Siswa untuk kelas & periode rapor terpilih:
+     * menggabungkan siswa dari rekaman NilaiErapot periode tersebut + siswa aktif kelas tersebut,
+     * serta memperluas tingkat (mis. `kelas=1` -> `1.A`, `1.B`, `1-A`, `1-B`) atau variasi pemisah (`1-B` <-> `1.B`).
+     *
+     * @return Collection<int, Siswa>
+     */
+    public function siswaUntukKelasDanPeriode(string $kelas, ?string $tahunAjaran = null, ?string $semester = null): Collection
+    {
+        $kelasTrim = trim($kelas);
+        if ($kelasTrim === '') {
+            return collect();
+        }
+
+        $matchedKelasNames = [$kelasTrim];
+        $cleanNoPrefix = (string) preg_replace('/^kelas\s+/i', '', $kelasTrim);
+        if ($cleanNoPrefix !== '' && $cleanNoPrefix !== $kelasTrim) {
+            $matchedKelasNames[] = $cleanNoPrefix;
+        } else {
+            $matchedKelasNames[] = 'Kelas '.$kelasTrim;
+        }
+
+        $siswaIds = $this->collectSiswaIdsByKelasNames($matchedKelasNames, $tahunAjaran, $semester);
+
+        // Bila kelas berupa angka tingkat polos (mis. "1".."12") dan sekolah memiliki sub-kelas reguler tingkat tsb
+        // (mis. 1.A, 1.B, 1-A, 1-B), gabungkan seluruh rombel reguler tingkat tersebut agar URL ?kelas=1 tetap utuh.
+        if (preg_match('/^(?:kelas\s*)?([1-9]|1[0-2])$/i', $kelasTrim, $m)) {
+            $grade = (int) $m[1];
+            $gradeKelas = $this->findRegularClassesForGrade($grade, $tahunAjaran, $semester);
+            $hasSubClasses = collect($gradeKelas)->contains(fn (string $k) => mb_strtolower($k) !== mb_strtolower($kelasTrim));
+            if ($hasSubClasses || $siswaIds === []) {
+                $siswaIds = array_values(array_unique(array_merge(
+                    $siswaIds,
+                    $this->collectSiswaIdsByKelasNames($gradeKelas, $tahunAjaran, $semester)
+                )));
+            }
+        }
+
+        // Bila masih kosong akibat beda tanda hubung (mis. "1-B" vs "1.B" atau "1 B"), cocokkan bentuk kanoniknya.
+        if ($siswaIds === []) {
+            $canonical = $this->canonicalKelasToken($cleanNoPrefix);
+            if ($canonical !== '') {
+                $equivalentNames = $this->findEquivalentClassNames($canonical, $tahunAjaran, $semester);
+                if ($equivalentNames !== []) {
+                    $siswaIds = $this->collectSiswaIdsByKelasNames($equivalentNames, $tahunAjaran, $semester);
+                }
+            }
+        }
+
+        if ($siswaIds === []) {
+            return collect();
+        }
+
+        $query = Siswa::query()->whereIn('id', $siswaIds);
+        if ($tahunAjaran && $semester) {
+            $semLower = mb_strtolower($semester);
+            $query->withCount([
+                'nilaiErapot' => fn ($q) => $q
+                    ->where('tahun_ajaran', $tahunAjaran)
+                    ->whereRaw('LOWER(semester) = ?', [$semLower]),
+            ]);
+        }
+
+        return $query->orderBy('nama_peserta_didik')->get();
+    }
+
+    /**
+     * @return array<string, bool>
+     */
+    private function ekskulNamaMap(): array
+    {
+        $map = [];
+        if (Schema::hasTable('rombel')) {
+            // Normalisasi jenis_rombel ekskul: "51"/"Ekskul"/"Ekstrakurikuler" (beda kapitalisasi/spasi).
+            $ekskulRombel = Rombel::query()
+                ->whereRaw("LOWER(TRIM(jenis_rombel)) IN ('51', 'ekskul', 'ekstrakurikuler', 'ekstra kurikuler')")
+                ->pluck('nama_rombel');
+            foreach ($ekskulRombel as $nm) {
+                $k = mb_strtolower(trim((string) $nm));
+                if ($k !== '') {
+                    $map[$k] = true;
+                }
+            }
+        }
+        if (Schema::hasTable('ekstrakurikuler')) {
+            foreach (Ekstrakurikuler::query()->pluck('nama') as $nm) {
+                $k = mb_strtolower(trim((string) $nm));
+                if ($k !== '') {
+                    $map[$k] = true;
+                }
+            }
+        }
+
+        return $map;
+    }
+
+    /**
+     * Apakah kelas yang diminta masih relevan dengan daftar kelas periode terpilih?
+     * Mencakup variasi pemisah secara kanonik ("1-B" vs "1.B") dan tingkat polos yang
+     * memiliki sub-kelas ("1" vs "1.A"/"I.A").
+     *
+     * @param  Collection<int, string>  $daftar
+     */
+    private function kelasCocokDenganDaftar(string $kelas, Collection $daftar): bool
+    {
+        if ($daftar->contains($kelas)) {
+            return true;
+        }
+
+        $canonical = $this->canonicalKelasToken($kelas);
+        if ($canonical !== '' && $daftar->contains(fn (string $k) => $this->canonicalKelasToken($k) === $canonical)) {
+            return true;
+        }
+
+        if (preg_match('/^(?:kelas\s*)?([1-9]|1[0-2])$/i', $kelas, $m)) {
+            $grade = (int) $m[1];
+            $roman = [1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI', 7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'][$grade] ?? '';
+            $pattern = '/^(?:kelas\s*)?(?:'.$grade.($roman !== '' ? '|'.preg_quote($roman, '/') : '').')(?:$|[\.\-\s]+[a-z0-9])/i';
+
+            return $daftar->contains(fn (string $k) => (bool) preg_match($pattern, $k));
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  array<int, string>  $names
+     * @return array<int, int>
+     */
+    private function collectSiswaIdsByKelasNames(array $names, ?string $tahunAjaran, ?string $semester): array
+    {
+        $lowered = array_values(array_unique(array_map(fn (string $s) => mb_strtolower(trim($s)), $names)));
+        if ($lowered === []) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($lowered), '?'));
+        $ids = [];
+
+        if ($tahunAjaran && $semester && Schema::hasTable('nilai_erapor')) {
+            $eraporIds = NilaiErapot::query()
+                ->where('tahun_ajaran', $tahunAjaran)
+                ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                ->whereRaw("LOWER(TRIM(kelas)) IN ({$placeholders})", $lowered)
+                ->distinct()
+                ->pluck('siswa_id')
+                ->all();
+            $ids = array_merge($ids, $eraporIds);
+        }
+
+        $activeIds = Siswa::query()
+            ->where('aktif', true)
+            ->whereNotNull('kelas')
+            ->whereRaw("LOWER(TRIM(kelas)) IN ({$placeholders})", $lowered)
+            ->pluck('id')
+            ->all();
+
+        // Kolom `siswa.kelas` menunjuk kelas saat ini, yang bisa sudah berbeda dengan kelas
+        // pada periode yang sedang dilihat (siswa naik kelas/pindah). Bila data nilai periode
+        // mencatat siswa di kelas lain, jangan masukkan dia ke kohort kelas ini.
+        if ($activeIds !== [] && $tahunAjaran && $semester && Schema::hasTable('nilai_erapor')) {
+            $kelasLain = NilaiErapot::query()
+                ->where('tahun_ajaran', $tahunAjaran)
+                ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                ->whereIn('siswa_id', $activeIds)
+                ->whereNotNull('kelas')
+                ->whereRaw("LOWER(TRIM(kelas)) NOT IN ({$placeholders})", $lowered)
+                ->distinct()
+                ->pluck('siswa_id')
+                ->all();
+
+            if ($kelasLain !== []) {
+                $activeIds = array_values(array_diff($activeIds, array_map('intval', $kelasLain)));
+            }
+        }
+
+        return array_values(array_unique(array_map('intval', array_merge($ids, $activeIds))));
+    }
+
+    /**
+     * Versi bulk dari {@see siswaUntukKelasDanPeriode()} untuk halaman kelengkapan:
+     * satu query nilai periode + satu query siswa aktif untuk seluruh kelas sekaligus,
+     * lalu dikelompokkan per kelas berdasarkan bentuk kanonik nama kelas.
+     *
+     * @param  Collection<int, string>  $kelasList
+     * @return array<string, array<int, int>>
+     */
+    public function siswaIdsUntukDaftarKelas(Collection $kelasList, ?string $tahunAjaran = null, ?string $semester = null): array
+    {
+        $names = $kelasList
+            ->map(fn ($k) => trim((string) $k))
+            ->filter(fn (string $k) => $k !== '')
+            ->unique()
+            ->values();
+
+        $hasil = [];
+        foreach ($names as $nama) {
+            $hasil[$nama] = [];
+        }
+        if ($names->isEmpty()) {
+            return $hasil;
+        }
+
+        $namaPerKanonik = [];
+        foreach ($names as $nama) {
+            $namaPerKanonik[$this->canonicalKelasToken($nama)][] = $nama;
+        }
+
+        // Kelas menurut data periode: otoritatif untuk kohort historis.
+        $kanonikPerSiswa = [];
+        if ($tahunAjaran && $semester && Schema::hasTable('nilai_erapor')) {
+            $baris = NilaiErapot::query()
+                ->where('tahun_ajaran', $tahunAjaran)
+                ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                ->whereNotNull('kelas')
+                ->select('siswa_id', 'kelas')
+                ->distinct()
+                ->get();
+            foreach ($baris as $row) {
+                $kanonik = $this->canonicalKelasToken((string) $row->kelas);
+                if ($kanonik !== '') {
+                    $kanonikPerSiswa[(int) $row->siswa_id][$kanonik] = true;
+                }
+            }
+        }
+
+        $anggotaPerSiswa = [];
+        // Siswa aktif hanya ikut bila kelas periodenya tidak tercatat berbeda.
+        foreach (Siswa::query()->where('aktif', true)->whereNotNull('kelas')->get(['id', 'kelas']) as $siswa) {
+            $kanonik = $this->canonicalKelasToken((string) $siswa->kelas);
+            if ($kanonik === '') {
+                continue;
+            }
+            if (isset($kanonikPerSiswa[(int) $siswa->id]) && ! isset($kanonikPerSiswa[(int) $siswa->id][$kanonik])) {
+                continue;
+            }
+            $anggotaPerSiswa[(int) $siswa->id] = [$kanonik];
+        }
+
+        // Data nilai periode menang atas kelas aktif.
+        foreach ($kanonikPerSiswa as $siswaId => $kanonikList) {
+            $anggotaPerSiswa[$siswaId] = array_keys($kanonikList);
+        }
+
+        foreach ($anggotaPerSiswa as $siswaId => $kanonikList) {
+            foreach ($kanonikList as $kanonik) {
+                foreach ($namaPerKanonik[$kanonik] ?? [] as $nama) {
+                    $hasil[$nama][] = $siswaId;
+                }
+            }
+        }
+
+        foreach ($hasil as $nama => $ids) {
+            $hasil[$nama] = array_values(array_unique($ids));
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function findRegularClassesForGrade(int $grade, ?string $tahunAjaran, ?string $semester): array
+    {
+        $roman = [1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI', 7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'][$grade] ?? '';
+        $pattern = '/^(?:kelas\s*)?(?:'.$grade.($roman !== '' ? '|'.preg_quote($roman, '/') : '').')(?:$|[\.\-\s]+[a-z0-9])/i';
+
+        return $this->daftarKelasUntukPeriode($tahunAjaran, $semester)
+            ->filter(fn (string $k) => (bool) preg_match($pattern, $k))
+            ->values()
+            ->all();
+    }
+
+    private function canonicalKelasToken(string $raw): string
+    {
+        $u = strtoupper(trim((string) preg_replace('/^kelas\s+/i', '', $raw)));
+        $romanMap = ['XII' => '12', 'XI' => '11', 'X' => '10', 'IX' => '9', 'VIII' => '8', 'VII' => '7', 'VI' => '6', 'V' => '5', 'IV' => '4', 'III' => '3', 'II' => '2', 'I' => '1'];
+        foreach ($romanMap as $rom => $num) {
+            if (preg_match('/^'.$rom.'(?=[\.\-\s]|$)(.*)$/', $u, $m)) {
+                $u = $num.$m[1];
+                break;
+            }
+        }
+
+        return (string) preg_replace('/[^A-Z0-9]/', '', $u);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function findEquivalentClassNames(string $canonical, ?string $tahunAjaran, ?string $semester): array
+    {
+        $pool = collect();
+        if ($tahunAjaran && $semester && Schema::hasTable('nilai_erapor')) {
+            $pool = $pool->merge(
+                NilaiErapot::query()
+                    ->where('tahun_ajaran', $tahunAjaran)
+                    ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                    ->whereNotNull('kelas')
+                    ->distinct()
+                    ->pluck('kelas')
+            );
+        }
+        $pool = $pool->merge(Siswa::query()->where('aktif', true)->whereNotNull('kelas')->distinct()->pluck('kelas'));
+
+        return $pool
+            ->map(fn ($k) => trim((string) $k))
+            ->filter(fn (string $k) => $k !== '' && $this->canonicalKelasToken($k) === $canonical)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    private function sortKeyKelas(string $kelas): string
+    {
+        $c = $this->canonicalKelasToken($kelas);
+        if (preg_match('/^(\d+)(.*)$/', $c, $m)) {
+            return str_pad($m[1], 2, '0', STR_PAD_LEFT).'-'.$m[2].'-'.$kelas;
+        }
+
+        return '99-'.$kelas;
     }
 
     /**
@@ -78,7 +569,7 @@ class RaporCetakService
         array $mapelMetaMap,
     ): array {
         $nilaiRaw = NilaiErapot::where('siswa_id', $siswa->id)
-            ->where('semester', $semester)
+            ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
             ->where('tahun_ajaran', $tahunAjaran)
             ->get();
 
@@ -119,7 +610,17 @@ class RaporCetakService
             : null;
 
         $ttdWaliMap = ($sekolah?->pengaturan ?? [])['ttd_wali_kelas'] ?? [];
-        $rombel = $siswa->kelas ? Rombel::where('nama_rombel', $siswa->kelas)->first(['guru_id', 'tingkat']) : null;
+        // Ambil kelas yang paling banyak tercatat pada nilai periode ini (stabil terhadap urutan mapel),
+        // lalu fallback ke kelas siswa saat data nilai tidak menyimpan kelas.
+        $kelasDariNilai = $nilaiRaw->pluck('kelas')
+            ->map(fn ($k) => trim((string) $k))
+            ->filter(fn (string $k) => $k !== '')
+            ->countBy()
+            ->sortDesc()
+            ->keys()
+            ->first();
+        $kelasRapor = $kelasDariNilai ?: $siswa->kelas;
+        $rombel = $kelasRapor ? Rombel::where('nama_rombel', $kelasRapor)->first(['guru_id', 'tingkat']) : null;
         $waliGuruId = $siswa->guru_id ?? $rombel?->guru_id;
         $waliUser = $waliGuruId ? User::find($waliGuruId, ['nama_lengkap', 'nip']) : null;
         $waliNama = $waliUser?->nama_lengkap ?: ($siswa->nama_guru ?: null);

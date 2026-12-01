@@ -34,7 +34,11 @@
 
                 <div>
                     <label for="fld-cetak-kelengkapan-tahun-ajaran" class="form-label" style="font-size:12px;font-weight:600">Tahun Ajaran</label>
-                    <input id="fld-cetak-kelengkapan-tahun-ajaran" type="text" name="tahun_ajaran" value="{{ $tahunAjaran }}" class="form-control" style="width:120px" maxlength="9">
+                    <select id="fld-cetak-kelengkapan-tahun-ajaran" name="tahun_ajaran" class="form-control" style="min-width:135px" onchange="this.form.submit()">
+                        @foreach($tahunAjaranList as $ta)
+                            <option value="{{ $ta }}" @selected($ta === $tahunAjaran)>{{ $ta }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-sm">
@@ -50,7 +54,7 @@
         <div class="stats-grid" style="margin-bottom:20px">
             <div class="stat-card">
                 <div class="stat-value">{{ $activeStat['siswa'] }}</div>
-                <div class="stat-label">Siswa Aktif ({{ $kelas }})</div>
+                <div class="stat-label">Siswa Terdata ({{ $kelas }})</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value">{{ $activeStat['mapel'] }}</div>
@@ -145,6 +149,16 @@
                         </table>
                     </div>
                 @endif
+            </div>
+        </div>
+    @else
+        <div class="card">
+            <div class="card-body">
+                <div class="empty-state" style="padding:36px">
+                    <i class="fas fa-clipboard-check" style="font-size:32px;color:var(--muted);margin-bottom:8px"></i>
+                    <h4>Belum ada kelas/rombel untuk periode ini</h4>
+                    <p style="font-size:13px;color:var(--muted)">Tambahkan rombel reguler atau pilih Tahun Ajaran dan Semester lain.</p>
+                </div>
             </div>
         </div>
     @endif

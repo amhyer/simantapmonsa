@@ -467,6 +467,7 @@ class EraporXspBackupService
                     'id' => $rombel->id,
                     'kelas' => $cleanKelas,
                     'tingkat' => trim((string) ($row['tingkat_pendidikan_id'] ?? '')),
+                    'jenis_rombel' => trim((string) ($row['jenis_rombel'] ?? '1')),
                     'semester_code' => $semCode,
                     'semester_id' => $semMeta['id'],
                     'tahun_ajaran' => $semMeta['tahun_ajaran'],
@@ -501,9 +502,20 @@ class EraporXspBackupService
                     'nama_semester' => $semMeta['nama_semester'],
                     'guru_id' => $rInfo['guru_id'] ?? null,
                 ];
+                // Hanya rombel ekskul yang dianggap non-reguler. Variasi penulisan lain
+                // ("1", "01", "Reguler", kosong, atau id numerik) tetap reguler agar siswa
+                // tidak terlempar ke kelas ekstrakurikuler saat restore.
+                $jenisRombel = mb_strtolower(trim((string) ($rInfo['jenis_rombel'] ?? '')));
+                $isReguler = ! in_array($jenisRombel, ['51', 'ekskul', 'ekstrakurikuler', 'ekstra kurikuler'], true);
+                $info['is_reguler'] = $isReguler;
                 $anggotaUuidToInfo[$aUuid] = $info;
 
-                if (! isset($siswaLatestRombel[$pdUuid]) || $semCode >= $siswaLatestRombel[$pdUuid]['semester_code']) {
+                $prev = $siswaLatestRombel[$pdUuid] ?? null;
+                if (! $prev) {
+                    $siswaLatestRombel[$pdUuid] = $info;
+                } elseif ($isReguler && ! ($prev['is_reguler'] ?? true)) {
+                    $siswaLatestRombel[$pdUuid] = $info;
+                } elseif ($isReguler === ($prev['is_reguler'] ?? true) && $semCode >= $prev['semester_code']) {
                     $siswaLatestRombel[$pdUuid] = $info;
                 }
             }

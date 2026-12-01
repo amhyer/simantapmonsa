@@ -15,6 +15,8 @@
         </div>
         <div class="card-body">
             <form method="GET" style="display:flex;gap:12px;align-items:end">
+                <input type="hidden" name="semester" value="{{ $semester }}">
+                <input type="hidden" name="tahun_ajaran" value="{{ $tahunAjaran }}">
                 <div>
                     <label for="fld-cetak-pelengkap-kelas" class="form-label">Kelas</label>
                     <select id="fld-cetak-pelengkap-kelas" name="kelas" class="form-control">
@@ -27,7 +29,7 @@
                     <button type="submit" class="btn btn-sm">Tampilkan</button>
                 </div>
             </form>
-            <small style="color:#667085">Rekap kehadiran dihitung dari seluruh periode tercatat.</small>
+            <small style="color:#667085">Rekap kehadiran dihitung dari seluruh periode tercatat. Siswa diambil dari periode {{ $semester }} {{ $tahunAjaran }}.</small>
         </div>
     </div>
 
@@ -35,7 +37,7 @@
         <div class="card">
             <div class="card-header">
                 <h3>Pelengkap {{ str_starts_with($kelas, 'Kelas ') ? $kelas : 'Kelas ' . $kelas }}</h3>
-                <span class="tag tag-mut">{{ $siswa->count() }} siswa</span>
+                <span class="tag tag-mut">{{ $semester }} {{ $tahunAjaran }} • {{ $siswa->count() }} siswa</span>
             </div>
             <div class="card-body tight">
                 @if($siswa->isEmpty())
