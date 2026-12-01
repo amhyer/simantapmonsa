@@ -61,9 +61,9 @@ class CetakKartuMassalPerformanceTest extends TestCase
             ->assertSee('KARTU IDENTITAS SISWA');
         $this->assertSame($firstTokenHash, $siswas[0]->fresh()->qr_token_hash);
 
-        // Semua 80 siswa pada batch 1 memiliki printed_at terisi
+        // Pratinjau GET bersifat read-only: tidak boleh mengubah printed_at
         $printedCount = Siswa::where('kelas', '6C')->whereNotNull('printed_at')->count();
-        $this->assertSame(80, $printedCount);
+        $this->assertSame(0, $printedCount);
 
         fwrite(STDOUT, "S5_CETAK_MASSAL_QUERIES: {$queries}\n");
     }

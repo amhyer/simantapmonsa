@@ -158,7 +158,21 @@
             @if(!empty($kembaliUrl))
                 <a href="{{ $kembaliUrl }}" class="btn btn-ghost btn-sm">← Kembali</a>
             @endif
-            <button type="button" class="btn btn-sm" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+            @if(!empty($jenis_kartu))
+                <form method="POST" action="{{ route('admin.presensi.kartu.cetak-massal.antre') }}" style="display:inline">
+                    @csrf
+                    <input type="hidden" name="jenis" value="{{ $jenis_kartu }}">
+                    <input type="hidden" name="sisi" value="{{ $sisi }}">
+                    @if(!empty($current_rombel_id))
+                        <input type="hidden" name="rombel_id" value="{{ $current_rombel_id }}">
+                    @endif
+                    @if(!empty($current_peran))
+                        <input type="hidden" name="peran" value="{{ $current_peran }}">
+                    @endif
+                    <button type="submit" class="btn btn-sm">📄 Unduh PDF (Antrean)</button>
+                </form>
+            @endif
+            <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Cetak Browser</button>
         </div>
     </div>
 

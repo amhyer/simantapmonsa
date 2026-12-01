@@ -27,6 +27,8 @@
         🛡️ <strong>Proteksi Kartu Tercetak &amp; Multi-Versi:</strong> Jika kartu fisik sudah dicetak ke kertas/PVC dan admin tidak sengaja mengklik <em>Ganti QR</em>, <strong>kartu fisik lama tetap sah dan bisa digunakan siswa/guru untuk presensi</strong> karena dilindungi tanda tangan kriptografis sekolah. Admin juga dapat mengembalikan versi QR sistem ke versi fisik tercetak cukup dengan 1-klik tombol <strong>Pulihkan Cetak</strong> tanpa perlu mencetak ulang.
     </div>
 
+    @include('admin.presensi.partials.cetak-massal-status', ['activeBatch' => $activeBatch ?? null])
+
     @if(($jenis ?? 'siswa') === 'pegawai')
         <div class="note note-ok" style="margin-bottom:16px">
             Setiap Guru, Kepala Sekolah, dan Tenaga Kependidikan memiliki <strong>Kartu Identitas Ber-QR</strong> untuk <strong>scan mandiri</strong> jam masuk &amp; pulang pada menu <em>Presensi Saya</em>. Sistem hanya menyimpan fingerprint HMAC terenkripsi dari kode QR.
@@ -39,8 +41,21 @@
                     @csrf
                     <button type="submit" class="btn btn-sm">Terbitkan Kartu yang Belum Ada</button>
                 </form>
+                <form method="POST" action="{{ route('admin.presensi.kartu.cetak-massal.antre') }}" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">
+                    @csrf
+                    <input type="hidden" name="jenis" value="pegawai">
+                    @if(request('peran'))
+                        <input type="hidden" name="peran" value="{{ request('peran') }}">
+                    @endif
+                    <select name="sisi" aria-label="Sisi cetak PDF" style="padding:4px 8px;font-size:12px">
+                        <option value="depan">PDF: Depan</option>
+                        <option value="belakang">PDF: Belakang</option>
+                        <option value="bolak-balik">PDF: Bolak-Balik</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm">📄 Cetak PDF Massal (Antrean)</button>
+                </form>
                 <a href="{{ route('admin.presensi.kartu.pegawai.cetak-massal', array_filter(['peran' => request('peran')])) }}" class="btn btn-ghost btn-sm">
-                    🖨️ Cetak Semua Kartu Pegawai
+                    👁️ Pratinjau Cetak Pegawai
                 </a>
             </div>
             <div class="card-body">
@@ -162,8 +177,21 @@
                     <input type="hidden" name="rombel_id" value="{{ request('rombel_id') }}">
                     <button type="submit" class="btn btn-sm">Terbitkan Kartu yang Belum Ada</button>
                 </form>
+                <form method="POST" action="{{ route('admin.presensi.kartu.cetak-massal.antre') }}" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">
+                    @csrf
+                    <input type="hidden" name="jenis" value="siswa">
+                    @if(request('rombel_id'))
+                        <input type="hidden" name="rombel_id" value="{{ request('rombel_id') }}">
+                    @endif
+                    <select name="sisi" aria-label="Sisi cetak PDF" style="padding:4px 8px;font-size:12px">
+                        <option value="depan">PDF: Depan</option>
+                        <option value="belakang">PDF: Belakang</option>
+                        <option value="bolak-balik">PDF: Bolak-Balik</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm">📄 Cetak PDF {{ request('rombel_id') ? 'Kelas Terpilih' : 'Semua Siswa' }} (Antrean)</button>
+                </form>
                 <a href="{{ route('admin.presensi.kartu.siswa.cetak-massal', array_filter(['rombel_id' => request('rombel_id')])) }}" class="btn btn-ghost btn-sm">
-                    🖨️ Cetak Kartu {{ request('rombel_id') ? 'Kelas Terpilih' : 'Semua Siswa' }}
+                    👁️ Pratinjau {{ request('rombel_id') ? 'Kelas Terpilih' : 'Semua Siswa' }}
                 </a>
             </div>
             <div class="card-body">
