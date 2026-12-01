@@ -531,11 +531,22 @@ periksa('setup_api_key.php tidak memuat literal API key', function () use ($root
  * ────────────────────────────────────────────────────────────── */
 echo "\n10. Modul CBT\n";
 periksa('Route CBT dimatikan di balik feature flag', function () use ($root) {
-    $routes = baca($root.'/routes/web.php');
+    // Route asesmen dipisah ke routes/roles_and_assessments.php sejak refactor
+    // modular, jadi pemeriksaan harus membaca seluruh berkas route.
+    $routes = '';
+    foreach (glob($root.'/routes/*.php') ?: [] as $berkasRute) {
+        $routes .= "\n".baca($berkasRute);
+    }
     $flag = is_file($root.'/config/simantap.php');
 
     if (! str_contains($routes, "config('simantap.cbt_enabled'")) {
         return 'route CBT masih aktif tanpa flag';
+    }
+
+    // Grup admin CBT/Tryout/TKA berada di luar blok flag, sehingga wajib
+    // dijaga middleware module.asesmen / cbt.enabled.
+    if (! str_contains($routes, "'module.asesmen'") && ! str_contains($routes, "'cbt.enabled'")) {
+        return 'grup admin CBT/Tryout/TKA tidak dijaga module.asesmen/cbt.enabled';
     }
 
     return $flag ? true : 'config/simantap.php tidak ada';
@@ -812,10 +823,9 @@ periksa('Tidak ada kunci/token hardcoded di skrip bridge & config', function () 
 echo "\n13. Kesiapan launching\n";
 
 periksa('Admin yang mereset sandi memicu force_password_change', function () use ($root) {
-    // Sengaja memakai sumber mentah (bukan kodeBersih): `force_password_change`
-    // di sini adalah KUNCI ARRAY berupa string literal, dan kodeBersih() menghapus
-    // seluruh literal string sehingga pemeriksaannya tidak akan pernah cocok.
-    $kode = baca($root.'/app/Http/Controllers/Admin/UserController.php');
+    // Logika akun dipindahkan ke UserAccountService (refactor), bukan lagi
+    // ditulis langsung di UserController.
+    $kode = baca($root.'/app/Services/Admin/UserAccountService.php');
 
     if (! preg_match(
         "/if\\s*\\(\\s*!\\s*empty\\s*\\(\\s*\\\$validated\\s*\\[\\s*'kata_sandi'\\s*\\]\\s*\\)/",
@@ -823,7 +833,7 @@ periksa('Admin yang mereset sandi memicu force_password_change', function () use
         $m,
         PREG_OFFSET_CAPTURE
     )) {
-        return "pola if (!empty(\$validated['kata_sandi'])) tidak ditemukan di UserController";
+        return "pola if (!empty(\$validated['kata_sandi'])) tidak ditemukan di UserAccountService";
     }
 
     // Pola ini menuntut penetapan `$data['force_password_change'] = true` benar-benar
@@ -832,23 +842,27 @@ periksa('Admin yang mereset sandi memicu force_password_change', function () use
     if (preg_match(
         "/Hash::make\\(\\s*\\\$validated\\s*\\[\\s*'kata_sandi'\\s*\\]\\s*\\)\\s*;(?:.|\\n){0,800}?\\\$data\\s*\\[\\s*'force_password_change'\\s*\\]\\s*=\\s*true/",
         $kode
-    ) === 1) {
-        return true;
+    ) !== 1) {
+        return 'UserAccountService::update mereset sandi tanpa menandai force_password_change';
     }
 
-    return 'UserController::update mereset sandi tanpa menandai force_password_change';
+    // Hanya akun orang lain yang dipaksa ganti sandi; admin yang mengganti
+    // sandinya sendiri tidak boleh ditandai.
+    return str_contains($kode, '$user->id !== $actorId')
+        ? true
+        : 'UserAccountService::update menandai force_password_change tanpa memeriksa aktor';
 });
 
 periksa('Akun baru buatan admin ditandai force_password_change', function () use ($root) {
-    $kode = baca($root.'/app/Http/Controllers/Admin/UserController.php');
+    $kode = baca($root.'/app/Services/Admin/UserAccountService.php');
 
-    if (! preg_match('/public function store\((.*?)\n    \}/s', $kode, $m)) {
-        return 'method store() tidak ditemukan di UserController';
+    if (! preg_match('/public function create\((.*?)\n    \}/s', $kode, $m)) {
+        return 'method create() tidak ditemukan di UserAccountService';
     }
 
     return str_contains($m[1], "'force_password_change' => true")
         ? true
-        : 'UserController::store tidak membuat akun dengan force_password_change';
+        : 'UserAccountService::create tidak membuat akun dengan force_password_change';
 });
 
 periksa('Seeder kredensial contoh dijaga SeedGuard', function () use ($root) {
@@ -868,14 +882,15 @@ periksa('Seeder kredensial contoh dijaga SeedGuard', function () use ($root) {
 });
 
 periksa('Semua grup route CBT memasang force.password.change', function () use ($root) {
-    $sumber = baca($root.'/routes/web.php');
+    // Route asesmen kini berada di routes/roles_and_assessments.php.
+    $sumber = baca($root.'/routes/roles_and_assessments.php');
 
     if (! preg_match_all(
-        '/Route::middleware\(\[([^\]]*)\]\)->prefix\(\'cbt[^\']*\'\)/',
+        '/Route::middleware\(\[([^\]]*)\]\)->prefix\(\'(?:admin\/)?(?:cbt|tryout|tka)[^\']*\'\)/',
         $sumber,
         $cocok
     )) {
-        return 'tidak ada grup route CBT yang cocok dengan pola';
+        return 'tidak ada grup route CBT/Tryout/TKA yang cocok dengan pola';
     }
 
     $tanpa = [];
@@ -1094,6 +1109,10 @@ periksa('Backup terjadwal punya rotasi dan salinan offsite', function () use ($r
 });
 
 periksa('Job & daftar cadangan memakai disk yang sama dengan konfigurasi', function () use ($root) {
+    if (! is_file($root.'/app/Services/Backup/BackupDirectory.php')) {
+        return 'app/Services/Backup/BackupDirectory.php tidak ada';
+    }
+
     $salah = [];
 
     foreach ([
@@ -1102,7 +1121,9 @@ periksa('Job & daftar cadangan memakai disk yang sama dengan konfigurasi', funct
         '/app/Console/Commands/BackupData.php',
     ] as $relatif) {
         $kode = baca($root.$relatif);
-        if (! str_contains($kode, "config('backup.disk'")) {
+        // Boleh membaca config langsung atau lewat abstraksi BackupDirectory
+        // (sumber kebenaran tunggal untuk disk + folder per tenant).
+        if (! str_contains($kode, "config('backup.disk'") && ! str_contains($kode, 'BackupDirectory::')) {
             $salah[] = ltrim($relatif, '/');
         }
     }
@@ -1226,7 +1247,7 @@ periksa('Root repositori hanya berisi dokumen aktif', function () use ($root) {
  */
 function berkasDokumen(string $root): array
 {
-    $lewati = ['.git', 'node_modules', 'vendor', 'public', '.arena'];
+    $lewati = ['.git', 'node_modules', 'vendor', 'public', '.arena', 'reports', 'storage', 'graphify-out', 'playwright-report', 'test-results'];
     $hasil = [];
     $tumpuk = [$root];
 

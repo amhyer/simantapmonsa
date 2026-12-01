@@ -305,9 +305,13 @@ class MenuInventoryTest extends TestCase
     /** @return array<string, array<string, int>> route => tab => kemunculan */
     private function adminDuplicatesAcrossTabs(array $inventory): array
     {
+        // `admin.dashboard` sengaja dipasang di grup UTAMA setiap tab sebagai jalan
+        // pulang ke dasbor sekolah, jadi bukan duplikasi menu yang salah.
+        $diizinkan = ['admin.dashboard'];
+
         $routes = [];
         foreach ($inventory as $entry) {
-            if ($entry['role'] !== 'admin') {
+            if ($entry['role'] !== 'admin' || in_array($entry['route'], $diizinkan, true)) {
                 continue;
             }
             $routes[$entry['route']][$entry['tab']] = ($routes[$entry['route']][$entry['tab']] ?? 0) + 1;
