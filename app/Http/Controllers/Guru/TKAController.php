@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Dimensi;
 use App\Models\Kebiasaan;
 use App\Models\Siswa;
+use App\Rules\ExistsInTenant;
 use Illuminate\Http\Request;
 
 class TKAController extends Controller
@@ -70,7 +71,7 @@ class TKAController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
+            'siswa_id' => ['required', ExistsInTenant::make('siswa')],
             'no_dimensi' => 'required|integer|min:1|max:8',
             'dimensi' => 'required|string|max:100',
             'skor' => 'required|integer|min:1|max:4',
@@ -81,6 +82,13 @@ class TKAController extends Controller
         $guru = auth()->user();
         $siswa = Siswa::find($validated['siswa_id']);
         if (! $siswa || $siswa->guru_id !== $guru->id) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Siswa tidak ditemukan atau bukan milik Anda.',
+                ], 403);
+            }
+
             return back()->withErrors(['siswa_id' => 'Siswa tidak ditemukan atau bukan milik Anda.'])->withInput();
         }
 

@@ -9,7 +9,6 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use PHPUnit\Framework\Attributes\Group;
 use Tests\Concerns\InteractsWithTwoTenants;
 use Tests\TestCase;
 
@@ -118,7 +117,6 @@ class IntraTenantAuthorizationTest extends TestCase
             ->assertDontSee('Catatan Kebiasaan Rahasia Anak Lain');
     }
 
-    #[Group('tenant-leak-known')]
     public function test_ortu_kebiasaan_store_cross_tenant_menolak_siswa_tenant_b(): void
     {
         $missingResp = $this->actingAs($this->ortuA1)
@@ -139,7 +137,6 @@ class IntraTenantAuthorizationTest extends TestCase
         $this->assertSame($missingResp->status(), $crossTenantResp->status());
     }
 
-    #[Group('tenant-leak-known')]
     public function test_guru_tka_store_status_saat_mengirim_siswa_di_luar_kelas_sendiri_dan_tenant_lain(): void
     {
         $guruA1 = $this->tenantA['guru'];
