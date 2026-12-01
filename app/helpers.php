@@ -5,6 +5,7 @@ use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\TenantSettingService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -22,8 +23,8 @@ if (! function_exists('tenantCacheScope')) {
 if (! function_exists('setting')) {
     function setting(string|array|null $key = null, mixed $default = null): mixed
     {
-        /** @var \App\Services\TenantSettingService $service */
-        $service = app(\App\Services\TenantSettingService::class);
+        /** @var TenantSettingService $service */
+        $service = app(TenantSettingService::class);
 
         if ($service->isContextBlocked()) {
             if (is_array($key)) {
