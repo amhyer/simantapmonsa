@@ -92,12 +92,22 @@
 @if(count($tabs) > 0)
     <nav class="mobile-bottom-nav" aria-label="Navigasi Bawah Seluler">
         @foreach($tabs as $tab)
-            <a href="{{ $tab['route'] }}" 
-               @if(isset($tab['onclick'])) onclick="{{ $tab['onclick'] }}" @endif
-               class="mbn-item {{ $tab['active'] ? 'active' : '' }}">
-                <div class="mbn-icon"><i class="{{ $tab['icon'] }}"></i></div>
-                <div class="mbn-label">{{ $tab['title'] }}</div>
-            </a>
+            @if(($tab['route'] ?? '') === '#')
+                <button type="button"
+                        @if(isset($tab['onclick'])) onclick="{{ $tab['onclick'] }}" @endif
+                        aria-label="Buka {{ $tab['title'] }} Navigasi"
+                        class="mbn-item {{ $tab['active'] ? 'active' : '' }}">
+                    <div class="mbn-icon"><i class="{{ $tab['icon'] }}"></i></div>
+                    <div class="mbn-label">{{ $tab['title'] }}</div>
+                </button>
+            @else
+                <a href="{{ $tab['route'] }}"
+                   @if(isset($tab['onclick'])) onclick="{{ $tab['onclick'] }}" @endif
+                   class="mbn-item {{ $tab['active'] ? 'active' : '' }}">
+                    <div class="mbn-icon"><i class="{{ $tab['icon'] }}"></i></div>
+                    <div class="mbn-label">{{ $tab['title'] }}</div>
+                </a>
+            @endif
         @endforeach
     </nav>
 @endif

@@ -272,10 +272,12 @@ class GeneratorBatchController extends Controller
         /** @var User $guru */
         $guru = Auth::user();
         $tenantId = $this->ctx->tenantId($guru);
-        $tahunAjaran = (string) $request->query('tahun_ajaran', $this->ctx->tahunAjaranAktif());
-        $tingkat = max(1, min(12, (int) $request->query('tingkat', 1)));
+        $ctx = $this->ctx->getContext($request, $guru);
+        $tahunAjaran = (string) $request->query('tahun_ajaran', $ctx['tahun_ajaran']);
+        $tingkat = max(1, min(12, (int) $request->query('tingkat', $ctx['tingkat'])));
         $this->scope->authorizeTingkat($guru, $tingkat, $tenantId);
-        $semester = in_array((int) $request->query('semester', 1), [1, 2], true) ? (int) $request->query('semester', 1) : 1;
+        $semRaw = (int) $request->query('semester', $ctx['semester']);
+        $semester = in_array($semRaw, [1, 2], true) ? $semRaw : $ctx['semester'];
         $mapel = trim((string) $request->query('mapel', ''));
         if ($mapel !== '') {
             $this->scope->authorizeMapel($guru, $mapel, $tenantId);

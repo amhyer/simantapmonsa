@@ -19,12 +19,21 @@ class TenantCreateCommand extends Command
                             {--admin-user= : Username login admin}
                             {--admin-nama= : Nama lengkap admin}
                             {--admin-email= : Email admin}
-                            {--admin-pass= : Kata sandi admin}';
+                            {--admin-pass= : Kata sandi admin}
+                            {--force : Paksa buat tenant walau SIMANTAP_MULTI_TENANT=false}';
 
     protected $description = 'Mendaftarkan sekolah (tenant) baru beserta akun Administrator sekolah';
 
     public function handle(): int
     {
+        if (! config('simantap.multi_tenant_enabled', false) && ! $this->option('force')) {
+            $this->warn('Peringatan: SIMANTAP_MULTI_TENANT=false (mode satu sekolah). Membuat baris tenant baru akan menyebabkan akun tanpa tenant_id ditolak (403) oleh EnsureSchoolContext.');
+            if (! $this->input->isInteractive() || ! $this->confirm('Yakin tetap membuat tenant baru?', false)) {
+                $this->error('Dibatalkan. Aktifkan SIMANTAP_MULTI_TENANT=true atau gunakan opsi --force jika memang disengaja.');
+
+                return self::FAILURE;
+            }
+        }
         $npsn = $this->option('npsn') ?: $this->ask('Masukkan NPSN (8 digit)');
         $nama = $this->option('nama') ?: $this->ask('Masukkan Nama Resmi Sekolah');
         $subdomain = strtolower($this->option('subdomain') ?: $this->ask('Masukkan Subdomain (misal: smpn1mks)'));

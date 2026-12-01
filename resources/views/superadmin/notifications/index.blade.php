@@ -132,7 +132,7 @@
                 <div>Banner kuning menempel di bagian atas Dasbor Admin setiap kali login hingga Admin melakukan konfirmasi baca (mis. kuota hampir penuh / jadwal <i>maintenance</i>).</div>
             </div>
             <div style="padding:12px;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;margin-bottom:12px">
-                <div style="font-weight:700;color:#B91C1C"><i class="fas fa-radiation"></i> 3. Mendesak / Wajib Tindak Lanjut (Merah)</div>
+                <div style="font-weight:700;color:var(--bad)"><i class="fas fa-radiation"></i> 3. Mendesak / Wajib Tindak Lanjut (Merah)</div>
                 <div>Banner merah prioritas tinggi. Admin Sekolah <b>tidak dapat menutup banner tanpa mengirim laporan tindak lanjut</b> (yang langsung tercatat beserta jam &amp; nama admin di tabel riwayat di bawah).</div>
             </div>
             <div style="font-size:12px;color:var(--muted)">
@@ -235,7 +235,7 @@
                                     <form method="POST" action="{{ route('superadmin.notifications.destroy', $n->uuid) }}" style="display:inline" onsubmit="return confirm('Hapus pemberitahuan ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-xs btn-ghost" style="color:var(--bad)">
+                                        <button type="submit" class="btn btn-xs btn-ghost" style="color:var(--bad)" aria-label="Hapus pemberitahuan">
                                             <i class="fas fa-trash"></i>
                                         </button>
                                     </form>

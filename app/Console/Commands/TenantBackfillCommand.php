@@ -11,12 +11,21 @@ use Illuminate\Support\Str;
 
 class TenantBackfillCommand extends Command
 {
-    protected $signature = 'tenant:backfill-existing';
+    protected $signature = 'tenant:backfill-existing {--force : Paksa backfill tenant walau SIMANTAP_MULTI_TENANT=false}';
 
     protected $description = 'Menghubungkan data sekolah dan pengguna eksisting ke tabel tenants';
 
     public function handle(): int
     {
+        if (! config('simantap.multi_tenant_enabled', false) && ! app()->runningUnitTests() && ! $this->option('force')) {
+            $this->warn('Peringatan: SIMANTAP_MULTI_TENANT=false (mode satu sekolah). Backfill tenant akan membuat baris pada tabel tenants dan memicu mode multi-sekolah.');
+            if (! $this->input->isInteractive() || ! $this->confirm('Yakin tetap menjalankan backfill tenant?', false)) {
+                $this->error('Dibatalkan. Gunakan --force atau aktifkan SIMANTAP_MULTI_TENANT=true terlebih dahulu.');
+
+                return self::FAILURE;
+            }
+        }
+
         $this->info('Memeriksa data sekolah eksisting...');
 
         $sekolah = SekolahSettings::withoutGlobalScopes()->first();

@@ -197,8 +197,9 @@ class AtpController extends Controller
         /** @var User $guru */
         $guru = Auth::user();
         $tenantId = $this->ctx->tenantId($guru);
+        $ctx = $this->ctx->getContext($request, $guru);
         $mapel = trim((string) $request->query('mapel', ''));
-        $fase = strtoupper(trim((string) $request->query('fase', 'A')));
+        $fase = strtoupper(trim((string) $request->query('fase', $ctx['fase'])));
         $kelasFilter = $request->query('kelas') ? (int) $request->query('kelas') : null;
 
         $this->scope->authorizeFase($guru, $fase, $tenantId);

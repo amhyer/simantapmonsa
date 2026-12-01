@@ -28,8 +28,8 @@
                 </label>
 
                 <div class="form-group" style="margin-bottom:12px">
-                    <label class="form-label">Tingkat Urgensi Warna Banner</label>
-                    <select name="maintenance_banner_level" class="form-control">
+                    <label for="sa-maint-level" class="form-label">Tingkat Urgensi Warna Banner</label>
+                    <select id="sa-maint-level" name="maintenance_banner_level" class="form-control">
                         <option value="info" {{ ($banner['level'] ?? '') === 'info' ? 'selected' : '' }}>Informasi Umum (Biru Indigo)</option>
                         <option value="warning" {{ ($banner['level'] ?? 'warning') === 'warning' ? 'selected' : '' }}>Peringatan Terjadwal (Kuning Amber)</option>
                         <option value="critical" {{ ($banner['level'] ?? '') === 'critical' ? 'selected' : '' }}>Darurat / Gangguan (Merah)</option>
@@ -37,8 +37,8 @@
                 </div>
 
                 <div class="form-group" style="margin:0">
-                    <label class="form-label">Teks Pengumuman Banner Global</label>
-                    <textarea name="maintenance_banner_message" class="form-control" rows="3" placeholder="Contoh: Pemeliharaan rutin server dijadwalkan Sabtu pukul 22.00–23.00 WITA. Mohon simpan pekerjaan rapor Anda.">{{ old('maintenance_banner_message', $plain['maintenance_banner_message'] ?? '') }}</textarea>
+                    <label for="sa-maint-msg" class="form-label">Teks Pengumuman Banner Global</label>
+                    <textarea id="sa-maint-msg" name="maintenance_banner_message" class="form-control" rows="3" placeholder="Contoh: Pemeliharaan rutin server dijadwalkan Sabtu pukul 22.00–23.00 WITA. Mohon simpan pekerjaan rapor Anda.">{{ old('maintenance_banner_message', $plain['maintenance_banner_message'] ?? '') }}</textarea>
                 </div>
             </div>
         </div>
@@ -52,32 +52,32 @@
             <div class="card-body">
                 <div class="grid grid-2" style="gap:10px;margin-bottom:10px">
                     <div class="form-group">
-                        <label class="form-label">Nama Instansi / Penyedia</label>
-                        <input type="text" name="billing_instansi" class="form-control" value="{{ old('billing_instansi', $billing['instansi_pengelola']) }}" required>
+                        <label for="sa-bill-instansi" class="form-label">Nama Instansi / Penyedia</label>
+                        <input id="sa-bill-instansi" type="text" name="billing_instansi" class="form-control" value="{{ old('billing_instansi', $billing['instansi_pengelola']) }}" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">NPWP Penyedia (Untuk SPJ Pajak)</label>
-                        <input type="text" name="billing_npwp" class="form-control" value="{{ old('billing_npwp', $billing['npwp_pengelola']) }}" placeholder="Contoh: 01.234.567.8-801.000">
+                        <label for="sa-bill-npwp" class="form-label">NPWP Penyedia (Untuk SPJ Pajak)</label>
+                        <input id="sa-bill-npwp" type="text" name="billing_npwp" class="form-control" value="{{ old('billing_npwp', $billing['npwp_pengelola']) }}" placeholder="Contoh: 01.234.567.8-801.000">
                     </div>
                 </div>
                 <div class="grid grid-2" style="gap:10px;margin-bottom:10px">
                     <div class="form-group">
-                        <label class="form-label">Nama Bank Tujuan</label>
-                        <input type="text" name="billing_bank_nama" class="form-control" value="{{ old('billing_bank_nama', $billing['bank_nama']) }}" required>
+                        <label for="sa-bill-bank" class="form-label">Nama Bank Tujuan</label>
+                        <input id="sa-bill-bank" type="text" name="billing_bank_nama" class="form-control" value="{{ old('billing_bank_nama', $billing['bank_nama']) }}" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Nomor Rekening</label>
-                        <input type="text" name="billing_bank_rekening" class="form-control" value="{{ old('billing_bank_rekening', $billing['bank_rekening']) }}" required>
+                        <label for="sa-bill-rek" class="form-label">Nomor Rekening</label>
+                        <input id="sa-bill-rek" type="text" name="billing_bank_rekening" class="form-control" value="{{ old('billing_bank_rekening', $billing['bank_rekening']) }}" required>
                     </div>
                 </div>
                 <div class="grid grid-2" style="gap:10px">
                     <div class="form-group" style="margin:0">
-                        <label class="form-label">Atas Nama Rekening</label>
-                        <input type="text" name="billing_bank_atas_nama" class="form-control" value="{{ old('billing_bank_atas_nama', $billing['bank_atas_nama']) }}" required>
+                        <label for="sa-bill-an" class="form-label">Atas Nama Rekening</label>
+                        <input id="sa-bill-an" type="text" name="billing_bank_atas_nama" class="form-control" value="{{ old('billing_bank_atas_nama', $billing['bank_atas_nama']) }}" required>
                     </div>
                     <div class="form-group" style="margin:0">
-                        <label class="form-label">Nomor WhatsApp Helpdesk Pusat</label>
-                        <input type="text" name="billing_kontak_wa" class="form-control" value="{{ old('billing_kontak_wa', $billing['kontak_wa']) }}">
+                        <label for="sa-bill-wa" class="form-label">Nomor WhatsApp Helpdesk Pusat</label>
+                        <input id="sa-bill-wa" type="text" name="billing_kontak_wa" class="form-control" value="{{ old('billing_kontak_wa', $billing['kontak_wa']) }}">
                     </div>
                 </div>
             </div>
@@ -93,22 +93,22 @@
             <div class="card-body">
                 <div class="grid grid-2" style="gap:10px;margin-bottom:10px">
                     <div class="form-group">
-                        <label class="form-label">Default Kuota Siswa</label>
-                        <input type="number" name="default_kuota_siswa" class="form-control" value="{{ old('default_kuota_siswa', $defaults['kuota_siswa']) }}" min="10" required>
+                        <label for="sa-def-siswa" class="form-label">Default Kuota Siswa</label>
+                        <input id="sa-def-siswa" type="number" name="default_kuota_siswa" class="form-control" value="{{ old('default_kuota_siswa', $defaults['kuota_siswa']) }}" min="10" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Default Storage Sekolah (MB)</label>
-                        <input type="number" name="default_kuota_storage_mb" class="form-control" value="{{ old('default_kuota_storage_mb', $defaults['kuota_storage_mb']) }}" min="100" required>
+                        <label for="sa-def-storage" class="form-label">Default Storage Sekolah (MB)</label>
+                        <input id="sa-def-storage" type="number" name="default_kuota_storage_mb" class="form-control" value="{{ old('default_kuota_storage_mb', $defaults['kuota_storage_mb']) }}" min="100" required>
                     </div>
                 </div>
                 <div class="grid grid-2" style="gap:10px">
                     <div class="form-group" style="margin:0">
-                        <label class="form-label">Default Plafon AI Harian</label>
-                        <input type="number" name="default_kuota_ai_harian" class="form-control" value="{{ old('default_kuota_ai_harian', $defaults['kuota_ai_harian']) }}" min="10" required>
+                        <label for="sa-def-ai" class="form-label">Default Plafon AI Harian</label>
+                        <input id="sa-def-ai" type="number" name="default_kuota_ai_harian" class="form-control" value="{{ old('default_kuota_ai_harian', $defaults['kuota_ai_harian']) }}" min="10" required>
                     </div>
                     <div class="form-group" style="margin:0">
-                        <label class="form-label">Masa Uji Coba Awal (Hari)</label>
-                        <input type="number" name="default_trial_days" class="form-control" value="{{ old('default_trial_days', $defaults['trial_days']) }}" min="0" required>
+                        <label for="sa-def-trial" class="form-label">Masa Uji Coba Awal (Hari)</label>
+                        <input id="sa-def-trial" type="number" name="default_trial_days" class="form-control" value="{{ old('default_trial_days', $defaults['trial_days']) }}" min="0" required>
                     </div>
                 </div>
             </div>
@@ -131,8 +131,8 @@
                     Digunakan bersama oleh seluruh sekolah yang belum mengisi API Key mandiri (dibatasi sesuai plafon AI harian masing-masing sekolah). Disimpan terenkripsi AES-256.
                 </p>
                 <div class="form-group" style="margin-bottom:10px">
-                    <label class="form-label">Perbarui Kunci API Gemini Baru (Kosongkan jika tidak diubah)</label>
-                    <input type="password" name="gemini_shared_api_key" class="form-control" placeholder="{{ $hasSharedGeminiKey ? '•••••••••••••••••••••••• (Sudah terpasang)' : 'Masukkan AIzaSy...' }}" autocomplete="new-password">
+                    <label for="sa-gemini-shared-key" class="form-label">Perbarui Kunci API Gemini Baru (Kosongkan jika tidak diubah)</label>
+                    <input id="sa-gemini-shared-key" type="password" name="gemini_shared_api_key" class="form-control" placeholder="{{ $hasSharedGeminiKey ? '•••••••••••••••••••••••• (Sudah terpasang)' : 'Masukkan AIzaSy...' }}" autocomplete="new-password">
                 </div>
                 @if($hasSharedGeminiKey)
                     <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--bad);cursor:pointer">

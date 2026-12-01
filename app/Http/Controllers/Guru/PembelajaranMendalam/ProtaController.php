@@ -310,8 +310,9 @@ class ProtaController extends Controller
         /** @var User $guru */
         $guru = Auth::user();
         $tenantId = $this->ctx->tenantId($guru);
-        $tahunAjaran = (string) $request->query('tahun_ajaran', $this->ctx->tahunAjaranAktif());
-        $tingkat = max(1, min(12, (int) $request->query('tingkat', 1)));
+        $ctx = $this->ctx->getContext($request, $guru);
+        $tahunAjaran = (string) $request->query('tahun_ajaran', $ctx['tahun_ajaran']);
+        $tingkat = max(1, min(12, (int) $request->query('tingkat', $ctx['tingkat'])));
         $this->scope->authorizeTingkat($guru, $tingkat, $tenantId);
         $mapel = trim((string) $request->query('mapel', ''));
         if ($mapel !== '') {

@@ -145,7 +145,7 @@
             @php
                 $mbBg = $globalMaintBanner['level'] === 'critical' ? '#FEF2F2' : ($globalMaintBanner['level'] === 'info' ? '#EEF2FF' : '#FFFBEB');
                 $mbBorder = $globalMaintBanner['level'] === 'critical' ? '#FCA5A5' : ($globalMaintBanner['level'] === 'info' ? '#C7D2FE' : '#FCD34D');
-                $mbText = $globalMaintBanner['level'] === 'critical' ? '#991B1B' : ($globalMaintBanner['level'] === 'info' ? '#3730A3' : '#92400E');
+                $mbText = $globalMaintBanner['level'] === 'critical' ? 'var(--bad)' : ($globalMaintBanner['level'] === 'info' ? '#3730A3' : '#92400E');
             @endphp
             <div style="background:{{ $mbBg }};border-bottom:1px solid {{ $mbBorder }};color:{{ $mbText }};padding:9px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px">
                 <div>

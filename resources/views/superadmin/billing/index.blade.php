@@ -133,8 +133,8 @@
             @if(request('status'))
                 <input type="hidden" name="status" value="{{ request('status') }}">
             @endif
-            <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Cari no invoice / sekolah..." style="width:210px">
-            <button type="submit" class="btn btn-xs btn-ghost" style="border:1px solid #CBD5E1"><i class="fas fa-search"></i></button>
+            <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Cari no invoice / sekolah..." style="width:210px" aria-label="Cari no invoice atau nama sekolah">
+            <button type="submit" class="btn btn-xs btn-ghost" style="border:1px solid #CBD5E1" aria-label="Cari invoice"><i class="fas fa-search"></i></button>
         </form>
     </div>
     <div class="card-body tight">
@@ -191,7 +191,7 @@
                             <td style="text-align:right">
                                 <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
                                     <a href="{{ route('superadmin.billing.pdf', $inv->uuid) }}" class="btn btn-xs btn-ghost" style="border:1px solid #CBD5E1" title="Unduh PDF SPJ BOS">
-                                        <i class="fas fa-file-pdf" style="color:#DC2626"></i> PDF
+                                        <i class="fas fa-file-pdf" style="color:var(--bad)"></i> PDF
                                     </a>
                                     @if($inv->status !== 'paid' && $inv->status !== 'cancelled')
                                         <form method="POST" action="{{ route('superadmin.billing.verify', $inv->uuid) }}" style="margin:0;display:inline" onsubmit="return confirm('Setujui pelunasan {{ $inv->nomor_invoice }} dan otomatis perpanjang masa aktif sekolah +{{ $inv->durasi_bulan }} bulan?')">

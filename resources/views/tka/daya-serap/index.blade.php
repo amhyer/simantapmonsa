@@ -29,22 +29,22 @@
         <form method="GET" action="{{ route($routeIndex) }}" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
             <input type="hidden" name="tab" value="{{ $tabMode }}">
             <div class="form-group" style="margin:0;min-width:130px">
-                <label class="form-label" style="font-size:11.5px">Jenjang TKA</label>
-                <select name="jenjang" class="form-control form-control-sm" onchange="this.form.submit()">
+                <label for="tka-ds-jenjang" class="form-label" style="font-size:11.5px">Jenjang TKA</label>
+                <select id="tka-ds-jenjang" name="jenjang" class="form-control form-control-sm" onchange="this.form.submit()">
                     <option value="SD" {{ $report['jenjang'] === 'SD' ? 'selected' : '' }}>SD / MI / Sederajat</option>
                     <option value="SMP" {{ $report['jenjang'] === 'SMP' ? 'selected' : '' }}>SMP / MTs / Sederajat</option>
                 </select>
             </div>
             <div class="form-group" style="margin:0;min-width:190px">
-                <label class="form-label" style="font-size:11.5px">Mata Pelajaran Uji Resmi</label>
-                <select name="mapel" class="form-control form-control-sm" onchange="this.form.submit()">
+                <label for="tka-ds-mapel" class="form-label" style="font-size:11.5px">Mata Pelajaran Uji Resmi</label>
+                <select id="tka-ds-mapel" name="mapel" class="form-control form-control-sm" onchange="this.form.submit()">
                     <option value="bahasa_indonesia" {{ $report['mapel_key'] === 'bahasa_indonesia' ? 'selected' : '' }}>Bahasa Indonesia (Literasi)</option>
                     <option value="matematika" {{ $report['mapel_key'] === 'matematika' ? 'selected' : '' }}>Matematika (Numerasi)</option>
                 </select>
             </div>
             <div class="form-group" style="margin:0;min-width:150px">
-                <label class="form-label" style="font-size:11.5px">Filter Rombel / Kelas</label>
-                <select name="kelas" class="form-control form-control-sm" onchange="this.form.submit()">
+                <label for="tka-ds-kelas" class="form-label" style="font-size:11.5px">Filter Rombel / Kelas</label>
+                <select id="tka-ds-kelas" name="kelas" class="form-control form-control-sm" onchange="this.form.submit()">
                     <option value="">Semua Kelas ({{ $report['total_siswa_populasi'] }} Siswa)</option>
                     @foreach($report['daftar_kelas'] as $kls)
                         <option value="{{ $kls }}" {{ $report['kelas_filter'] === $kls ? 'selected' : '' }}>Kelas {{ $kls }}</option>
@@ -68,7 +68,7 @@
 
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed #E2E8F0;font-size:12px">
             <span style="font-weight:700;color:#1D4ED8"><i class="fas fa-filter"></i> Filter Aktif:</span>
-            <span style="padding:3px 10px;border-radius:999px;background:#FEE2E2;color:#991B1B;font-weight:700">{{ $report['jenjang'] }}</span>
+            <span style="padding:3px 10px;border-radius:999px;background:#FEE2E2;color:var(--bad);font-weight:700">{{ $report['jenjang'] }}</span>
             <span style="padding:3px 10px;border-radius:999px;background:#DBEAFE;color:#1E40AF;font-weight:600">{{ $report['tahun_ajaran'] }}</span>
             <span style="padding:3px 10px;border-radius:999px;background:#DCFCE7;color:#166534;font-weight:600">{{ $report['wilayah_provinsi'] }}</span>
             <span style="padding:3px 10px;border-radius:999px;background:#F3E8FF;color:#6B21A8;font-weight:600">{{ $report['wilayah_kabkota'] }}</span>
@@ -131,7 +131,7 @@
                             <th style="text-align:center;background:#DCFCE7;color:#166534">Istimewa (&ge;95)</th>
                             <th style="text-align:center;background:#DBEAFE;color:#1E40AF">Baik</th>
                             <th style="text-align:center;background:#FEF3C7;color:#92400E">Memadai</th>
-                            <th style="text-align:center;background:#FEE2E2;color:#991B1B">Kurang</th>
+                            <th style="text-align:center;background:#FEE2E2;color:var(--bad)">Kurang</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -178,7 +178,7 @@
         </div>
         <div class="card-body">
             <div class="grid grid-2" style="gap:14px">
-                @foreach(['istimewa' => ['Istimewa (Nilai ≥ 95)', '#DCFCE7', '#166534'], 'baik' => ['Kategori Baik', '#DBEAFE', '#1E40AF'], 'memadai' => ['Kategori Memadai', '#FEF3C7', '#92400E'], 'kurang' => ['Kategori Kurang', '#FEE2E2', '#991B1B']] as $catKey => [$catTitle, $bg, $fg])
+                @foreach(['istimewa' => ['Istimewa (Nilai ≥ 95)', '#DCFCE7', '#166534'], 'baik' => ['Kategori Baik', '#DBEAFE', '#1E40AF'], 'memadai' => ['Kategori Memadai', '#FEF3C7', '#92400E'], 'kurang' => ['Kategori Kurang', '#FEE2E2', 'var(--bad)']] as $catKey => [$catTitle, $bg, $fg])
                     <div style="border:1px solid #E2E8F0;border-radius:10px;padding:14px">
                         <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:{{ $bg }};color:{{ $fg }};font-weight:800;font-size:12px;margin-bottom:8px">{{ $catTitle }}</span>
                         <div style="font-size:13px;line-height:1.55;color:#334155">
@@ -219,7 +219,7 @@
                                     <td style="text-align:right;font-weight:800;color:#059669">
                                         @if($g['sekolah'] !== null)
                                             {{ number_format((float) $g['sekolah'], 2) }}%
-                                            <div style="font-size:10.5px;color:{{ $g['selisih_kab'] >= 0 ? '#059669' : '#DC2626' }}">
+                                            <div style="font-size:10.5px;color:{{ $g['selisih_kab'] >= 0 ? '#059669' : 'var(--bad)' }}">
                                                 {{ $g['selisih_kab'] >= 0 ? '+' : '' }}{{ number_format((float) $g['selisih_kab'], 2) }}% vs Mks
                                             </div>
                                         @else
@@ -367,7 +367,7 @@
                                                 <span class="badge badge-warning" style="font-size:10px;margin-left:4px">Perlu Penguatan</span>
                                             @endif
                                         </td>
-                                        <td style="text-align:right;font-weight:700;color:{{ ($it['selisih_kab'] ?? 0) < 0 ? '#DC2626' : '#059669' }}">
+                                        <td style="text-align:right;font-weight:700;color:{{ ($it['selisih_kab'] ?? 0) < 0 ? 'var(--bad)' : '#059669' }}">
                                             {{ $it['sekolah'] !== null ? number_format((float) $it['sekolah'], 2).'%' : '—' }}
                                         </td>
                                         <td style="text-align:right;font-weight:600">{{ number_format((float) $it['kab'], 2) }}%</td>
@@ -398,7 +398,7 @@
     <div style="background:#fff;border-radius:14px;max-width:680px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,0.25)">
         <div style="padding:16px 20px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between">
             <h3 style="margin:0;font-size:16px;color:#1E1B4B"><i class="fas fa-book-open-reader" style="color:#EA580C;margin-right:8px"></i>Detail Indikator &amp; Contoh Soal TKA</h3>
-            <button type="button" class="btn btn-xs btn-ghost" onclick="tutupModalSoalTka()"><i class="fas fa-times"></i></button>
+            <button type="button" class="btn btn-xs btn-ghost" onclick="tutupModalSoalTka()" aria-label="Tutup modal contoh soal"><i class="fas fa-times"></i></button>
         </div>
         <div style="padding:18px 20px">
             <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px;font-size:12.5px;margin-bottom:14px">

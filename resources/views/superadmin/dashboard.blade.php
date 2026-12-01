@@ -63,10 +63,10 @@
             </div>
         @endif
         @if(($openTicketsCount ?? 0) > 0)
-            <div style="background:#FEF2F2;border:1px solid #EF4444;border-left:4px solid #EF4444;border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div style="background:#FEF2F2;border:1px solid var(--bad);border-left:4px solid var(--bad);border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
                 <div>
-                    <div style="font-weight:700;font-size:13px;color:#991B1B">{{ $openTicketsCount }} Tiket Bantuan Sekolah Menunggu</div>
-                    <div style="font-size:11.5px;color:#B91C1C">Permohonan kuota/bantuan teknis dari operator sekolah.</div>
+                    <div style="font-weight:700;font-size:13px;color:var(--bad)">{{ $openTicketsCount }} Tiket Bantuan Sekolah Menunggu</div>
+                    <div style="font-size:11.5px;color:var(--bad)">Permohonan kuota/bantuan teknis dari operator sekolah.</div>
                 </div>
                 <a href="{{ route('superadmin.notifications.index') }}" class="btn btn-xs btn-bad">Balas</a>
             </div>

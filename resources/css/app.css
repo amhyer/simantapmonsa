@@ -448,6 +448,10 @@ table.filtering tbody tr:not(.table-empty) { animation: rowIn .18s ease; }
         align-items: center;
         justify-content: center;
         text-decoration: none;
+        background: transparent;
+        border: 0;
+        font-family: inherit;
+        cursor: pointer;
         color: #64748B;
         font-size: 12px;
         font-weight: 500;

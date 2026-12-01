@@ -3,7 +3,7 @@
 Dokumen ini merupakan referensi resmi seluruh **8 peran utama (`users.peran`)** beserta **2 sub-peran fungsional Guru (Wali Kelas vs Guru Mata Pelajaran)** yang aktif pada platform **SIMANTAP MONSA (Laravel 13 Multi-Tenant)**.
 
 > [!IMPORTANT]
-> Seluruh definisi peran, pengalihan dasbor, pembatasan *middleware*, dan struktur menu di bawah ini disarikan langsung dari kode sumber aktif: [User.php](file:///e:/Project/simantap/app/Models/User.php), [DashboardRedirectController.php](file:///e:/Project/simantap/app/Http/Controllers/DashboardRedirectController.php), [RoleMiddleware.php](file:///e:/Project/simantap/app/Http/Middleware/RoleMiddleware.php), [routes/web.php](file:///e:/Project/simantap/routes/web.php), dan seluruh *partial sidebar* peran.
+> Seluruh definisi peran, pengalihan dasbor, pembatasan *middleware*, dan struktur menu di bawah ini disarikan langsung dari kode sumber aktif: [User.php](../app/Models/User.php), [DashboardRedirectController.php](../app/Http/Controllers/DashboardRedirectController.php), [RoleMiddleware.php](../app/Http/Middleware/RoleMiddleware.php), [routes/web.php](../routes/web.php), dan seluruh *partial sidebar* peran.
 
 ---
 
@@ -52,7 +52,7 @@ flowchart TD
 > [!CAUTION]
 > **Keamanan Kredensial Produksi**:
 > 1. Kredensial contoh di atas (`admin123`, `guru123`, `kepsek123`, `2026001`) **hanya berlaku pada lingkungan lokal/pengujian** (`DatabaseSeeder` & `DemoDataSeeder` otomatis diblokir di `APP_ENV=production` oleh `SeedGuard`).
-> 2. Pada server produksi, seluruh akun hasil sinkronisasi Dapodik maupun *generate* massal otomatis menerima kata sandi acak 12 karakter dari [InitialPassword.php](file:///e:/Project/simantap/app/Support/InitialPassword.php) dengan status `force_password_change = true` (wajib ganti sandi saat login pertama).
+> 2. Pada server produksi, seluruh akun hasil sinkronisasi Dapodik maupun *generate* massal otomatis menerima kata sandi acak 12 karakter dari [InitialPassword.php](../app/Support/InitialPassword.php) dengan status `force_password_change = true` (wajib ganti sandi saat login pertama).
 > 3. Untuk melihat daftar sandi awal akun baru di sekolah, Admin menggunakan menu **Cetak Kode Akses Login** (`/admin/kode-akses`) atau tombol **Reset Sandi** di `/admin/users`.
 > 4. Seluruh 8 peran dapat mengganti kata sandi dan email pemulihan secara mandiri kapan saja melalui menu dropdown profil kanan atas → **Profil & Ubah Sandi** (`/akun/profil`, `/admin/profile`, atau `/siswa/profil`).
 
@@ -63,7 +63,7 @@ flowchart TD
 ### 3.1. Super Admin (`super_admin`)
 - **Tujuan**: Mengelola infrastruktur multi-sekolah (SaaS), pendaftaran sekolah (*tenant*), kuota/paket langganan, serta pemulihan akses administrator sekolah.
 - **Middleware**: `['auth', 'role:super_admin', 'force.password.change', 'menu.telemetry']`
-- **Daftar Fitur & Kewenangan** ([routes/web.php](file:///e:/Project/simantap/routes/web.php#L200-L219)):
+- **Daftar Fitur & Kewenangan** ([routes/web.php](../routes/web.php#L200-L219)):
   1. **Dasbor SaaS (`superadmin.dashboard`)**: Statistik total sekolah terdaftar, sekolah aktif/kedaluwarsa, distribusi paket langganan, dan total pengguna lintas sekolah.
   2. **Manajemen Sekolah / Tenant (`superadmin.tenants.*`)**:
      - Mendaftarkan sekolah baru (`POST /superadmin/tenants`) sekaligus membuat akun `admin` sekolah dan baris awal `sekolah_settings`.
@@ -79,7 +79,7 @@ flowchart TD
 ### 3.2. Administrator / Operator Sekolah (`admin`)
 - **Tujuan**: Mengelola seluruh operasional akademik, integrasi Dapodik, presensi mesin/QR, rapor, transkrip ijazah, serta manajemen ujian (CBT, Tryout, TKA) di dalam satu sekolah.
 - **Middleware**: `['auth', 'role:admin', 'force.password.change', 'school.context', 'menu.telemetry']`
-- **Struktur Navigasi (4 Tab Utama di [admin/partials/sidebar.blade.php](file:///e:/Project/simantap/resources/views/admin/partials/sidebar.blade.php))**:
+- **Struktur Navigasi (4 Tab Utama di [admin/partials/sidebar.blade.php](../resources/views/admin/partials/sidebar.blade.php))**:
   1. **Tab Setup & Operasional (`setup`)**:
      - **Dasbor Admin (`admin.dashboard`)**: Ringkasan statistik siswa, guru, rombel, status sinkronisasi Dapodik, dan aktivitas sekolah.
      - **Integrasi & Impor Data**: Sinkronisasi Dapodik (`admin.dapodik.*` — Bridge Desktop, WebService lokal, maupun Impor Excel/CSV manual) dan kirim nilai ke Dapodik (`admin.dapodik.push.*`).
@@ -106,7 +106,7 @@ flowchart TD
 ### 3.3. Kepala Sekolah (`kepsek`)
 - **Tujuan**: Memantau mutu akademik sekolah secara eksekutif, melakukan supervisi berjenjang terhadap Perangkat Ajar dan 9 dokumen Pembelajaran Mendalam (PM) guru, serta memantau kehadiran dan kesiapan TKA.
 - **Middleware**: `['auth', 'role:kepsek', 'force.password.change', 'school.context', 'menu.telemetry']`
-- **Daftar Menu & Kewenangan** ([kepsek/partials/sidebar.blade.php](file:///e:/Project/simantap/resources/views/kepsek/partials/sidebar.blade.php)):
+- **Daftar Menu & Kewenangan** ([kepsek/partials/sidebar.blade.php](../resources/views/kepsek/partials/sidebar.blade.php)):
   1. **Dashboard Eksekutif (`kepsek.dashboard`)**: Agregasi SQL real-time rata-rata nilai sekolah, distribusi predikat A/B/C/D, persentase kehadiran siswa & pegawai hari ini, partisipasi orang tua (7 Kebiasaan), ringkasan CBT, dan kesiapan TKA per kelas.
   2. **Rekap Sekolah (`kepsek.rekap.*`)**: Rekap kinerja setiap guru beserta rincian aktivitas mengajar.
   3. **Presensi Saya (`presensi.pegawai.*`)**: Presensi mandiri masuk/pulang (QR/GPS) dan kartu identitas QR Kepala Sekolah.
@@ -124,7 +124,7 @@ flowchart TD
 - **Tujuan**: Melakukan kepengawasan akademik dan manajerial lintas sekolah binaan, verifikasi berjenjang di atas Kepala Sekolah, observasi kelas (E-Visitasi), serta audit keselarasan kurikulum hingga e-Rapor.
 - **Middleware**: `['auth', 'role:pengawas', 'force.password.change', 'school.context', 'menu.telemetry']`
 - **Dukungan Multi-Sekolah Binaan**: Seorang Pengawas dapat membina 1 sekolah (`users.tenant_id`) maupun banyak sekolah sekaligus (daftar ID tenant tambahan pada `users.terhubung_dengan`) dan berpindah konteks sekolah binaan secara instan melalui `POST /pengawas/ganti-sekolah` (`pengawas.ganti-sekolah`).
-- **Daftar Menu & Kewenangan** ([pengawas/partials/sidebar.blade.php](file:///e:/Project/simantap/resources/views/pengawas/partials/sidebar.blade.php)):
+- **Daftar Menu & Kewenangan** ([pengawas/partials/sidebar.blade.php](../resources/views/pengawas/partials/sidebar.blade.php)):
   1. **Radar Mutu Sekolah (`pengawas.dashboard`)**: Indeks komposit mutu satuan pendidikan (kelengkapan perangkat PM, persentase supervisi Kepsek, capaian e-Rapor, kesiapan TKA, dan kehadiran).
   2. **Verifikasi Perangkat PM Berjenjang (`pengawas.supervisi.*`)**:
      - Menginspeksi secara *read-only* 9 dokumen Pembelajaran Mendalam guru yang telah disupervisi Kepala Sekolah.
@@ -141,7 +141,7 @@ flowchart TD
 - **Tujuan**: Melaksanakan perencanaan Pembelajaran Mendalam, mengelola Kelas Digital (E-Learning), melaksanakan asesmen (Kuis, CBT, Tryout, TKA, e-Rapor), serta mencatat kehadiran dan perkembangan karakter siswa.
 - **Middleware**: `['auth', 'role:guru', 'force.password.change', 'school.context', 'menu.telemetry']`
 - **Pemisahan Sub-Peran Otomatis (`User::isWaliKelas()`)**:
-  - Sistem menentukan apakah seorang Guru adalah **Wali Kelas** melalui metode `User::isWaliKelas()` ([User.php](file:///e:/Project/simantap/app/Models/User.php#L175-L202)) dengan urutan prioritas:
+  - Sistem menentukan apakah seorang Guru adalah **Wali Kelas** melalui metode `User::isWaliKelas()` ([User.php](../app/Models/User.php#L175-L202)) dengan urutan prioritas:
     1. Kolom override eksplisit `users.is_wali_kelas` (`true` atau `false`) yang diatur Admin.
     2. Relasi `rombel.guru_id` pada sekolah aktif (bila `is_wali_kelas === null`).
     3. Fallback siswa aktif dengan `siswa.guru_id = user.id` yang belum memiliki `rombel_id`.
@@ -161,7 +161,7 @@ flowchart TD
    - Presensi Saya (`presensi.pegawai.*`), Kehadiran Siswa & Verifikasi Izin Orang Tua (`guru.kehadiran.*` — dengan scan QR siswa), Catatan Siswa (`guru.catatan.*`), Pantauan 7 Kebiasaan (`guru.kebiasaan.*`), Data Siswa & Pungut/Klaim Siswa Rombel (`guru.siswa.*`), Generate e-Rapor (`guru.erapor.*`), Integrasi Google Sheet (`guru.integrasi.*`), dan Pengaturan Guru (`guru.pengaturan.*`).
 
 #### B. Fitur Eksklusif Sub-Peran Wali Kelas (`MENU WALI KELAS` — `guru.walas.*`)
-Hanya tampil di sidebar dan hanya mengizinkan akses untuk siswa dalam kelas perwaliannya ([WaliKelasController.php](file:///e:/Project/simantap/app/Http/Controllers/Guru/WaliKelasController.php)):
+Hanya tampil di sidebar dan hanya mengizinkan akses untuk siswa dalam kelas perwaliannya ([WaliKelasController.php](../app/Http/Controllers/Guru/WaliKelasController.php)):
 1. **Input Nilai Ekstrakurikuler (`guru.walas.ekskul`)** untuk siswa di kelas perwaliannya.
 2. **Input Keputusan Kenaikan Kelas / Kelulusan (`guru.walas.naik-kelas`)**.
 3. **Status & Statistik Penilaian Kelas (`guru.walas.status-penilaian`)** lintas mata pelajaran di kelasnya.
@@ -173,7 +173,7 @@ Hanya tampil di sidebar dan hanya mengizinkan akses untuk siswa dalam kelas perw
 ### 3.6. Tenaga Kependidikan (`tendik`)
 - **Tujuan**: Akun khusus staf tata usaha, pustakawan, laboran, dan tenaga kependidikan non-guru untuk keperluan kehadiran pegawai.
 - **Middleware**: `['auth', 'role:guru,kepsek,tendik', 'force.password.change', 'school.context', 'menu.telemetry']`
-- **Daftar Menu & Kewenangan** ([pegawai/partials/sidebar.blade.php](file:///e:/Project/simantap/resources/views/pegawai/partials/sidebar.blade.php)):
+- **Daftar Menu & Kewenangan** ([pegawai/partials/sidebar.blade.php](../resources/views/pegawai/partials/sidebar.blade.php)):
   1. **Presensi Saya (`presensi.pegawai.index`)**: Melihat riwayat kehadiran pribadi (baik dari mesin fingerprint ZKTeco maupun scan mandiri), serta melakukan presensi masuk/pulang mandiri berbasis QR & validasi radius GPS lokasi sekolah.
   2. **Kartu Identitas Saya (`presensi.pegawai.kartu`)**: Menampilkan dan mencetak kartu identitas pegawai ber-QR code terenkripsi/terversi.
   3. **Ganti Kata Sandi (`force-password-change.show`)**: Pembaruan kata sandi akun secara mandiri.
@@ -184,7 +184,7 @@ Hanya tampil di sidebar dan hanya mengizinkan akses untuk siswa dalam kelas perw
 - **Tujuan**: Mengakses materi & tugas Kelas Digital, mengerjakan kuis harian, mengikuti Ujian CBT, Tryout, dan Simulasi Adaptif TKA, serta melihat nilai dan mengunduh rapor.
 - **Middleware**: `['auth', 'role:siswa', 'force.password.change', 'school.context', 'menu.telemetry']`
 - **Resolusi Identitas Siswa**: Akun `User` (`peran = 'siswa'`) dipetakan ke baris `Siswa` aktif di sekolah yang sama melalui `users.terhubung_dengan`, kecocokan `nis == nama_pengguna`, pola `siswa<NIS>`, atau `nisn`.
-- **Daftar Menu & Kewenangan** ([siswa/partials/sidebar.blade.php](file:///e:/Project/simantap/resources/views/siswa/partials/sidebar.blade.php)):
+- **Daftar Menu & Kewenangan** ([siswa/partials/sidebar.blade.php](../resources/views/siswa/partials/sidebar.blade.php)):
   1. **Beranda (`siswa.dashboard`)**: Ringkasan jadwal, pengumuman, tugas aktif, ujian CBT yang sedang berlangsung, dan ringkasan kehadiran/nilai.
   2. **Kartu Pelajarku (`siswa.kartu.cetak`)**: Kartu pelajar digital dengan QR code untuk presensi sekolah/mapel.
   3. **Kelas Digital (`siswa.kelas-digital.*`)**: Mengikuti pertemuan kelas digital, mengunduh materi, dan mengumpulkan tugas.
@@ -203,7 +203,7 @@ Hanya tampil di sidebar dan hanya mengizinkan akses untuk siswa dalam kelas perw
 - **Tujuan**: Melaporkan pembiasaan karakter anak di rumah (*7 Kebiasaan Anak Indonesia Hebat*), mengajukan izin ketidakhadiran anak, serta memantau nilai, kehadiran, catatan guru, rapor, dan kesiapan TKA anak.
 - **Middleware**: `['auth', 'role:ortu', 'force.password.change', 'school.context', 'menu.telemetry']`
 - **Isolasi Data Anak**: Akun Orang Tua hanya dapat mengakses data siswa yang ID-nya terdaftar di dalam kolom JSON `users.terhubung_dengan` dan berada pada `tenant_id` sekolah yang sama. Bila terhubung ke lebih dari satu anak (kakak-adik), orang tua dapat memilih anak aktif melalui parameter/pemilih anak.
-- **Daftar Menu & Kewenangan** ([ortu/partials/sidebar.blade.php](file:///e:/Project/simantap/resources/views/ortu/partials/sidebar.blade.php)):
+- **Daftar Menu & Kewenangan** ([ortu/partials/sidebar.blade.php](../resources/views/ortu/partials/sidebar.blade.php)):
   1. **Ringkasan (`ortu.dashboard`)**: Ikhtisar perkembangan akademik, kehadiran, dan status pengisian 7 Kebiasaan anak.
   2. **Kemitraan — 7 Kebiasaan (`ortu.kebiasaan.*`, `ortu.rekap.*`)**: Mengisi laporan harian *7 Kebiasaan Anak Indonesia Hebat* (Bangun Pagi, Beribadah, Berolahraga, Makan Sehat, Gemar Belajar, Bermasyarakat, Tidur Cepat) dan melihat rekap bulanan.
   3. **Pemantauan Anak**:
@@ -219,7 +219,7 @@ Hanya tampil di sidebar dan hanya mengizinkan akses untuk siswa dalam kelas perw
 
 | Mekanisme | Penjelasan Teknis |
 |---|---|
-| **Wajib Ganti Sandi Awal (`force.password.change`)** | Akun baru atau akun yang baru di-reset sandinya memiliki `force_password_change = true`. Middleware [ForcePasswordChange.php](file:///e:/Project/simantap/app/Http/Middleware/ForcePasswordChange.php) menahan pengguna di halaman `/force-password-change` sebelum dapat mengakses fitur apa pun (kecuali sesi *impersonate*). |
-| **Isolasi Multi-Sekolah (`IdentifyTenant` + `school.context`)** | Setiap permintaan mengidentifikasi sekolah dari subdomain/header/sesi (`IdentifyTenant`), dan middleware [EnsureSchoolContext.php](file:///e:/Project/simantap/app/Http/Middleware/EnsureSchoolContext.php) menolak (`403`) akun nonaktif (`aktif = false`), akun terarsip (`archived_at != null`), akun milik sekolah yang dinonaktifkan, atau akun tanpa konteks sekolah saat mode multi-sekolah aktif. |
+| **Wajib Ganti Sandi Awal (`force.password.change`)** | Akun baru atau akun yang baru di-reset sandinya memiliki `force_password_change = true`. Middleware [ForcePasswordChange.php](../app/Http/Middleware/ForcePasswordChange.php) menahan pengguna di halaman `/force-password-change` sebelum dapat mengakses fitur apa pun (kecuali sesi *impersonate*). |
+| **Isolasi Multi-Sekolah (`IdentifyTenant` + `school.context`)** | Setiap permintaan mengidentifikasi sekolah dari subdomain/header/sesi (`IdentifyTenant`), dan middleware [EnsureSchoolContext.php](../app/Http/Middleware/EnsureSchoolContext.php) menolak (`403`) akun nonaktif (`aktif = false`), akun terarsip (`archived_at != null`), akun milik sekolah yang dinonaktifkan, atau akun tanpa konteks sekolah saat mode multi-sekolah aktif. |
 | **Sakelar Modul Asesmen (`module.asesmen` & `cbt.enabled`)** | Grup rute CBT, Tryout, dan TKA dikendalikan oleh pengaturan modul sekolah (`modulAsesmenAktif()`, `kesiapanTkaAktif()`, serta `config('simantap.cbt_enabled')`). Bila dinonaktifkan, menu disembunyikan dari sidebar dan rute menjawab `404`. |
 | **Impersonasi Terkendali & Teraudit** | Terdapat 2 jalur impersonasi satu arah yang meregenerasi ID sesi dan mencatat *audit log*: (1) `super_admin` → `admin` sekolah (`superadmin.tenants.impersonate`), dan (2) `admin` → `guru` di sekolah yang sama (`admin.users.impersonate-guru`). |

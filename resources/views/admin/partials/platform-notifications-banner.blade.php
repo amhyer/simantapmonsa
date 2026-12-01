@@ -31,8 +31,8 @@
         $isCrit = $pNotif->tingkat === 'critical';
         $isWarn = $pNotif->tingkat === 'warning';
         $bg = $isCrit ? '#FEF2F2' : ($isWarn ? '#FFFBEB' : '#EFF6FF');
-        $border = $isCrit ? '#EF4444' : ($isWarn ? '#F59E0B' : '#3B82F6');
-        $textCol = $isCrit ? '#991B1B' : ($isWarn ? '#92400E' : '#1E40AF');
+        $border = $isCrit ? 'var(--bad)' : ($isWarn ? '#F59E0B' : '#3B82F6');
+        $textCol = $isCrit ? 'var(--bad)' : ($isWarn ? '#92400E' : '#1E40AF');
     @endphp
     <div style="background:{{ $bg }};border:1.5px solid {{ $border }};border-left:5px solid {{ $border }};border-radius:12px;padding:14px 18px;margin-bottom:16px;color:{{ $textCol }}">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">

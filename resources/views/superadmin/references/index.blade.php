@@ -49,12 +49,12 @@
                 @csrf
                 <div class="grid grid-2" style="gap:10px;margin-bottom:10px">
                     <div class="form-group">
-                        <label class="form-label">Tahun Ajaran</label>
-                        <input type="text" name="tahun_ajaran" class="form-control" value="2025/2026" required>
+                        <label for="ref-libur-tahun" class="form-label">Tahun Ajaran</label>
+                        <input id="ref-libur-tahun" type="text" name="tahun_ajaran" class="form-control" value="2025/2026" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Jenis Agenda</label>
-                        <select name="jenis" class="form-control">
+                        <label for="ref-libur-jenis" class="form-label">Jenis Agenda</label>
+                        <select id="ref-libur-jenis" name="jenis" class="form-control">
                             @foreach($jenisLibur as $k => $lbl)
                                 <option value="{{ $k }}">{{ $lbl }}</option>
                             @endforeach
@@ -62,22 +62,22 @@
                     </div>
                 </div>
                 <div class="form-group" style="margin-bottom:10px">
-                    <label class="form-label">Nama Hari Libur / Kegiatan Dinas <span style="color:var(--bad)">*</span></label>
-                    <input type="text" name="nama" class="form-control" placeholder="Contoh: Libur Semester Ganjil Sesuai Edaran Disdik" required>
+                    <label for="ref-libur-nama" class="form-label">Nama Hari Libur / Kegiatan Dinas <span style="color:var(--bad)">*</span></label>
+                    <input id="ref-libur-nama" type="text" name="nama" class="form-control" placeholder="Contoh: Libur Semester Ganjil Sesuai Edaran Disdik" required>
                 </div>
                 <div class="grid grid-2" style="gap:10px;margin-bottom:10px">
                     <div class="form-group">
-                        <label class="form-label">Tanggal Mulai</label>
-                        <input type="date" name="tanggal_mulai" class="form-control" value="{{ now()->toDateString() }}" required>
+                        <label for="ref-libur-mulai" class="form-label">Tanggal Mulai</label>
+                        <input id="ref-libur-mulai" type="date" name="tanggal_mulai" class="form-control" value="{{ now()->toDateString() }}" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Tanggal Selesai</label>
-                        <input type="date" name="tanggal_selesai" class="form-control" value="{{ now()->toDateString() }}" required>
+                        <label for="ref-libur-selesai" class="form-label">Tanggal Selesai</label>
+                        <input id="ref-libur-selesai" type="date" name="tanggal_selesai" class="form-control" value="{{ now()->toDateString() }}" required>
                     </div>
                 </div>
                 <div class="form-group" style="margin-bottom:12px">
-                    <label class="form-label">Sasaran Distribusi</label>
-                    <select name="target_scope" class="form-control" onchange="document.getElementById('pilihSekolahLibur').style.display = this.value === 'selected' ? 'block' : 'none'">
+                    <label for="ref-libur-scope" class="form-label">Sasaran Distribusi</label>
+                    <select id="ref-libur-scope" name="target_scope" class="form-control" onchange="document.getElementById('pilihSekolahLibur').style.display = this.value === 'selected' ? 'block' : 'none'">
                         <option value="all">Seluruh Sekolah Aktif ({{ $stats['active_schools'] }} Sekolah)</option>
                         <option value="selected">Pilih Sekolah Tertentu...</option>
                     </select>
@@ -110,12 +110,12 @@
                     <input type="hidden" name="target_scope" value="all">
                     <div class="grid grid-2" style="gap:10px;margin-bottom:10px">
                         <div class="form-group">
-                            <label class="form-label">Tahun Ajaran</label>
-                            <input type="text" name="tahun_ajaran" class="form-control" value="2025/2026" required>
+                            <label for="ref-rapor-tahun" class="form-label">Tahun Ajaran</label>
+                            <input id="ref-rapor-tahun" type="text" name="tahun_ajaran" class="form-control" value="2025/2026" required>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Semester</label>
-                            <select name="semester" class="form-control">
+                            <label for="ref-rapor-semester" class="form-label">Semester</label>
+                            <select id="ref-rapor-semester" name="semester" class="form-control">
                                 <option value="ganjil">Ganjil</option>
                                 <option value="genap">Genap</option>
                             </select>
@@ -123,12 +123,12 @@
                     </div>
                     <div class="grid grid-2" style="gap:10px;margin-bottom:12px">
                         <div class="form-group">
-                            <label class="form-label">Kota / Tempat Rapor</label>
-                            <input type="text" name="tempat" class="form-control" value="Makassar" required>
+                            <label for="ref-rapor-tempat" class="form-label">Kota / Tempat Rapor</label>
+                            <input id="ref-rapor-tempat" type="text" name="tempat" class="form-control" value="Makassar" required>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Tanggal Pembagian Rapor</label>
-                            <input type="date" name="tanggal" class="form-control" value="{{ now()->toDateString() }}" required>
+                            <label for="ref-rapor-tanggal" class="form-label">Tanggal Pembagian Rapor</label>
+                            <input id="ref-rapor-tanggal" type="date" name="tanggal" class="form-control" value="{{ now()->toDateString() }}" required>
                         </div>
                     </div>
                     <button type="submit" class="btn btn-sm" style="background:#059669;color:#fff;font-weight:700;width:100%;justify-content:center" onclick="return confirm('Terapkan tanggal pembagian rapor ini ke seluruh sekolah aktif?')">
@@ -151,8 +151,8 @@
                     @csrf
                     <input type="hidden" name="target_scope" value="all">
                     <div class="form-group" style="flex:1;min-width:180px;margin:0">
-                        <label class="form-label">Jenjang Kurikulum Standar</label>
-                        <select name="jenjang" class="form-control">
+                        <label for="ref-mapel-jenjang" class="form-label">Jenjang Kurikulum Standar</label>
+                        <select id="ref-mapel-jenjang" name="jenjang" class="form-control">
                             <option value="SD">SD / MI (9 Mata Pelajaran Kurikulum Merdeka)</option>
                             <option value="SMP">SMP / MTs (11 Mata Pelajaran Kurikulum Merdeka)</option>
                         </select>
@@ -181,20 +181,20 @@
             <input type="hidden" name="target_scope" value="all">
             <div class="grid grid-4" style="gap:12px;align-items:end">
                 <div class="form-group" style="margin:0">
-                    <label class="form-label">Mode Jenjang Sekolah</label>
-                    <select name="jenjang_mode" class="form-control">
+                    <label for="ref-tka-mode" class="form-label">Mode Jenjang Sekolah</label>
+                    <select id="ref-tka-mode" name="jenjang_mode" class="form-control">
                         <option value="auto">Otomatis Sesuai Jenjang Tiap Sekolah (SD / SMP)</option>
                         <option value="SD">Paksa Paket SD / MI</option>
                         <option value="SMP">Paksa Paket SMP / MTs</option>
                     </select>
                 </div>
                 <div class="form-group" style="margin:0">
-                    <label class="form-label">Override Rerata Makassar B.Indo (Opsional)</label>
-                    <input type="number" step="0.01" name="rerata_kab_bin" class="form-control" placeholder="Default: 62.30 (SD) / 62.64 (SMP)">
+                    <label for="ref-tka-bin" class="form-label">Override Rerata Makassar B.Indo (Opsional)</label>
+                    <input id="ref-tka-bin" type="number" step="0.01" name="rerata_kab_bin" class="form-control" placeholder="Default: 62.30 (SD) / 62.64 (SMP)">
                 </div>
                 <div class="form-group" style="margin:0">
-                    <label class="form-label">Override Rerata Makassar MTK (Opsional)</label>
-                    <input type="number" step="0.01" name="rerata_kab_mat" class="form-control" placeholder="Default: 43.61 (SD) / 44.85 (SMP)">
+                    <label for="ref-tka-mat" class="form-label">Override Rerata Makassar MTK (Opsional)</label>
+                    <input id="ref-tka-mat" type="number" step="0.01" name="rerata_kab_mat" class="form-control" placeholder="Default: 43.61 (SD) / 44.85 (SMP)">
                 </div>
                 <div>
                     <button type="submit" class="btn btn-sm" style="background:#EA580C;color:#fff;font-weight:700;width:100%;justify-content:center" onclick="return confirm('Sebarkan kisi-kisi 60 indikator & benchmark resmi TKA Kemendikdasmen ke seluruh sekolah aktif?')">

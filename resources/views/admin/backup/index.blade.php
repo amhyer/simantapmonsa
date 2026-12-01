@@ -63,7 +63,7 @@
                         <i class="fas fa-file-code" style="color:var(--navy)"></i> <span id="fileName"></span>
                         <span id="fileSize" style="color:var(--muted);margin-left:8px"></span>
                     </div>
-                    <div id="fileSizeWarn" class="note note-warn" style="display:none;margin-bottom:14px;border:1px solid #FECACA;background:#FEF2F2;border-radius:8px;padding:10px 12px;color:#B42318"></div>
+                    <div id="fileSizeWarn" class="note note-warn" style="display:none;margin-bottom:14px;border:1px solid #FECACA;background:#FEF2F2;border-radius:8px;padding:10px 12px;color:var(--bad)"></div>
                     <button type="submit" class="btn btn-gold btn-block" id="importBtn" onclick="return confirm('Pulihkan (Restore) data dari file backup yang dipilih?')">
                         <i class="fas fa-upload"></i> Restore / Impor Data Sekarang
                     </button>

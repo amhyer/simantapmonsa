@@ -25,7 +25,7 @@
             $receipt = $n->receipts->first();
             $sudahKonfirmasi = $receipt && $receipt->acknowledged_at && (!$n->wajib_tindak_lanjut || !empty($receipt->tanggapan_sekolah));
             $borderColor = match ($n->tingkat) {
-                'critical' => '#EF4444',
+                'critical' => 'var(--bad)',
                 'warning' => '#F59E0B',
                 default => '#3B82F6',
             };
@@ -89,10 +89,10 @@
                         @csrf
                         @if($n->wajib_tindak_lanjut)
                             <div style="margin-bottom:10px">
-                                <label class="form-label" style="font-size:12.5px;font-weight:700">
+                                <label for="fld-tanggapan-{{ $n->id }}" class="form-label" style="font-size:12.5px;font-weight:700">
                                     Laporan / Konfirmasi Tindak Lanjut Sekolah <span style="color:var(--bad)">*</span>
                                 </label>
-                                <textarea name="tanggapan_sekolah" rows="2" class="form-control" required maxlength="1500" placeholder="Tuliskan tindakan yang sudah dilakukan sekolah (mis. MFA sudah diaktifkan / data sudah diperbaiki)...">{{ old('tanggapan_sekolah', $receipt?->tanggapan_sekolah) }}</textarea>
+                                <textarea id="fld-tanggapan-{{ $n->id }}" name="tanggapan_sekolah" rows="2" class="form-control" required maxlength="1500" placeholder="Tuliskan tindakan yang sudah dilakukan sekolah (mis. MFA sudah diaktifkan / data sudah diperbaiki)...">{{ old('tanggapan_sekolah', $receipt?->tanggapan_sekolah) }}</textarea>
                             </div>
                             <button type="submit" class="btn btn-sm btn-primary">
                                 <i class="fas fa-paper-plane"></i> {{ $sudahKonfirmasi ? 'Perbarui Laporan Tindak Lanjut' : 'Kirim Konfirmasi & Tindak Lanjut' }}
