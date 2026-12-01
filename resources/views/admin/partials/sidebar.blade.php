@@ -190,7 +190,8 @@
     ];
 
     // Sembunyikan fitur data global yang belum aman untuk tenant, modul yang
-    // dimatikan, serta menu yang tabel/datanya belum terisi di sekolah ini.
+    // dimatikan lewat feature flag, serta menu yang tabel pendukungnya tidak ada.
+    // Data yang masih kosong TIDAK dijadikan alasan menyembunyikan menu.
     $dataAvail = \App\Services\Navigation\SchoolDataAvailabilityService::status();
     if (!tenantFeatureEnabled('erapor')) {
         $menuAdmin['erapor'] = [];
@@ -246,7 +247,9 @@
     }
     unset($groups);
 
-    $tabSekarang = $tab ?? 'setup';
+    // Sebagian view (mis. Dashboard TKA) meng-include partial ini tanpa variabel $tab;
+    // jatuhkan ke tab aktif dari rute agar menunya tetap sesuai, bukan tertukar ke setup.
+    $tabSekarang = $tab ?? activeAdminTab();
     $grupMenu = $menuAdmin[$tabSekarang] ?? $menuAdmin['setup'];
 @endphp
 

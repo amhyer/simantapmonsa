@@ -15,11 +15,14 @@ use Illuminate\Support\Facades\Schema;
  * visibilitas menu/tab Admin secara dinamis.
  *
  * Aturan bisnis:
- * - Ketika data sekolah masih kosong (misalnya baru selesai "Kosongkan Data"),
- *   seluruh menu yang bergantung pada data tersebut disembunyikan sehingga
- *   hanya menu inti Administrator yang tampil.
- * - Begitu data ditarik dari Dapodik (atau diisi ke tabel terkait), menu-menu
- *   otomatis muncul sesuai jenis data yang tersedia dan tabel yang ada.
+ * - Menu/tab TIDAK boleh disembunyikan hanya karena datanya masih kosong.
+ *   Sekolah baru atau setelah "Kosongkan Data" tetap harus bisa membuka menu
+ *   untuk menarik data dari Dapodik dan menyiapkan periodenya sendiri.
+ * - Yang boleh menyembunyikan menu hanya dua hal: modul dimatikan lewat
+ *   feature flag sekolah (ditangani sidebar/tenantFeatureEnabled) dan tabel
+ *   pendukung yang memang tidak ada di skema.
+ * - Halaman yang dibuka saat data kosong wajib menampilkan empty state, bukan
+ *   error.
  *
  * Penting (AGENTS.md): HANYA menyimpan array skalar boolean di dalam Cache
  * (tidak pernah menyimpan objek Model Eloquent).
@@ -115,8 +118,10 @@ class SchoolDataAvailabilityService
     }
 
     /**
-     * Tentukan apakah sebuah rute menu Admin boleh ditampilkan berdasarkan
-     * tabel yang ada dan data yang telah terisi.
+     * Tentukan apakah sebuah rute menu Admin boleh ditampilkan.
+     *
+     * Acuannya bukan lagi isi data (yang kosong tetap boleh dibuka), melainkan
+     * ketersediaan tabel inti di skema — mis. `users`/`api_keys`.
      *
      * @param  array<string, bool>|null  $avail
      */
@@ -136,52 +141,56 @@ class SchoolDataAvailabilityService
             'admin.backup.index' => true,
 
             // ── Integrasi lanjutan ──
-            'admin.dapodik.push.index' => $avail['has_siswa'] || $avail['has_nilai_erapor'],
+            // Kirim nilai ke Dapodik tetap tampil walau belum ada nilai: tombolnya
+            // memberi tahu bahwa belum ada data yang bisa dikirim.
+            'admin.dapodik.push.index' => true,
 
             // ── Data Sekolah & Periode ──
-            'admin.sekolah.index' => $avail['has_sekolah'],
-            'admin.semester.index' => $avail['has_semester'],
-            'admin.validasi-data.index' => $avail['has_siswa'] || $avail['has_ptk'] || $avail['has_rombel'],
+            'admin.sekolah.index',
+            'admin.semester.index',
+            'admin.validasi-data.index' => true,
 
             // ── Pendidik & Peserta Didik ──
-            'admin.referensi.guru' => $avail['has_ptk'],
-            'admin.users.siswa' => $avail['has_siswa'],
-            'admin.referensi.foto-siswa' => $avail['has_siswa'],
+            'admin.referensi.guru',
+            'admin.users.siswa',
+            'admin.referensi.foto-siswa' => true,
 
             // ── Akun & Kode Akses tambahan ──
-            'admin.kode-akses.index' => $avail['has_non_admin_users'] || $avail['has_siswa'] || $avail['has_ptk'],
+            'admin.kode-akses.index' => true,
 
             // ── Kelas & Pembelajaran ──
             'admin.peta-kelas.daftar',
-            'admin.peta-kelas.index' => $avail['has_rombel'] || $avail['has_siswa'],
+            'admin.peta-kelas.index',
             'admin.mapel.index',
-            'admin.referensi.kelompok-mapel' => $avail['has_mapel'],
-            'admin.pm.alokasi.index' => $avail['table_pm_alokasi_waktu'] && ($avail['has_mapel'] || $avail['has_rombel']),
-            'admin.pm.kalender.index' => $avail['table_pm_kalender'] && $avail['has_any_data'],
-            'admin.referensi.pembelajaran' => $avail['has_jadwal'] || ($avail['has_ptk'] && $avail['has_rombel'] && $avail['has_mapel']),
-            'admin.referensi.ekstrakurikuler' => $avail['has_ekstrakurikuler'],
-            'admin.rapor.teknik-penilaian' => $avail['has_siswa'],
-            'admin.rapor.siswa-belajar' => $avail['has_siswa'] && $avail['table_siswa_belajar'],
+            'admin.referensi.kelompok-mapel',
+            'admin.pm.alokasi.index',
+            'admin.pm.kalender.index',
+            'admin.referensi.pembelajaran',
+            'admin.referensi.ekstrakurikuler',
+            'admin.rapor.teknik-penilaian',
+            'admin.rapor.siswa-belajar' => true,
 
             // ── Presensi ──
             'admin.presensi.dashboard.mesin',
             'admin.presensi.index',
             'admin.presensi.laporan',
             'admin.presensi.mesin.index',
-            'admin.presensi.kartu.index' => $avail['has_presensi'],
-            'admin.presensi.mesin.sinkron' => $avail['has_presensi'] && $avail['table_presensi_mesin_sync_logs'],
+            'admin.presensi.kartu.index',
+            'admin.presensi.mesin.sinkron' => true,
 
             // ── Kokurikuler ──
-            'admin.kokurikuler.tema' => $avail['has_kokurikuler'],
-            'admin.kokurikuler.kegiatan' => $avail['has_kokurikuler'] && $avail['table_kegiatan_kokurikuler'],
-            'admin.kokurikuler.kelompok' => $avail['has_kokurikuler'] && $avail['table_kelompok_kokurikuler'],
+            'admin.kokurikuler.tema',
+            'admin.kokurikuler.kegiatan',
+            'admin.kokurikuler.kelompok' => true,
 
             // ── Sistem & Keamanan tambahan ──
             'admin.modul.index',
-            'admin.sheet.index' => $avail['has_any_data'],
-            'admin.log.index' => $avail['has_aktivitas'],
+            'admin.sheet.index',
+            'admin.log.index' => true,
 
             // ── Tab E-Rapor ──
+            // Menu modul selalu tampil walau data sekolah belum ada: halaman tujuannya
+            // sudah punya empty state, dan modul bisa dimatikan lewat feature flag sekolah.
             'admin.penilaian.status',
             'admin.penilaian.statistik',
             'admin.perkembangan.index',
@@ -203,17 +212,19 @@ class SchoolDataAvailabilityService
             'admin.cetak.pelengkap',
             'admin.cetak.nilai',
             'admin.cetak.pengaturan-rapor',
-            'admin.cetak.modifikasi-tampilan' => $avail['has_erapor'],
+            'admin.cetak.modifikasi-tampilan' => true,
 
             // ── Tab CBT & Tryout ──
+            // Sama seperti tab modul lain: tidak disembunyikan hanya karena data kosong.
             'admin.cbt.sessions.index',
-            'admin.cbt.banks.index' => $avail['has_cbt'],
+            'admin.cbt.banks.index',
             'admin.tryout.statistics',
             'admin.tryout.packages.index',
             'admin.tryout.sessions.index',
-            'admin.tryout.results.index' => $avail['has_tryout'],
+            'admin.tryout.results.index' => true,
 
             // ── Tab TKA ──
+            // Sama seperti E-Rapor: tidak disembunyikan hanya karena data belum ada.
             'admin.tka-kesiapan.index',
             'admin.tka-kesiapan.pengaturan',
             'admin.tka.dashboard',
@@ -222,9 +233,10 @@ class SchoolDataAvailabilityService
             'admin.tka.laporan-kelas.index',
             'admin.tka.dimensions.index',
             'admin.tka.assessments.index',
-            'admin.tka.warnings.index' => $avail['has_tka'],
+            'admin.tka.warnings.index' => true,
 
-            default => $avail['has_any_data'],
+            // Rute lain tetap tampil; halaman bertanggung jawab menampilkan empty state.
+            default => true,
         };
     }
 
@@ -235,15 +247,9 @@ class SchoolDataAvailabilityService
      */
     public static function canShowAdminTab(string $tabKey, ?array $avail = null): bool
     {
-        $avail ??= self::status();
-
-        return match ($tabKey) {
-            'setup' => true,
-            'erapor' => $avail['has_erapor'],
-            'cbt' => $avail['has_cbt'] || $avail['has_tryout'],
-            'tka' => $avail['has_tka'],
-            default => $avail['has_any_data'],
-        };
+        // Semua tab modul selalu tampil; modul yang dimatikan disembunyikan lewat
+        // feature flag sekolah, bukan lewat status data.
+        return true;
     }
 
     private static function cacheKey(?int $tenantId): string

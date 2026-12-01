@@ -166,6 +166,46 @@ class MenuAuditTest extends TestCase
     }
 
     /**
+     * Regresi: menu & tab admin tidak boleh "hilang" pada sekolah yang belum punya
+     * data (baru terdaftar / selesai dikosongkan). Dulu seluruh item difilter oleh
+     * SchoolDataAvailabilityService sehingga sidebar hanya berisi Dasbor dan sekolah
+     * baru tidak bisa membuka menu untuk menarik data dari Dapodik.
+     */
+    public function test_menu_dan_tab_admin_tetap_tampil_saat_data_sekolah_kosong(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $erapor = $this->actingAs($admin)->get(route('admin.penilaian.status'))->assertOk();
+        $erapor->assertSee('Kelengkapan Nilai');
+        $erapor->assertSee('Leger Rapor');
+        $erapor->assertSee('Status per Guru');
+        // Keempat tab modul tetap ada.
+        $erapor->assertSee('E-Rapor');
+        $erapor->assertSee('CBT');
+        $erapor->assertSee('TKA');
+
+        // Menu setup yang dibutuhkan sekolah baru untuk onboarding harus tetap ada.
+        $setup = $this->actingAs($admin)->get(route('admin.dapodik.push.index'))->assertOk();
+        $setup->assertSee('Kirim Nilai Ke Dapodik');
+        $setup->assertSee('Data Semester &amp; Tahun Ajaran', false);
+        $setup->assertSee('Data Siswa');
+        $setup->assertSee('Data Guru &amp; PTK', false);
+        $setup->assertSee('Backup &amp; Restore', false);
+
+        $cbt = $this->actingAs($admin)->get(route('admin.cbt.banks.index'))->assertOk();
+        $cbt->assertSee('Bank Soal CBT');
+        $cbt->assertSee('Paket Tryout');
+
+        $tka = $this->actingAs($admin)->get(route('admin.tka.dashboard'))->assertOk();
+        $tka->assertSee('Daya Serap');
+        $tka->assertSee('Analisis Kognitif Siswa');
+        $tka->assertSee('Pemantauan Kesiapan TKA');
+
+        // Halaman periode tidak boleh error saat belum ada semester sama sekali.
+        $this->actingAs($admin)->get(route('admin.semester.index'))->assertOk();
+    }
+
+    /**
      * Regresi: rekap bulanan dashboard siswa harus dikelompokkan per bulan
      * (dulu memakai to_char() khusus PostgreSQL sehingga error di sqlite).
      */

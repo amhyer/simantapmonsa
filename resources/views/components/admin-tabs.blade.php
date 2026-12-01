@@ -34,7 +34,8 @@
         unset($tabs['cbt'], $tabs['tka']);
     }
 
-    // Sembunyikan tab yang datanya masih kosong (muncul otomatis saat data ditarik dari Dapodik).
+    // Tab modul TIDAK disembunyikan karena datanya kosong: sekolah baru tetap butuh
+    // akses ke E-Rapor/CBT/TKA. Penentu visibilitas hanya feature flag di atas.
     $tabs = array_filter(
         $tabs,
         fn (array $tab, string $tabKey) => $activeTab === $tabKey
