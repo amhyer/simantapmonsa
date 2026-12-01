@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests\Tryout;
 
+use App\Models\Tryout\Subject;
+use App\Models\Tryout\TryoutQuestion;
+use App\Rules\ExistsInTenant;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreTryoutAnswerRequest extends FormRequest
@@ -16,8 +19,8 @@ class StoreTryoutAnswerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'subject_id' => ['required', 'exists:tryout_subjects,id'],
-            'question_id' => ['required', 'exists:tryout_questions,id'],
+            'subject_id' => ['required', ExistsInTenant::viaRelation(Subject::class, 'package')],
+            'question_id' => ['required', ExistsInTenant::viaRelation(TryoutQuestion::class, 'subject.package')],
             'jawaban' => ['required', 'string'],
         ];
     }

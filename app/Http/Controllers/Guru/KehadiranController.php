@@ -9,6 +9,7 @@ use App\Models\KehadiranMapel;
 use App\Models\PengajuanIzinPresensi;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
+use App\Rules\ExistsInTenant;
 use App\Services\AktivitasService;
 use App\Services\Presensi\IdentityCardService;
 use App\Services\Presensi\MapelAttendancePolicy;
@@ -400,8 +401,8 @@ class KehadiranController extends Controller
     public function store(Request $request, MapelAttendancePolicy $policy)
     {
         $validated = $request->validate([
-            'jadwal_pelajaran_id' => 'required|integer|exists:jadwal_pelajaran,id',
-            'siswa_id' => 'required|integer|exists:siswa,id',
+            'jadwal_pelajaran_id' => ['required', 'integer', ExistsInTenant::make('jadwal_pelajaran')],
+            'siswa_id' => ['required', 'integer', ExistsInTenant::make('siswa')],
             'status' => 'required|in:H,S,I,A',
             'keterangan' => 'nullable|string|max:255',
         ]);

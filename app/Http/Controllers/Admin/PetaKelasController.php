@@ -10,6 +10,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Rules\ExistsInTenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,7 +72,7 @@ class PetaKelasController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'guru_id' => 'required|exists:users,id',
+            'guru_id' => ['required', ExistsInTenant::make('users')],
             'kelas' => 'required|string|max:255',
             'mata_pelajaran' => 'nullable|string|max:255',
         ]);
@@ -121,8 +122,8 @@ class PetaKelasController extends Controller
     public function pindahSiswa(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
-            'guru_id' => 'required|exists:users,id',
+            'siswa_id' => ['required', ExistsInTenant::make('siswa')],
+            'guru_id' => ['required', ExistsInTenant::make('users')],
             'kelas' => 'required|string',
         ]);
 
@@ -156,7 +157,7 @@ class PetaKelasController extends Controller
     public function keluarkanSiswa(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
+            'siswa_id' => ['required', ExistsInTenant::make('siswa')],
         ]);
 
         $siswa = Siswa::findOrFail($validated['siswa_id']);
@@ -176,7 +177,7 @@ class PetaKelasController extends Controller
     public function getKelasOptions(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'guru_id' => 'required|exists:users,id',
+            'guru_id' => ['required', ExistsInTenant::make('users')],
         ]);
 
         $kelasList = PengaturanGuru::forSchool()
