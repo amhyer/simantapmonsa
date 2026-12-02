@@ -317,6 +317,11 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
         Route::get('/kartu-pegawai/{pegawai:uuid}/cetak', [PresensiKartuController::class, 'cetakPegawai'])->name('kartu.pegawai.cetak');
         Route::post('/kartu-pegawai/{pegawai:uuid}/hubungkan', [PresensiKartuController::class, 'bindPegawai'])->middleware('throttle:60,1')->name('kartu.pegawai.bind');
         Route::delete('/kartu-pegawai/{pegawai:uuid}', [PresensiKartuController::class, 'resetPegawai'])->name('kartu.pegawai.reset');
+
+        Route::post('/kartu/cetak-massal/antre', [PresensiKartuController::class, 'antreCetakMassal'])->middleware('throttle:10,1')->name('kartu.cetak-massal.antre');
+        Route::get('/kartu/cetak-massal/{batchId}/status', [PresensiKartuController::class, 'statusCetakMassal'])->name('kartu.cetak-massal.status');
+        Route::post('/kartu/cetak-massal/{batchId}/batal', [PresensiKartuController::class, 'batalCetakMassal'])->name('kartu.cetak-massal.batal');
+        Route::get('/kartu/cetak-massal/{batchId}/unduh', [PresensiKartuController::class, 'unduhCetakMassal'])->name('kartu.cetak-massal.unduh');
     });
 
     // Profile (cermin menu Profile e-Rapor)
