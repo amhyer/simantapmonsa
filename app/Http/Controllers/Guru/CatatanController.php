@@ -7,6 +7,7 @@ use App\Models\Catatan;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Rules\ExistsInTenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -41,7 +42,7 @@ class CatatanController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
+            'siswa_id' => ['required', ExistsInTenant::make('siswa')],
             'tanggal' => 'required|date',
             'jenis' => 'required|in:apresiasi,perhatian,umum',
             'catatan' => 'required|string|max:1000',

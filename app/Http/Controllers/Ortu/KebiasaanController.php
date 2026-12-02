@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Ortu;
 
 use App\Http\Controllers\Controller;
 use App\Models\Kebiasaan;
+use App\Rules\ExistsInTenant;
 use App\Traits\SyncableToSheet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -50,7 +51,7 @@ class KebiasaanController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
+            'siswa_id' => ['required', ExistsInTenant::make('siswa')],
             'tanggal' => 'required|date',
             'bangun_pagi' => 'nullable|integer|min:0|max:4',
             'beribadah' => 'nullable|integer|min:0|max:4',

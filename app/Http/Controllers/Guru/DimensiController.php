@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Guru;
 use App\Http\Controllers\Controller;
 use App\Models\Dimensi;
 use App\Models\Siswa;
+use App\Rules\ExistsInTenant;
 use App\Traits\SyncableToSheet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -24,7 +25,7 @@ class DimensiController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
+            'siswa_id' => ['required', ExistsInTenant::make('siswa')],
             'no_dimensi' => 'required|integer|min:1|max:8',
             'dimensi' => 'required|string|max:100',
             'skor' => 'required|integer|min:1|max:4',
