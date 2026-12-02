@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SiswaFotoController extends Controller
 {
-    public const PATH_REGEX = '/^foto-siswa\/[A-Za-z0-9]+\.(jpe?g|png|webp)$/i';
+    public const PATH_REGEX = '/^foto-siswa\/(?:tenant-[0-9]+\/)?[A-Za-z0-9]+\.(jpe?g|png|webp)$/i';
 
     private const ALLOWED_MIMES = [
         'image/jpeg',

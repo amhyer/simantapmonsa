@@ -22,7 +22,11 @@ class ExamAnswerBuffer
 
     public function key(int $resultId): string
     {
-        return "exam:cbt:buffer:{$resultId}";
+        $scope = tenantCacheScope();
+
+        return $scope === 'single'
+            ? "exam:cbt:buffer:{$resultId}"
+            : "exam:cbt:buffer:{$scope}:{$resultId}";
     }
 
     public function put(int $resultId, int $questionId, string $answer): void

@@ -6,6 +6,7 @@ use App\Models\CbtQuestionBank;
 use App\Models\CbtResult;
 use App\Models\CbtTestSession;
 use App\Models\Siswa;
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\Exam\DistributedConsistencyGuard;
 use App\Services\Exam\ExamAnswerBuffer;
 use Illuminate\Support\Facades\DB;
@@ -297,11 +298,14 @@ class CbtExamService
         CbtResult::whereNull('submitted_at')->where('deadline_at', '<=', now())
             ->chunkById(100, function ($results) use (&$count) {
                 foreach ($results as $result) {
-                    $this->lockedResult($result, function ($session, $result) use (&$count) {
-                        if (! $result->submitted_at && $this->expired($session, $result)) {
-                            $this->finish($session, $result);
-                            $count++;
-                        }
+                    $tenantId = $result->tenant_id !== null ? (int) $result->tenant_id : null;
+                    TenantContext::run($tenantId, function () use ($result, &$count): void {
+                        $this->lockedResult($result, function ($session, $result) use (&$count) {
+                            if (! $result->submitted_at && $this->expired($session, $result)) {
+                                $this->finish($session, $result);
+                                $count++;
+                            }
+                        });
                     });
                 }
             });
