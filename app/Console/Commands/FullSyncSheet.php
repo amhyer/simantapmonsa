@@ -16,16 +16,67 @@ use App\Models\RingkasanGuru;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Models\Tenant;
 use App\Services\GoogleSheetsService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Schema;
 
 class FullSyncSheet extends Command
 {
-    protected $signature = 'sheets:full-sync';
+    protected $signature = 'sheets:full-sync
+                            {--tenant= : ID atau subdomain tenant tertentu (opsional)}
+                            {--dry-run : Simulasi tanpa menulis ke Google Sheets}';
 
     protected $description = 'Full sync semua data SIMANTAP ke Google Sheets (14 tabel sesuai GAS v4.2)';
 
-    public function handle()
+    public function handle(): int
+    {
+        $tenantOption = $this->option('tenant');
+        if ($tenantOption !== null && trim((string) $tenantOption) !== '') {
+            $tenant = $this->resolveTenant(trim((string) $tenantOption));
+            if (! $tenant) {
+                $this->error("Tenant '{$tenantOption}' tidak ditemukan.");
+
+                return self::FAILURE;
+            }
+
+            return TenantContext::run((int) $tenant->id, fn (): int => $this->syncCurrentTenant());
+        }
+
+        if (TenantContext::check()) {
+            return $this->syncCurrentTenant();
+        }
+
+        $tenantIds = Schema::hasTable('tenants')
+            ? Tenant::query()->where('aktif', true)->orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all()
+            : [];
+
+        if ($tenantIds === []) {
+            return TenantContext::run(null, fn (): int => $this->syncCurrentTenant());
+        }
+
+        $status = self::SUCCESS;
+        foreach ($tenantIds as $tenantId) {
+            $exit = TenantContext::run($tenantId, fn (): int => $this->syncCurrentTenant());
+            if ($exit !== self::SUCCESS) {
+                $status = self::FAILURE;
+            }
+        }
+
+        return $status;
+    }
+
+    private function resolveTenant(string $identifier): ?Tenant
+    {
+        if (ctype_digit($identifier)) {
+            return Tenant::query()->find((int) $identifier);
+        }
+
+        return Tenant::query()->where('subdomain', strtolower($identifier))->first();
+    }
+
+    private function syncCurrentTenant(): int
     {
         $settings = SekolahSettings::first();
         $googleSheet = $settings->pengaturan['google_sheet'] ?? null;
@@ -33,10 +84,16 @@ class FullSyncSheet extends Command
         if (! $googleSheet || empty($googleSheet['terhubung']) || empty($googleSheet['spreadsheet_id'])) {
             $this->error('Google Sheets belum terhubung.');
 
-            return 1;
+            return self::FAILURE;
         }
 
-        $spreadsheetId = $googleSheet['spreadsheet_id'];
+        $spreadsheetId = (string) $googleSheet['spreadsheet_id'];
+        if ($this->option('dry-run')) {
+            $this->info('[DRY-RUN] Tenant '.(TenantContext::id() ?? 'single')." -> Spreadsheet {$spreadsheetId} (tidak menulis ke Google Sheets).");
+
+            return self::SUCCESS;
+        }
+
         $service = app(GoogleSheetsService::class);
 
         $this->info('Memulai full sync ke Google Sheets (14 tabel)...');
@@ -45,8 +102,8 @@ class FullSyncSheet extends Command
         $totalRecords = 0;
 
         // 1. PENGGUNA
-        $this->syncTable($service, $spreadsheetId, 'pengguna', fn () => User::all());
-        $totalRecords += User::count();
+        $this->syncTable($service, $spreadsheetId, 'pengguna', fn () => User::forSchool()->get());
+        $totalRecords += User::forSchool()->count();
 
         // 2. SISWA
         $this->syncTable($service, $spreadsheetId, 'siswa', fn () => Siswa::with('guru')->get());
@@ -85,8 +142,8 @@ class FullSyncSheet extends Command
         $totalRecords += Kebiasaan::count();
 
         // 11. PENGATURAN GURU
-        $this->syncTable($service, $spreadsheetId, 'pengaturan', fn () => PengaturanGuru::with('guru')->get());
-        $totalRecords += PengaturanGuru::count();
+        $this->syncTable($service, $spreadsheetId, 'pengaturan', fn () => PengaturanGuru::forSchool()->with('guru')->get());
+        $totalRecords += PengaturanGuru::forSchool()->count();
 
         // 12. SEKOLAH (key-value store)
         $this->syncSekolah($service, $spreadsheetId);

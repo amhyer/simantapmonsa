@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\MesinPresensi\AttendanceDatabaseReader;
+use App\Services\MesinPresensi\PresensiMesinPullService;
 use App\Services\PresensiMesinService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -116,8 +117,10 @@ class PresensiMesinSyncCommand extends Command
             return self::FAILURE;
         }
 
+        $kunciSinkron = PresensiMesinPullService::kunciSinkronTerakhir(TenantContext::id());
+
         if ($scans === []) {
-            Cache::forever(self::KUNCI_SINKRON_TERAKHIR, now()->toDateTimeString());
+            Cache::forever($kunciSinkron, now()->toDateTimeString());
 
             $this->info('Database mesin berhasil dibaca, tetapi tidak ada scan pada '.$dari->toDateString().' s/d '.$sampai->toDateString().'.');
 
@@ -126,7 +129,7 @@ class PresensiMesinSyncCommand extends Command
 
         $hasil = $presensi->importScans($scans, null);
 
-        Cache::forever(self::KUNCI_SINKRON_TERAKHIR, now()->toDateTimeString());
+        Cache::forever($kunciSinkron, now()->toDateTimeString());
 
         $this->info(
             'Sinkron presensi mesin '.$dari->toDateString().' s/d '.$sampai->toDateString().' selesai: '
@@ -149,7 +152,7 @@ class PresensiMesinSyncCommand extends Command
     private function mulaiDefault(Carbon $sampai): Carbon
     {
         $batasMundur = $sampai->copy()->subDays(self::MAKS_HARI_TARIK);
-        $terakhir = Cache::get(self::KUNCI_SINKRON_TERAKHIR);
+        $terakhir = Cache::get(PresensiMesinPullService::kunciSinkronTerakhir(TenantContext::id()));
 
         if (is_string($terakhir) && trim($terakhir) !== '') {
             try {

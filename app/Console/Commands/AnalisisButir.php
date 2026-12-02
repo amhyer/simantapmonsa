@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\RunsPerTenant;
 use App\Models\CbtTestSession;
 use App\Models\Exam\Session as ExamSession;
 use App\Services\Exam\ExamItemAnalysisService;
@@ -10,7 +11,10 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class AnalisisButir extends Command
 {
+    use RunsPerTenant;
+
     protected $signature = 'exam:analisis-butir
+                            {--tenant= : ID atau subdomain tenant tertentu (opsional)}
                             {--cbt= : ID sesi cbt_test_sessions}
                             {--engine= : ID sesi exam_sessions}
                             {--json : Keluarkan hasil sebagai JSON}';
@@ -18,6 +22,11 @@ class AnalisisButir extends Command
     protected $description = 'Analisis tingkat kesukaran, daya beda, dan distraktor butir soal (read-only)';
 
     public function handle(ExamItemAnalysisService $analysis): int
+    {
+        return $this->runInTenantScope(fn (): int => $this->handleForCurrentTenant($analysis));
+    }
+
+    private function handleForCurrentTenant(ExamItemAnalysisService $analysis): int
     {
         $cbt = $this->option('cbt');
         $engine = $this->option('engine');

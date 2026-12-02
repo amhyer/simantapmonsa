@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\RunsPerTenant;
 use App\Models\Exam\Engine;
 use App\Services\Exam\ExamReconciliationService;
 use Illuminate\Console\Command;
@@ -15,7 +16,10 @@ use Illuminate\Console\Command;
  */
 class ExamReconciliation extends Command
 {
+    use RunsPerTenant;
+
     protected $signature = 'exam:rekonsiliasi
+                            {--tenant= : ID atau subdomain tenant tertentu (opsional)}
                             {--only= : Batasi ke cbt atau tryout}
                             {--batas=25 : Jumlah masalah yang ditampilkan}
                             {--json : Keluarkan laporan JSON}';
@@ -23,6 +27,11 @@ class ExamReconciliation extends Command
     protected $description = 'Bandingkan isi cbt_*/tryout_* dengan exam_* (read-only)';
 
     public function handle(ExamReconciliationService $service): int
+    {
+        return $this->runInTenantScope(fn (): int => $this->handleForCurrentTenant($service));
+    }
+
+    private function handleForCurrentTenant(ExamReconciliationService $service): int
     {
         $only = $this->option('only');
 
