@@ -5,6 +5,7 @@ use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\TenantSettingService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -22,14 +23,10 @@ if (! function_exists('tenantCacheScope')) {
 if (! function_exists('setting')) {
     function setting(string|array|null $key = null, mixed $default = null): mixed
     {
-        $hasTenantContext = TenantContext::check();
-        $isMultiSchool = $hasTenantContext
-            || (bool) config('simantap.multi_tenant_enabled', false)
-            || Tenant::hasAnyTenant();
+        /** @var TenantSettingService $service */
+        $service = app(TenantSettingService::class);
 
-        // Pada mode multi-tenant tanpa konteks sekolah aktif, jangan membaca atau
-        // menulis berkas global `settings.json` agar konfigurasi tidak bocor lintas tenant.
-        if ($isMultiSchool && ! $hasTenantContext) {
+        if ($service->isContextBlocked()) {
             if (is_array($key)) {
                 return false;
             }
@@ -37,36 +34,19 @@ if (! function_exists('setting')) {
             return $key === null ? [] : $default;
         }
 
-        $scope = tenantCacheScope();
-        $path = $scope === 'single'
-            ? storage_path('app/settings.json')
-            : storage_path('app/settings-'.preg_replace('/[^a-zA-Z0-9_-]/', '_', $scope).'.json');
-        $cacheKey = 'app_settings:'.$scope;
-
-        $settings = Cache::remember($cacheKey, 300, function () use ($path) {
-            return file_exists($path) ? json_decode((string) file_get_contents($path), true) ?? [] : [];
-        });
-
         if (is_array($key)) {
             if (! auth()->check() || ! in_array(auth()->user()->peran, ['admin', 'super_admin'], true)) {
                 return false;
             }
-            $settings = array_merge($settings, $key);
-            $dir = dirname($path);
-            if (! is_dir($dir)) {
-                mkdir($dir, 0750, true);
-            }
-            file_put_contents($path, json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
-            Cache::forget($cacheKey);
 
-            return true;
+            return $service->put($key);
         }
 
         if ($key === null) {
-            return $settings;
+            return $service->all();
         }
 
-        return data_get($settings, $key, $default);
+        return $service->get($key, $default);
     }
 }
 

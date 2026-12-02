@@ -3,6 +3,7 @@
 namespace App\Services\Media;
 
 use App\Http\Controllers\Media\SiswaFotoController;
+use App\Modules\Tenant\Contexts\TenantContext;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -46,7 +47,10 @@ class SiswaFotoStorage
             return null;
         }
 
-        $targetPath = 'foto-siswa/'.Str::random(32).'.'.$ext;
+        $prefix = TenantContext::check()
+            ? 'foto-siswa/tenant-'.TenantContext::id().'/'
+            : 'foto-siswa/';
+        $targetPath = $prefix.Str::random(32).'.'.$ext;
         Storage::disk('local')->put($targetPath, $bytes);
 
         return $targetPath;
