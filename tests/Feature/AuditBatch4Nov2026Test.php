@@ -459,13 +459,13 @@ class AuditBatch4Nov2026Test extends TestCase
             'tingkat_pendidikan' => 6,
         ]));
 
-        // Admin Sekolah 1 mencoba memakai guru_id milik Sekolah 2 di Peta Kelas & Presensi Koreksi -> ditolak 404 oleh scope forSchool()
+        // Admin Sekolah 1 mencoba memakai guru_id milik Sekolah 2 di Peta Kelas & Presensi Koreksi -> ditolak validasi ExistsInTenant
         $this->actingAs($admin1)
             ->post(route('admin.peta-kelas.store'), [
                 'guru_id' => $guru2->id,
                 'kelas' => 'VI A',
             ])
-            ->assertNotFound();
+            ->assertSessionHasErrors('guru_id');
 
         $this->actingAs($admin1)
             ->post(route('admin.presensi.pegawai.koreksi'), [
@@ -475,7 +475,7 @@ class AuditBatch4Nov2026Test extends TestCase
                 'jam_masuk' => '07:00',
                 'alasan_koreksi' => 'Uji lintas tenant',
             ])
-            ->assertNotFound();
+            ->assertSessionHasErrors('user_id');
 
         // Guru Sekolah 1 mencoba memakai rombel_id milik Sekolah 2 di Kelas Digital
         $this->actingAs($guru1)

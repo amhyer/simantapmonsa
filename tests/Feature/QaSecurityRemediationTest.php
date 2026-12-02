@@ -157,7 +157,7 @@ class QaSecurityRemediationTest extends TestCase
                 'kelas' => '6A',
                 'mata_pelajaran' => 'Matematika',
             ])
-            ->assertNotFound();
+            ->assertSessionHasErrors('guru_id');
     }
 
     public function test_backup_wipe_all_tidak_pernah_truncate_data_sekolah_lain(): void
