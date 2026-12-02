@@ -4,6 +4,7 @@ namespace App\Http\Requests\Cbt;
 
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Modules\Tenant\Contexts\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,11 +34,18 @@ class StoreCbtSessionRequest extends FormRequest
                 ->values();
         }
 
+        $bankExistsRule = Rule::exists('cbt_question_banks', 'id')
+            ->where('guru_id', $teacherId);
+
+        if (TenantContext::check()) {
+            $bankExistsRule->where('tenant_id', TenantContext::id());
+        }
+
         return [
             'bank_id' => [
                 'required',
                 'integer',
-                Rule::exists('cbt_question_banks', 'id')->where('guru_id', $teacherId),
+                $bankExistsRule,
             ],
             'title' => ['required', 'string', 'max:200'],
             'kelas' => ['required', 'string', Rule::in($classes->all())],

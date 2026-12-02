@@ -60,11 +60,21 @@ class CbtTestSessionController extends Controller
         return view('cbt.sessions.show', compact('session'));
     }
 
+    private function monitoringCacheKey(CbtTestSession $session, int $page = 1): string
+    {
+        $tenantId = $session->tenant_id !== null ? (int) $session->tenant_id : null;
+        $scope = tenantCacheScope($tenantId);
+
+        return $scope === 'single'
+            ? "cbt:session:{$session->id}:monitoring:p{$page}"
+            : "cbt:{$scope}:session:{$session->id}:monitoring:p{$page}";
+    }
+
     public function publish(CbtTestSession $session)
     {
         $this->authorize('publish', $session);
         $this->exam->publish($session);
-        Cache::forget("cbt:session:{$session->id}:monitoring:p1");
+        Cache::forget($this->monitoringCacheKey($session));
 
         return redirect()->route('cbt.sessions.show', $session)->with('success', 'Sesi dipublikasikan; soal dan peserta telah dibekukan.');
     }
@@ -73,7 +83,7 @@ class CbtTestSessionController extends Controller
     {
         $this->authorize('start', $session);
         $this->exam->open($session);
-        Cache::forget("cbt:session:{$session->id}:monitoring:p1");
+        Cache::forget($this->monitoringCacheKey($session));
 
         return redirect()->route('cbt.sessions.show', $session)->with('success', 'Sesi dibuka. Siswa dapat mulai sesuai jadwal.');
     }
@@ -82,7 +92,7 @@ class CbtTestSessionController extends Controller
     {
         $this->authorize('complete', $session);
         $this->exam->complete($session);
-        Cache::forget("cbt:session:{$session->id}:monitoring:p1");
+        Cache::forget($this->monitoringCacheKey($session));
 
         return redirect()->route('cbt.sessions.show', $session)->with('success', 'Sesi ditutup dan jawaban tersimpan dinilai.');
     }
@@ -100,7 +110,7 @@ class CbtTestSessionController extends Controller
         $this->authorize('monitoring', $session);
 
         $page = max(1, (int) request('page', 1));
-        $cacheKey = "cbt:session:{$session->id}:monitoring:p{$page}";
+        $cacheKey = $this->monitoringCacheKey($session, $page);
 
         // ATURAN PROYEK: Cache HANYA menyimpan array/skalar murni (bukan Model Eloquent).
         $payload = Cache::remember($cacheKey, 3, function () use ($session, $page) {

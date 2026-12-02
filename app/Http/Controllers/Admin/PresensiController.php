@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PresensiLokasi;
 use App\Models\PresensiPegawai;
 use App\Models\User;
+use App\Rules\ExistsInTenant;
 use App\Services\AktivitasService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -202,7 +203,7 @@ class PresensiController extends Controller
     public function koreksi(Request $request)
     {
         $validated = $request->validate([
-            'user_id' => 'required|integer|exists:users,id',
+            'user_id' => ['required', 'integer', ExistsInTenant::make('users')],
             'tanggal' => 'required|date',
             'status' => 'required|in:hadir,terlambat,izin,sakit,alpa',
             'jam_masuk' => 'nullable|date_format:H:i',

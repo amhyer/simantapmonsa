@@ -117,7 +117,7 @@ class DashboardController extends Controller
             ? Rombel::with('guru')->find($siswa->rombel_id)
             : ($siswa->kelas ? Rombel::with('guru')->where('nama_rombel', $siswa->kelas)->first() : null);
 
-        $waliUser = $rombelRow?->guru ?? ($siswa->guru_id ? User::find($siswa->guru_id) : null);
+        $waliUser = $rombelRow?->guru ?? ($siswa->guru_id ? User::forSchool()->find($siswa->guru_id) : null);
         $namaWali = $waliUser?->nama_lengkap ?? $siswa->nama_guru ?? '-';
         $ptkWali = $waliUser
             ? Ptk::where(fn ($q) => $q->where('nama', $waliUser->nama_lengkap)->orWhere('nip', $waliUser->nama_pengguna))->first()
