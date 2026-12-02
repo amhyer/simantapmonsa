@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\RunsPerTenant;
 use App\Models\CbtQuestionBank;
 use App\Models\CbtResult;
 use App\Models\Exam\Answer;
@@ -33,7 +34,10 @@ use Illuminate\Support\Facades\DB;
  */
 class ExamBackfill extends Command
 {
+    use RunsPerTenant;
+
     protected $signature = 'exam:backfill
+                            {--tenant= : ID atau subdomain tenant tertentu (opsional)}
                             {--only= : Batasi ke cbt atau tryout}
                             {--dry-run : Jalankan di transaksi lalu rollback; tidak menyimpan perubahan}
                             {--verify : Hanya rekonsiliasi isi (read-only), tanpa menyalin}';
@@ -46,6 +50,11 @@ class ExamBackfill extends Command
     }
 
     public function handle(ExamReconciliationService $reconciliation): int
+    {
+        return $this->runInTenantScope(fn (): int => $this->handleForCurrentTenant($reconciliation));
+    }
+
+    private function handleForCurrentTenant(ExamReconciliationService $reconciliation): int
     {
         $only = $this->option('only');
 

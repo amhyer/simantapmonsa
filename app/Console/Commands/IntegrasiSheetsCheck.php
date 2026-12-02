@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\RunsPerTenant;
 use App\Models\SekolahSettings;
 use App\Services\GoogleSheetsService;
 use Illuminate\Console\Command;
@@ -16,13 +17,21 @@ use Illuminate\Console\Command;
  */
 class IntegrasiSheetsCheck extends Command
 {
+    use RunsPerTenant;
+
     protected $signature = 'integrasi:sheets:cek
+                            {--tenant= : ID atau subdomain tenant tertentu (opsional)}
                             {--live : Baca metadata spreadsheet read-only}
                             {--json : Keluarkan laporan JSON}';
 
     protected $description = 'Periksa sambungan Google Sheets dan kredensial service account (read-only)';
 
     public function handle(): int
+    {
+        return $this->runInTenantScope(fn (): int => $this->handleForCurrentTenant());
+    }
+
+    private function handleForCurrentTenant(): int
     {
         $masalah = [];
         $peringatan = [];

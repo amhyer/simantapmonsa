@@ -2,18 +2,27 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\RunsPerTenant;
 use App\Services\NilaiErapotAuditService;
 use Illuminate\Console\Command;
 
 class VerifikasiAuditNilai extends Command
 {
+    use RunsPerTenant;
+
     protected $signature = 'nilai:audit:verifikasi
+                            {--tenant= : ID atau subdomain tenant tertentu (opsional)}
                             {--nilai= : Hanya periksa satu ID nilai e-Rapor}
                             {--json : Keluarkan hasil sebagai JSON}';
 
     protected $description = 'Verifikasi rantai hash jejak audit nilai e-Rapor (read-only)';
 
     public function handle(NilaiErapotAuditService $audit): int
+    {
+        return $this->runInTenantScope(fn (): int => $this->handleForCurrentTenant($audit));
+    }
+
+    private function handleForCurrentTenant(NilaiErapotAuditService $audit): int
     {
         $nilai = $this->option('nilai');
 

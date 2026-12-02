@@ -4,7 +4,11 @@ namespace App\Console\Commands;
 
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 
 class DapodikReconcileRombel extends Command
 {
@@ -13,14 +17,15 @@ class DapodikReconcileRombel extends Command
      *
      * @var string
      */
-    protected $signature = 'dapodik:reconcile-rombel';
+    protected $signature = 'dapodik:reconcile-rombel
+                            {--tenant= : ID atau subdomain tenant tertentu (opsional)}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Menghubungkan siswa yang belum memiliki rombel_id ke rombel yang sesuai';
+    protected $description = 'Menghubungkan siswa yang belum memiliki rombel_id ke rombel yang sesuai secara terisolasi per tenant';
 
     /**
      * Execute the console command.
@@ -29,11 +34,80 @@ class DapodikReconcileRombel extends Command
     {
         $this->info('Memulai rekonsiliasi siswa ke rombel...');
 
-        $siswaList = Siswa::withoutGlobalScopes()
+        $tenantOption = $this->option('tenant');
+        $matchedTotal = 0;
+        $unmatchedTotal = 0;
+
+        if ($tenantOption !== null && trim((string) $tenantOption) !== '') {
+            $tenant = $this->resolveTenant(trim((string) $tenantOption));
+            if (! $tenant) {
+                $this->error("Tenant '{$tenantOption}' tidak ditemukan.");
+
+                return self::FAILURE;
+            }
+
+            [$matched, $unmatched] = TenantContext::run(
+                $tenant->id,
+                fn (): array => $this->reconcileForTenant($tenant->id)
+            );
+            $matchedTotal += $matched;
+            $unmatchedTotal += $unmatched;
+        } else {
+            // Iterasi per tenant agar query tidak pernah mencampur data lintas sekolah.
+            $tenantIds = Schema::hasTable('tenants')
+                ? Tenant::query()->orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all()
+                : [];
+
+            foreach ($tenantIds as $tenantId) {
+                [$matched, $unmatched] = TenantContext::run(
+                    $tenantId,
+                    fn (): array => $this->reconcileForTenant($tenantId)
+                );
+                $matchedTotal += $matched;
+                $unmatchedTotal += $unmatched;
+            }
+
+            // Tetap dukung baris legacy single-school (tenant_id = null) secara terpisah.
+            [$matchedNull, $unmatchedNull] = TenantContext::run(
+                null,
+                fn (): array => $this->reconcileForTenant(null)
+            );
+            $matchedTotal += $matchedNull;
+            $unmatchedTotal += $unmatchedNull;
+        }
+
+        $this->info("Rekonsiliasi selesai: {$matchedTotal} siswa berhasil dihubungkan, {$unmatchedTotal} siswa tidak cocok.");
+
+        return self::SUCCESS;
+    }
+
+    private function resolveTenant(string $identifier): ?Tenant
+    {
+        if (ctype_digit($identifier)) {
+            return Tenant::query()->find((int) $identifier);
+        }
+
+        return Tenant::query()->where('subdomain', strtolower($identifier))->first();
+    }
+
+    /**
+     * @return array{0: int, 1: int} [matchedCount, unmatchedCount]
+     */
+    private function reconcileForTenant(?int $tenantId): array
+    {
+        $applyTenantFilter = static function (Builder $query) use ($tenantId): Builder {
+            return $tenantId !== null
+                ? $query->where('tenant_id', $tenantId)
+                : $query->whereNull('tenant_id');
+        };
+
+        $siswaList = $applyTenantFilter(Siswa::withoutGlobalScopes())
             ->whereNull('rombel_id')
             ->get();
 
-        $this->info("Ditemukan {$siswaList->count()} siswa tanpa rombel_id.");
+        if ($siswaList->isEmpty()) {
+            return [0, 0];
+        }
 
         $matchedCount = 0;
         $unmatchedCount = 0;
@@ -44,20 +118,20 @@ class DapodikReconcileRombel extends Command
 
             $rombel = null;
             if ($rombelDapodikId) {
-                $rombel = Rombel::withoutGlobalScopes()
+                $rombel = $applyTenantFilter(Rombel::withoutGlobalScopes())
                     ->where('dapodik_id', $rombelDapodikId)
                     ->where('semester_id', $siswa->semester_id)
                     ->first();
             }
 
             if (! $rombel && $rombelName) {
-                $rombel = Rombel::withoutGlobalScopes()
+                $rombel = $applyTenantFilter(Rombel::withoutGlobalScopes())
                     ->where('nama_rombel', $rombelName)
                     ->where('semester_id', $siswa->semester_id)
                     ->first();
 
                 if (! $rombel) {
-                    $rombel = Rombel::withoutGlobalScopes()
+                    $rombel = $applyTenantFilter(Rombel::withoutGlobalScopes())
                         ->where('nama_rombel', 'like', '%'.$rombelName.'%')
                         ->where('semester_id', $siswa->semester_id)
                         ->first();
@@ -76,8 +150,6 @@ class DapodikReconcileRombel extends Command
             }
         }
 
-        $this->info("Rekonsiliasi selesai: {$matchedCount} siswa berhasil dihubungkan ke rombel, {$unmatchedCount} belum cocok.");
-
-        return Command::SUCCESS;
+        return [$matchedCount, $unmatchedCount];
     }
 }
