@@ -175,6 +175,7 @@ class DapodikTenantIsolationTest extends TestCase
         $this->actingAs($adminA)->get(route('admin.backup.download', 'backup-milik-b.json'))->assertNotFound();
 
         // Ekspor backup oleh Admin A hanya menyimpan data Sekolah A di folder backups/tenant-{A}.
+        config(['backup.signing_key' => 'simantap-test-backup-signing-key-32bytes']);
         $this->actingAs($adminA)->post(route('admin.backup.export'))
             ->assertRedirect(route('admin.backup.index'));
 

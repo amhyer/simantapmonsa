@@ -54,6 +54,7 @@ use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\TanggalRapor;
 use App\Models\TemaKokurikuler;
+use App\Models\TenantSetting;
 use App\Models\Tka\AssessmentItem;
 use App\Models\Tka\AssessmentResponse;
 use App\Models\Tka\Dimension;
@@ -103,6 +104,7 @@ class BackupTables
         return [
             // ── Identitas & referensi induk ─────────────────────────────
             'tenants' => ['class' => Tenant::class, 'except' => []],
+            'tenant_settings' => ['class' => TenantSetting::class, 'except' => []],
             'users' => [
                 'class' => User::class,
                 'except' => [

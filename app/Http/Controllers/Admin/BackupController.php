@@ -10,13 +10,17 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Backup\BackupDirectory;
 use App\Services\Backup\BackupJsonStreamReader;
+use App\Services\Backup\BackupSignature;
+use App\Services\Backup\BackupSigningConfigurationException;
 use App\Services\Backup\EraporXspBackupService;
 use App\Services\BackupRestoreService;
 use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Services\NilaiErapotAuditService;
+use App\Services\Tenant\TenantIntegrityAuditService;
 use App\Support\BackupTables;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -112,6 +116,21 @@ class BackupController extends Controller
     public function export()
     {
         [$tenantId] = $this->resolveTenantScope();
+
+        try {
+            app(BackupSignature::class)->requirePrimaryKeyForExport($tenantId);
+        } catch (BackupSigningConfigurationException $e) {
+            Log::error('Ekspor backup gagal karena konfigurasi kunci: '.$e->getMessage());
+
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage(),
+                ], 500);
+            }
+
+            return redirect()->route('admin.backup.index')->with('error', $e->getMessage());
+        }
 
         if (request()->expectsJson()) {
             // Job query + tulis backup sendiri secara streaming (hemat memori).
@@ -241,6 +260,24 @@ class BackupController extends Controller
                 ->with('error', 'File backup tidak dapat dibaca.');
         }
 
+        $signature = app(BackupSignature::class);
+        $requireSigned = $signature->isMultiTenantMode($tenantId);
+
+        try {
+            $signature->verifyStream($stream, $requireSigned, $tenantId);
+        } catch (BackupSigningConfigurationException $e) {
+            fclose($stream);
+            Log::error('Restore backup gagal karena konfigurasi kunci: '.$e->getMessage());
+
+            return redirect()->route('admin.backup.index')
+                ->with('error', $e->getMessage());
+        } catch (\UnexpectedValueException) {
+            fclose($stream);
+
+            return redirect()->route('admin.backup.index')
+                ->with('error', 'Berkas backup tidak valid.');
+        }
+
         $validTables = BackupTables::tabel();
         $totalRecords = 0;
         $spools = [];
@@ -288,10 +325,11 @@ class BackupController extends Controller
         fclose($stream);
 
         $restoreService = app(BackupRestoreService::class);
+        $auditService = app(TenantIntegrityAuditService::class);
 
         try {
-            NilaiErapotAuditService::tanpaAudit(function () use ($spools, $restoreService, $tenantId): void {
-                DB::transaction(function () use ($spools, $restoreService, $tenantId): void {
+            NilaiErapotAuditService::tanpaAudit(function () use ($spools, $restoreService, $auditService, $tenantId): void {
+                DB::transaction(function () use ($spools, $restoreService, $auditService, $tenantId): void {
                     foreach (BackupTables::tabel() as $table) {
                         if (! isset($spools[$table])) {
                             continue;
@@ -303,6 +341,19 @@ class BackupController extends Controller
                             $restoreService->restoreRecord($table, $record, $tenantId);
                         }
                         $restoreService->sinkronkanSequence($table);
+                    }
+
+                    if ($tenantId !== null) {
+                        $findings = $auditService->scanTenant($tenantId, false);
+                        if ($findings !== []) {
+                            Log::warning('Backup import dibatalkan karena tautan lintas-tenant pasca-restore.', [
+                                'tenant_id' => $tenantId,
+                                'total_mismatches' => array_sum(array_column($findings, 'mismatch_count')),
+                                'relations' => $auditService->summarizeForLog($findings),
+                            ]);
+
+                            throw new \UnexpectedValueException('Berkas backup tidak valid.');
+                        }
                     }
                 });
             });
@@ -321,6 +372,7 @@ class BackupController extends Controller
         }
 
         SchoolDataAvailabilityService::forget($tenantId);
+        Cache::forget('app_settings:'.($tenantId !== null ? 't'.$tenantId : 'single'));
 
         return redirect()->route('admin.backup.index')
             ->with('success', 'Data sekolah berhasil dipulihkan dari backup.');

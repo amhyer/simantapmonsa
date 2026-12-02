@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Backup\BackupSigningConfigurationException;
 use App\Services\Backup\BackupStreamWriter;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Filesystem\Filesystem as Disk;
@@ -31,6 +32,14 @@ class BackupData extends Command
 
         try {
             $summary = $writer->writeTo($stream);
+        } catch (BackupSigningConfigurationException $e) {
+            fclose($stream);
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        }
+
+        try {
             $direktori = trim((string) config('backup.direktori', 'backups'), '/');
             $filename = self::POLA_BERKAS.date('Y-m-d-His').'.json';
             $relatif = "{$direktori}/{$filename}";

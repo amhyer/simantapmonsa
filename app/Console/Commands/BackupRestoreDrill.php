@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Backup\BackupSignature;
+use App\Services\Backup\BackupSigningConfigurationException;
 use App\Services\BackupRestoreService;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -64,8 +66,30 @@ class BackupRestoreDrill extends Command
             return self::FAILURE;
         }
 
+        $rawContent = (string) $disk->get($file);
+
+        $signature = app(BackupSignature::class);
+        $verifyStream = fopen('php://temp/maxmemory:2097152', 'w+b');
+        if ($verifyStream === false) {
+            $this->error('Gagal membuka stream sementara untuk verifikasi tanda tangan backup.');
+
+            return self::FAILURE;
+        }
+
         try {
-            $data = json_decode((string) $disk->get($file), true, 512, JSON_THROW_ON_ERROR);
+            fwrite($verifyStream, $rawContent);
+            rewind($verifyStream);
+            $signature->verifyStream($verifyStream, $signature->isMultiTenantMode());
+        } catch (BackupSigningConfigurationException|\UnexpectedValueException $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        } finally {
+            fclose($verifyStream);
+        }
+
+        try {
+            $data = json_decode($rawContent, true, 512, JSON_THROW_ON_ERROR);
         } catch (\Throwable $e) {
             $this->error('Berkas backup bukan JSON valid: '.$e->getMessage());
 

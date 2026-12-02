@@ -59,4 +59,23 @@ return [
 
     'retensi_hari' => (int) env('BACKUP_RETENTION_DAYS', 30),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Kunci tanda tangan HMAC berkas backup JSON
+    |--------------------------------------------------------------------------
+    |
+    | Terpisah dari APP_KEY agar rotasi APP_KEY tidak membatalkan berkas backup
+    | lama. Wajib diisi pada mode multi-tenant untuk ekspor maupun restore.
+    | BACKUP_SIGNING_PREVIOUS_KEYS (dipisah koma) dipakai untuk verifikasi
+    | berkas lama selama masa rotasi kunci; ekspor selalu memakai kunci utama.
+    |
+    */
+
+    'signing_key' => env('BACKUP_SIGNING_KEY'),
+
+    'signing_previous_keys' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('BACKUP_SIGNING_PREVIOUS_KEYS', ''))
+    ))),
+
 ];

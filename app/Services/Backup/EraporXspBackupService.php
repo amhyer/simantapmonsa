@@ -99,10 +99,19 @@ class EraporXspBackupService
             }
         }
 
-        if ($tenantId !== null) {
-            TenantContext::set($tenantId);
-        }
+        return TenantContext::run(
+            $tenantId ?? TenantContext::id(),
+            fn (): array => $this->executeRestoreFromXsp($tables, $sekolahRow, $npsn, $tenantId)
+        );
+    }
 
+    /**
+     * @param  array<string, array{entry: string, meta: array<string, mixed>, rows: array<int, array<string, mixed>>}>  $tables
+     * @param  array<string, mixed>  $sekolahRow
+     * @return array<string, int|string>
+     */
+    private function executeRestoreFromXsp(array $tables, array $sekolahRow, string $npsn, ?int $tenantId): array
+    {
         $stats = [
             'npsn' => $npsn ?: '-',
             'nama_sekolah' => trim((string) ($sekolahRow['nama'] ?? '-')),

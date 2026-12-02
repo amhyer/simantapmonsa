@@ -60,7 +60,7 @@ class BackupJsonStreamReader
                 $this->expect(':');
                 $this->skipWhitespace();
 
-                if ($key === 'metadata') {
+                if ($key === 'metadata' || $key === 'signature') {
                     $this->readValue(self::MAX_METADATA_BYTES);
                 } else {
                     $onTable($key);

@@ -83,6 +83,8 @@ class SuperAdminOpsEnhancementTest extends TestCase
             ->assertOk()
             ->assertSee('SDN Percontohan Backup');
 
+        config(['backup.signing_key' => 'simantap-test-backup-signing-key-32bytes']);
+
         $this->actingAs($superAdmin)
             ->post(route('superadmin.monitoring.backup', $sekolah->uuid))
             ->assertRedirect();

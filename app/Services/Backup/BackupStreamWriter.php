@@ -15,6 +15,11 @@ use RuntimeException;
  */
 class BackupStreamWriter
 {
+    /** @var \HashContext|null */
+    private mixed $hashContext = null;
+
+    public function __construct(private readonly ?BackupSignature $signature = null) {}
+
     /**
      * @param  resource  $stream
      * @return array{tables: int, rows: int, rows_by_table: array<string, int>}
@@ -24,6 +29,24 @@ class BackupStreamWriter
         if (! is_resource($stream)) {
             throw new RuntimeException('Backup output must be a writable stream.');
         }
+
+        $signer = $this->signature ?? app(BackupSignature::class);
+        $signingKey = $signer->requirePrimaryKeyForExport($tenantId);
+        $this->hashContext = $signingKey !== null ? hash_init('sha256', HASH_HMAC, $signingKey) : null;
+
+        try {
+            return $this->writeBody($stream, $tenantId, $signer);
+        } finally {
+            $this->hashContext = null;
+        }
+    }
+
+    /**
+     * @param  resource  $stream
+     * @return array{tables: int, rows: int, rows_by_table: array<string, int>}
+     */
+    private function writeBody($stream, ?int $tenantId, BackupSignature $signer): array
+    {
 
         $flags = JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE;
         $counts = [];
@@ -126,7 +149,13 @@ class BackupStreamWriter
             $this->writeAll($stream, "\n]");
         }
 
-        $this->writeAll($stream, "\n}\n");
+        if ($this->hashContext !== null) {
+            $mac = hash_final($this->hashContext);
+            $this->hashContext = null;
+            $this->writeAll($stream, $signer->formatSignatureTail($mac));
+        } else {
+            $this->writeAll($stream, "\n}\n");
+        }
 
         return [
             'tables' => count($counts),
@@ -144,6 +173,10 @@ class BackupStreamWriter
     /** @param resource $stream */
     private function writeAll($stream, string $value): void
     {
+        if ($this->hashContext !== null && $value !== '') {
+            hash_update($this->hashContext, $value);
+        }
+
         $offset = 0;
         $length = strlen($value);
 

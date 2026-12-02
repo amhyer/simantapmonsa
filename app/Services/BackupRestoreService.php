@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Support\BackupTables;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
@@ -37,7 +38,7 @@ class BackupRestoreService
         $tabel = [];
 
         foreach ($data as $table => $records) {
-            if ($table === 'metadata') {
+            if ($table === 'metadata' || $table === 'signature') {
                 continue;
             }
 
@@ -169,6 +170,11 @@ class BackupRestoreService
 
                 $row['tenant_id'] = $tenantId;
 
+                if ($table === 'tenant_settings' && in_array('scope', $kolom, true)) {
+                    // Scope selalu diturunkan dari tenant tujuan; abaikan nilai scope dari berkas backup.
+                    $row['scope'] = 't'.$tenantId;
+                }
+
                 if ($id !== null) {
                     $existingOwner = DB::table($table)->where('id', $id)->value('tenant_id');
                     if ($existingOwner !== null && (int) $existingOwner !== $tenantId) {
@@ -213,17 +219,26 @@ class BackupRestoreService
         }
 
         if ($modelClass) {
-            Model::unguarded(function () use ($modelClass, $id, $row): void {
-                $modelClass::withoutEvents(function () use ($modelClass, $id, $row): void {
+            Model::unguarded(function () use ($modelClass, $id, $row, $table): void {
+                $modelClass::withoutEvents(function () use ($modelClass, $id, $row, $table): void {
                     $query = method_exists($modelClass, 'withTrashed') ? $modelClass::withTrashed() : $modelClass::query();
 
                     if ($id !== null) {
                         $query->updateOrCreate(['id' => $id], $row);
+                    } elseif ($table === 'tenant_settings' && isset($row['scope'], $row['key'])) {
+                        $query->updateOrCreate(['scope' => $row['scope'], 'key' => $row['key']], $row);
                     } else {
                         $modelClass::create($row);
                     }
                 });
             });
+
+            if ($table === 'tenant_settings') {
+                $cacheScope = $tenantId !== null
+                    ? 't'.$tenantId
+                    : (string) ($row['scope'] ?? 'single');
+                Cache::forget('app_settings:'.$cacheScope);
+            }
 
             return true;
         }
