@@ -3,20 +3,26 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\GenerateKartuMassalPdfJob;
 use App\Models\Ptk;
 use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\AktivitasService;
+use App\Services\Presensi\CetakKartuMassalBatchStore;
 use App\Services\Presensi\IdentityCardService;
 use App\Services\Presensi\StudentQrHasher;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 class PresensiKartuController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, CetakKartuMassalBatchStore $batchStore)
     {
         $jenis = in_array($request->query('jenis'), ['siswa', 'pegawai'], true)
             ? (string) $request->query('jenis')
@@ -64,7 +70,20 @@ class PresensiKartuController extends Controller
             'pegawai_berkartu' => User::forSchool()->whereIn('peran', IdentityCardService::PERAN_PEGAWAI)->where('aktif', true)->whereNotNull('qr_token_hash')->count(),
         ];
 
-        return view('admin.presensi.kartu', compact('students', 'rombels', 'pegawai', 'jenis', 'ringkasan'));
+        $activeBatch = null;
+        $tenantId = TenantContext::id();
+        $userId = (int) ($request->user()?->id ?? 0);
+        if ($userId > 0) {
+            $latestBatchId = $batchStore->latestBatchId($tenantId, $userId, $jenis);
+            if ($latestBatchId !== null) {
+                $candidate = $batchStore->get($latestBatchId, $tenantId);
+                if ($candidate !== null && (int) ($candidate['user_id'] ?? 0) === $userId) {
+                    $activeBatch = $this->formatBatchPayload($candidate);
+                }
+            }
+        }
+
+        return view('admin.presensi.kartu', compact('students', 'rombels', 'pegawai', 'jenis', 'ringkasan', 'activeBatch'));
     }
 
     public function bind(Request $request, Siswa $siswa, StudentQrHasher $hasher)
@@ -212,9 +231,6 @@ class PresensiKartuController extends Controller
 
     public function cetakSiswaMassal(Request $request, IdentityCardService $cards)
     {
-        if (! app()->runningUnitTests()) {
-            @set_time_limit(180);
-        }
         $query = Siswa::query()->with('rombel')->where('aktif', true);
         $subjudul = 'Semua Kelas';
         $currentRombel = null;
@@ -228,7 +244,7 @@ class PresensiKartuController extends Controller
         $sekolah = SekolahSettings::query()->first() ?? new SekolahSettings;
         $totalSiswa = (clone $query)->count();
 
-        // Ketika mencetak semua kelas, bagi menjadi batch (80 kartu/halaman) agar browser dan printer responsif
+        // Pratinjau GET bersifat read-only (tanpa efek samping mutasi QR atau printed_at).
         $perPage = 80;
         $page = max(1, (int) $request->query('page', 1));
         $totalPages = (int) max(1, ceil($totalSiswa / $perPage));
@@ -242,16 +258,9 @@ class PresensiKartuController extends Controller
             $list = $query->orderBy('kelas')->orderBy('nama_peserta_didik')->get();
         }
 
-        $printedSiswas = [];
-        $cardItems = $list->map(function (Siswa $s) use ($cards, $sekolah, &$printedSiswas) {
-            $card = $cards->buildSiswaCardViewModel($s, $sekolah, true);
-            if ($card['qr_svg']) {
-                $printedSiswas[] = $s;
-            }
-
-            return $card;
-        })->all();
-        $cards->markManySiswaAsPrinted($printedSiswas);
+        $cardItems = $list->map(
+            fn (Siswa $s) => $cards->buildSiswaCardViewModel($s, $sekolah, false)
+        )->all();
         $rombels = Rombel::query()->orderBy('tingkat')->orderBy('nama_rombel')->get(['id', 'nama_rombel']);
 
         return view('presensi.kartu-cetak', [
@@ -271,6 +280,7 @@ class PresensiKartuController extends Controller
             ],
             'rombels' => $rombels,
             'current_rombel_id' => $request->query('rombel_id'),
+            'jenis_kartu' => 'siswa',
         ]);
     }
 
@@ -458,9 +468,6 @@ class PresensiKartuController extends Controller
 
     public function cetakPegawaiMassal(Request $request, IdentityCardService $cards)
     {
-        if (! app()->runningUnitTests()) {
-            @set_time_limit(180);
-        }
         $query = User::forSchool()
             ->whereIn('peran', IdentityCardService::PERAN_PEGAWAI)
             ->where('aktif', true);
@@ -473,15 +480,11 @@ class PresensiKartuController extends Controller
         $ptkByDapodik = Ptk::query()->whereNotNull('dapodik_id')->get()->keyBy('dapodik_id');
         $list = $query->orderBy('peran')->orderBy('nama_lengkap')->get();
 
+        // Pratinjau GET bersifat read-only (tanpa efek samping mutasi QR atau printed_at).
         $cardItems = $list->map(function (User $person) use ($cards, $sekolah, $ptkByDapodik) {
             $ptk = $person->dapodik_id ? $ptkByDapodik->get($person->dapodik_id) : null;
 
-            $card = $cards->buildPegawaiCardViewModel($person, $sekolah, $ptk, true);
-            if ($card['qr_svg']) {
-                $cards->markPegawaiAsPrinted($person);
-            }
-
-            return $card;
+            return $cards->buildPegawaiCardViewModel($person, $sekolah, $ptk, false);
         })->all();
 
         return view('presensi.kartu-cetak', [
@@ -489,7 +492,186 @@ class PresensiKartuController extends Controller
             'subjudul' => count($cardItems).' kartu aktif',
             'cards' => $cardItems,
             'kembaliUrl' => route('admin.presensi.kartu.index', ['jenis' => 'pegawai']),
+            'jenis_kartu' => 'pegawai',
+            'current_peran' => $request->query('peran'),
         ]);
+    }
+
+    public function antreCetakMassal(Request $request, CetakKartuMassalBatchStore $batchStore)
+    {
+        $validated = $request->validate([
+            'jenis' => ['required', Rule::in(['siswa', 'pegawai'])],
+            'rombel_id' => ['nullable', 'integer'],
+            'peran' => ['nullable', Rule::in(IdentityCardService::PERAN_PEGAWAI)],
+            'sisi' => ['nullable', Rule::in(['depan', 'belakang', 'bolak-balik'])],
+            'terbitkan_otomatis' => ['nullable', 'boolean'],
+        ]);
+
+        $jenis = (string) $validated['jenis'];
+        $sisi = (string) ($validated['sisi'] ?? 'depan');
+        $rombelId = isset($validated['rombel_id']) ? (int) $validated['rombel_id'] : null;
+        $peran = isset($validated['peran']) ? (string) $validated['peran'] : null;
+        $terbitkanOtomatis = $request->has('terbitkan_otomatis')
+            ? $request->boolean('terbitkan_otomatis')
+            : true;
+
+        if ($jenis === 'siswa') {
+            $query = Siswa::query()->where('aktif', true);
+            if ($rombelId !== null) {
+                $rombel = Rombel::findOrFail($rombelId);
+                $query->where('rombel_id', $rombel->id);
+            }
+            $total = $query->count();
+        } else {
+            $query = User::forSchool()
+                ->whereIn('peran', IdentityCardService::PERAN_PEGAWAI)
+                ->where('aktif', true);
+            if ($peran !== null) {
+                $query->where('peran', $peran);
+            }
+            $total = $query->count();
+        }
+
+        if ($total === 0) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tidak ada data aktif yang dapat dicetak pada filter terpilih.',
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            return redirect()->back()->with('error', 'Tidak ada data aktif yang dapat dicetak pada filter terpilih.');
+        }
+
+        $tenantId = TenantContext::id();
+        $adminId = (int) $request->user()->id;
+        $batchId = (string) Str::uuid();
+
+        $state = $batchStore->init(
+            $batchId,
+            $tenantId,
+            $adminId,
+            $jenis,
+            ['rombel_id' => $rombelId, 'peran' => $peran, 'sisi' => $sisi],
+            $total,
+        );
+
+        GenerateKartuMassalPdfJob::dispatch(
+            $batchId,
+            $tenantId,
+            $adminId,
+            $jenis,
+            $rombelId,
+            $peran,
+            $sisi,
+            $terbitkanOtomatis,
+        );
+
+        $latest = $batchStore->get($batchId, $tenantId) ?? $state;
+        $payload = $this->formatBatchPayload($latest);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Cetak massal PDF dimasukkan ke antrean.',
+                'batch' => $payload,
+            ], Response::HTTP_ACCEPTED);
+        }
+
+        return redirect()->route('admin.presensi.kartu.index', array_filter([
+            'jenis' => $jenis,
+            'rombel_id' => $rombelId,
+            'peran' => $peran,
+        ]))->with('success', "Antrean cetak PDF ({$total} kartu) telah dimulai. Pantau progresnya pada panel di bawah.");
+    }
+
+    public function statusCetakMassal(Request $request, string $batchId, CetakKartuMassalBatchStore $batchStore)
+    {
+        $batch = $this->resolveOwnedBatch($request, $batchId, $batchStore);
+
+        return response()->json([
+            'success' => true,
+            'batch' => $this->formatBatchPayload($batch),
+        ]);
+    }
+
+    public function batalCetakMassal(Request $request, string $batchId, CetakKartuMassalBatchStore $batchStore)
+    {
+        $this->resolveOwnedBatch($request, $batchId, $batchStore);
+        $updated = $batchStore->requestCancel($batchId, TenantContext::id());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Permintaan pembatalan cetak massal telah dicatat.',
+                'batch' => $updated ? $this->formatBatchPayload($updated) : null,
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Proses cetak kartu massal dibatalkan.');
+    }
+
+    public function unduhCetakMassal(Request $request, string $batchId, CetakKartuMassalBatchStore $batchStore)
+    {
+        $batch = $this->resolveOwnedBatch($request, $batchId, $batchStore);
+        abort_unless(($batch['status'] ?? null) === 'selesai', Response::HTTP_CONFLICT, 'File PDF kartu belum siap diunduh.');
+
+        $filePath = (string) ($batch['file_path'] ?? '');
+        abort_unless($filePath !== '' && Storage::disk('local')->exists($filePath), Response::HTTP_NOT_FOUND, 'File PDF kartu sudah kedaluwarsa atau tidak ditemukan.');
+
+        $filename = (string) ($batch['filename'] ?: 'kartu-identitas.pdf');
+
+        return Storage::disk('local')->download($filePath, $filename, [
+            'Content-Type' => 'application/pdf',
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function resolveOwnedBatch(Request $request, string $batchId, CetakKartuMassalBatchStore $batchStore): array
+    {
+        $tenantId = TenantContext::id();
+        $batch = $batchStore->get($batchId, $tenantId);
+        abort_if($batch === null, Response::HTTP_NOT_FOUND, 'Batch cetak kartu tidak ditemukan atau sudah kedaluwarsa.');
+        abort_unless(
+            (int) ($batch['user_id'] ?? 0) === (int) $request->user()->id
+            && ($batch['tenant_id'] ?? null) === $tenantId,
+            Response::HTTP_FORBIDDEN,
+            'Anda tidak berhak mengakses batch cetak kartu ini.'
+        );
+
+        return $batch;
+    }
+
+    /**
+     * @param  array<string, mixed>  $batch
+     * @return array<string, mixed>
+     */
+    private function formatBatchPayload(array $batch): array
+    {
+        $total = max(0, (int) ($batch['total'] ?? 0));
+        $diproses = max(0, (int) ($batch['diproses'] ?? 0));
+        $persen = $total > 0 ? min(100, (int) round(($diproses / $total) * 100)) : 0;
+        $batchId = (string) ($batch['batch_id'] ?? '');
+        $status = (string) ($batch['status'] ?? 'antre');
+
+        return [
+            'batch_id' => $batchId,
+            'jenis' => (string) ($batch['jenis'] ?? 'siswa'),
+            'sisi' => (string) ($batch['sisi'] ?? 'depan'),
+            'status' => $status,
+            'diproses' => $diproses,
+            'total' => $total,
+            'persen' => $status === 'selesai' ? 100 : $persen,
+            'filename' => $batch['filename'] ?? null,
+            'error' => $batch['error'] ?? null,
+            'status_url' => $batchId !== '' ? route('admin.presensi.kartu.cetak-massal.status', ['batchId' => $batchId]) : null,
+            'cancel_url' => $batchId !== '' ? route('admin.presensi.kartu.cetak-massal.batal', ['batchId' => $batchId]) : null,
+            'download_url' => ($batchId !== '' && $status === 'selesai')
+                ? route('admin.presensi.kartu.cetak-massal.unduh', ['batchId' => $batchId])
+                : null,
+        ];
     }
 
     public function rollbackPegawai(User $pegawai, IdentityCardService $cards)

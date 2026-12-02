@@ -122,7 +122,7 @@ class DapodikClient
             }
 
             try {
-                $request = Http::timeout(30)
+                $request = Http::connectTimeout(10)->timeout(30)
                     ->withHeaders([
                         'Authorization' => 'Bearer '.$this->token,
                         'Content-Type' => 'application/json',
@@ -309,7 +309,7 @@ class DapodikClient
             }
 
             try {
-                $request = Http::timeout(30)
+                $request = Http::connectTimeout(10)->timeout(30)
                     ->withHeaders([
                         'Authorization' => 'Bearer '.$this->token,
                         'Content-Type' => 'application/json',
@@ -428,7 +428,7 @@ class DapodikClient
             }
 
             try {
-                $request = Http::timeout(30)
+                $request = Http::connectTimeout(10)->timeout(30)
                     ->withHeaders([
                         'Authorization' => 'Bearer '.$this->token,
                         'Content-Type' => 'application/json',
