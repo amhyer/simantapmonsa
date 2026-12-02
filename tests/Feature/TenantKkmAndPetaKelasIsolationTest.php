@@ -147,8 +147,8 @@ class TenantKkmAndPetaKelasIsolationTest extends TestCase
 
         $this->actingAs($adminA)
             ->getJson(route('admin.peta-kelas.kelas-options', ['guru_id' => $guruB->id]))
-            ->assertOk()
-            ->assertExactJson(['kelas' => []]);
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['guru_id']);
 
         // Pastikan admin tetap dapat mengubah pengaturan gurunya sendiri.
         $this->actingAs($adminA)->post(route('admin.bobot.update', $pengaturanA->id), [

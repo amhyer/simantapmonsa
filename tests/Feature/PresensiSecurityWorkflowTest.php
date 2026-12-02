@@ -77,7 +77,7 @@ class PresensiSecurityWorkflowTest extends TestCase
         $this->actingAs($admin)->get(route('admin.presensi.kartu.pegawai.cetak', $other->uuid))->assertNotFound();
         $this->actingAs($admin)->post(route('admin.presensi.pegawai.koreksi'), [
             'user_id' => $other->id, 'tanggal' => now()->toDateString(), 'status' => 'hadir', 'alasan_koreksi' => 'Uji',
-        ])->assertNotFound();
+        ])->assertSessionHasErrors('user_id');
         $this->actingAs($admin)->post(route('admin.presensi.mesin.tarik'), [])->assertStatus(503);
         $this->actingAs($admin)->post(route('admin.presensi.mesin.karyawan.tarik'))->assertStatus(503);
         $this->actingAs($admin)->post(route('admin.presensi.mesin.karyawan.import'), [
