@@ -78,4 +78,19 @@ return [
         explode(',', (string) env('BACKUP_SIGNING_PREVIOUS_KEYS', ''))
     ))),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Batas keamanan ekstraksi arsip e-Rapor (.xsp)
+    |--------------------------------------------------------------------------
+    |
+    | Melindungi memori dan waktu proses dari arsip ZIP yang berlebihan atau
+    | zip bomb saat memproses berkas .xsp di EraporXspArchive.
+    |
+    */
+
+    'xsp_max_entries' => max(1, (int) env('BACKUP_XSP_MAX_ENTRIES', 100)),
+    'xsp_max_entry_bytes' => max(1024, (int) env('BACKUP_XSP_MAX_ENTRY_BYTES', 20 * 1024 * 1024)),
+    'xsp_max_total_bytes' => max(1024, (int) env('BACKUP_XSP_MAX_TOTAL_BYTES', 100 * 1024 * 1024)),
+    'xsp_max_json_bytes' => max(512, (int) env('BACKUP_XSP_MAX_JSON_BYTES', 20 * 1024 * 1024)),
+
 ];

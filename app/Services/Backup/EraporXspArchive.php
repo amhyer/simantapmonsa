@@ -9,6 +9,7 @@ use App\Models\SekolahSettings;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
 use ZipArchive;
@@ -18,6 +19,8 @@ use ZipArchive;
  */
 class EraporXspArchive
 {
+    public const GENERIC_LIMIT_ERROR = 'Arsip e-Rapor (.xsp) melebihi batas ukuran atau jumlah entri yang diizinkan.';
+
     public function keyBinary(?string $customKeyHex = null): string
     {
         $hex = trim((string) ($customKeyHex ?: config('simantap.erapor_xsp_key_hex', EraporXspBackupService::DEFAULT_KEY_HEX)));
@@ -74,6 +77,11 @@ class EraporXspArchive
             throw new RuntimeException('File .xsp bukan arsip ZIP yang valid.');
         }
 
+        $maxEntries = max(1, (int) config('backup.xsp_max_entries', 100));
+        $maxEntryBytes = max(1024, (int) config('backup.xsp_max_entry_bytes', 20 * 1024 * 1024));
+        $maxTotalBytes = max(1024, (int) config('backup.xsp_max_total_bytes', 100 * 1024 * 1024));
+        $maxJsonBytes = max(512, (int) config('backup.xsp_max_json_bytes', 20 * 1024 * 1024));
+
         $tempInnerFile = null;
         $activeZip = $zipOuter;
 
@@ -81,10 +89,20 @@ class EraporXspArchive
             if ($zipOuter->numFiles === 1) {
                 $firstName = (string) $zipOuter->getNameIndex(0);
                 if (str_ends_with(strtolower($firstName), '.xsp') || str_ends_with(strtolower($firstName), '.zip')) {
+                    $outerStat = $zipOuter->statIndex(0);
+                    $outerReportedSize = is_array($outerStat) ? (int) ($outerStat['size'] ?? 0) : 0;
+                    if ($outerReportedSize > $maxTotalBytes) {
+                        $this->rejectLimit('outer_inner_archive_stat_exceeded', $maxTotalBytes);
+                    }
+
                     $innerBytes = $zipOuter->getFromIndex(0);
                     if ($innerBytes === false) {
                         throw new RuntimeException('Gagal membaca arsip lapis dalam pada file .xsp.');
                     }
+                    if (strlen($innerBytes) > $maxTotalBytes) {
+                        $this->rejectLimit('outer_inner_archive_actual_exceeded', $maxTotalBytes);
+                    }
+
                     $tempInnerFile = tempnam(sys_get_temp_dir(), 'xsp_inner_');
                     if ($tempInnerFile === false) {
                         throw new RuntimeException('Gagal menyiapkan file sementara untuk ekstraksi .xsp.');
@@ -98,11 +116,26 @@ class EraporXspArchive
                 }
             }
 
+            if ($activeZip->numFiles > $maxEntries) {
+                $this->rejectLimit('max_entries_exceeded', $maxEntries);
+            }
+
             $tables = [];
+            $totalUncompressedBytes = 0;
+
             for ($i = 0; $i < $activeZip->numFiles; $i++) {
                 $entryName = (string) $activeZip->getNameIndex($i);
                 if (str_ends_with($entryName, '/') || ! str_ends_with(strtolower($entryName), '.enc')) {
                     continue;
+                }
+
+                $stat = $activeZip->statIndex($i);
+                $reportedSize = is_array($stat) ? (int) ($stat['size'] ?? 0) : 0;
+                if ($reportedSize > $maxEntryBytes) {
+                    $this->rejectLimit('entry_stat_bytes_exceeded', $maxEntryBytes);
+                }
+                if (($totalUncompressedBytes + $reportedSize) > $maxTotalBytes) {
+                    $this->rejectLimit('total_stat_bytes_exceeded', $maxTotalBytes);
                 }
 
                 $encContent = $activeZip->getFromIndex($i);
@@ -110,7 +143,20 @@ class EraporXspArchive
                     continue;
                 }
 
+                $actualSize = strlen($encContent);
+                if ($actualSize > $maxEntryBytes) {
+                    $this->rejectLimit('entry_actual_bytes_exceeded', $maxEntryBytes);
+                }
+                $totalUncompressedBytes += $actualSize;
+                if ($totalUncompressedBytes > $maxTotalBytes) {
+                    $this->rejectLimit('total_actual_bytes_exceeded', $maxTotalBytes);
+                }
+
                 $plain = $this->decryptEntry($encContent, $key);
+                if (strlen($plain) > $maxJsonBytes) {
+                    $this->rejectLimit('json_bytes_exceeded', $maxJsonBytes);
+                }
+
                 $decoded = json_decode($plain, true);
                 if (! is_array($decoded) || empty($decoded[0]) || ! is_array($decoded[0])) {
                     continue;
@@ -142,6 +188,16 @@ class EraporXspArchive
                 @unlink($tempInnerFile);
             }
         }
+    }
+
+    private function rejectLimit(string $reason, int $limit): never
+    {
+        Log::warning('Ekstraksi arsip e-Rapor (.xsp) ditolak karena melewati batas keamanan.', [
+            'reason' => $reason,
+            'limit' => $limit,
+        ]);
+
+        throw new RuntimeException(self::GENERIC_LIMIT_ERROR);
     }
 
     public function exportToXsp(?int $tenantId = null, ?string $outputPath = null): string
