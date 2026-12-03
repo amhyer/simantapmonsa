@@ -3,6 +3,10 @@
 Dokumen ini adalah **satu-satunya acuan** untuk menaikkan SIMANTAP ke server produksi.
 Latar belakang temuan yang melahirkannya: `LAPORAN_KESIAPAN_LAUNCH_2026-10-25.md`.
 
+> Deploy ke platform otomatis (Railway/Sevalla/Coolify/Render, panel "Node app")?
+> Ikuti **[docs/DEPLOY-PAAS.md](docs/DEPLOY-PAAS.md)** — repo ini Laravel + PHP 8.4,
+> bukan Node, meski punya `package.json` (Vite) untuk build aset.
+>
 > **Ringkas:** clone → `composer install` → `.env` produksi → `migrate --force`
 > (tanpa `--seed`) → `npm run build` → cache → cron + queue → `./verify.sh`.
 

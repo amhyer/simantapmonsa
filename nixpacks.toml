@@ -1,0 +1,49 @@
+# ============================================================================
+#  SIMANTAP — Konfigurasi build Nixpacks (Railway, Sevalla, Coolify, dsb.)
+#
+#  Repo ini punya `package.json` (Vite/Tailwind) DAN `composer.json` (Laravel),
+#  sehingga banyak platform salah mendeteksinya sebagai "Node app".
+#  File ini memaksa: PHP 8.4 + ekstensi yang dibutuhkan + Node 22 (hanya
+#  untuk `npm run build`), lalu menjalankan `deploy/paas/start.sh`.
+#
+#  Panduan lengkap: docs/DEPLOY-PAAS.md
+# ============================================================================
+
+# CATATAN: isian pada tab Settings panel (Install/Build/Start) MENIMPA file ini.
+# Kalau panelmu punya field-field itu, isi manual sesuai docs/DEPLOY-PAAS.md §2.
+providers = ["php"]
+
+[variables]
+# Laravel menyajikan aplikasi dari folder public/.
+NIXPACKS_PHP_ROOT_DIR = "/app/public"
+NIXPACKS_PHP_FALLBACK_PATH = "/index.php"
+
+[phases.setup]
+# php84Extensions.* wajib: pdo_pgsql (PostgreSQL), gd/zip/intl/bcmath (PhpSpreadsheet,
+# Dompdf, validasi), exif/sodium (unggah foto & enkripsi). Node 22 hanya untuk Vite.
+nixPkgs = [
+  "php84",
+  "php84Extensions.pdo_pgsql",
+  "php84Extensions.pgsql",
+  "php84Extensions.gd",
+  "php84Extensions.zip",
+  "php84Extensions.bcmath",
+  "php84Extensions.intl",
+  "php84Extensions.exif",
+  "php84Extensions.sodium",
+  "nodejs_22",
+  "unzip",
+]
+
+[phases.install]
+cmds = [
+  "composer install --no-dev --optimize-autoloader --no-interaction --no-progress",
+  "npm ci --ignore-scripts --no-audit --no-fund",
+]
+
+[phases.build]
+# public/build/ di-gitignore; tanpa langkah ini semua halaman tampil tanpa CSS/JS.
+cmds = ["npm run build"]
+
+[start]
+cmd = "bash deploy/paas/start.sh"
