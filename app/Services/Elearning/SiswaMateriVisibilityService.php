@@ -6,6 +6,7 @@ use App\Models\JadwalPelajaran;
 use App\Models\Materi;
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -17,6 +18,58 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class SiswaMateriVisibilityService
 {
+    /**
+     * Tentukan entitas Siswa aktif yang berkorespondensi dengan akun pengguna.
+     *
+     * Mengikuti konvensi HasSiswaLookup: tautan eksplisit `terhubung_dengan`
+     * diprioritaskan, lalu fallback pencocokan `nis`/`nisn` terhadap `nama_pengguna`
+     * (termasuk format akun massal `siswa{NIS}`), tetap terisolasi `tenant_id`.
+     */
+    public function resolveSiswaForUser(User $user, ?int $tenantId = null): ?Siswa
+    {
+        $effectiveTenantId = $tenantId ?? ($user->tenant_id !== null ? (int) $user->tenant_id : null);
+
+        $ids = array_values(array_filter(
+            array_map('intval', (array) ($user->terhubung_dengan ?? [])),
+            fn (int $id): bool => $id > 0
+        ));
+
+        if ($ids !== []) {
+            $siswa = Siswa::query()
+                ->when($effectiveTenantId !== null, fn (Builder $q) => $q->where('tenant_id', $effectiveTenantId))
+                ->whereIn('id', $ids)
+                ->where('aktif', true)
+                ->whereNull('archived_at')
+                ->orderBy('id')
+                ->first();
+
+            if ($siswa) {
+                return $siswa;
+            }
+        }
+
+        $namaPengguna = trim((string) $user->nama_pengguna);
+        $kandidatNis = array_values(array_unique(array_filter([
+            $namaPengguna,
+            preg_replace('/^siswa/i', '', $namaPengguna),
+        ], fn ($nis): bool => $nis !== '' && $nis !== null)));
+
+        if ($kandidatNis === []) {
+            return null;
+        }
+
+        return Siswa::query()
+            ->when($effectiveTenantId !== null, fn (Builder $q) => $q->where('tenant_id', $effectiveTenantId))
+            ->where('aktif', true)
+            ->whereNull('archived_at')
+            ->where(function (Builder $q) use ($kandidatNis): void {
+                $q->whereIn('nis', $kandidatNis)
+                    ->orWhereIn('nisn', $kandidatNis);
+            })
+            ->orderBy('id')
+            ->first();
+    }
+
     /**
      * Kumpulkan label kelas ter-normalisasi (huruf kecil & trim) milik siswa.
      *

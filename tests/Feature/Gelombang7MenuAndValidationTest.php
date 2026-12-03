@@ -275,4 +275,89 @@ class Gelombang7MenuAndValidationTest extends TestCase
         $teksGabung = collect($notifs)->pluck('teks')->implode(' | ');
         $this->assertStringContainsString('1 pengumpulan tugas Kelas Digital menunggu dinilai', $teksGabung);
     }
+
+    public function test_role_task_summary_service_menampilkan_tugas_belum_dikumpulkan_untuk_siswa(): void
+    {
+        $guru = User::factory()->guru()->create();
+        $siswa = Siswa::create([
+            'uuid' => (string) Str::uuid(),
+            'guru_id' => $guru->id,
+            'nama_guru' => $guru->nama_lengkap,
+            'nis' => 'NS902',
+            'nama_peserta_didik' => 'Siti Uji',
+            'kelas' => '6A',
+            'jenis_kelamin' => 'P',
+            'aktif' => true,
+        ]);
+        $akunSiswa = User::factory()->siswa()->create([
+            'nama_pengguna' => 'siswaNS902',
+            'terhubung_dengan' => [$siswa->id],
+        ]);
+        $akunSiswaTanpaTugas = User::factory()->siswa()->create([
+            'nama_pengguna' => 'siswaNS999',
+        ]);
+        Siswa::create([
+            'uuid' => (string) Str::uuid(),
+            'guru_id' => $guru->id,
+            'nama_guru' => $guru->nama_lengkap,
+            'nis' => 'NS999',
+            'nama_peserta_didik' => 'Ani Kelas Lain',
+            'kelas' => '5B',
+            'jenis_kelamin' => 'P',
+            'aktif' => true,
+        ]);
+
+        $kelas = KelasDigital::create([
+            'guru_id' => $guru->id,
+            'nama_kelas' => 'IPA 6A',
+            'mata_pelajaran' => 'IPAS',
+            'kelas' => '6A',
+            'aktif' => true,
+        ]);
+        $modul = KelasDigitalModul::create([
+            'kelas_digital_id' => $kelas->id,
+            'judul' => 'Bab Ekosistem',
+            'urutan' => 1,
+            'dipublikasikan' => true,
+        ]);
+        $pertemuan = KelasDigitalPertemuan::create([
+            'modul_id' => $modul->id,
+            'judul' => 'Pertemuan 1',
+            'urutan' => 1,
+            'dipublikasikan' => true,
+        ]);
+        $tugas = KelasDigitalTugas::create([
+            'kelas_digital_id' => $kelas->id,
+            'pertemuan_id' => $pertemuan->id,
+            'guru_id' => $guru->id,
+            'judul' => 'Tugas Rantai Makanan',
+            'instruksi' => 'Buat bagan rantai makanan.',
+            'tipe_pengumpulan' => 'teks',
+            'nilai_maksimal' => 100,
+        ]);
+
+        $service = app(RoleTaskSummaryService::class);
+
+        // Siswa dengan tugas belum dikumpulkan menerima notifikasi.
+        $notifsSiswa = $service->notificationsFor($akunSiswa);
+        $this->assertNotEmpty($notifsSiswa);
+        $this->assertStringContainsString(
+            '1 tugas Kelas Digital belum dikumpulkan',
+            collect($notifsSiswa)->pluck('teks')->implode(' | ')
+        );
+
+        // Siswa yang tidak punya tugas pada kelasnya menerima daftar kosong.
+        $this->assertSame([], $service->notificationsFor($akunSiswaTanpaTugas));
+
+        // Setelah mengumpulkan tugas, notifikasi tidak lagi muncul.
+        KelasDigitalPengumpulan::create([
+            'tugas_id' => $tugas->id,
+            'siswa_id' => $siswa->id,
+            'jawaban_teks' => 'Sudah selesai.',
+            'status' => 'dikumpulkan',
+            'dikumpulkan_pada' => now(),
+        ]);
+
+        $this->assertSame([], $service->notificationsFor($akunSiswa));
+    }
 }
