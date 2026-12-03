@@ -13,6 +13,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\Elearning\SiswaMateriVisibilityService;
 use App\Services\Navigation\CommandPaletteService;
 use App\Services\Navigation\RoleTaskSummaryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -359,5 +360,125 @@ class Gelombang7MenuAndValidationTest extends TestCase
         ]);
 
         $this->assertSame([], $service->notificationsFor($akunSiswa));
+    }
+
+    public function test_resolve_siswa_for_user_dan_notifikasi_terisolasi_lintas_tenant_saat_nis_sama(): void
+    {
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Isolasi Siswa A',
+            'subdomain' => 'sdn-isolasi-siswa-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Isolasi Siswa B',
+            'subdomain' => 'sdn-isolasi-siswa-b',
+            'aktif' => true,
+        ]);
+
+        $guruA = User::factory()->guru()->create(['tenant_id' => $tenantA->id]);
+        $guruB = User::factory()->guru()->create(['tenant_id' => $tenantB->id]);
+
+        TenantContext::set($tenantA->id);
+        $siswaA = Siswa::create([
+            'uuid' => (string) Str::uuid(),
+            'tenant_id' => $tenantA->id,
+            'guru_id' => $guruA->id,
+            'nama_guru' => $guruA->nama_lengkap,
+            'nis' => 'DUP901',
+            'nama_peserta_didik' => 'Siswa Tenant A',
+            'kelas' => '6A',
+            'jenis_kelamin' => 'L',
+            'aktif' => true,
+        ]);
+        $kelasA = KelasDigital::create([
+            'tenant_id' => $tenantA->id,
+            'guru_id' => $guruA->id,
+            'nama_kelas' => 'Matematika Tenant A',
+            'mata_pelajaran' => 'Matematika',
+            'kelas' => '6A',
+            'aktif' => true,
+        ]);
+        $modulA = KelasDigitalModul::create([
+            'kelas_digital_id' => $kelasA->id,
+            'judul' => 'Bab 1 Tenant A',
+            'urutan' => 1,
+            'dipublikasikan' => true,
+        ]);
+        $pertemuanA = KelasDigitalPertemuan::create([
+            'modul_id' => $modulA->id,
+            'judul' => 'Pertemuan 1 Tenant A',
+            'urutan' => 1,
+            'dipublikasikan' => true,
+        ]);
+        KelasDigitalTugas::create([
+            'kelas_digital_id' => $kelasA->id,
+            'pertemuan_id' => $pertemuanA->id,
+            'guru_id' => $guruA->id,
+            'judul' => 'Tugas Tenant A',
+            'instruksi' => 'Khusus siswa Tenant A.',
+            'tipe_pengumpulan' => 'teks',
+            'nilai_maksimal' => 100,
+        ]);
+
+        TenantContext::set($tenantB->id);
+        $siswaB = Siswa::create([
+            'uuid' => (string) Str::uuid(),
+            'tenant_id' => $tenantB->id,
+            'guru_id' => $guruB->id,
+            'nama_guru' => $guruB->nama_lengkap,
+            'nis' => 'DUP901',
+            'nama_peserta_didik' => 'Siswa Tenant B',
+            'kelas' => '6A',
+            'jenis_kelamin' => 'P',
+            'aktif' => true,
+        ]);
+
+        // Dua akun di tenant berbeda berbagi NIS yang identik ('DUP901').
+        $userA = User::factory()->siswa()->create([
+            'tenant_id' => $tenantA->id,
+            'nama_pengguna' => 'siswaDUP901',
+            'terhubung_dengan' => null,
+        ]);
+
+        $userB = User::factory()->siswa()->create([
+            'tenant_id' => $tenantB->id,
+            'nama_pengguna' => 'DUP901',
+            'terhubung_dengan' => [$siswaA->id], // Sengaja menunjuk ID siswa milik tenant A.
+        ]);
+
+        TenantContext::clear();
+
+        $userTanpaTenant = User::factory()->siswa()->create([
+            'tenant_id' => null,
+            'nama_pengguna' => 'SISWADUP901',
+            'terhubung_dengan' => null,
+        ]);
+        $this->assertNull($userTanpaTenant->tenant_id);
+
+        $visibility = app(SiswaMateriVisibilityService::class);
+        $summary = app(RoleTaskSummaryService::class);
+
+        // 1. Saat $tenantId null, masing-masing akun hanya meresolve siswa pada tenant miliknya.
+        $resolvedA = $visibility->resolveSiswaForUser($userA, null);
+        $resolvedB = $visibility->resolveSiswaForUser($userB, null);
+        $this->assertNotNull($resolvedA);
+        $this->assertNotNull($resolvedB);
+        $this->assertSame($siswaA->id, $resolvedA->id);
+        $this->assertSame($siswaB->id, $resolvedB->id);
+
+        // 2. Notifikasi tugas Tenant A hanya muncul untuk User A, tidak bocor ke User B.
+        $this->assertStringContainsString(
+            '1 tugas Kelas Digital belum dikumpulkan',
+            collect($summary->notificationsFor($userA))->pluck('teks')->implode(' | ')
+        );
+        $this->assertSame([], $summary->notificationsFor($userB));
+
+        // 3. Ketidakcocokan parameter $tenantId dengan $user->tenant_id wajib fail-closed (null).
+        $this->assertNull($visibility->resolveSiswaForUser($userA, $tenantB->id));
+
+        // 4. Akun tanpa tenant_id dengan $tenantId null tidak boleh membocorkan baris siswa milik tenant mana pun.
+        $this->assertNull($visibility->resolveSiswaForUser($userTanpaTenant, null));
     }
 }

@@ -27,7 +27,18 @@ class SiswaMateriVisibilityService
      */
     public function resolveSiswaForUser(User $user, ?int $tenantId = null): ?Siswa
     {
+        if ($tenantId !== null && $user->tenant_id !== null && (int) $user->tenant_id !== $tenantId) {
+            return null;
+        }
+
         $effectiveTenantId = $tenantId ?? ($user->tenant_id !== null ? (int) $user->tenant_id : null);
+        $scopeTenant = static function (Builder $q) use ($effectiveTenantId): void {
+            if ($effectiveTenantId !== null) {
+                $q->where('tenant_id', $effectiveTenantId);
+            } else {
+                $q->whereNull('tenant_id');
+            }
+        };
 
         $ids = array_values(array_filter(
             array_map('intval', (array) ($user->terhubung_dengan ?? [])),
@@ -36,7 +47,7 @@ class SiswaMateriVisibilityService
 
         if ($ids !== []) {
             $siswa = Siswa::query()
-                ->when($effectiveTenantId !== null, fn (Builder $q) => $q->where('tenant_id', $effectiveTenantId))
+                ->tap($scopeTenant)
                 ->whereIn('id', $ids)
                 ->where('aktif', true)
                 ->whereNull('archived_at')
@@ -59,7 +70,7 @@ class SiswaMateriVisibilityService
         }
 
         return Siswa::query()
-            ->when($effectiveTenantId !== null, fn (Builder $q) => $q->where('tenant_id', $effectiveTenantId))
+            ->tap($scopeTenant)
             ->where('aktif', true)
             ->whereNull('archived_at')
             ->where(function (Builder $q) use ($kandidatNis): void {
