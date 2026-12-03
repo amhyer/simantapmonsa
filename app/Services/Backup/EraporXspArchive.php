@@ -95,7 +95,7 @@ class EraporXspArchive
                         $this->rejectLimit('outer_inner_archive_stat_exceeded', $maxTotalBytes);
                     }
 
-                    $innerBytes = $zipOuter->getFromIndex(0);
+                    $innerBytes = $zipOuter->getFromIndex(0, $maxTotalBytes + 1);
                     if ($innerBytes === false) {
                         throw new RuntimeException('Gagal membaca arsip lapis dalam pada file .xsp.');
                     }
@@ -138,7 +138,10 @@ class EraporXspArchive
                     $this->rejectLimit('total_stat_bytes_exceeded', $maxTotalBytes);
                 }
 
-                $encContent = $activeZip->getFromIndex($i);
+                $remainingBudget = $maxTotalBytes - $totalUncompressedBytes;
+                $readCap = min($maxEntryBytes, $remainingBudget);
+
+                $encContent = $activeZip->getFromIndex($i, $readCap + 1);
                 if ($encContent === false || trim($encContent) === '') {
                     continue;
                 }

@@ -162,4 +162,55 @@ class EraporXspArchiveLimitsTest extends TestCase
         $this->assertArrayHasKey('public.tabel_ok', $tables);
         $this->assertCount(1, $tables['public.tabel_ok']['rows']);
     }
+
+    public function test_menolak_arsip_xsp_dengan_header_ukuran_palsu_lebih_kecil_dari_isi_aktual(): void
+    {
+        config([
+            'backup.xsp_max_entries' => 10,
+            'backup.xsp_max_entry_bytes' => 1024,
+            'backup.xsp_max_total_bytes' => 4096,
+            'backup.xsp_max_json_bytes' => 4096,
+        ]);
+
+        // Buat ZIP tunggal (langsung berisi .enc terkompresi > 2 KB), lalu palsukan
+        // field uncompressed_size di Local File Header & Central Directory menjadi 100 byte.
+        $base = tempnam(sys_get_temp_dir(), 'xsp-spoof-');
+        $this->assertNotFalse($base);
+        $spoofedPath = $base.'.xsp';
+        @unlink($base);
+        $this->tempFiles[] = $spoofedPath;
+
+        $payload = $this->makeEncryptedEnvelope('public.tabel_spoof', str_repeat('Z', 2200));
+        $zip = new ZipArchive;
+        $this->assertSame(true, $zip->open($spoofedPath, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+        $zip->addFromString('bcke_1.enc', $payload);
+        $zip->close();
+
+        $raw = (string) file_get_contents($spoofedPath);
+        $fakeSize = pack('V', 100);
+
+        // Patch uncompressed_size pada Local File Header (offset +22 dari PK\x03\x04)
+        $lfhPos = strpos($raw, "PK\x03\x04");
+        $this->assertNotFalse($lfhPos);
+        $raw = substr_replace($raw, $fakeSize, $lfhPos + 22, 4);
+
+        // Patch uncompressed_size pada Central Directory Header (offset +24 dari PK\x01\x02)
+        $cdPos = strpos($raw, "PK\x01\x02");
+        $this->assertNotFalse($cdPos);
+        $raw = substr_replace($raw, $fakeSize, $cdPos + 24, 4);
+
+        file_put_contents($spoofedPath, $raw);
+
+        // Pastikan header ZIP benar-benar melaporkan 100 byte (< 1024) sehingga lolos statIndex().
+        $check = new ZipArchive;
+        $this->assertSame(true, $check->open($spoofedPath));
+        $stat = $check->statIndex(0);
+        $check->close();
+        $this->assertSame(100, (int) ($stat['size'] ?? -1));
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage(EraporXspArchive::GENERIC_LIMIT_ERROR);
+
+        app(EraporXspArchive::class)->extractTablesFromXsp($spoofedPath);
+    }
 }
