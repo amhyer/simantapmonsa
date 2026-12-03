@@ -213,4 +213,39 @@ class EraporXspArchiveLimitsTest extends TestCase
 
         app(EraporXspArchive::class)->extractTablesFromXsp($spoofedPath);
     }
+
+    public function test_default_xsp_max_total_bytes_40_mib_serta_tolak_di_atas_dan_terima_di_bawah_batas_total(): void
+    {
+        $this->assertSame(41943040, (int) config('backup.xsp_max_total_bytes'));
+
+        // Batas total diturunkan lewat config untuk menguji arsip sintetis kecil.
+        config([
+            'backup.xsp_max_entries' => 10,
+            'backup.xsp_max_entry_bytes' => 2048,
+            'backup.xsp_max_total_bytes' => 3072,
+            'backup.xsp_max_json_bytes' => 4096,
+        ]);
+
+        // 1. Arsip sah dengan 2 entri kecil (total Base64 ~2.0 KB < 3.0 KB) berhasil diekstrak.
+        $validXsp = $this->buildNestedXsp([
+            'bcke_1.enc' => $this->makeEncryptedEnvelope('public.tabel_satu', str_repeat('S', 600)),
+            'bcke_2.enc' => $this->makeEncryptedEnvelope('public.tabel_dua', str_repeat('D', 600)),
+        ]);
+
+        $tables = app(EraporXspArchive::class)->extractTablesFromXsp($validXsp);
+        $this->assertArrayHasKey('public.tabel_satu', $tables);
+        $this->assertArrayHasKey('public.tabel_dua', $tables);
+
+        // 2. Arsip dengan 3 entri yang masing-masing < 2 KB tetapi total > 3 KB ditolak.
+        $oversizedXsp = $this->buildNestedXsp([
+            'bcke_1.enc' => $this->makeEncryptedEnvelope('public.tabel_1', str_repeat('A', 800)),
+            'bcke_2.enc' => $this->makeEncryptedEnvelope('public.tabel_2', str_repeat('B', 800)),
+            'bcke_3.enc' => $this->makeEncryptedEnvelope('public.tabel_3', str_repeat('C', 800)),
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage(EraporXspArchive::GENERIC_LIMIT_ERROR);
+
+        app(EraporXspArchive::class)->extractTablesFromXsp($oversizedXsp);
+    }
 }
