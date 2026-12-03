@@ -85,13 +85,13 @@ Route::middleware(['auth', 'role:siswa', 'force.password.change', 'mfa.setup', '
         Route::get('/kognitif', [TkaSimulasiController::class, 'profilKognitif'])->name('kognitif');
         Route::post('/adaptif/{paket}/start', [TkaSimulasiController::class, 'startAdaptif'])->name('adaptif.start');
         Route::get('/adaptif/{simulation}/play', [TkaSimulasiController::class, 'playAdaptif'])->name('adaptif.play');
-        Route::post('/adaptif/{simulation}/answer', [TkaSimulasiController::class, 'answerAdaptif'])->middleware('throttle:120,1')->name('adaptif.answer');
+        Route::post('/adaptif/{simulation}/answer', [TkaSimulasiController::class, 'answerAdaptif'])->middleware('throttle:exam-answer')->name('adaptif.answer');
         Route::get('/adaptif/{simulation}/result', [TkaSimulasiController::class, 'resultAdaptif'])->name('adaptif.result');
         Route::get('/{id}/confirm', [TkaSimulasiController::class, 'confirm'])->name('confirm');
         Route::post('/{id}/start', [TkaSimulasiController::class, 'start'])->name('start');
         Route::get('/{id}/exam', [TkaSimulasiController::class, 'exam'])->name('exam');
-        Route::post('/{id}/answer', [TkaSimulasiController::class, 'answer'])->middleware('throttle:120,1')->name('answer');
-        Route::post('/{id}/submit', [TkaSimulasiController::class, 'submit'])->name('submit');
+        Route::post('/{id}/answer', [TkaSimulasiController::class, 'answer'])->middleware('throttle:exam-answer')->name('answer');
+        Route::post('/{id}/submit', [TkaSimulasiController::class, 'submit'])->middleware('throttle:exam-submit')->name('submit');
         Route::get('/{id}/result', [TkaSimulasiController::class, 'result'])->name('result');
     });
     Route::get('/tka-kesiapan', [KesiapanController::class, 'mandiri'])->name('tka-kesiapan.index');
@@ -236,9 +236,9 @@ if (config('simantap.cbt_enabled', false)) {
         Route::get('/', [CbtStudentController::class, 'index'])->name('index');
         Route::get('/{session}/start', [CbtStudentController::class, 'start'])->name('start');
         Route::post('/{session}/start', [CbtStudentController::class, 'begin'])->name('begin');
-        Route::post('/{result}/integrity', [CbtIntegrityController::class, 'logViolation'])->middleware('throttle:30,1')->name('integrity');
-        Route::post('/{result}/answer', [CbtStudentController::class, 'submitAnswer'])->middleware('throttle:120,1')->name('answer');
-        Route::post('/{result}/submit', [CbtStudentController::class, 'submit'])->middleware('throttle:20,1')->name('submit');
+        Route::post('/{result}/integrity', [CbtIntegrityController::class, 'logViolation'])->middleware('throttle:exam-integrity')->name('integrity');
+        Route::post('/{result}/answer', [CbtStudentController::class, 'submitAnswer'])->middleware('throttle:exam-answer')->name('answer');
+        Route::post('/{result}/submit', [CbtStudentController::class, 'submit'])->middleware('throttle:exam-submit')->name('submit');
         Route::get('/{result}/result', [CbtStudentController::class, 'result'])->name('result');
     });
 }
@@ -372,8 +372,8 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:guru,ad
 Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:siswa', 'school.context', 'force.password.change', 'mfa.setup'])->prefix('tryout/student')->name('tryout.student.')->group(function () {
     Route::get('/', [TryoutStudentController::class, 'index'])->name('index');
     Route::get('/{session}/start', [TryoutStudentController::class, 'start'])->name('start');
-    Route::post('/{result}/answer', [TryoutStudentController::class, 'submitAnswer'])->middleware('throttle:120,1')->name('answer');
-    Route::post('/{result}/complete', [TryoutStudentController::class, 'complete'])->middleware('throttle:20,1')->name('complete');
+    Route::post('/{result}/answer', [TryoutStudentController::class, 'submitAnswer'])->middleware('throttle:exam-answer')->name('answer');
+    Route::post('/{result}/complete', [TryoutStudentController::class, 'complete'])->middleware('throttle:exam-submit')->name('complete');
     Route::get('/{result}/result', [TryoutStudentController::class, 'result'])->name('result');
 });
 
