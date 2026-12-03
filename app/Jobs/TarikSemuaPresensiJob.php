@@ -22,6 +22,11 @@ class TarikSemuaPresensiJob implements ShouldQueue
 
     public int $timeout = 300;
 
+    public int $tries = 3;
+
+    /** @var list<int> */
+    public array $backoff = [60, 120, 300];
+
     /** Batas waktu lock: 10 menit, sama dengan TTL lock di controller. */
     public const KUNCI_LOCK = 'presensi-tarik-semua';
 

@@ -16,6 +16,8 @@ class ProsesAkunMassalJob implements ShouldQueue
 {
     use Queueable;
 
+    public int $tries = 1;
+
     protected $requestData;
 
     public function __construct($requestData)
@@ -86,5 +88,14 @@ class ProsesAkunMassalJob implements ShouldQueue
         }
 
         Log::info("Proses akun massal selesai: {$created} akun berhasil dibuat");
+    }
+
+    public function failed(\Throwable $exception): void
+    {
+        Log::warning('ProsesAkunMassalJob gagal.', [
+            'jumlah_siswa' => count((array) ($this->requestData['siswa_ids'] ?? [])),
+            'exception' => $exception::class,
+            'message' => $exception->getMessage(),
+        ]);
     }
 }

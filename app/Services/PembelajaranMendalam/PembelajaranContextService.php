@@ -109,6 +109,24 @@ class PembelajaranContextService
         return $month >= 7 ? "{$year}/".($year + 1) : ($year - 1)."/{$year}";
     }
 
+    public function semesterAktif(): int
+    {
+        $semester = Semester::query()->orderByDesc('semester_id')->first();
+        if ($semester) {
+            $nama = strtolower(trim((string) $semester->nama_semester));
+            if ($nama === 'ganjil') {
+                return 1;
+            }
+            if ($nama === 'genap') {
+                return 2;
+            }
+
+            return str_ends_with((string) $semester->semester_id, '2') ? 2 : 1;
+        }
+
+        return (int) date('n') >= 7 ? 1 : 2;
+    }
+
     /**
      * Ambil daftar mata pelajaran aktif di sekolah; jika kosong, gunakan daftar standar SD.
      *

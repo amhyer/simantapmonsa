@@ -97,6 +97,7 @@ class PresensiController extends Controller
         $pulled = false;
         if ($request->boolean('pull')) {
             $pulled = true;
+            $diubah = 0;
             foreach ($data['pegawai'] as $person) {
                 $record = $catatan->get($person->id);
                 if ($record === null || $record->metode === 'admin') {
@@ -107,8 +108,20 @@ class PresensiController extends Controller
                 if ($record->status === 'alpa' && filled($record->waktu_masuk)) {
                     $record->status = 'hadir';
                     $record->diperbarui_oleh = auth()->id();
-                    $record->saveNoLog();
+                    $record->save();
+                    $diubah++;
                 }
+            }
+            if ($diubah > 0) {
+                AktivitasService::log(
+                    'kehadiran',
+                    'Rekonsiliasi ringkasan presensi mesin',
+                    "Menyelaraskan {$diubah} catatan presensi mesin tanggal {$tanggal} dari alpa menjadi hadir.",
+                    'presensi_pegawai',
+                    null,
+                    null,
+                    ['tanggal' => $tanggal, 'jumlah_diubah' => $diubah],
+                );
             }
             $catatan->load('lokasiMasuk', 'lokasiPulang', 'editor');
             $rekap = $this->hitungRekap($data['pegawai'], $catatan);

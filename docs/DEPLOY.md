@@ -232,7 +232,7 @@ Terdapat 4 kelas Job di `app/Jobs/`:
 ```ini
 [program:simantap-worker]
 process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/simantap/artisan queue:work database --sleep=3 --tries=3 --max-time=3600 --timeout=600
+command=php /var/www/simantap/artisan queue:work database --sleep=3 --tries=3 --max-time=3600 --timeout=300
 autostart=true
 autorestart=true
 stopasgroup=true

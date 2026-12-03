@@ -9,8 +9,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('simantap:backup')->dailyAt('02:00');
-Schedule::command('tka:refresh')->everySixHours();
+Schedule::command('simantap:backup')->dailyAt('02:00')->withoutOverlapping(60);
+Schedule::command('tka:refresh')->everySixHours()->withoutOverlapping(15);
 Schedule::command('menu:usage-prune')->dailyAt('03:30')->withoutOverlapping();
 Schedule::command('tenants:send-expiry-reminders')->dailyAt('07:30')->withoutOverlapping();
 Schedule::command('presensi:kartu-pdf-prune')->hourly()->withoutOverlapping();

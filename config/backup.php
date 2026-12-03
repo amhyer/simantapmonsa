@@ -85,8 +85,8 @@ return [
     |
     | Melindungi memori dan waktu proses dari arsip ZIP yang berlebihan atau
     | zip bomb saat memproses berkas .xsp di EraporXspArchive.
-    | Memori puncak impor kira-kira 13x ukuran JSON; sesuaikan memory_limit
-    | jika batas dinaikkan.
+    | Memori puncak impor kira-kira 6 hingga 13 kali ukuran JSON, tergantung
+    | ukuran entri terbesar; sesuaikan memory_limit jika batas dinaikkan.
     |
     */
 

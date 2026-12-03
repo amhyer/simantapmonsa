@@ -23,6 +23,8 @@ class ImportDapodikJob implements ShouldQueue
 
     public int $timeout = 300;
 
+    public int $tries = 1;
+
     protected array $data;
 
     protected $logId;
@@ -346,5 +348,16 @@ class ImportDapodikJob implements ShouldQueue
                 'force_password_change' => true,
             ]);
         }
+    }
+
+    public function failed(\Throwable $exception): void
+    {
+        Log::warning('ImportDapodikJob gagal.', [
+            'tenant_id' => $this->tenantId,
+            'log_id' => $this->logId,
+            'tipe_sync' => $this->tipeSync,
+            'exception' => $exception::class,
+            'message' => $exception->getMessage(),
+        ]);
     }
 }

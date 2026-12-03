@@ -14,6 +14,7 @@ use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\PembelajaranMendalam\PembelajaranContextService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -314,5 +315,66 @@ class PengawasRoleTest extends TestCase
         $this->actingAs($this->pengawas)
             ->post(route('pengawas.sekolah.ganti'), ['tenant_id' => $sekolahBukanBinaan->id])
             ->assertForbidden();
+    }
+
+    public function test_semester_tidak_valid_pada_endpoint_pengawas_jatuh_ke_semester_aktif_bukan_500(): void
+    {
+        // Uji seluruh 6 endpoint Pengawas saat parameter ?semester= di luar nilai valid (1 atau 2).
+        foreach (['3', 'abc'] as $semesterTidakValid) {
+            $this->actingAs($this->pengawas)
+                ->get(route('pengawas.dashboard', ['tahun_ajaran' => '2026/2027', 'semester' => $semesterTidakValid]))
+                ->assertOk()
+                ->assertViewHas('semester', 1);
+
+            $this->actingAs($this->pengawas)
+                ->get(route('pengawas.supervisi.index', ['tahun_ajaran' => '2026/2027', 'semester' => $semesterTidakValid]))
+                ->assertOk()
+                ->assertViewHas('semester', 1);
+
+            $this->actingAs($this->pengawas)
+                ->get(route('pengawas.supervisi.show', ['guru' => $this->guru->uuid, 'tahun_ajaran' => '2026/2027', 'semester' => $semesterTidakValid]))
+                ->assertOk()
+                ->assertViewHas('semester', 1);
+
+            $this->actingAs($this->pengawas)
+                ->get(route('pengawas.visitasi.index', ['tahun_ajaran' => '2026/2027', 'semester' => $semesterTidakValid]))
+                ->assertOk()
+                ->assertViewHas('semester', 1);
+
+            $this->actingAs($this->pengawas)
+                ->get(route('pengawas.audit.index', ['tahun_ajaran' => '2026/2027', 'semester' => $semesterTidakValid]))
+                ->assertOk()
+                ->assertViewHas('semester', 1);
+
+            $this->actingAs($this->pengawas)
+                ->get(route('pengawas.laporan.pdf', ['tahun_ajaran' => '2026/2027', 'semester' => $semesterTidakValid]))
+                ->assertOk()
+                ->assertHeader('content-type', 'application/pdf');
+        }
+
+        // Nilai semester valid (1 dan 2) tetap dihormati tanpa perubahan perilaku.
+        $this->actingAs($this->pengawas)
+            ->get(route('pengawas.dashboard', ['tahun_ajaran' => '2026/2027', 'semester' => 1]))
+            ->assertOk()
+            ->assertViewHas('semester', 1);
+
+        $this->actingAs($this->pengawas)
+            ->get(route('pengawas.dashboard', ['tahun_ajaran' => '2026/2027', 'semester' => 2]))
+            ->assertOk()
+            ->assertViewHas('semester', 2);
+
+        // Bila semester terbaru di tabel semesters adalah Genap (20262), semesterAktif() mengembalikan 2.
+        Semester::create([
+            'semester_id' => '20262',
+            'tahun_ajaran' => '2026/2027',
+            'nama_semester' => 'genap',
+        ]);
+
+        $this->assertSame(2, app(PembelajaranContextService::class)->semesterAktif());
+
+        $this->actingAs($this->pengawas)
+            ->get(route('pengawas.dashboard', ['tahun_ajaran' => '2026/2027', 'semester' => '99']))
+            ->assertOk()
+            ->assertViewHas('semester', 2);
     }
 }
