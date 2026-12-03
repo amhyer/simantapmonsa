@@ -1,0 +1,2845 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtTestSession\:\:\$results_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/AnalisisButir.php
+
+		-
+			message: '#^Relation ''results'' is not found in App\\Models\\CbtTestSession model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/AnalisisButir.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$guru_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/DapodikReconcileRombel.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/DapodikReconcileRombel.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/DapodikReconcileRombel.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_rombel\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/DapodikReconcileRombel.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$semester_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Console/Commands/DapodikReconcileRombel.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ExamBackfill.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$questions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/ExamBackfill.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:results\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Console/Commands/ExamBackfill.php
+
+		-
+			message: '#^Variable \$rows in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DapodikConfig\:\:\$masked_token\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Console/Commands/IntegrasiDapodikCheck.php
+
+		-
+			message: '#^Anonymous function has an unused use \$paket\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Console/Commands/PresensiMesinBridgeCommand.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ApiKey\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/ApiKeyController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\ApiKey model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/ApiKeyController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/BackupController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\PengaturanGuru model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/BobotController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\CbtQuestionBank model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/Cbt/CbtBankController.php
+
+		-
+			message: '#^Relation ''questions'' is not found in App\\Models\\CbtQuestionBank model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/Cbt/CbtBankController.php
+
+		-
+			message: '#^Relation ''sessions'' is not found in App\\Models\\CbtQuestionBank model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Admin/Cbt/CbtBankController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtTestSession\:\:\$bank\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
+
+		-
+			message: '#^Relation ''bank'' is not found in App\\Models\\CbtTestSession model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\CbtQuestionBank model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\CbtTestSession model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
+
+		-
+			message: '#^Relation ''results'' is not found in App\\Models\\CbtTestSession model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$catatan_terakhir\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/CetakController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$rekap_hadir\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/CetakController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/CetakController.php
+
+		-
+			message: '#^Cannot unset offset string on array\{\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Http/Controllers/Admin/CetakController.php
+
+		-
+			message: '#^Variable \$saved in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Http/Controllers/Admin/CetakController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/DapodikImportController.php
+
+		-
+			message: '#^Relation ''semester'' is not found in App\\Models\\Ptk model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/DapodikImportController.php
+
+		-
+			message: '#^Relation ''semester'' is not found in App\\Models\\Rombel model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/DapodikImportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/DataReferensiController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:forSchool\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/DataReferensiController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\JadwalPelajaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/DataReferensiController.php
+
+		-
+			message: '#^Relation ''nilaiErapot'' is not found in App\\Models\\JadwalPelajaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/DataReferensiController.php
+
+		-
+			message: '#^Relation ''pembina'' is not found in App\\Models\\Ekstrakurikuler model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/DataReferensiController.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\JadwalPelajaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/DataReferensiController.php
+
+		-
+			message: '#^Relation ''semester'' is not found in App\\Models\\JadwalPelajaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/DataReferensiController.php
+
+		-
+			message: '#^Relation ''semester'' is not found in App\\Models\\Ptk model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/DataReferensiController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\NilaiErapot model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/DataReferensiController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\PengaturanGuru model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/KodeAksesController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\KelompokKokurikuler\:\:\$anggota\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/KokurikulerController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/KokurikulerController.php
+
+		-
+			message: '#^Relation ''anggota'' is not found in App\\Models\\KelompokKokurikuler model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/KokurikulerController.php
+
+		-
+			message: '#^Relation ''kegiatan'' is not found in App\\Models\\KelompokKokurikuler model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/KokurikulerController.php
+
+		-
+			message: '#^Relation ''kegiatan'' is not found in App\\Models\\TemaKokurikuler model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/KokurikulerController.php
+
+		-
+			message: '#^Relation ''kelompok'' is not found in App\\Models\\KegiatanKokurikuler model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/KokurikulerController.php
+
+		-
+			message: '#^Relation ''tema'' is not found in App\\Models\\KegiatanKokurikuler model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/KokurikulerController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Aktivitas model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/LogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Admin/PetaKelasController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/PetaKelasController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Rombel model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/PetaKelasController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/PetaKelasController.php
+
+		-
+			message: '#^Relation ''semester'' is not found in App\\Models\\Rombel model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/PetaKelasController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Rombel model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/PetaKelasController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\PresensiPegawai\>\:\:load\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/PresensiController.php
+
+		-
+			message: '#^Relation ''editor'' is not found in App\\Models\\PresensiPegawai model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/PresensiController.php
+
+		-
+			message: '#^Relation ''lokasiMasuk'' is not found in App\\Models\\PresensiPegawai model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/PresensiController.php
+
+		-
+			message: '#^Relation ''lokasiPulang'' is not found in App\\Models\\PresensiPegawai model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/PresensiController.php
+
+		-
+			message: '#^Relation ''pembuat'' is not found in App\\Models\\PresensiLokasi model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/PresensiController.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Admin/PresensiKartuController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Cache\\Lock\:\:acquire\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/RaporMerdekaController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Admin/SchoolBillingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/SchoolNotificationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Admin/SekolahController.php
+
+		-
+			message: '#^Cannot unset offset ''gemini_api_key'' on array\{gemini_api_key_encrypted\: string\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Http/Controllers/Admin/SekolahController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/SheetController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$label\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_dimensi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_lengkap\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nisn\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
+
+		-
+			message: '#^Property App\\Models\\SekolahSettings\:\:\$pengaturan \(string\|null\) does not accept array\<string, mixed\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/Admin/TranskripController.php
+
+		-
+			message: '#^Relation ''mapel'' is not found in App\\Models\\TranskripNilai model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/TranskripController.php
+
+		-
+			message: '#^Relation ''transkripNilai'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/TranskripController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tryout\\StudentAnswer\:\:\$jumlah_benar\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tryout\\StudentAnswer\:\:\$jumlah_kosong\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tryout\\StudentAnswer\:\:\$jumlah_salah\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sesi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$questions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sumber_tabel\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\DapodikConfig\:\:\$masked_token\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Api/DapodikController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/DapodikPushController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sekolah\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Auth/LoginController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Auth/LoginController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Cbt/CbtIntegrityController.php
+
+		-
+			message: '#^Relation ''questions'' is not found in App\\Models\\CbtQuestionBank model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Cbt/CbtQuestionBankController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtQuestion\:\:\$bank\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Cbt/CbtQuestionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Cbt/CbtStudentController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtTestSession\:\:\$bank\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtTestSession\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
+
+		-
+			message: '#^Relation ''results'' is not found in App\\Models\\CbtTestSession model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\HasilKuis\:\:\$kuis\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/AnalisisController.php
+
+		-
+			message: '#^Argument of an invalid type string supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Http/Controllers/Guru/AnalisisController.php
+
+		-
+			message: '#^Relation ''kuis'' is not found in App\\Models\\HasilKuis model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Guru/AnalisisController.php
+
+		-
+			message: '#^Offset ''tujuan_pembelajaran'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/DashboardController.php
+
+		-
+			message: '#^Relation ''hasilKuis'' is not found in App\\Models\\Kuis model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/DashboardController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Dimensi model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/DimensiController.php
+
+		-
+			message: '#^Relation ''orangTua'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/ErapotGeneratorController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Kebiasaan model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/GuruKebiasaanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\NilaiErapot\:\:\$siswa\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Guru/ImportErapotController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\NilaiErapot model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/ImportErapotController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/InputNilaiController.php
+
+		-
+			message: '#^Static method App\\Models\\Rombel\:\:apakahTerkunciUntukKelas\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: app/Http/Controllers/Guru/InputNilaiController.php
+
+		-
+			message: '#^Cannot unset offset ''google_sheet_url'' on array\{\}\|string\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Http/Controllers/Guru/IntegrasiController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Guru/IzinPresensiController.php
+
+		-
+			message: '#^Relation ''orangTua'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/IzinPresensiController.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/IzinPresensiController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/IzinPresensiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$jumlah_belum_dicatat\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$jumlah_hadir_hari_ini\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$presensi_mapel_terpisah\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$sedang_dibuka\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\JadwalPelajaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 6
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\KehadiranMapel model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/Guru/KelasDigitalController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas_digital_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Guru/KelasDigitalController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$modul\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Guru/KelasDigitalController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Guru/KelasDigitalController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$pengaturanGuru\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Guru/KuisController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Guru/KuisController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Guru/NilaiController.php
+
+		-
+			message: '#^Static method App\\Models\\Rombel\:\:apakahTerkunciUntukKelas\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 3
+			path: app/Http/Controllers/Guru/NilaiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/NilaiErapotController.php
+
+		-
+			message: '#^Static method App\\Models\\Rombel\:\:apakahTerkunciUntukKelas\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 4
+			path: app/Http/Controllers/Guru/NilaiErapotController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kriteria\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pendekatan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rubrik\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Guru/PembelajaranMendalam/KokurikulerPmController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kode_tp\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Guru/PembelajaranMendalam/ProsemController.php
+
+		-
+			message: '#^Offset ''ttd_guru'' does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Http/Controllers/Guru/PembelajaranMendalam/TandaTanganController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Guru/PerangkatController.php
+
+		-
+			message: '#^Static method App\\Models\\Rombel\:\:apakahTerkunciUntukKelas\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: app/Http/Controllers/Guru/SiswaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$guru_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/TkaInovasiController.php
+
+		-
+			message: '#^Relation ''mapel'' is not found in App\\Models\\TranskripNilai model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/WaliKelasController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Aktivitas\:\:\$ikon\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kepsek/AktivitasController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Aktivitas\:\:\$jumlah\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kepsek/AktivitasController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Aktivitas\:\:\$persentase\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kepsek/AktivitasController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Aktivitas model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Kepsek/AktivitasController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$jumlah\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Kepsek/DashboardController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Aktivitas model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Kepsek/DashboardController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Nilai model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Kepsek/HasilBelajarController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\RingkasanGuru model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Kepsek/HasilBelajarController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Nilai model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Kepsek/HasilBelajarController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:forSchool\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Kepsek/KebiasaanController.php
+
+		-
+			message: '#^Illuminate\\Support\\Collection\<string, int\> does not accept float\|int\.$#'
+			identifier: offsetAssign.valueType
+			count: 1
+			path: app/Http/Controllers/Kepsek/KebiasaanController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Kepsek/KebiasaanController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Kebiasaan model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Kepsek/KebiasaanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$siswa\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Kepsek/PetaKelasController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Kepsek/PetaKelasController.php
+
+		-
+			message: '#^Relation ''kebiasaan'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Kepsek/PetaKelasController.php
+
+		-
+			message: '#^Relation ''pengaturanGuru'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Kepsek/PetaKelasController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Kepsek/PetaKelasController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\RingkasanGuru model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Kepsek/RekapController.php
+
+		-
+			message: '#^Relation ''ringkasanGuru'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Kepsek/RekapController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Kepsek/SupervisiPmController.php
+
+		-
+			message: '#^Offset ''ttd_kepsek'' does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Http/Controllers/Kepsek/SupervisiPmController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/Pegawai/PresensiController.php
+
+		-
+			message: '#^Relation ''lokasiMasuk'' is not found in App\\Models\\PresensiPegawai model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Pegawai/PresensiController.php
+
+		-
+			message: '#^Relation ''lokasiPulang'' is not found in App\\Models\\PresensiPegawai model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Pegawai/PresensiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Pengawas/DashboardController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Pengawas/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rombel\:\:\$guru\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Siswa/DashboardController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Siswa/DashboardController.php
+
+		-
+			message: '#^Cannot call method translatedFormat\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Siswa/DashboardController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Rombel model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Siswa/DashboardController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dipublikasikan\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Siswa/KelasDigitalController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas_digital_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Siswa/KelasDigitalController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$modul\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Siswa/KelasDigitalController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pertemuan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Siswa/KelasDigitalController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$batas_waktu\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Siswa/KuisController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Controllers/Siswa/KuisController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$judul\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Siswa/KuisController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kkm\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Siswa/KuisController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_guru\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Siswa/KuisController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sumber\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Siswa/KuisController.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Siswa/ProfilController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$catatan_langganan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SuperAdmin/PlatformBillingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sekolah\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SuperAdmin/PlatformBillingController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tgl_kedaluwarsa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SuperAdmin/PlatformBillingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/SuperAdmin/PlatformSystemController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_admin\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_akun\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_guru\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_siswa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/SuperAdmin/TenantController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 10
+			path: app/Http/Controllers/Tka/KesiapanController.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Tka/KesiapanController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tka/TkaAssessmentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kategori\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tka/TkaAssessmentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_dimensi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tka/TkaAssessmentController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Tka/TkaDayaSerapController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Tka/TkaDimensionController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$urutan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tka/TkaDimensionController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tka/TkaParentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tryout/TryoutSessionController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$waktu_mulai\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Tryout/TryoutSessionController.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Rombel model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Tryout/TryoutSessionController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Tryout/TryoutStudentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Tryout/TryoutStudentController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isOngoing\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Tryout/TryoutStudentController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:subjects\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Tryout/TryoutStudentController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\ApiKey\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Middleware/ApiKeyMiddleware.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Middleware/EnsureSchoolContext.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Middleware/IdentifyTenant.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/Admin/Cbt/CbtSessionStoreRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/Admin/Tryout/TryoutPackageAdminRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/Admin/Tryout/TryoutPackageFiltersRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/Admin/Tryout/TryoutResultFiltersRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/Admin/Tryout/TryoutSessionAdminRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/Admin/Tryout/TryoutSessionFiltersRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/Tryout/StoreTryoutPackageRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/Tryout/StoreTryoutSessionRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Requests/Tryout/UpdateTryoutPackageRequest.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/GenerateKartuMassalPdfJob.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/TarikSemuaPresensiJob.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Mail/SchoolRegistrationStatusMail.php
+
+		-
+			message: '#^Method App\\Models\\DapodikConfig\:\:getInstance\(\) should return static\(App\\Models\\DapodikConfig\) but returns App\\Models\\DapodikConfig\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/DapodikConfig.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:forSchool\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/PengaturanGuru.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Tenant/Models/Tenant.php
+
+		-
+			message: '#^Cannot call method startOfDay\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Modules/Tenant/Models/Tenant.php
+
+		-
+			message: '#^Offset ''approval_status'' does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Modules/Tenant/Models/Tenant.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtQuestion\:\:\$bank\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/CbtQuestionPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/CbtResultPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Policies/PegawaiFotoPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/PembelajaranMendalamPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/SiswaFotoPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/SiswaFotoPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$guru_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/TryoutResultPolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Providers/TelescopeServiceProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Admin/MassPasswordResetService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas_mata_pelajaran\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Admin/MassPasswordResetService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_lengkap\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Admin/MassPasswordResetService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_pengguna\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Admin/MassPasswordResetService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$peran\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Admin/MassPasswordResetService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Admin/UserBulkGeneratorService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/AktivitasService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Backup/EraporXspArchive.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Backup/EraporXspArchive.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Backup/EraporXspBackupService.php
+
+		-
+			message: '#^Cannot call method restore\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Backup/EraporXspBackupService.php
+
+		-
+			message: '#^Parameter &\$stats by\-ref type of method App\\Services\\Backup\\EraporXspRecordsImporter\:\:importAcademicRecords\(\) expects array\<string, int\|string\>, array\<string, mixed\> given\.$#'
+			identifier: parameterByRef.type
+			count: 5
+			path: app/Services/Backup/EraporXspRecordsImporter.php
+
+		-
+			message: '#^Parameter &\$stats by\-ref type of method App\\Services\\Backup\\EraporXspRecordsImporter\:\:importSupplementaryRecords\(\) expects array\<string, int\|string\>, array\<string, mixed\> given\.$#'
+			identifier: parameterByRef.type
+			count: 11
+			path: app/Services/Backup/EraporXspRecordsImporter.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/CbtEngineBridge.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtViolation\:\:\$result\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/CbtEngineBridge.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/CbtEngineBridge.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/CbtExamService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/CbtExamService.php
+
+		-
+			message: '#^Offset ''options'' does not exist on non\-falsy\-string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/CbtExamService.php
+
+		-
+			message: '#^Method App\\Services\\Cetak\\RaporCetakService\:\:daftarTahunAjaran\(\) should return Illuminate\\Support\\Collection\<int, string\> but returns Illuminate\\Support\\Collection\<int, non\-empty\-string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Cetak/RaporCetakService.php
+
+		-
+			message: '#^Relation ''nilaiErapot'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Cetak/RaporCetakService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Kehadiran\:\:\$siswa\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\NilaiErapot\:\:\$siswa\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\NilaiErapot model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
+
+		-
+			message: '#^Variable \$hari in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$guru\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$rombonganBelajar\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Kehadiran\:\:\$siswa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\NilaiErapot\:\:\$siswa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rombel\:\:\$guru\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Rombel\:\:\$semester\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$nuptk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''alamat_jalan'' \(''alamat_jalan'', ''alamat_jalan''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''anak_ke'' \(''anak_ke'', ''anak_ke''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''berat_badan'' \(''berat_badan'', ''berat_badan''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''email'' \(''email'', ''email''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''golongan_darah'' \(''golongan_darah'', ''golongan_darah''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''handphone'' \(''handphone'', ''handphone''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''hari'' \(''hari'', ''hari''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''jam_mulai'' \(''jam_mulai'', ''jam_mulai''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''jam_selesai'' \(''jam_selesai'', ''jam_selesai''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''jumlah_saudara'' \(''jumlah_saudara'', ''jumlah_saudara''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''kabupaten'' \(''kabupaten'', ''kabupaten''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''kepala_sekolah'' \(''kepala_sekolah'', ''kepala_sekolah''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''mata_pelajaran'' \(''mata_pelajaran'', ''mata_pelajaran''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''nama'' \(''nama'', ''nama''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''nik'' \(''nik'', ''nik''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''nik_ayah'' \(''nik_ayah'', ''nik_ayah''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''no_kk'' \(''no_kk'', ''no_kk''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''no_kps'' \(''no_kps'', ''no_kps''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''npsn'' \(''npsn'', ''npsn''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''pekerjaan'' \(''pekerjaan'', ''pekerjaan''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''pendidikan_terakhir'' \(''pendidikan_terakhir'', ''pendidikan_terakhir''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''penghasilan'' \(''penghasilan'', ''penghasilan''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''provinsi'' \(''provinsi'', ''provinsi''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''ruangan'' \(''ruangan'', ''ruangan''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''status_sekolah'' \(''status_sekolah'', ''status_sekolah''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''tinggi_badan'' \(''tinggi_badan'', ''tinggi_badan''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''wali_kelas'' \(''wali_kelas'', ''wali_kelas''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 3 duplicate keys with value ''bidang_studi'' \(''bidang_studi'', ''bidang_studi'', ''bidang_studi''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 3 duplicate keys with value ''kecamatan'' \(''kecamatan'', ''kecamatan'', ''kecamatan''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 3 duplicate keys with value ''kode_pos'' \(''kode_pos'', ''kode_pos'', ''kode_pos''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 3 duplicate keys with value ''no_kip'' \(''no_kip'', ''no_kip'', ''no_kip''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 3 duplicate keys with value ''penerima_kip'' \(''penerima_kip'', ''penerima_kip'', ''penerima_kip''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 4 duplicate keys with value ''email'' \(''email'', ''email'', ''email'', ''email''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Array has 4 duplicate keys with value ''telepon'' \(''telepon'', ''telepon'', ''telepon'', ''telepon''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\JadwalPelajaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Rombel model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Relation ''rombonganBelajar'' is not found in App\\Models\\JadwalPelajaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\NilaiErapot model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Dapodik/DapodikPushService.php
+
+		-
+			message: '#^Variable \$dapodikId might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Services/Dapodik/DapodikSyncService.php
+
+		-
+			message: '#^Variable \$nama on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/Services/Dapodik/DapodikSyncService.php
+
+		-
+			message: '#^Relation ''orangTua'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/DapodikService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Elearning/KelasDigitalAccessService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/Elearning/KelasDigitalAccessService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Services/Elearning/SiswaMateriVisibilityService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Elearning/SiswaMateriVisibilityService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\NilaiErapot\:\:\$siswa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ErapotKemdikbudService.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/ErapotKemdikbudService.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\NilaiErapot model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/ErapotKemdikbudService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mata_pelajaran\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/CbtDashboardProvider.php
+
+		-
+			message: '#^Relation ''bank'' is not found in App\\Models\\CbtTestSession model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Exam/CbtDashboardProvider.php
+
+		-
+			message: '#^Relation ''session'' is not found in App\\Models\\CbtResult model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Services/Exam/CbtDashboardProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$adalah_benar\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/ExamItemAnalysisService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/ExamItemAnalysisService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$isi_opsi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/ExamItemAnalysisService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$jawaban\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/ExamItemAnalysisService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/ExamItemAnalysisService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$question_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/ExamItemAnalysisService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:questions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Exam/ExamItemAnalysisService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/ExamReconciliationService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$detail_per_section\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/ExamReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lulus\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/ExamReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/ExamReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_maksimal\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/ExamReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/ExamReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/ExamReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$peringkat\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/ExamReportService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$persentase\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/ExamReportService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CbtQuestionBank\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/LegacyExamMapper.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tryout\\Package\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/LegacyExamMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$adalah_benar\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/LegacyExamMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/LegacyExamMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$isi_opsi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/LegacyExamMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/LegacyExamMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$questions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/LegacyExamMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$urutan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/LegacyExamMapper.php
+
+		-
+			message: '#^Method App\\Services\\Exam\\LegacyExamMapper\:\:atributOpsiCbt\(\) should return array\<string, array\{isi_opsi\: string, adalah_benar\: bool, urutan\: int\}\> but returns array\{array\{isi_opsi\: string, adalah_benar\: bool, urutan\: 0\}\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Exam/LegacyExamMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$analisis_kelemahan\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$detail_per_section\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lulus\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sesi\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_maksimal\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$peringkat\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$persentase\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rekomendasi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutResultProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$deskripsi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$durasi_total_menit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$jumlah_mapel\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lulus\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$meta\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_paket\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sesi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passing_grade\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$peringkat\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$persentase\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Exam/TryoutStudentReader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ExamAttemptService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mata_pelajaran_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ExamAttemptService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ExamAttemptService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ExamDashboardService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lulus\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ExamDashboardService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ExamDashboardService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$persentase\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/ExamDashboardService.php
+
+		-
+			message: '#^Method App\\Services\\ExamDashboardService\:\:hasilCbtTerbaru\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{judul\: mixed, mata_pelajaran\: mixed, submitted_at\: Carbon\\Carbon\|null, score\: float, lulus\: bool\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ExamDashboardService.php
+
+		-
+			message: '#^Method App\\Services\\ExamDashboardService\:\:hasilTryoutSiswa\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{nama_ujian\: mixed, persentase\: float, lulus\: bool\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ExamDashboardService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ExamGradingService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$isi_opsi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ExamGradingService.php
+
+		-
+			message: '#^Method App\\Services\\MesinPresensi\\AttendanceDatabaseReader\:\:status\(\) should return array\{ok\: bool, pesan\: string, path\: string\|null, engine\: string, jumlah_pegawai\?\: int, jumlah_scan\?\: int, terakhir_scan\?\: string\|null\} but returns array\{ok\: true, pesan\: ''Terhubung ke mesin…'', path\: non\-falsy\-string, engine\: ''tcp'', jumlah_pegawai\: 0, jumlah_scan\: null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/MesinPresensi/AttendanceDatabaseReader.php
+
+		-
+			message: '#^Cannot unset offset string on array\{\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Navigation/CommandPaletteService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Navigation/RoleTaskSummaryService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$acknowledged_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Navigation/RoleTaskSummaryService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$judul\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Navigation/RoleTaskSummaryService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sekolah\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Navigation/RoleTaskSummaryService.php
+
+		-
+			message: '#^Cannot call method diffForHumans\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Navigation/RoleTaskSummaryService.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Navigation/RoleTaskSummaryService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Navigation/SchoolDataAvailabilityService.php
+
+		-
+			message: '#^Offset ''gemini_api_key_encrypted'' does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/PembelajaranMendalam/GeminiPembelajaranService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$deskripsi\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/PembelajaranMendalam/GeneratorRencanaService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$rombel\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/PembelajaranMendalam/GuruScopeService.php
+
+		-
+			message: '#^Relation ''rombel'' is not found in App\\Models\\JadwalPelajaran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/PembelajaranMendalam/GuruScopeService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/PembelajaranMendalam/PembelajaranContextService.php
+
+		-
+			message: '#^Method App\\Services\\PembelajaranMendalam\\PembelajaranContextService\:\:daftarMapel\(\) should return Illuminate\\Support\\Collection\<int, object\{id\: int\|null, nama\: string, kode\: string\}\> but returns Illuminate\\Support\\Collection\<int, object\{id\: int\<0, max\>, nama\: string, kode\: non\-falsy\-string\}&stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/PembelajaranMendalam/PembelajaranContextService.php
+
+		-
+			message: '#^Method App\\Services\\PembelajaranMendalam\\PembelajaranContextService\:\:daftarMapel\(\) should return Illuminate\\Support\\Collection\<int, object\{id\: int\|null, nama\: string, kode\: string\}\> but returns Illuminate\\Support\\Collection\<int, object\{id\: null, nama\: string, kode\: non\-falsy\-string&uppercase\-string\}&stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/PembelajaranMendalam/PembelajaranContextService.php
+
+		-
+			message: '#^Variable \$temuan in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Services/PembelajaranMendalam/PengawasAnalyticsService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Perangkat/PerangkatAccessService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$qr_generation_nonce\.$#'
+			identifier: property.notFound
+			count: 7
+			path: app/Services/Presensi/IdentityCardService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$qr_revoked\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Services/Presensi/IdentityCardService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$qr_version_counter\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Presensi/IdentityCardService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$qr_generation_nonce\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Services/Presensi/IdentityCardService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$qr_revoked\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Services/Presensi/IdentityCardService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$qr_version_counter\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Presensi/IdentityCardService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$rombel\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Presensi/MapelAttendancePolicy.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$jenjang\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/PresensiMesinService.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/PresensiMesinService.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/SuperAdmin/TenantSubscriptionService.php
+
+		-
+			message: '#^Cannot call method greaterThan\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/SuperAdmin/TenantSubscriptionService.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/SuperAdmin/TenantSubscriptionService.php
+
+		-
+			message: '#^Cannot unset offset ''is_trial'' on array\{kuota_ai_harian\: int\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Services/SuperAdmin/TenantSubscriptionService.php
+
+		-
+			message: '#^Cannot unset offset ''is_trial'' on array\{\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Services/SuperAdmin/TenantSubscriptionService.php
+
+		-
+			message: '#^Cannot unset offset ''last_expiry…'' on array\{kuota_ai_harian\: int\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Services/SuperAdmin/TenantSubscriptionService.php
+
+		-
+			message: '#^Cannot unset offset ''last_expiry…'' on array\{\}\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Services/SuperAdmin/TenantSubscriptionService.php
+
+		-
+			message: '#^Offset ''logo_pemda''\|''logo_sekolah''\|''stempel_sekolah''\|''ttd_kepsek''\|''ttd_pengawas'' does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/Tenant/TenantQuotaService.php
+
+		-
+			message: '#^Offset ''ttd_guru'' does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/Tenant/TenantQuotaService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tka/DayaSerap/TkaDayaSerapService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$assessmentItem\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tka/DayaSerap/TkaDayaSerapService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$skor\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tka/DayaSerap/TkaDayaSerapService.php
+
+		-
+			message: '#^Method App\\Services\\Tka\\Kesiapan\\BuktiCollector\:\:validasiJenjangHistoris\(\) should return array\{Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>, array\<int, array\<string, mixed\>\>\} but returns array\{Illuminate\\Support\\Collection\<int, non\-empty\-array\<string, mixed\>\>, array\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Tka/Kesiapan/BuktiCollector.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Tka/Kesiapan/KesiapanAkses.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 12
+			path: app/Services/Tka/Kesiapan/KesiapanPengaturanService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$rombel\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tka/Kesiapan/KesiapanService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tka/Kesiapan/RekomendasiService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Tka/TkaAdaptiveBankService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$assessmentItem\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_semester\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$skor\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
+
+		-
+			message: '#^Variable \$tanggal on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$adalah_benar\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TryoutEngineBridge.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TryoutEngineBridge.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dijawab_at\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/TryoutEngineBridge.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$jawaban\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TryoutEngineBridge.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$poin_diperoleh\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TryoutEngineBridge.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sumber_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/TryoutEngineBridge.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$detail_per_section\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TryoutResultDetailService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mata_pelajaran_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TryoutResultDetailService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TryoutScoring.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$isi_opsi\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TryoutScoring.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/SchoolLevel.php
+
+		-
+			message: '#^Variable \$metaJenjang in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Support/SchoolLevel.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/helpers.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\PengaturanGuru model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/helpers.php
