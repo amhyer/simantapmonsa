@@ -85,12 +85,14 @@ return [
     |
     | Melindungi memori dan waktu proses dari arsip ZIP yang berlebihan atau
     | zip bomb saat memproses berkas .xsp di EraporXspArchive.
+    | Memori puncak impor kira-kira 13x ukuran JSON; sesuaikan memory_limit
+    | jika batas dinaikkan.
     |
     */
 
     'xsp_max_entries' => max(1, (int) env('BACKUP_XSP_MAX_ENTRIES', 100)),
     'xsp_max_entry_bytes' => max(1024, (int) env('BACKUP_XSP_MAX_ENTRY_BYTES', 20 * 1024 * 1024)),
-    'xsp_max_total_bytes' => max(1024, (int) env('BACKUP_XSP_MAX_TOTAL_BYTES', 100 * 1024 * 1024)),
+    'xsp_max_total_bytes' => max(1024, (int) env('BACKUP_XSP_MAX_TOTAL_BYTES', 40 * 1024 * 1024)),
     'xsp_max_json_bytes' => max(512, (int) env('BACKUP_XSP_MAX_JSON_BYTES', 20 * 1024 * 1024)),
 
 ];

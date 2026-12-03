@@ -79,7 +79,7 @@ class EraporXspArchive
 
         $maxEntries = max(1, (int) config('backup.xsp_max_entries', 100));
         $maxEntryBytes = max(1024, (int) config('backup.xsp_max_entry_bytes', 20 * 1024 * 1024));
-        $maxTotalBytes = max(1024, (int) config('backup.xsp_max_total_bytes', 100 * 1024 * 1024));
+        $maxTotalBytes = max(1024, (int) config('backup.xsp_max_total_bytes', 40 * 1024 * 1024));
         $maxJsonBytes = max(512, (int) config('backup.xsp_max_json_bytes', 20 * 1024 * 1024));
 
         $tempInnerFile = null;
