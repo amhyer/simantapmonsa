@@ -16,6 +16,11 @@ class DapodikAutoSyncJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public int $tries = 3;
+
+    /** @var list<int> */
+    public array $backoff = [60, 120, 300];
+
     public function handle(): void
     {
         // Konfigurasi auto-sync lama masih global; jangan jalankan pada SaaS.

@@ -27,6 +27,7 @@ class ContohEnvLengkapTest extends TestCase
         'SCRAMBLE_',
         'BACKUP_',
         'TELESCOPE_ALLOWED_USERS',
+        'DB_QUEUE_RETRY_AFTER',
     ];
 
     /**

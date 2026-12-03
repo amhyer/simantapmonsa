@@ -18,6 +18,8 @@ class ExportBackupJob implements ShouldQueue
 
     public int $timeout = 300;
 
+    public int $tries = 1;
+
     public ?int $tenantId = null;
 
     public function __construct(?int $tenantId = null)
@@ -67,5 +69,14 @@ class ExportBackupJob implements ShouldQueue
         } finally {
             fclose($stream);
         }
+    }
+
+    public function failed(\Throwable $exception): void
+    {
+        Log::warning('ExportBackupJob gagal.', [
+            'tenant_id' => $this->tenantId,
+            'exception' => $exception::class,
+            'message' => $exception->getMessage(),
+        ]);
     }
 }
