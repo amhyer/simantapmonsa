@@ -680,4 +680,48 @@ class PresensiTest extends TestCase
 
         $this->assertDatabaseMissing('presensi_lokasi', ['id' => $lokasi->id]);
     }
+
+    public function test_ringkasan_mesin_pull_memperbarui_alpa_dengan_waktu_masuk_menjadi_hadir(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $tanggal = now()->toDateString();
+
+        $record = PresensiPegawai::create([
+            'user_id' => $this->guru->id,
+            'tanggal' => $tanggal,
+            'status' => 'alpa',
+            'waktu_masuk' => now()->copy()->setTime(7, 15, 0),
+            'metode' => 'mesin',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.presensi.mesin.ringkasan'), [
+                'tanggal' => $tanggal,
+                'pull' => 1,
+            ])
+            ->assertOk();
+
+        $record->refresh();
+        $this->assertSame('hadir', $record->status);
+        $this->assertSame($admin->id, (int) $record->diperbarui_oleh);
+
+        // Pastikan koreksi manual admin (metode='admin') tetap dipertahankan.
+        $pegawaiLain = User::factory()->tendik()->create();
+        $recordAdmin = PresensiPegawai::create([
+            'user_id' => $pegawaiLain->id,
+            'tanggal' => $tanggal,
+            'status' => 'alpa',
+            'waktu_masuk' => now()->copy()->setTime(7, 20, 0),
+            'metode' => 'admin',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.presensi.mesin.ringkasan'), [
+                'tanggal' => $tanggal,
+                'pull' => 1,
+            ])
+            ->assertOk();
+
+        $this->assertSame('alpa', $recordAdmin->fresh()->status);
+    }
 }
