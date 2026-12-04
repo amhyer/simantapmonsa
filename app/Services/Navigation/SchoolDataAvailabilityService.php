@@ -143,7 +143,8 @@ class SchoolDataAvailabilityService
             // ── Integrasi lanjutan ──
             // Kirim nilai ke Dapodik tetap tampil walau belum ada nilai: tombolnya
             // memberi tahu bahwa belum ada data yang bisa dikirim.
-            'admin.dapodik.push.index' => true,
+            // Disembunyikan total (sidebar + Command Palette) bila DAPODIK_PUSH_ENABLED=false.
+            'admin.dapodik.push.index' => (bool) config('dapodik.push_enabled', false),
 
             // ── Data Sekolah & Periode ──
             'admin.sekolah.index',

@@ -12,6 +12,11 @@ return [
 
     'token' => env('DAPODIK_TOKEN'),
 
+    // Push data ke Dapodik DIMATIKAN secara default. Payload push belum
+    // terverifikasi terhadap kontrak WebService Dapodik; aktifkan hanya setelah
+    // diverifikasi. Saat false: rute admin/dapodik/push/* -> 404, menu disembunyikan.
+    'push_enabled' => (bool) env('DAPODIK_PUSH_ENABLED', false),
+
     'max_retries' => 3,
 
     'retry_delay_ms' => [400, 1200],

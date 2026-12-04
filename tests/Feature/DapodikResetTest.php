@@ -230,7 +230,7 @@ class DapodikResetTest extends TestCase
 
     public function test_menu_admin_tetap_tersedia_saat_kosong_dan_sesuai_data_dapodik_yang_ditarik(): void
     {
-        config(['simantap.multi_tenant_enabled' => true]);
+        config(['simantap.multi_tenant_enabled' => true, 'dapodik.push_enabled' => true]);
 
         $tenant = Tenant::create([
             'uuid' => (string) Str::uuid(),
