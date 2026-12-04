@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\ApiKey;
 use App\Models\User;
 use App\Services\Navigation\CommandPaletteService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -115,5 +117,60 @@ class DapodikPushFlagTest extends TestCase
         $this->assertTrue(collect($statusKerja)->pluck('label')->contains('Kirim Nilai Ke Dapodik'));
         $this->assertSame(round($doneCount / 15 * 100, 2), $response->viewData('progresKerja'));
         $response->assertSee('Kirim Nilai Ke Dapodik');
+    }
+
+    public function test_nonaktif_endpoint_api_export_bridge_ditolak_404_json_setelah_apikey_dan_tenant(): void
+    {
+        config(['dapodik.push_enabled' => false]);
+        $admin = User::factory()->admin()->create();
+        $apiKey = ApiKey::generate($admin->id, 'Bridge Export Flag Test')['plaintext_key'];
+
+        $exportRoute = collect(Route::getRoutes()->getRoutes())
+            ->first(fn ($r) => $r->uri() === 'api/dapodik/sync/export/{modul}');
+        $this->assertNotNull($exportRoute);
+
+        $middlewares = $exportRoute->gatherMiddleware();
+        $idxApiKey = array_search('apikey:dapodik:import', $middlewares, true);
+        $idxTenant = array_search('tenant', $middlewares, true);
+        $idxPush = array_search('dapodik.push', $middlewares, true);
+
+        $this->assertIsInt($idxApiKey);
+        $this->assertIsInt($idxTenant);
+        $this->assertIsInt($idxPush, 'Middleware dapodik.push wajib terpasang pada api/dapodik/sync/export/{modul}.');
+        $this->assertGreaterThan($idxApiKey, $idxPush);
+        $this->assertGreaterThan($idxTenant, $idxPush);
+
+        // Tanpa API key tetap ditolak 401 terlebih dahulu oleh apikey:dapodik:import.
+        $this->getJson('/api/dapodik/sync/export/nilai-rapor')->assertUnauthorized();
+
+        foreach (['nilai-rapor', 'kehadiran', 'sekolah', 'peserta-didik'] as $modul) {
+            $res = $this->withHeaders(['X-API-Key' => $apiKey])
+                ->get("/api/dapodik/sync/export/{$modul}");
+
+            $res->assertNotFound()
+                ->assertHeader('content-type', 'application/json')
+                ->assertJsonStructure(['message']);
+        }
+    }
+
+    public function test_aktif_endpoint_api_export_bridge_mengembalikan_perilaku_lama(): void
+    {
+        config(['dapodik.push_enabled' => true]);
+        $admin = User::factory()->admin()->create();
+        $apiKey = ApiKey::generate($admin->id, 'Bridge Export Active Test')['plaintext_key'];
+
+        $this->withHeaders(['X-API-Key' => $apiKey])
+            ->getJson('/api/dapodik/sync/export/nilai-rapor')
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'modul' => 'nilai-rapor',
+                'total' => 0,
+            ]);
+
+        $this->withHeaders(['X-API-Key' => $apiKey])
+            ->getJson('/api/dapodik/sync/export/modul-asing')
+            ->assertNotFound()
+            ->assertJsonPath('success', false);
     }
 }

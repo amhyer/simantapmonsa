@@ -505,6 +505,8 @@ class DapodikBridgeSyncTest extends TestCase
 
     public function test_export_nilai_rapor_returns_data_for_bridge(): void
     {
+        config(['dapodik.push_enabled' => true]);
+
         $semester = Semester::firstOrCreate(
             ['semester_id' => '20261'],
             ['tahun_ajaran' => '2026/2027', 'nama_semester' => 'ganjil']
@@ -549,6 +551,8 @@ class DapodikBridgeSyncTest extends TestCase
 
     public function test_export_kehadiran_returns_data_for_bridge(): void
     {
+        config(['dapodik.push_enabled' => true]);
+
         $semester = Semester::firstOrCreate(
             ['semester_id' => '20261'],
             ['tahun_ajaran' => '2026/2027', 'nama_semester' => 'ganjil']
@@ -587,6 +591,8 @@ class DapodikBridgeSyncTest extends TestCase
 
     public function test_export_rejects_unknown_module(): void
     {
+        config(['dapodik.push_enabled' => true]);
+
         $response = $this->withHeaders([
             'X-API-Key' => $this->apiKeyPlaintext,
         ])->getJson('/api/dapodik/sync/export/modul-asing');
