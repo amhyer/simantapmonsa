@@ -215,7 +215,6 @@ class AttendanceDatabaseReader
                 'pesan' => 'Terhubung ke mesin via TCP dan communication key diterima.',
                 'path' => $tcpHost.':'.$tcpPort,
                 'engine' => $engine,
-                'jumlah_pegawai' => 0,
             ];
         }
 

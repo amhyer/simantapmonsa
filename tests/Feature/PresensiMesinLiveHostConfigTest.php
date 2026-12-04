@@ -170,5 +170,10 @@ class PresensiMesinLiveHostConfigTest extends TestCase
             $status,
             'Mode TCP tidak boleh mengirim kunci jumlah_scan bernilai null (sesuai kontrak jumlah_scan?: int).'
         );
+        $this->assertArrayNotHasKey(
+            'jumlah_pegawai',
+            $status,
+            'Mode TCP tidak boleh mengirim kunci jumlah_pegawai palsu 0 saat hanya melakukan handshake sesi.'
+        );
     }
 }
