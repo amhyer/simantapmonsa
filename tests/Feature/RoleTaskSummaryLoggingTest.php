@@ -269,12 +269,37 @@ class RoleTaskSummaryLoggingTest extends TestCase
             });
     }
 
-    public function test_tidak_ada_catch_kosong_di_role_task_summary_dan_batas_total_app_tidak_bertambah(): void
-    {
-        $temuanSemua = [];
-        $temuanThrowable = [];
-        $temuanRoleSummary = [];
+    /**
+     * Daftar izin sementara/permanen blok catch kosong di app/ dengan kunci file:metode.
+     * Setiap entri WAJIB mencantumkan alasan beserta jenis eksepsi yang diharapkan,
+     * dan tes akan GAGAL bila ada entri basi (metode sudah tidak lagi memiliki catch kosong)
+     * maupun bila ada catch kosong di luar daftar ini.
+     *
+     * @var array<string, string>
+     */
+    private const ALLOWLIST_CATCH_KOSONG = [
+        'app/Console/Commands/PresensiMesinBridgeCommand.php:mulaiDefault' => 'Kelas B (menunggu 2b-B): Carbon\Exceptions\InvalidFormatException saat state tanggal bridge rusak.',
+        'app/Console/Commands/PresensiMesinSyncCommand.php:mulaiDefault' => 'Kelas B (menunggu 2b-B): Carbon\Exceptions\InvalidFormatException saat nilai cache sinkron terakhir rusak.',
+        'app/Http/Controllers/Admin/PresensiMesinImportController.php:tesKoneksi' => 'Kelas B (menunggu 2b-B): RuntimeException atau Throwable saat pembacaan rentang waktu mesin gagal.',
+        'app/Http/Controllers/Guru/KehadiranController.php:store' => 'Kelas B (menunggu 2b-B): Google\Service\Exception atau RuntimeException saat sinkronisasi Google Sheets gagal.',
+        'app/Http/Controllers/SuperAdmin/PlatformMonitoringController.php:index' => 'Kelas B (menunggu 2b-B): League\Flysystem\FilesystemException atau RuntimeException saat membaca disk backup tenant.',
+        'app/Http/Controllers/SuperAdmin/PlatformSystemController.php:resolveDatabaseSizeLabel' => 'Kelas B (menunggu 2b-B): Illuminate\Database\QueryException atau ErrorException saat mengukur ukuran database.',
+        'app/Http/Controllers/Tka/TkaAssessmentController.php:store' => 'Kelas B (menunggu 2b-B): Illuminate\Database\QueryException atau RuntimeException pada analitik opsional TKA.',
+        'app/Models/Siswa.php:booted' => 'Kelas C (#16, belum dipersempit): RuntimeException dari Grammar::compileJsonContains atau Illuminate\Database\QueryException saat JSON tidak didukung/rusak.',
+        'app/Services/Backup/EraporXspBackupService.php:executeRestoreFromXsp' => 'Kelas B (menunggu 2b-B): Illuminate\Database\QueryException saat pencatatan log aktivitas pasca-restore gagal.',
+        'app/Services/Elearning/ElearningFileService.php:deleteQuietly' => 'Kelas B (menunggu 2b-B): League\Flysystem\FilesystemException atau RuntimeException saat menghapus berkas lama.',
+        'app/Services/GoogleSheetsService.php:clearSheet' => 'Kelas C: Google\Service\Exception atau Exception saat batchUpdate dipanggil pada sheet kosong.',
+        'app/Services/MesinPresensi/AttendanceDatabaseReader.php:abaikanBalasanTcp' => 'Kelas C: RuntimeException saat balasan paket TCP best-effort tidak tersedia atau timeout.',
+        'app/Services/MesinPresensi/AttendanceDatabaseReader.php:parseWaktu' => 'Kelas C: Carbon\Exceptions\InvalidFormatException saat mencoba daftar format tanggal mesin secara berurutan.',
+        'app/Services/MesinPresensi/PresensiMesinFileParser.php:parseDateTimeCell' => 'Kelas C: Carbon\Exceptions\InvalidFormatException saat mencoba daftar format tanggal sel berkas secara berurutan.',
+    ];
 
+    /**
+     * @return array<string, list<string>>
+     */
+    private function pindaiCatchKosongPerMetode(): array
+    {
+        $temuanPerKunci = [];
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(app_path()));
 
         /** @var SplFileInfo $file */
@@ -285,13 +310,65 @@ class RoleTaskSummaryLoggingTest extends TestCase
 
             $tokens = token_get_all((string) file_get_contents($file->getPathname()));
             $jumlah = count($tokens);
+            $metodeAktif = '__file__';
+            $kedalamanKurung = 0;
+            $tumpukanMetode = [];
 
             for ($i = 0; $i < $jumlah; $i++) {
-                if (! is_array($tokens[$i]) || $tokens[$i][0] !== T_CATCH) {
+                $tok = $tokens[$i];
+
+                if (is_array($tok) && $tok[0] === T_FUNCTION) {
+                    $k = $i + 1;
+                    while ($k < $jumlah && is_array($tokens[$k]) && $tokens[$k][0] === T_WHITESPACE) {
+                        $k++;
+                    }
+                    if ($k < $jumlah && $tokens[$k] === '&') {
+                        $k++;
+                        while ($k < $jumlah && is_array($tokens[$k]) && $tokens[$k][0] === T_WHITESPACE) {
+                            $k++;
+                        }
+                    }
+                    if ($k < $jumlah && is_array($tokens[$k]) && $tokens[$k][0] === T_STRING) {
+                        $namaFungsi = $tokens[$k][1];
+                        $m = $k + 1;
+                        $kurungParam = 0;
+                        while ($m < $jumlah) {
+                            if ($tokens[$m] === '(') {
+                                $kurungParam++;
+                            } elseif ($tokens[$m] === ')') {
+                                $kurungParam--;
+                            } elseif ($kurungParam === 0 && ($tokens[$m] === '{' || $tokens[$m] === ';')) {
+                                break;
+                            }
+                            $m++;
+                        }
+                        if ($m < $jumlah && $tokens[$m] === '{') {
+                            $tumpukanMetode[] = ['nama' => $namaFungsi, 'kedalamanMasuk' => $kedalamanKurung + 1];
+                        }
+                    }
+                }
+
+                if ($tok === '{' || (is_array($tok) && in_array($tok[0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true))) {
+                    $kedalamanKurung++;
+                    $puncak = end($tumpukanMetode);
+                    if ($puncak !== false && $puncak['kedalamanMasuk'] === $kedalamanKurung) {
+                        $metodeAktif = $puncak['nama'];
+                    }
+                } elseif ($tok === '}') {
+                    $puncak = end($tumpukanMetode);
+                    if ($puncak !== false && $puncak['kedalamanMasuk'] === $kedalamanKurung) {
+                        array_pop($tumpukanMetode);
+                        $puncakBaru = end($tumpukanMetode);
+                        $metodeAktif = $puncakBaru !== false ? $puncakBaru['nama'] : '__class__';
+                    }
+                    $kedalamanKurung--;
+                }
+
+                if (! is_array($tok) || $tok[0] !== T_CATCH) {
                     continue;
                 }
 
-                $barisCatch = $tokens[$i][2];
+                $barisCatch = $tok[2];
                 $j = $i + 1;
                 $kurung = 0;
                 $tipeCatch = '';
@@ -339,36 +416,75 @@ class RoleTaskSummaryLoggingTest extends TestCase
 
                 if (! $adaKode) {
                     $relatif = str_replace('\\', '/', ltrim(substr($file->getPathname(), strlen(base_path())), '/\\'));
-                    $entri = "{$relatif}:{$barisCatch} (".trim($tipeCatch).')';
-                    $temuanSemua[] = $entri;
-
-                    if (str_contains($tipeCatch, 'Throwable')) {
-                        $temuanThrowable[] = $entri;
-                    }
-
-                    if ($relatif === 'app/Services/Navigation/RoleTaskSummaryService.php') {
-                        $temuanRoleSummary[] = $entri;
-                    }
+                    $kunci = "{$relatif}:{$metodeAktif}";
+                    $temuanPerKunci[$kunci][] = "L{$barisCatch} (".trim($tipeCatch).')';
                 }
             }
         }
 
-        $this->assertSame(
+        ksort($temuanPerKunci);
+
+        return $temuanPerKunci;
+    }
+
+    /**
+     * @param  array<string, string>  $allowlist
+     * @param  array<string, list<string>>  $temuanPerKunci
+     * @return list<string>
+     */
+    private static function validasiAllowlistCatchKosong(array $allowlist, array $temuanPerKunci): array
+    {
+        $masalah = [];
+
+        foreach ($allowlist as $kunci => $alasan) {
+            if (preg_match('/^app\/[A-Za-z0-9_\/]+\.php:[A-Za-z0-9_]+$/', $kunci) !== 1) {
+                $masalah[] = "Format kunci allowlist tidak valid (wajib file:metode): {$kunci}";
+            }
+            if (trim($alasan) === '' || preg_match('/\b[A-Za-z0-9_\\\\]*(Exception|Error|Throwable)\b/', $alasan) !== 1) {
+                $masalah[] = "Alasan allowlist wajib menyebut jenis eksepsi yang diharapkan: {$kunci}";
+            }
+        }
+
+        foreach ($temuanPerKunci as $kunci => $daftarLokasi) {
+            if (! array_key_exists($kunci, $allowlist)) {
+                $masalah[] = "Catch kosong di luar allowlist: {$kunci} [".implode(', ', $daftarLokasi).']';
+            } elseif (count($daftarLokasi) > 1) {
+                $masalah[] = "Metode memiliki lebih dari satu catch kosong tanpa pemisahan eksplisit: {$kunci} [".implode(', ', $daftarLokasi).']';
+            }
+        }
+
+        foreach (array_keys($allowlist) as $kunci) {
+            if (! array_key_exists($kunci, $temuanPerKunci)) {
+                $masalah[] = "Entri allowlist basi (catch kosong sudah tidak ada, hapus dari allowlist): {$kunci}";
+            }
+        }
+
+        return $masalah;
+    }
+
+    public function test_tidak_ada_catch_kosong_di_luar_allowlist_dan_tidak_ada_entri_allowlist_basi(): void
+    {
+        $temuanPerKunci = $this->pindaiCatchKosongPerMetode();
+        $masalah = self::validasiAllowlistCatchKosong(self::ALLOWLIST_CATCH_KOSONG, $temuanPerKunci);
+
+        $this->assertSame([], $masalah, implode("\n", $masalah));
+        $this->assertCount(14, $temuanPerKunci);
+    }
+
+    public function test_validator_allowlist_menolak_entri_basi_dan_alasan_tanpa_jenis_eksepsi(): void
+    {
+        $masalahBasi = self::validasiAllowlistCatchKosong(
+            ['app/Services/ContohLama.php:metodeSudahDiperbaiki' => 'RuntimeException pada jalur lama.'],
             [],
-            $temuanRoleSummary,
-            'RoleTaskSummaryService tidak boleh memiliki blok catch kosong: '.implode(', ', $temuanRoleSummary)
         );
+        $this->assertNotEmpty($masalahBasi);
+        $this->assertStringContainsString('Entri allowlist basi', $masalahBasi[0]);
 
-        $this->assertLessThanOrEqual(
-            19,
-            count($temuanThrowable),
-            'Jumlah catch (Throwable) kosong di app/ tidak boleh melebihi batas 19 (turun dari 24): '.implode(', ', $temuanThrowable)
+        $masalahTanpaEksepsi = self::validasiAllowlistCatchKosong(
+            ['app/Services/Contoh.php:metode' => 'Abaikan saja bila gagal.'],
+            ['app/Services/Contoh.php:metode' => ['L10 (\Throwable)']],
         );
-
-        $this->assertLessThanOrEqual(
-            20,
-            count($temuanSemua),
-            'Jumlah total catch kosong di app/ tidak boleh melebihi batas 20 (turun dari 25): '.implode(', ', $temuanSemua)
-        );
+        $this->assertNotEmpty($masalahTanpaEksepsi);
+        $this->assertStringContainsString('wajib menyebut jenis eksepsi', $masalahTanpaEksepsi[0]);
     }
 }

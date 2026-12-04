@@ -9,11 +9,13 @@ use App\Models\KehadiranMapel;
 use App\Models\PengajuanIzinPresensi;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Rules\ExistsInTenant;
 use App\Services\AktivitasService;
 use App\Services\Presensi\IdentityCardService;
 use App\Services\Presensi\MapelAttendancePolicy;
 use App\Services\Presensi\StudentQrHasher;
+use App\Support\ThrottledFailureLogger;
 use App\Traits\SyncableToSheet;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
@@ -272,8 +274,17 @@ class KehadiranController extends Controller
         // di tabel terpisah agar tidak menabrak batas satu absensi harian per siswa.
         try {
             $this->syncToGoogleSheet('kehadiran', $result['daily']->fresh('siswa', 'guru'));
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             // Kegagalan Google Sheets tidak boleh membatalkan scan yang sudah tercatat.
+            $rawTenantId = $student->getAttribute('tenant_id');
+            $tenantId = TenantContext::id() ?? (is_numeric($rawTenantId) ? (int) $rawTenantId : null);
+            ThrottledFailureLogger::report(
+                'Gagal menyinkronkan scan kehadiran ke Google Sheets.',
+                'kehadiran-sync:log:',
+                'scan_google_sheet',
+                $e,
+                $tenantId,
+            );
         }
 
         $message = $result['mapel']
