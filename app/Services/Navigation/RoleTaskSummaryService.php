@@ -17,11 +17,9 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Dapodik\SidebarSyncStatus;
 use App\Services\Elearning\SiswaMateriVisibilityService;
+use App\Support\ThrottledFailureLogger;
 use Carbon\Carbon;
-use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
@@ -34,8 +32,6 @@ use Illuminate\Support\Facades\Schema;
  */
 class RoleTaskSummaryService
 {
-    private const LOG_THROTTLE_SECONDS = 300;
-
     public function __construct(
         private readonly SiswaMateriVisibilityService $siswaVisibility,
     ) {}
@@ -373,42 +369,12 @@ class RoleTaskSummaryService
 
     private function logSummaryFailure(string $bagian, \Throwable $e, ?int $tenantId = null): void
     {
-        $cacheKey = 'role-task-summary:log:'.sha1(implode('|', [
+        ThrottledFailureLogger::report(
+            'Gagal memuat ringkasan tugas navigasi.',
+            'role-task-summary:log:',
             $bagian,
-            $tenantId === null ? 'global' : (string) $tenantId,
-            $e::class,
-            basename($e->getFile()),
-            (string) $e->getLine(),
-        ]));
-
-        $cacheExceptionClass = null;
-
-        try {
-            $bolehLog = Cache::add($cacheKey, 1, now()->addSeconds(self::LOG_THROTTLE_SECONDS));
-        } catch (\Throwable $cacheException) {
-            // Saat store cache gagal (mis. CACHE_STORE=database saat DB terputus),
-            // tetap catat log tanpa memicu eksepsi baru (HTTP 500).
-            $bolehLog = true;
-            $cacheExceptionClass = $cacheException::class;
-        }
-
-        if (! $bolehLog) {
-            return;
-        }
-
-        $konteks = [
-            'bagian' => $bagian,
-            'exception' => $e::class,
-            'file' => basename($e->getFile()),
-            'line' => $e->getLine(),
-            'sqlstate' => $e instanceof QueryException ? ($e->errorInfo[0] ?? null) : null,
-            'tenant_id' => $tenantId,
-        ];
-
-        if ($cacheExceptionClass !== null) {
-            $konteks['cache_exception'] = $cacheExceptionClass;
-        }
-
-        Log::warning('Gagal memuat ringkasan tugas navigasi.', $konteks);
+            $e,
+            $tenantId,
+        );
     }
 }
