@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Backup\BackupDirectory;
 use App\Services\Tenant\TenantQuotaService;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -118,7 +119,14 @@ class AdminTenantDashboardService
                     if ($backupTerakhirTs === null || $ts > $backupTerakhirTs) {
                         $backupTerakhirTs = $ts;
                     }
-                } catch (\Throwable) {
+                } catch (\Throwable $e) {
+                    ThrottledFailureLogger::report(
+                        'Gagal membaca metadata berkas backup pada dasbor sekolah.',
+                        'admin-tenant-dashboard:log:',
+                        'backup_file_stat',
+                        $e,
+                        $tenantId,
+                    );
                 }
             }
 

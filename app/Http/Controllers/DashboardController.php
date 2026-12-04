@@ -26,6 +26,7 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Admin\AdminTenantDashboardService;
 use App\Services\Backup\BackupDirectory;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -253,8 +254,15 @@ class DashboardController extends Controller
 
                 return $row && $row->size !== null ? (int) $row->size : null;
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             // Abaikan: ukuran DB bersifat informatif.
+            ThrottledFailureLogger::report(
+                'Gagal mengukur ukuran database pada dasbor admin.',
+                'dashboard:log:',
+                'ukuran_database',
+                $e,
+                TenantContext::id(),
+            );
         }
 
         return null;
