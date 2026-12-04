@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\MesinPresensi\AttendanceDatabaseReader;
+use App\Services\MesinPresensi\ZkTcpProtocol;
 use App\Services\PresensiMesinService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -120,5 +121,54 @@ class PresensiMesinLiveHostConfigTest extends TestCase
             (string) session('errors')->first('mesin')
         );
         $this->assertFalse($socketDipanggil, 'fsockopen tidak boleh dipanggil saat host mesin kosong.');
+    }
+
+    public function test_status_tcp_tidak_mengembalikan_kunci_jumlah_scan_bernilai_null(): void
+    {
+        config()->set('presensi.mesin_db_engine', 'tcp');
+        config()->set('presensi.mesin_db_tcp_host', '127.0.0.1');
+        config()->set('presensi.mesin_db_tcp_port', 4370);
+        config()->set('presensi.mesin_db_timeout', 2);
+
+        $domain = PHP_OS_FAMILY === 'Windows' ? STREAM_PF_INET : STREAM_PF_UNIX;
+        $pair = stream_socket_pair($domain, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
+        $this->assertIsArray($pair);
+
+        // Siapkan balasan handshake ACK_OK (2000) dan ACK_OK untuk EXIT agar status() selesai tanpa socket jaringan nyata.
+        fwrite($pair[1], ZkTcpProtocol::paket(2000, 1234, 0));
+        fwrite($pair[1], ZkTcpProtocol::paket(2000, 1234, 1));
+
+        $clientSocket = $pair[0];
+        $reader = new class(app(PresensiMesinService::class), $clientSocket) extends AttendanceDatabaseReader
+        {
+            /** @var resource */
+            private $stubSocket;
+
+            /** @param resource $stubSocket */
+            public function __construct(PresensiMesinService $presensi, $stubSocket)
+            {
+                parent::__construct($presensi);
+                $this->stubSocket = $stubSocket;
+            }
+
+            protected function openTcpSocket(string $host, int $port, float $timeout, int &$errno, string &$errstr)
+            {
+                return $this->stubSocket;
+            }
+        };
+
+        try {
+            $status = $reader->status();
+        } finally {
+            fclose($pair[1]);
+        }
+
+        $this->assertTrue($status['ok'], (string) ($status['pesan'] ?? ''));
+        $this->assertSame('tcp', $status['engine']);
+        $this->assertArrayNotHasKey(
+            'jumlah_scan',
+            $status,
+            'Mode TCP tidak boleh mengirim kunci jumlah_scan bernilai null (sesuai kontrak jumlah_scan?: int).'
+        );
     }
 }
