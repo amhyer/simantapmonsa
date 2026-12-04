@@ -112,8 +112,8 @@ class DashboardController extends Controller
                 ['label' => 'Update tanggal rapor', 'done' => TanggalRapor::exists()],
                 ['label' => 'Update tema kokurikuler', 'done' => TemaKokurikuler::exists()],
                 ['label' => 'Backup Data', 'done' => count($backupFiles) > 0],
-                ['label' => 'Kirim Nilai Ke Dapodik', 'done' => NilaiErapot::where('terkirim_erapor', true)->exists()],
             ];
+            $terkirimErapor = NilaiErapot::where('terkirim_erapor', true)->exists();
             $progresKerja = count($statusKerja) > 0
                 ? round(collect($statusKerja)->where('done', true)->count() / count($statusKerja) * 100, 2)
                 : 0;
@@ -195,11 +195,22 @@ class DashboardController extends Controller
                 'totalUsers', 'guru', 'siswa', 'siswaAktif', 'ptk', 'rombel',
                 'syncedSiswa', 'syncedGuru',
                 'totalMateri', 'totalKuis', 'totalKehadiran', 'totalHadir',
-                'onlineCount', 'totalJadwal', 'statusKerja', 'progresKerja',
+                'onlineCount', 'totalJadwal', 'statusKerja', 'terkirimErapor', 'progresKerja',
                 'peranBreakdown', 'backupInfo',
                 'trenPendaftaran', 'trenMaks', 'health', 'rekapGuru'
             );
         });
+
+        if ((bool) config('dapodik.push_enabled', false)) {
+            $data['statusKerja'][] = [
+                'label' => 'Kirim Nilai Ke Dapodik',
+                'done' => (bool) ($data['terkirimErapor'] ?? false),
+            ];
+        }
+        unset($data['terkirimErapor']);
+        $data['progresKerja'] = count($data['statusKerja']) > 0
+            ? round(collect($data['statusKerja'])->where('done', true)->count() / count($data['statusKerja']) * 100, 2)
+            : 0;
 
         // Model segar setiap request (di luar cache).
         $data['sekolahSettings'] = SekolahSettings::first();

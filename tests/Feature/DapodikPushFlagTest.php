@@ -79,4 +79,41 @@ class DapodikPushFlagTest extends TestCase
 
         $this->assertNotSame(404, $this->actingAs($admin)->postJson('/admin/dapodik/push/sekolah')->getStatusCode());
     }
+
+    public function test_nonaktif_checklist_dasbor_disembunyikan_dan_dikeluarkan_dari_penyebut_progres(): void
+    {
+        config(['dapodik.push_enabled' => false]);
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
+
+        /** @var array<int, array{label: string, done: bool}> $statusKerja */
+        $statusKerja = $response->viewData('statusKerja');
+        $doneCount = collect($statusKerja)->where('done', true)->count();
+
+        $this->assertGreaterThan(0, $doneCount);
+        $this->assertCount(14, $statusKerja);
+        $this->assertFalse(collect($statusKerja)->pluck('label')->contains('Kirim Nilai Ke Dapodik'));
+        $this->assertSame(round($doneCount / 14 * 100, 2), $response->viewData('progresKerja'));
+        $this->assertNotSame(round($doneCount / 15 * 100, 2), $response->viewData('progresKerja'));
+        $response->assertDontSee('Kirim Nilai Ke Dapodik');
+    }
+
+    public function test_aktif_checklist_dasbor_tampil_dan_masuk_penyebut_progres(): void
+    {
+        config(['dapodik.push_enabled' => true]);
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
+
+        /** @var array<int, array{label: string, done: bool}> $statusKerja */
+        $statusKerja = $response->viewData('statusKerja');
+        $doneCount = collect($statusKerja)->where('done', true)->count();
+
+        $this->assertGreaterThan(0, $doneCount);
+        $this->assertCount(15, $statusKerja);
+        $this->assertTrue(collect($statusKerja)->pluck('label')->contains('Kirim Nilai Ke Dapodik'));
+        $this->assertSame(round($doneCount / 15 * 100, 2), $response->viewData('progresKerja'));
+        $response->assertSee('Kirim Nilai Ke Dapodik');
+    }
 }
