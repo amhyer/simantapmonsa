@@ -1,6 +1,7 @@
 includes:
     - vendor/larastan/larastan/extension.neon
     - vendor/nesbot/carbon/extension.neon
+    # Aturan: baseline hanya boleh menyusut, tidak boleh ditambah untuk menyembunyikan error baru.
     - phpstan-baseline.neon
 
 parameters:
@@ -9,5 +10,7 @@ parameters:
         - routes/
 
     level: 3
+
+    reportUnmatchedIgnoredErrors: true
 
     tmpDir: storage/framework/cache/phpstan

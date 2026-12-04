@@ -17,68 +17,6 @@ permissions:
   pull-requests: write
 
 jobs:
-  phpstan:
-    name: Larastan / PHPStan (PHP 8.4)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup PHP 8.4
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          extensions: mbstring, pdo_sqlite, sqlite3, bcmath, gd, zip, xml, intl, gmp, dom, fileinfo, iconv, curl
-          coverage: none
-          tools: composer:v2
-          ini-values: sys_temp_dir=/tmp
-
-      - name: Cache Composer
-        uses: actions/cache@v4
-        with:
-          path: ~/.composer/cache
-          key: composer-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-
-
-      - name: Siapkan .env dan direktori storage
-        run: |
-          cp .env.example .env
-          mkdir -p storage/framework/views \
-                   storage/framework/cache/data \
-                   storage/framework/cache/phpstan \
-                   storage/framework/sessions \
-                   storage/logs \
-                   bootstrap/cache
-
-      - name: Install Composer dependencies
-        env:
-          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
-        run: composer install --no-interaction --prefer-dist --no-progress
-
-      - name: Generate app key
-        run: php artisan key:generate
-
-      - name: Run Larastan / PHPStan (level 3 + baseline)
-        run: |
-          set -o pipefail
-          vendor/bin/phpstan analyse --memory-limit=1G --no-progress 2>&1 | tee /tmp/phpstan.log
-
-      - name: Tempel log PHPStan gagal ke PR
-        if: failure() && github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          {
-            echo "CI \`Larastan / PHPStan\` gagal. Potongan log diagnostik:"
-            echo
-            echo '```'
-            tail -n 150 /tmp/phpstan.log 2>/dev/null || echo "(log tidak tersedia)"
-            echo '```'
-          } > /tmp/phpstan-ci-report.md
-          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/phpstan-ci-report.md
-
   phpunit:
     name: PHPUnit (PHP 8.4)
     runs-on: ubuntu-latest

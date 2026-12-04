@@ -2449,12 +2449,6 @@ parameters:
 			path: app/Services/ExamGradingService.php
 
 		-
-			message: '#^Method App\\Services\\MesinPresensi\\AttendanceDatabaseReader\:\:status\(\) should return array\{ok\: bool, pesan\: string, path\: string\|null, engine\: string, jumlah_pegawai\?\: int, jumlah_scan\?\: int, terakhir_scan\?\: string\|null\} but returns array\{ok\: true, pesan\: ''Terhubung ke mesin…'', path\: non\-falsy\-string, engine\: ''tcp'', jumlah_pegawai\: 0, jumlah_scan\: null\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/MesinPresensi/AttendanceDatabaseReader.php
-
-		-
 			message: '#^Cannot unset offset string on array\{\}\.$#'
 			identifier: unset.offset
 			count: 1
