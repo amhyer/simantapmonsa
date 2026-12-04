@@ -65,6 +65,8 @@ class AdminMenuTest extends TestCase
 
     public function test_admin_dapat_membuka_halaman_kirim_nilai(): void
     {
+        config(['dapodik.push_enabled' => true]);
+
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)->get('/admin/dapodik/push')

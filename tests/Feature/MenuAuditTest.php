@@ -19,6 +19,8 @@ class MenuAuditTest extends TestCase
 
     public function test_audit_semua_menu(): void
     {
+        config(['dapodik.push_enabled' => true]);
+
         $superAdmin = User::factory()->superAdmin()->create();
         $admin = User::factory()->admin()->create();
         $guru = User::factory()->guru()->create();
@@ -173,6 +175,8 @@ class MenuAuditTest extends TestCase
      */
     public function test_menu_dan_tab_admin_tetap_tampil_saat_data_sekolah_kosong(): void
     {
+        config(['dapodik.push_enabled' => true]);
+
         $admin = User::factory()->admin()->create();
 
         $erapor = $this->actingAs($admin)->get(route('admin.penilaian.status'))->assertOk();
