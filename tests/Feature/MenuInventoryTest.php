@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -42,6 +43,14 @@ class MenuInventoryTest extends TestCase
         'api.',
     ];
 
+    /** Rute yang sengaja hadir di lebih dari satu tab Admin (bukan duplikasi menu modul). */
+    private const BOLEH_LINTAS_TAB = [
+        // Tautan "Dasbor Sekolah" memang ditempatkan di grup UTAMA setiap tab
+        // (erapor/cbt/tka/setup) sejak 8e077bb — satu tujuan navigasi, bukan
+        // menu modul yang ganda. Guard duplikasi tetap berlaku untuk rute lain.
+        'admin.dashboard',
+    ];
+
     private array $cbtFlagBeforeBoot = [];
 
     protected function setUp(): void
@@ -54,6 +63,12 @@ class MenuInventoryTest extends TestCase
         ];
         putenv('SIMANTAP_CBT_ENABLED=true');
         $_ENV['SIMANTAP_CBT_ENABLED'] = $_SERVER['SIMANTAP_CBT_ENABLED'] = 'true';
+        // Reset repo Env agar nilai di atas dianggap "externally defined" dan
+        // tidak ditimpa ulang oleh .env saat boot (pola yang sama dengan
+        // CbtExamTest/CbtFlagLockTest). Tanpa ini, hasil test bergantung urutan:
+        // boot test lain lebih dulu membuat ImmutableWriter mencatat flag ini
+        // sebagai "self-loaded" sehingga bebas ditimpa pada boot berikutnya.
+        Env::enablePutenv();
         parent::setUp();
 
         config([
@@ -84,6 +99,7 @@ class MenuInventoryTest extends TestCase
             $_SERVER['SIMANTAP_CBT_ENABLED'] = $server;
         }
 
+        Env::enablePutenv();
     }
 
     public function test_inventaris_menu_konsisten_dan_laporannya_dibuat(): void
@@ -307,7 +323,7 @@ class MenuInventoryTest extends TestCase
     {
         $routes = [];
         foreach ($inventory as $entry) {
-            if ($entry['role'] !== 'admin') {
+            if ($entry['role'] !== 'admin' || in_array($entry['route'], self::BOLEH_LINTAS_TAB, true)) {
                 continue;
             }
             $routes[$entry['route']][$entry['tab']] = ($routes[$entry['route']][$entry['tab']] ?? 0) + 1;
