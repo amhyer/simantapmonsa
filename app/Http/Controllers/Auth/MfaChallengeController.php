@@ -122,7 +122,7 @@ class MfaChallengeController extends Controller
             return null;
         }
 
-        $user = User::withoutGlobalScopes()
+        $user = User::withTrashed()
             ->whereNull('deleted_at')
             ->whereKey($userId)
             ->first();

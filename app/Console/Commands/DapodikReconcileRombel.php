@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Console\Command;
 
 class DapodikReconcileRombel extends Command
@@ -29,7 +30,7 @@ class DapodikReconcileRombel extends Command
     {
         $this->info('Memulai rekonsiliasi siswa ke rombel...');
 
-        $siswaList = Siswa::withoutGlobalScopes()
+        $siswaList = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
             ->whereNull('rombel_id')
             ->get();
 
@@ -44,20 +45,20 @@ class DapodikReconcileRombel extends Command
 
             $rombel = null;
             if ($rombelDapodikId) {
-                $rombel = Rombel::withoutGlobalScopes()
+                $rombel = Rombel::withoutGlobalScope(TenantScope::class)
                     ->where('dapodik_id', $rombelDapodikId)
                     ->where('semester_id', $siswa->semester_id)
                     ->first();
             }
 
             if (! $rombel && $rombelName) {
-                $rombel = Rombel::withoutGlobalScopes()
+                $rombel = Rombel::withoutGlobalScope(TenantScope::class)
                     ->where('nama_rombel', $rombelName)
                     ->where('semester_id', $siswa->semester_id)
                     ->first();
 
                 if (! $rombel) {
-                    $rombel = Rombel::withoutGlobalScopes()
+                    $rombel = Rombel::withoutGlobalScope(TenantScope::class)
                         ->where('nama_rombel', 'like', '%'.$rombelName.'%')
                         ->where('semester_id', $siswa->semester_id)
                         ->first();

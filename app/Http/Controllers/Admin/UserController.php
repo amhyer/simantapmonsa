@@ -294,7 +294,7 @@ class UserController extends Controller
             return redirect()->route('home');
         }
 
-        $admin = User::withoutGlobalScopes()->find($adminId);
+        $admin = User::withTrashed()->find($adminId);
         session()->forget('admin_impersonator_id');
 
         if (! $admin || ! $admin->aktif || $admin->archived_at !== null || ! in_array($admin->peran, ['admin', 'super_admin'], true)) {

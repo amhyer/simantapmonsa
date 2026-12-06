@@ -13,6 +13,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Services\NilaiErapotAuditService;
 use App\Support\InitialPassword;
@@ -147,7 +148,7 @@ class EraporXspBackupService
                 $smtNum = trim((string) ($row['semester'] ?? substr($code, -1)));
                 $namaSmt = ($smtNum === '2' || stripos((string) ($row['nama_semester'] ?? ''), 'genap') !== false) ? 'Genap' : 'Ganjil';
 
-                $sem = Semester::withoutGlobalScopes()->updateOrCreate(
+                $sem = Semester::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                     ['tenant_id' => $tenantId, 'semester_id' => $code],
                     ['tahun_ajaran' => $tahunAjaran, 'nama_semester' => strtolower($namaSmt)]
                 );
@@ -176,7 +177,7 @@ class EraporXspBackupService
                 $nm = substr($code, -1) === '2' ? 'Genap' : 'Ganjil';
                 $effCode = $code !== '' ? $code : ($yr.'1');
 
-                $sem = Semester::withoutGlobalScopes()->firstOrCreate(
+                $sem = Semester::withoutGlobalScope(TenantScope::class)->firstOrCreate(
                     ['tenant_id' => $tenantId, 'semester_id' => $effCode],
                     ['tahun_ajaran' => $ta, 'nama_semester' => strtolower($nm)]
                 );
@@ -193,7 +194,7 @@ class EraporXspBackupService
 
             // 2. Sekolah (`public.tabel_sekolah`)
             if (! empty($sekolahRow['nama'])) {
-                $existingSekolah = SekolahSettings::withoutGlobalScopes()
+                $existingSekolah = SekolahSettings::withoutGlobalScope(TenantScope::class)
                     ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
                     ->first();
 
@@ -223,7 +224,7 @@ class EraporXspBackupService
                 if ($existingSekolah) {
                     $existingSekolah->update($sekolahData);
                 } else {
-                    SekolahSettings::withoutGlobalScopes()->create($sekolahData);
+                    SekolahSettings::withoutGlobalScope(TenantScope::class)->create($sekolahData);
                 }
             }
 
@@ -250,7 +251,7 @@ class EraporXspBackupService
                 $gelarDepan = trim((string) ($pel['gelar_depan'] ?? '')) ?: null;
                 $gelarBelakang = trim((string) ($pel['gelar_belakang'] ?? '')) ?: null;
 
-                Ptk::withoutGlobalScopes()->updateOrCreate(
+                Ptk::withoutGlobalScope('schoolOwnership')->updateOrCreate(
                     ['dapodik_id' => $ptkUuid, 'semester_id' => $activeSemMeta['id']],
                     [
                         'tenant_id' => $tenantId,
@@ -375,7 +376,7 @@ class EraporXspBackupService
                     $mapelData['masuk_transkrip'] = isset($sklMapelMeta[$kode]);
                 }
 
-                $mapel = MataPelajaran::withoutGlobalScopes()->updateOrCreate(
+                $mapel = MataPelajaran::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                     ['tenant_id' => $tenantId, 'nama' => $nama],
                     $mapelData
                 );
@@ -400,7 +401,7 @@ class EraporXspBackupService
                 if ($mapelHasMasukTranskrip) {
                     $mapelData['masuk_transkrip'] = true;
                 }
-                $mapel = MataPelajaran::withoutGlobalScopes()->updateOrCreate(
+                $mapel = MataPelajaran::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                     ['tenant_id' => $tenantId, 'nama' => $meta['nama']],
                     $mapelData
                 );
@@ -429,9 +430,9 @@ class EraporXspBackupService
                 $semMeta = $resolveSemesterMeta($semCode);
                 $walasUserId = $ptkUuidToUserId[trim((string) ($row['ptk_id'] ?? ''))] ?? null;
 
-                $rombelQuery = method_exists(Rombel::class, 'withTrashed')
-                    ? Rombel::withTrashed()->withoutGlobalScopes()
-                    : Rombel::withoutGlobalScopes();
+                // Rombel tidak memakai SoftDeletes; method_exists(Rombel::class, 'withTrashed')
+                // selalu false (withTrashed adalah macro Builder, bukan method model).
+                $rombelQuery = Rombel::withoutGlobalScope(TenantScope::class);
 
                 /** @var Rombel|null $rombel */
                 $rombel = $rombelQuery
@@ -457,11 +458,11 @@ class EraporXspBackupService
                     }
                     $rombel->update($rombelPayload);
                 } else {
-                    $rombel = Rombel::withoutGlobalScopes()->create($rombelPayload);
+                    $rombel = Rombel::withoutGlobalScope(TenantScope::class)->create($rombelPayload);
                 }
 
                 if ($walasUserId) {
-                    User::withoutGlobalScopes()->where('id', $walasUserId)->update(['is_wali_kelas' => true]);
+                    User::withTrashed()->where('id', $walasUserId)->update(['is_wali_kelas' => true]);
                 }
 
                 $rombelUuidToInfo[$rUuid] = [
@@ -545,8 +546,7 @@ class EraporXspBackupService
                 $pel = $pelengkapSiswaByUuid[$pdUuid] ?? [];
                 $lat = $siswaLatestRombel[$pdUuid] ?? null;
 
-                $siswaQuery = fn () => Siswa::withTrashed()
-                    ->withoutGlobalScopes()
+                $siswaQuery = fn () => Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
                     ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId));
 
                 $siswa = $siswaQuery()->where('dapodik_id', $pdUuid)->first();
@@ -595,7 +595,7 @@ class EraporXspBackupService
                     }
                     $siswa->update($payload);
                 } else {
-                    $siswa = Siswa::withoutGlobalScopes()->create(array_merge($payload, [
+                    $siswa = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->create(array_merge($payload, [
                         'uuid' => (string) Str::uuid(),
                     ]));
                 }
@@ -626,7 +626,7 @@ class EraporXspBackupService
                 $kelasNama = $rInfo['kelas'] ?? '1';
                 $semId = $semMeta['semester_id'] ?? $semMeta['id'];
 
-                $jadwal = JadwalPelajaran::withoutGlobalScopes()->updateOrCreate(
+                $jadwal = JadwalPelajaran::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                     [
                         'tenant_id' => $tenantId,
                         'dapodik_id' => $pembUuid ?: null,

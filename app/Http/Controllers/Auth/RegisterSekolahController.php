@@ -227,7 +227,7 @@ class RegisterSekolahController extends Controller
     {
         abort_unless(Str::isUuid($uuid), 404);
         $tenant = Tenant::where('uuid', $uuid)->firstOrFail();
-        $admin = User::withoutGlobalScopes()
+        $admin = User::withTrashed()
             ->where('tenant_id', $tenant->id)
             ->where('peran', 'admin')
             ->first();
@@ -261,7 +261,7 @@ class RegisterSekolahController extends Controller
         DB::transaction(function () use ($tenant, $meta) {
             $tenant->update(['meta' => $meta]);
 
-            User::withoutGlobalScopes()
+            User::withTrashed()
                 ->where('tenant_id', $tenant->id)
                 ->where('peran', 'admin')
                 ->update(['email_verified_at' => now()]);
@@ -285,7 +285,7 @@ class RegisterSekolahController extends Controller
                 ->with('status', 'Email operator sekolah ini sudah terverifikasi sebelumnya.');
         }
 
-        $admin = User::withoutGlobalScopes()
+        $admin = User::withTrashed()
             ->where('tenant_id', $tenant->id)
             ->where('peran', 'admin')
             ->first();
@@ -334,7 +334,7 @@ class RegisterSekolahController extends Controller
     private function notifikasiSuperAdminSekolahBaru(Tenant $tenant): void
     {
         try {
-            $superAdmins = User::withoutGlobalScopes()
+            $superAdmins = User::withTrashed()
                 ->whereNull('deleted_at')
                 ->where('peran', 'super_admin')
                 ->where('aktif', true)

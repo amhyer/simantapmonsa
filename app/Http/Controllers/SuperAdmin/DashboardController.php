@@ -11,6 +11,7 @@ use App\Models\SchoolSupportTicket;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
@@ -34,33 +35,33 @@ class DashboardController extends Controller
             ? SchoolSupportTicket::where('status', 'menunggu')->count()
             : 0;
 
-        $totalUsers = User::withoutGlobalScopes()
+        $totalUsers = User::withTrashed()
             ->whereNull('deleted_at')
             ->whereNotNull('tenant_id')
             ->count();
-        $totalSiswa = Siswa::withoutGlobalScopes()->count();
+        $totalSiswa = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->count();
         $totalKuotaSiswa = (int) Tenant::sum('kuota_siswa') ?: 500;
-        $totalGuru = User::withoutGlobalScopes()
+        $totalGuru = User::withTrashed()
             ->whereNull('deleted_at')
             ->whereIn('peran', ['guru', 'kepsek'])
             ->count();
-        $totalTendik = User::withoutGlobalScopes()
+        $totalTendik = User::withTrashed()
             ->whereNull('deleted_at')
             ->where('peran', 'tendik')
             ->count();
-        $totalPtk = Ptk::withoutGlobalScopes()->count();
-        $totalRombel = Rombel::withoutGlobalScopes()->count();
+        $totalPtk = Ptk::withoutGlobalScope('schoolOwnership')->count();
+        $totalRombel = Rombel::withoutGlobalScope(TenantScope::class)->count();
 
         // Statistik CBT & kesehatan isolasi data
-        $totalCbtBanks = CbtQuestionBank::withoutGlobalScopes()->count();
-        $totalCbtSessions = CbtTestSession::withoutGlobalScopes()->count();
-        $unassignedUsersCount = User::withoutGlobalScopes()
+        $totalCbtBanks = CbtQuestionBank::withoutGlobalScope(TenantScope::class)->count();
+        $totalCbtSessions = CbtTestSession::withoutGlobalScope(TenantScope::class)->count();
+        $unassignedUsersCount = User::withTrashed()
             ->whereNull('deleted_at')
             ->whereNull('tenant_id')
             ->where('peran', '!=', 'super_admin')
             ->count();
-        $orphanPtkCount = Ptk::withoutGlobalScopes()->whereNull('tenant_id')->count();
-        $orphanSiswaCount = Siswa::withoutGlobalScopes()->whereNull('tenant_id')->count();
+        $orphanPtkCount = Ptk::withoutGlobalScope('schoolOwnership')->whereNull('tenant_id')->count();
+        $orphanSiswaCount = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->whereNull('tenant_id')->count();
 
         // 5 Sekolah terbaru
         $recentTenants = Tenant::orderByDesc('created_at')->take(5)->get();
@@ -70,9 +71,9 @@ class DashboardController extends Controller
             ->take(10)
             ->get()
             ->map(function ($t) {
-                $siswaCount = Siswa::withoutGlobalScopes()->where('tenant_id', $t->id)->count();
+                $siswaCount = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->where('tenant_id', $t->id)->count();
                 if ($siswaCount === 0) {
-                    $siswaCount = User::withoutGlobalScopes()
+                    $siswaCount = User::withTrashed()
                         ->whereNull('deleted_at')
                         ->where('tenant_id', $t->id)
                         ->where('peran', 'siswa')
@@ -81,35 +82,35 @@ class DashboardController extends Controller
 
                 return [
                     'tenant' => $t,
-                    'admin' => User::withoutGlobalScopes()
+                    'admin' => User::withTrashed()
                         ->whereNull('deleted_at')
                         ->where('tenant_id', $t->id)
                         ->where('peran', 'admin')
                         ->first(),
-                    'kepsek' => User::withoutGlobalScopes()
+                    'kepsek' => User::withTrashed()
                         ->whereNull('deleted_at')
                         ->where('tenant_id', $t->id)
                         ->where('peran', 'kepsek')
                         ->first(),
                     'total_siswa' => $siswaCount,
-                    'total_guru' => User::withoutGlobalScopes()
+                    'total_guru' => User::withTrashed()
                         ->whereNull('deleted_at')
                         ->where('tenant_id', $t->id)
                         ->where('peran', 'guru')
                         ->count(),
-                    'total_tendik' => User::withoutGlobalScopes()
+                    'total_tendik' => User::withTrashed()
                         ->whereNull('deleted_at')
                         ->where('tenant_id', $t->id)
                         ->where('peran', 'tendik')
                         ->count(),
-                    'total_rombel' => Rombel::withoutGlobalScopes()
+                    'total_rombel' => Rombel::withoutGlobalScope(TenantScope::class)
                         ->where('tenant_id', $t->id)
                         ->count(),
                 ];
             });
 
         // Aktivitas login terakhir lintas tenant
-        $recentLogins = User::withoutGlobalScopes()
+        $recentLogins = User::withTrashed()
             ->with('tenant')
             ->whereNull('deleted_at')
             ->whereNotNull('terakhir_masuk')

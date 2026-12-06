@@ -8,6 +8,7 @@ use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\AktivitasService;
 use App\Services\Presensi\IdentityCardService;
 use App\Services\Presensi\StudentQrHasher;
@@ -76,7 +77,7 @@ class PresensiKartuController extends Controller
         $digest = $hasher->hash($validated['qr_payload']);
 
         // Cek semua pemilik tanpa mengungkap identitas, termasuk token transisi.
-        $otherStudent = Siswa::withoutGlobalScopes()->where('id', '!=', $siswa->id)
+        $otherStudent = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->where('id', '!=', $siswa->id)
             ->where(fn ($q) => $q->where('qr_token_hash', $digest)->orWhere('qr_previous_token_hash', $digest))->exists();
         $otherStaff = User::withTrashed()->where(fn ($q) => $q->where('qr_token_hash', $digest)->orWhere('qr_previous_token_hash', $digest))->exists();
         if ($otherStudent || $otherStaff) {
@@ -312,7 +313,7 @@ class PresensiKartuController extends Controller
 
         $otherStaff = User::withTrashed()->where('id', '!=', $pegawai->id)
             ->where(fn ($q) => $q->where('qr_token_hash', $digest)->orWhere('qr_previous_token_hash', $digest))->exists();
-        $otherStudent = Siswa::withoutGlobalScopes()
+        $otherStudent = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
             ->where(fn ($q) => $q->where('qr_token_hash', $digest)->orWhere('qr_previous_token_hash', $digest))->exists();
         if ($otherStaff || $otherStudent) {
             return response()->json([

@@ -91,7 +91,7 @@ class AktivitasService
             return null;
         }
 
-        return Aktivitas::withoutEvents(fn () => Aktivitas::withoutGlobalScopes()->create([
+        return Aktivitas::withoutEvents(fn () => Aktivitas::withoutGlobalScope('schoolOwnership')->create([
             'tenant_id' => $tenantId,
             'uuid' => (string) Str::uuid(),
             'guru_id' => $user->id,

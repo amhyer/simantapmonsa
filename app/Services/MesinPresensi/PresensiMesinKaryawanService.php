@@ -581,7 +581,7 @@ class PresensiMesinKaryawanService
         $candidate = strtolower($base);
         $counter = 1;
 
-        while (User::withoutGlobalScopes()->withTrashed()->whereRaw('LOWER(nama_pengguna) = ?', [$candidate])->exists()) {
+        while (User::withTrashed()->whereRaw('LOWER(nama_pengguna) = ?', [$candidate])->exists()) {
             $candidate = strtolower($base).'.'.$counter;
             $counter++;
         }
@@ -594,7 +594,7 @@ class PresensiMesinKaryawanService
         $candidate = strtolower($username).'@simantap.sch.id';
         $counter = 1;
 
-        while (User::withoutGlobalScopes()->withTrashed()->whereRaw('LOWER(email) = ?', [$candidate])->exists()) {
+        while (User::withTrashed()->whereRaw('LOWER(email) = ?', [$candidate])->exists()) {
             $candidate = strtolower($username).'.'.$counter.'@simantap.sch.id';
             $counter++;
         }

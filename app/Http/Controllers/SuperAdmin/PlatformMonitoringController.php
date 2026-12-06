@@ -11,6 +11,7 @@ use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\AktivitasService;
 use App\Services\Backup\BackupDirectory;
 use Illuminate\Http\RedirectResponse;
@@ -27,41 +28,41 @@ class PlatformMonitoringController extends Controller
         $tenants = Tenant::query()->orderBy('nama_sekolah')->get();
         $tenantIds = $tenants->pluck('id')->all();
 
-        $siswaCounts = Siswa::withoutGlobalScopes()
+        $siswaCounts = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
             ->when(Schema::hasColumn('siswa', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
             ->whereIn('tenant_id', $tenantIds)
             ->select('tenant_id', DB::raw('count(*) as total'))
             ->groupBy('tenant_id')
             ->pluck('total', 'tenant_id');
 
-        $ptkCounts = Ptk::withoutGlobalScopes()
+        $ptkCounts = Ptk::withoutGlobalScope('schoolOwnership')
             ->when(Schema::hasColumn('ptk', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
             ->whereIn('tenant_id', $tenantIds)
             ->select('tenant_id', DB::raw('count(*) as total'))
             ->groupBy('tenant_id')
             ->pluck('total', 'tenant_id');
 
-        $rombelCounts = Rombel::withoutGlobalScopes()
+        $rombelCounts = Rombel::withoutGlobalScope(TenantScope::class)
             ->when(Schema::hasColumn('rombel', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
             ->whereIn('tenant_id', $tenantIds)
             ->select('tenant_id', DB::raw('count(*) as total'))
             ->groupBy('tenant_id')
             ->pluck('total', 'tenant_id');
 
-        $nilaiCounts = NilaiErapot::withoutGlobalScopes()
+        $nilaiCounts = NilaiErapot::withoutGlobalScope(TenantScope::class)
             ->whereIn('tenant_id', $tenantIds)
             ->select('tenant_id', DB::raw('count(*) as total'))
             ->groupBy('tenant_id')
             ->pluck('total', 'tenant_id');
 
-        $sekolahMap = SekolahSettings::withoutGlobalScopes()
+        $sekolahMap = SekolahSettings::withoutGlobalScope(TenantScope::class)
             ->whereIn('tenant_id', $tenantIds)
             ->get(['tenant_id', 'kepala_sekolah', 'npsn'])
             ->keyBy('tenant_id');
 
         $lastSyncMap = [];
         if (Schema::hasTable('dapodik_sync_logs') && Schema::hasColumn('dapodik_sync_logs', 'tenant_id')) {
-            $logs = DapodikSyncLog::withoutGlobalScopes()
+            $logs = DapodikSyncLog::withoutGlobalScope('tenant')
                 ->whereIn('tenant_id', $tenantIds)
                 ->orderByDesc('created_at')
                 ->get(['tenant_id', 'tipe', 'berhasil', 'gagal', 'created_at']);

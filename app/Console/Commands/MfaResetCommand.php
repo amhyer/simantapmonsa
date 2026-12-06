@@ -21,7 +21,7 @@ class MfaResetCommand extends Command
         $identifier = trim((string) $this->argument('username'));
         $subdomain = trim((string) ($this->option('tenant') ?? ''));
 
-        $query = User::withoutGlobalScopes()
+        $query = User::withTrashed()
             ->whereNull('deleted_at')
             ->where(function ($q) use ($identifier) {
                 $q->where('nama_pengguna', $identifier)

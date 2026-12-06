@@ -3,6 +3,7 @@
 namespace App\Services\Tka\Kesiapan;
 
 use App\Models\Tka\Kesiapan\Pemetaan;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Support\Collection;
 
 /**
@@ -24,7 +25,7 @@ class PemetaanResolver
     public function __construct(?int $tenantId = null)
     {
         $rows = Pemetaan::query()
-            ->withoutGlobalScopes()
+            ->withoutGlobalScope(TenantScope::class)
             ->where('aktif', true)
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId), fn ($q) => $q->whereNull('tenant_id'))
             ->get(['label_sumber', 'indikator_kode']);

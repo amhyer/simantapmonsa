@@ -39,7 +39,7 @@ class AuditDefaultPasswordsCommand extends Command
             return self::FAILURE;
         }
 
-        $query = User::withoutGlobalScopes()->whereNull('deleted_at')->orderBy('id');
+        $query = User::withTrashed()->whereNull('deleted_at')->orderBy('id');
         if ($this->option('tenant') !== null && $this->option('tenant') !== '') {
             $query->where('tenant_id', (int) $this->option('tenant'));
         }

@@ -9,6 +9,7 @@ use App\Models\SekolahSettings;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Support\Str;
 use RuntimeException;
 use ZipArchive;
@@ -147,13 +148,13 @@ class EraporXspArchive
     public function exportToXsp(?int $tenantId = null, ?string $outputPath = null): string
     {
         $tenantId = $tenantId ?? auth()->user()?->tenant_id ?? TenantContext::id();
-        $sekolah = SekolahSettings::withoutGlobalScopes()
+        $sekolah = SekolahSettings::withoutGlobalScope(TenantScope::class)
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->first();
 
         $npsn = trim((string) ($sekolah?->npsn ?: '40313912'));
         $idSekolah = (string) Str::uuid();
-        $semesters = Semester::withoutGlobalScopes()
+        $semesters = Semester::withoutGlobalScope(TenantScope::class)
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->orderBy('semester_id')
             ->get();
@@ -187,7 +188,7 @@ class EraporXspArchive
             'jenjang' => $sekolah?->jenjang ?? 'SD',
         ]];
 
-        $ptkRows = Ptk::withoutGlobalScopes()
+        $ptkRows = Ptk::withoutGlobalScope('schoolOwnership')
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->get()
             ->map(fn (Ptk $p) => [
@@ -199,7 +200,7 @@ class EraporXspArchive
                 'jenis_ptk_id' => '92',
             ])->values()->all();
 
-        $siswaList = Siswa::withoutGlobalScopes()
+        $siswaList = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->get();
 
@@ -223,7 +224,7 @@ class EraporXspArchive
             ];
         }
 
-        $mapelList = MataPelajaran::withoutGlobalScopes()
+        $mapelList = MataPelajaran::withoutGlobalScope(TenantScope::class)
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->get();
 
@@ -241,7 +242,7 @@ class EraporXspArchive
             ];
         }
 
-        $nilaiList = NilaiErapot::withoutGlobalScopes()
+        $nilaiList = NilaiErapot::withoutGlobalScope(TenantScope::class)
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->get();
 

@@ -332,7 +332,7 @@ class TenantDataDeletionService
         DB::beginTransaction();
         try {
             $this->detachAndDeleteUserDependents($userIds);
-            $count = User::withoutGlobalScopes()
+            $count = User::withTrashed()
                 ->whereIn('id', $userIds)
                 ->forceDelete();
             DB::commit();

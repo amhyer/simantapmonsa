@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\SekolahSettings;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -28,7 +29,7 @@ class TenantBackfillCommand extends Command
 
         $this->info('Memeriksa data sekolah eksisting...');
 
-        $sekolah = SekolahSettings::withoutGlobalScopes()->first();
+        $sekolah = SekolahSettings::withoutGlobalScope(TenantScope::class)->first();
         $namaSekolah = $sekolah?->nama_sekolah ?: 'UPT SPF SD NEGERI UNGGULAN MONGISIDI 1';
         $npsn = $sekolah?->npsn ?: '40313912';
         $subdomain = 'mongisidi1';

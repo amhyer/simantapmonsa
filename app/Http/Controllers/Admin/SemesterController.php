@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Semester;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -37,9 +38,9 @@ class SemesterController extends Controller
 
     public function destroy(Semester $semester)
     {
-        $inUse = $semester->siswa()->withoutGlobalScopes()->exists()
-            || $semester->ptk()->withoutGlobalScopes()->exists()
-            || $semester->rombel()->withoutGlobalScopes()->exists();
+        $inUse = $semester->siswa()->withoutGlobalScope(TenantScope::class)->withTrashed()->exists()
+            || $semester->ptk()->withoutGlobalScope('schoolOwnership')->exists()
+            || $semester->rombel()->withoutGlobalScope(TenantScope::class)->exists();
 
         if ($inUse) {
             return redirect()->route('admin.semester.index')

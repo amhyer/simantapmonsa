@@ -8,6 +8,7 @@ use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -36,8 +37,8 @@ class TenantQuotaService
         $tenantModel = $tenant ?? Tenant::find($tenantId);
         $limit = max(10, (int) ($tenantModel?->kuota_siswa ?: self::DEFAULT_KUOTA_SISWA));
 
-        $siswaRows = Siswa::withoutGlobalScopes()->where('tenant_id', $tenantId)->count();
-        $siswaUsers = User::withoutGlobalScopes()
+        $siswaRows = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->where('tenant_id', $tenantId)->count();
+        $siswaUsers = User::withTrashed()
             ->whereNull('deleted_at')
             ->where('tenant_id', $tenantId)
             ->where('peran', 'siswa')
@@ -244,7 +245,7 @@ class TenantQuotaService
         }
 
         // 2. Foto peserta didik milik tenant
-        $fotoPaths = Siswa::withoutGlobalScopes()
+        $fotoPaths = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
             ->where('tenant_id', $tenantId)
             ->whereNotNull('foto')
             ->pluck('foto');
@@ -258,7 +259,7 @@ class TenantQuotaService
         }
 
         // 3. Berkas identitas sekolah & tanda tangan milik tenant
-        $settingsRows = SekolahSettings::withoutGlobalScopes()
+        $settingsRows = SekolahSettings::withoutGlobalScope(TenantScope::class)
             ->where('tenant_id', $tenantId)
             ->get(['pengaturan']);
 
@@ -275,7 +276,7 @@ class TenantQuotaService
         $guruSettings = PengaturanGuru::withoutGlobalScopes()
             ->whereIn(
                 'guru_id',
-                User::withoutGlobalScopes()->where('tenant_id', $tenantId)->select('id')
+                User::withTrashed()->where('tenant_id', $tenantId)->select('id')
             )
             ->get(['pengaturan']);
 
