@@ -95,7 +95,7 @@ class TkaDayaSerapBenchmarkTest extends TestCase
                 'guru_id' => $guruSd->id,
                 'mata_pelajaran' => 'Matematika',
                 'kelas' => '6A',
-                'semester' => 'ganjil',
+                'semester' => 'Ganjil',
                 'tahun_ajaran' => '2025/2026',
                 'nilai_akhir' => 82.0,
             ]);

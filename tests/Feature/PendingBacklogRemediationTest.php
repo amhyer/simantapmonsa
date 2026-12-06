@@ -51,7 +51,6 @@ class PendingBacklogRemediationTest extends TestCase
             'nama_rombel' => 'Kelas 3A',
             'tingkat' => '3',
             'guru_id' => $guru->id,
-            'wali_kelas_id' => $guru->id,
         ]);
 
         MataPelajaran::create([
