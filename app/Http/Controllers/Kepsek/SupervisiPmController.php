@@ -170,6 +170,9 @@ class SupervisiPmController extends Controller
         if (! $sekolah) {
             $namaSekolahDefault = ($tenantId !== null ? Tenant::query()->whereKey($tenantId)->value('nama_sekolah') : null)
                 ?: (SekolahSettings::withoutGlobalScopes()
+                    // Audit P1-3: fallback tidak boleh lintas tenant — saat mode SaaS,
+                    // batasi ke tenant aktif agar nama sekolah lain tidak tertukar masuk.
+                    ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
                     ->whereNotNull('nama_sekolah')
                     ->whereNotIn('nama_sekolah', ['SDN SIMANTAP', 'Sekolah Dasar'])
                     ->value('nama_sekolah') ?: config('app.name', 'SIMANTAP'));
