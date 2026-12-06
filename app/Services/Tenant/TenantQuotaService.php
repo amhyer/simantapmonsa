@@ -273,7 +273,9 @@ class TenantQuotaService
             }
         }
 
-        $guruSettings = PengaturanGuru::withoutGlobalScopes()
+        // PengaturanGuru tidak memiliki global scope; pembatasan tenant sudah
+        // eksplisit lewat guru_id milik tenant — tidak perlu bypass scope apa pun.
+        $guruSettings = PengaturanGuru::query()
             ->whereIn(
                 'guru_id',
                 User::withTrashed()->where('tenant_id', $tenantId)->select('id')
