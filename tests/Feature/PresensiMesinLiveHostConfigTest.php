@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\MesinPresensi\AttendanceDatabaseReader;
 use App\Services\PresensiMesinService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class PresensiMesinLiveHostConfigTest extends TestCase
@@ -80,7 +81,7 @@ class PresensiMesinLiveHostConfigTest extends TestCase
         $this->assertFalse($socketDipanggil, 'fsockopen tidak boleh dipanggil saat host mesin kosong.');
     }
 
-    public function test_tarik_endpoint_returns_bridge_message_without_opening_socket_when_host_is_empty(): void
+    public function test_tarik_endpoint_logs_bridge_message_without_opening_socket_when_host_is_empty(): void
     {
         config()->set('presensi.mesin_db_engine', 'tcp');
         config()->set('presensi.mesin_db_tcp_host', '');
@@ -108,16 +109,19 @@ class PresensiMesinLiveHostConfigTest extends TestCase
 
         $admin = $this->admin();
 
+        Log::spy();
+
         $res = $this->actingAs($admin)->post(route('admin.presensi.mesin.tarik'), [
             'dari' => '2026-10-01',
             'sampai' => '2026-10-05',
         ]);
 
+        // Penarikan kini dijadwalkan ke queue; pesan Bridge tercatat di log
+        // background oleh TarikPresensiRentangJob (driver sync: inline).
         $res->assertRedirect();
-        $res->assertSessionHasErrors('mesin');
-        $this->assertStringContainsString(
-            'Mesin tidak dikonfigurasi; gunakan jalur Bridge',
-            (string) session('errors')->first('mesin')
+        $res->assertSessionHas('success');
+        Log::shouldHaveReceived('error')->withArgs(
+            fn ($pesan) => str_contains((string) $pesan, 'Mesin tidak dikonfigurasi; gunakan jalur Bridge')
         );
         $this->assertFalse($socketDipanggil, 'fsockopen tidak boleh dipanggil saat host mesin kosong.');
     }

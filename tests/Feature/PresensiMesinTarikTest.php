@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -170,7 +171,7 @@ class PresensiMesinTarikTest extends TestCase
             ->assertSessionHasErrors('dari');
     }
 
-    public function test_tarik_melaporkan_gagal_baca_database(): void
+    public function test_tarik_gagal_baca_database_dicatat_di_log_background(): void
     {
         $admin = User::factory()->admin()->create();
 
@@ -178,15 +179,21 @@ class PresensiMesinTarikTest extends TestCase
             $mock->shouldReceive('baca')->once()->andThrow(new RuntimeException('Database terkunci.'));
         });
 
+        Log::spy();
+
+        // Driver queue sync: job berjalan inline; kegagalan baca kini
+        // dicatat di log background, bukan flash error sinkron.
         $this->actingAs($admin)
             ->post(route('admin.presensi.mesin.tarik'), [
                 'dari' => '2026-06-01',
                 'sampai' => '2026-06-02',
             ])
             ->assertRedirect()
-            ->assertSessionHasErrors('mesin');
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
 
         $this->assertDatabaseCount('presensi_pegawai', 0);
+        Log::shouldHaveReceived('error');
     }
 
     public function test_tarik_tanpa_scan_tetap_berhasil(): void
@@ -504,7 +511,7 @@ class PresensiMesinTarikTest extends TestCase
             ->assertSessionHas('success');
     }
 
-    public function test_tarik_karyawan_melaporkan_gagal_baca_database(): void
+    public function test_tarik_karyawan_gagal_baca_database_dicatat_di_log_background(): void
     {
         $admin = User::factory()->admin()->create();
 
@@ -512,10 +519,17 @@ class PresensiMesinTarikTest extends TestCase
             $mock->shouldReceive('pegawai')->once()->andThrow(new RuntimeException('Database terkunci.'));
         });
 
+        Log::spy();
+
+        // Driver queue sync: job inline; kegagalan baca dicatat di log
+        // background oleh TarikKaryawanMesinJob, bukan flash error sinkron.
         $this->actingAs($admin)
             ->post(route('admin.presensi.mesin.karyawan.tarik'))
             ->assertRedirect()
-            ->assertSessionHasErrors('mesin');
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
+
+        Log::shouldHaveReceived('error');
     }
 
     public function test_non_admin_tidak_boleh_menarik_karyawan(): void
