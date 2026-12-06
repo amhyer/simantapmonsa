@@ -36,11 +36,16 @@ class BackupData extends Command
             $relatif = "{$direktori}/{$filename}";
             $namaDiskUtama = (string) config('backup.disk', 'local');
             $utama = Storage::disk($namaDiskUtama);
+            $checksum = BackupStreamWriter::sha256OfStream($stream);
 
-            rewind($stream);
             if (! $utama->put($relatif, $stream)) {
                 throw new RuntimeException("Gagal menyimpan backup ke disk '{$namaDiskUtama}'.");
             }
+
+            $utama->put(
+                $relatif.'.sha256',
+                BackupStreamWriter::checksumContents($checksum, $filename)
+            );
 
             $this->info('✅ Backup tersimpan: '.$this->lokasi($utama, $relatif, $namaDiskUtama));
             $this->info("📊 {$summary['tables']} tabel / {$summary['rows']} baris; siswa: ".($summary['rows_by_table']['siswa'] ?? 0));
@@ -98,6 +103,12 @@ class BackupData extends Command
             if (! $disk->put($relatif, $stream)) {
                 throw new RuntimeException('Filesystem mengembalikan false saat menulis stream.');
             }
+
+            $utama = Storage::disk($diskUtama);
+            if ($utama->exists($relatif.'.sha256')) {
+                $disk->put($relatif.'.sha256', (string) $utama->get($relatif.'.sha256'));
+            }
+
             $this->info("☁️  Salinan offsite tersimpan di disk '{$nama}': ".$this->lokasi($disk, $relatif, $nama));
         } catch (Throwable $e) {
             Log::error("Gagal menyalin cadangan ke disk '{$nama}': ".$e->getMessage());
@@ -107,7 +118,11 @@ class BackupData extends Command
 
     /**
      * Hapus berkas cadangan yang lebih tua dari `backup.retensi_hari`.
-     * Hanya berkas berprefiks POLA_BERKAS — berkas lain di folder itu tidak disentuh.
+     * Hanya berkas berprefiks POLA_BERKAS — berkas lain di folder itu tidak
+     * disentuh. Pemindaian REKURSIF (`allFiles`) agar cadangan per-sekolah
+     * di subdirektori `tenant-{id}/` (ditulis ExportBackupJob dengan
+     * prefiks `backup-simantap-sekolah-{id}-`) ikut terotasi; sebelumnya
+     * berkas-berkas itu menumpuk tanpa batas.
      */
     private function rotasi(Disk $disk, string $namaDisk, string $direktori): void
     {
@@ -123,8 +138,11 @@ class BackupData extends Command
         $dihapus = 0;
         $gagal = 0;
 
-        foreach ($disk->files($direktori) as $berkas) {
-            if (! str_starts_with(basename($berkas), self::POLA_BERKAS)) {
+        foreach ($disk->allFiles($direktori) as $berkas) {
+            $base = basename($berkas);
+            $adalahCadangan = str_starts_with($base, self::POLA_BERKAS)
+                && (str_ends_with($base, '.json') || str_ends_with($base, '.json.sha256'));
+            if (! $adalahCadangan) {
                 continue;
             }
 

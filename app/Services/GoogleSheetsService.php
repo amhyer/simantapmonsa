@@ -208,6 +208,8 @@ class GoogleSheetsService
         return match ($type) {
             // PENGGUNA: ID, Nama Lengkap, Nama Pengguna, Kata Sandi, Peran,
             //           Terhubung Dengan, Kelas / Mata Pelajaran, Aktif, Terakhir Masuk
+            // Kolom Kata Sandi selalu '' — hash/plaintext tidak pernah
+            // dikirim ke Google Sheets (header hanya kompatibilitas GAS).
             'pengguna' => [
                 $model->uuid ?? $model->id ?? '',
                 $model->nama_lengkap ?? '',

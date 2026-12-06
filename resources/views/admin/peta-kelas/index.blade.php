@@ -240,6 +240,8 @@
 
     function closeModal() { document.getElementById('modal').style.display='none'; }
 
+    function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
+function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
     function loadKelas(cb) {
         const gid = document.getElementById('modalGuru').value;
         const sel = document.getElementById('modalKelas');
@@ -248,7 +250,7 @@
         fetch('{{ route("admin.peta-kelas.kelas-options") }}?guru_id='+gid, {headers:{'X-Requested-With':'XMLHttpRequest'}})
         .then(r=>r.json()).then(d=>{
             let h='<option value="">Pilih Kelas</option>';
-            d.kelas.forEach(k => h+='<option value="'+k+'">'+k+'</option>');
+            d.kelas.forEach(k => h+='<option value="'+escAttr(k)+'">'+escHtml(k)+'</option>');
             h+='<option value="__new__">+ Kelas Baru</option>';
             sel.innerHTML=h;
             sel.onchange=function(){ ng.style.display=this.value==='__new__'?'block':'none'; };

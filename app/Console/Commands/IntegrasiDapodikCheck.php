@@ -72,7 +72,9 @@ class IntegrasiDapodikCheck extends Command
                 $peringatan[] = 'Auto-sync terakhir lebih dari 7 hari lalu: '.$config->auto_sync_last_run_at->diffForHumans();
             }
 
-            if ($config->auto_sync_run_status === 'gagal') {
+            // Kanonis: 'gagal'. Nilai lama 'failed' tetap dikenali agar
+            // baris historis tetap tampil sebagai peringatan.
+            if (in_array($config->auto_sync_run_status, ['gagal', 'failed'], true)) {
                 $peringatan[] = 'Auto-sync terakhir berstatus gagal: '.($config->auto_sync_run_error ?: 'tanpa pesan');
             }
         }

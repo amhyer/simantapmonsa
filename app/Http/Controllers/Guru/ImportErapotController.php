@@ -7,6 +7,7 @@ use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Support\SpreadsheetGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -85,7 +86,9 @@ class ImportErapotController extends Controller
 
         try {
             $file = $request->file('file');
+            SpreadsheetGuard::assertZipWithinLimit($file->getPathname());
             $spreadsheet = IOFactory::load($file->getPathname());
+            SpreadsheetGuard::assertSheetWithinLimit($spreadsheet->getActiveSheet(), 5000);
             $sheet = $spreadsheet->getActiveSheet();
             $rows = $sheet->toArray();
             array_shift($rows);

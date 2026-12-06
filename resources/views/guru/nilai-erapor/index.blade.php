@@ -279,6 +279,7 @@ document.getElementById('formImport').addEventListener('submit', async function(
     } catch(e) { toast('Error','error'); }
 });
 
+function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
 async function lihatDeskripsi(sid, nama) {
     document.getElementById('modalDeskripsi').style.display = 'flex';
     document.getElementById('deskripsiBody').innerHTML = '<div style="text-align:center;padding:20px">⏳ Memuat...</div>';
@@ -290,8 +291,8 @@ async function lihatDeskripsi(sid, nama) {
         if (d.success) {
             const colors = {A:'#065F46',B:'#1E40AF',C:'#92400E',D:'var(--bad)'};
             document.getElementById('deskripsiBody').innerHTML = `
-                <div style="margin-bottom:12px"><b>${d.nama}</b> <span style="color:${colors[d.predikat]||'#666'};font-weight:700">${d.predikat} (${d.nilai_akhir})</span></div>
-                <div style="background:#F9FAFB;border:1px solid #E4E7EC;border-radius:8px;padding:14px;font-size:13.5px;line-height:1.7">${d.deskripsi}</div>`;
+                <div style="margin-bottom:12px"><b>${escHtml(d.nama)}</b> <span style="color:${colors[d.predikat]||'#666'};font-weight:700">${escHtml(d.predikat)} (${escHtml(d.nilai_akhir)})</span></div>
+                <div style="background:#F9FAFB;border:1px solid #E4E7EC;border-radius:8px;padding:14px;font-size:13.5px;line-height:1.7">${escHtml(d.deskripsi)}</div>`;
         } else {
             document.getElementById('deskripsiBody').innerHTML = '<div style="text-align:center;padding:20px;color:#888">Belum ada deskripsi. Isi nilai terlebih dahulu.</div>';
         }

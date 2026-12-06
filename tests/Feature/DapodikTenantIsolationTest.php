@@ -106,7 +106,7 @@ class DapodikTenantIsolationTest extends TestCase
         // Konfigurasi Dapodik terisolasi per sekolah.
         $this->actingAs($adminA)->postJson(route('admin.dapodik.api.config.save'), [
             'npsn' => '10000001',
-            'host' => '10.0.0.1',
+            'host' => '203.0.113.10',
             'port' => 5774,
             'protocol' => 'http',
         ])->assertOk();

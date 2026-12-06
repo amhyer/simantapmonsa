@@ -47,6 +47,9 @@ return [
     | kompatibilitas integrasi.
     */
     'headers' => [
+        // Kolom 'Kata Sandi' SENGAJA selalu kosong pada buildRow():
+        // header dipertahankan hanya demi kompatibilitas GAS, dan nilai
+        // hash/plaintext kata sandi TIDAK PERNAH boleh dikirim ke Sheets.
         'pengguna' => [
             'ID', 'Nama Lengkap', 'Nama Pengguna', 'Kata Sandi', 'Peran',
             'Terhubung Dengan', 'Kelas / Mata Pelajaran', 'Aktif', 'Terakhir Masuk',

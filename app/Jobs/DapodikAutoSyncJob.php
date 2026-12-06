@@ -11,28 +11,79 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 
 class DapodikAutoSyncJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public function handle(): void
+    public int $tries = 3;
+
+    public int $timeout = 900;
+
+    /** @var array<int, int> */
+    public array $backoff = [60, 300, 900];
+
+    // Null berarti job lama (format serialisasi sebelum konteks tenant
+    // disimpan) atau dispatch mode sekolah tunggal.
+    protected ?int $tenantId = null;
+
+    public function __construct(?int $tenantId = null)
     {
-        // Konfigurasi auto-sync lama masih global; jangan jalankan pada SaaS.
-        if (TenantContext::check() || config('simantap.multi_tenant_enabled', false) || Tenant::hasAnyTenant()) {
-            throw new \RuntimeException('Auto-sync Dapodik lama tidak aman untuk multi-sekolah.');
+        $this->tenantId = $tenantId ?? TenantContext::id();
+    }
+
+    /**
+     * Apakah konfigurasi ini sudah jatuh tempo untuk dijalankan lagi
+     * berdasarkan `auto_sync_interval_hours` (1–168 jam, default 24).
+     */
+    public static function isDue(DapodikConfig $config): bool
+    {
+        if (! $config->auto_sync_enabled) {
+            return false;
         }
 
-        $config = DapodikConfig::getInstance();
+        if (! $config->auto_sync_last_run_at) {
+            return true;
+        }
 
-        if (! $config->auto_sync_enabled) {
+        $interval = (int) ($config->auto_sync_interval_hours ?: 24);
+        $interval = max(1, min(168, $interval));
+
+        return $config->auto_sync_last_run_at->lte(now()->subHours($interval));
+    }
+
+    public function handle(): void
+    {
+        // Job lama tanpa konteks tenant tidak boleh menulis pada instalasi
+        // multi-sekolah; job baru selalu membawa tenant_id dari command.
+        if ($this->tenantId === null
+            && (config('simantap.multi_tenant_enabled', false) || Tenant::hasAnyTenant())) {
+            Log::warning('DapodikAutoSyncJob tanpa konteks tenant dilewati pada instalasi multi-sekolah.');
+
             return;
         }
 
-        $service = new DapodikSyncService;
+        if ($this->tenantId !== null) {
+            TenantContext::run($this->tenantId, fn () => $this->syncCurrentConfig());
+
+            return;
+        }
+
+        $this->syncCurrentConfig();
+    }
+
+    private function syncCurrentConfig(): void
+    {
+        $config = DapodikConfig::getInstance();
+
+        if (! self::isDue($config)) {
+            return;
+        }
 
         try {
-            $result = $service->commit();
+            $service = new DapodikSyncService;
+            $service->commit();
 
             $config->update([
                 'auto_sync_last_run_at' => now(),
@@ -42,10 +93,20 @@ class DapodikAutoSyncJob implements ShouldQueue
                 'last_sync_by' => 'auto-sync',
             ]);
         } catch (\Exception $e) {
+            // Kosakata status kanonis: 'success' | 'gagal' (dipakai juga
+            // oleh IntegrasiDapodikCheck dan tampilan status).
             $config->update([
                 'auto_sync_last_run_at' => now(),
-                'auto_sync_run_status' => 'failed',
+                'auto_sync_run_status' => 'gagal',
                 'auto_sync_run_error' => $e->getMessage(),
+            ]);
+
+            // Kegagalan sinkronisasi TIDAK dilempar ulang: status 'gagal'
+            // pada konfigurasi adalah kanal pelaporan ke admin, dan job
+            // berikutnya baru berjalan setelah interval berikutnya.
+            Log::error('Auto-sync Dapodik gagal.', [
+                'tenant_id' => $this->tenantId,
+                'error' => $e->getMessage(),
             ]);
         }
     }

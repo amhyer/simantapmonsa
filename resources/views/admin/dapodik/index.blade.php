@@ -540,11 +540,13 @@ function switchTab(tab) {
     }
 }
 
+function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
+
 function showGlobalAlert(msg, type) {
     const el = document.getElementById('globalAlert');
     el.style.display = 'block';
     el.className = 'note note-' + (type === 'success' ? 'ok' : type === 'error' ? 'warn' : 'gold');
-    el.innerHTML = (type === 'success' ? '<i class="fas fa-check-circle"></i> ' : type === 'error' ? '<i class="fas fa-exclamation-triangle"></i> ' : '<i class="fas fa-info-circle"></i> ') + msg;
+    el.innerHTML = (type === 'success' ? '<i class="fas fa-check-circle"></i> ' : type === 'error' ? '<i class="fas fa-exclamation-triangle"></i> ' : '<i class="fas fa-info-circle"></i> ') + escHtml(msg);
 }
 
 function hideGlobalAlert() {
@@ -649,8 +651,8 @@ async function testConnection() {
             resultBox.style.borderRadius = '8px';
             resultBox.style.padding = '12px';
             resultBox.innerHTML = '<div style="color:#065F46;font-weight:700;font-size:14px"><i class="fas fa-check-circle"></i> Koneksi Berhasil</div>' +
-                '<div style="color:#065F46;font-size:13px;margin-top:4px">' + (data.data.nama_sekolah || data.data.nama || '-') + '</div>' +
-                '<div style="color:#065F46;font-size:12px;margin-top:2px">NPSN: ' + (data.data.npsn || '-') + '</div>';
+                '<div style="color:#065F46;font-size:13px;margin-top:4px">' + escHtml(data.data.nama_sekolah || data.data.nama || '-') + '</div>' +
+                '<div style="color:#065F46;font-size:12px;margin-top:2px">NPSN: ' + escHtml(data.data.npsn || '-') + '</div>';
             statusTag.className = 'tag tag-ok';
             statusTag.innerHTML = '<i class="fas fa-check"></i> Terhubung';
         } else {
@@ -660,7 +662,7 @@ async function testConnection() {
             resultBox.style.borderRadius = '8px';
             resultBox.style.padding = '12px';
             resultBox.innerHTML = '<div style="color:var(--bad);font-weight:700;font-size:14px"><i class="fas fa-times-circle"></i> Koneksi Gagal</div>' +
-                '<div style="color:var(--bad);font-size:13px;margin-top:4px">' + (data.message || 'Periksa konfigurasi host, port, dan token.') + '</div>';
+                '<div style="color:var(--bad);font-size:13px;margin-top:4px">' + escHtml(data.message || 'Periksa konfigurasi host, port, dan token.') + '</div>';
             statusTag.className = 'tag tag-bad';
             statusTag.innerHTML = '<i class="fas fa-times"></i> Gagal';
         }
@@ -700,7 +702,7 @@ async function previewData() {
             const sekolah = (d.sekolah && d.sekolah.length > 0) ? d.sekolah[0] : null;
             html += '<div style="padding:14px;background:#EEF2F9;border-radius:10px;border-left:3px solid #1F3864">';
             html += '<div style="font-size:11px;text-transform:uppercase;color:#667085;font-weight:600">Sekolah</div>';
-            html += '<div style="font-size:16px;font-weight:800;color:#1F3864;margin-top:4px">' + (sekolah ? (sekolah.nama || sekolah.nama_sekolah || '-') : '-') + '</div>';
+            html += '<div style="font-size:16px;font-weight:800;color:#1F3864;margin-top:4px">' + escHtml(sekolah ? (sekolah.nama || sekolah.nama_sekolah || '-') : '-') + '</div>';
             html += '</div>';
             html += '<div style="padding:14px;background:#FBF4E4;border-radius:10px;border-left:3px solid #B8860B">';
             html += '<div style="font-size:11px;text-transform:uppercase;color:#667085;font-weight:600">Total Siswa</div>';
@@ -754,7 +756,7 @@ function setSyncModalStep(steps, currentIdx, status) {
         } else { icon = 'fa-circle'; iconColor = '#D0D5DD'; bg = '#FAFBFD'; }
         html += '<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:' + bg + '">';
         html += '<i class="fas ' + icon + '" style="font-size:16px;color:' + iconColor + ';min-width:20px;text-align:center"></i>';
-        html += '<span style="font-size:13px;font-weight:' + (i === currentIdx ? '700' : '500') + ';color:' + (i <= currentIdx ? '#101828' : '#667085') + '">' + s + '</span>';
+        html += '<span style="font-size:13px;font-weight:' + (i === currentIdx ? '700' : '500') + ';color:' + (i <= currentIdx ? '#101828' : '#667085') + '">' + escHtml(s) + '</span>';
         html += '</div>';
     }
     html += '</div>';
@@ -820,7 +822,7 @@ function setSyncModalResult(data, isDryRun) {
         html += '<div style="margin-top:12px;padding:12px;background:#FEF2F2;border:1px solid #FECACA;border-radius:8px">';
         html += '<div style="font-size:12px;font-weight:700;color:var(--bad);margin-bottom:6px"><i class="fas fa-exclamation-triangle"></i> Error Detail</div>';
         for (const err of data.errors.slice(0, 5)) {
-            html += '<div style="font-size:11px;color:var(--bad);padding:2px 0">&bull; ' + err + '</div>';
+            html += '<div style="font-size:11px;color:var(--bad);padding:2px 0">&bull; ' + escHtml(err) + '</div>';
         }
         if (data.errors.length > 5) {
             html += '<div style="font-size:11px;color:var(--bad);font-style:italic">...dan ' + (data.errors.length - 5) + ' error lainnya</div>';
@@ -886,7 +888,7 @@ async function runSync(mode) {
                 badge.innerHTML = 'Error';
                 let errHtml = '<div style="padding:16px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px">';
                 errHtml += '<div style="font-size:14px;font-weight:700;color:var(--bad);margin-bottom:8px"><i class="fas fa-times-circle"></i> Gagal mengambil data</div>';
-                errHtml += '<div style="font-size:13px;color:var(--bad);margin-bottom:12px">' + (data.message || 'Terjadi kesalahan yang tidak diketahui.') + '</div>';
+                errHtml += '<div style="font-size:13px;color:var(--bad);margin-bottom:12px">' + escHtml(data.message || 'Terjadi kesalahan yang tidak diketahui.') + '</div>';
                 errHtml += '<div style="padding:10px;background:#fff;border-radius:8px;border:1px solid #FECACA">';
                 errHtml += '<div style="font-size:12px;font-weight:600;color:var(--bad);margin-bottom:4px"><i class="fas fa-info-circle"></i> Yang perlu diperiksa:</div>';
                 errHtml += '<ul style="font-size:12px;color:var(--bad);margin:0;padding-left:18px">';

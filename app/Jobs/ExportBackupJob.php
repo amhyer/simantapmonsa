@@ -52,11 +52,18 @@ class ExportBackupJob implements ShouldQueue
 
         try {
             $summary = $writer->writeTo($stream, $tenantId);
-            rewind($stream);
+            $checksum = BackupStreamWriter::sha256OfStream($stream);
 
             if (! Storage::disk($diskName)->put($path, $stream)) {
                 throw new RuntimeException("Gagal menyimpan backup ke disk '{$diskName}'.");
             }
+
+            // Berkas checksum pendamping (`<nama>.sha256`) untuk verifikasi
+            // integritas berkas sebelum restore (`sha256sum -c`).
+            Storage::disk($diskName)->put(
+                $path.'.sha256',
+                BackupStreamWriter::checksumContents($checksum, $filename)
+            );
 
             Log::info('Backup exported successfully.', [
                 'tenant_id' => $tenantId,

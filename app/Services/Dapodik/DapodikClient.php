@@ -50,8 +50,9 @@ class DapodikClient
             if (self::isLinkLocalOrUnspecifiedIp($ip)) {
                 return 'Alamat IP link-local/metadata tidak diizinkan sebagai host Dapodik.';
             }
-            if ($multiSchool && ! config('dapodik.allow_private_host', false) && self::isLoopbackIp($ip)) {
-                return 'Alamat loopback tidak diizinkan sebagai host Dapodik pada mode multi-sekolah.';
+            if ($multiSchool && ! config('dapodik.allow_private_host', false)
+                && (self::isLoopbackIp($ip) || self::isPrivateIp($ip))) {
+                return 'Alamat loopback/IP privat tidak diizinkan sebagai host Dapodik pada mode multi-sekolah.';
             }
         }
 
@@ -89,6 +90,114 @@ class DapodikClient
         return ($unsigned & 0xFF000000) === 0x7F000000;
     }
 
+    /**
+     * RFC1918 (10/8, 172.16/12, 192.168/16) dan IPv6 ULA/link-local.
+     * Server SaaS tidak boleh diarahkan ke jaringan privat milik
+     * penyewa (potensi SSRF ke layanan internal operator).
+     */
+    private static function isPrivateIp(string $ip): bool
+    {
+        if (str_contains($ip, ':')) {
+            $lower = strtolower($ip);
+
+            return $lower === '::1'
+                || str_starts_with($lower, 'fe8') || str_starts_with($lower, 'fe9')
+                || str_starts_with($lower, 'fea') || str_starts_with($lower, 'feb')
+                || str_starts_with($lower, 'fc') || str_starts_with($lower, 'fd');
+        }
+
+        $long = ip2long($ip);
+        if ($long === false) {
+            return false;
+        }
+        $unsigned = (int) sprintf('%u', $long);
+
+        return (($unsigned & 0xFF000000) === 0x0A000000)       // 10.0.0.0/8
+            || (($unsigned & 0xFFF00000) === 0xAC100000)       // 172.16.0.0/12
+            || (($unsigned & 0xFFFF0000) === 0xC0A80000);      // 192.168.0.0/16
+    }
+
+    /**
+     * Saring header CF Access dari konfigurasi: nama header harus token
+     * HTTP yang valid dan tidak boleh menimpa header inti permintaan
+     * (Authorization/Host/Content-*).
+     *
+     * @return array<string, string>
+     */
+    public static function sanitizeCfAccess(array $cfAccess): array
+    {
+        $blocked = ['authorization', 'host', 'content-type', 'content-length'];
+        $clean = [];
+
+        foreach ($cfAccess as $key => $value) {
+            $key = trim((string) $key);
+            if (! preg_match('/^[A-Za-z0-9-]+$/', $key)) {
+                continue;
+            }
+            if (in_array(strtolower($key), $blocked, true)) {
+                continue;
+            }
+            $clean[$key] = (string) $value;
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Resolusi DNS host SATU KALI untuk dipin ke koneksi (CURLOPT_RESOLVE).
+     * Semua IP hasil resolusi divalidasi ulang terhadap aturan yang sama
+     * dengan validateHostSafety(), sehingga serangan DNS-rebinding
+     * (validasi lolos, koneksi mengarah ke IP lain) tidak dapat menembus.
+     */
+    private function resolvePinnedIp(): ?string
+    {
+        $host = strtolower(trim($this->host));
+
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false || app()->runningUnitTests()) {
+            return null;
+        }
+
+        $ips = @gethostbynamel($host);
+        if (! is_array($ips) || $ips === []) {
+            return null;
+        }
+
+        foreach ($ips as $ip) {
+            $error = self::validateHostSafety((string) $ip, TenantMode::isMultiSchool());
+            if ($error !== null) {
+                throw new RuntimeException($error);
+            }
+        }
+
+        return (string) $ips[0];
+    }
+
+    private function pinnedRequest(): \Illuminate\Http\Client\PendingRequest
+    {
+        $options = [];
+        $pinnedIp = $this->resolvePinnedIp();
+
+        if ($pinnedIp !== null) {
+            $options['curl'] = [
+                CURLOPT_RESOLVE => ["{$this->host}:{$this->port}:{$pinnedIp}"],
+            ];
+        }
+
+        $request = Http::timeout(30)
+            ->withOptions($options)
+            ->withHeaders([
+                'Authorization' => 'Bearer '.$this->token,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ]);
+
+        foreach (self::sanitizeCfAccess($this->cfAccess) as $key => $value) {
+            $request = $request->withHeader($key, $value);
+        }
+
+        return $request;
+    }
+
     private function base(): string
     {
         // Pertahanan berlapis: host dari DB/config tetap divalidasi di sini
@@ -122,16 +231,7 @@ class DapodikClient
             }
 
             try {
-                $request = Http::timeout(30)
-                    ->withHeaders([
-                        'Authorization' => 'Bearer '.$this->token,
-                        'Content-Type' => 'application/json',
-                        'Accept' => 'application/json',
-                    ]);
-
-                foreach ($this->cfAccess as $key => $value) {
-                    $request = $request->withHeader($key, $value);
-                }
+                $request = $this->pinnedRequest();
 
                 $response = $request->get($url, array_merge(['npsn' => $this->npsn], $params));
 
@@ -309,16 +409,7 @@ class DapodikClient
             }
 
             try {
-                $request = Http::timeout(30)
-                    ->withHeaders([
-                        'Authorization' => 'Bearer '.$this->token,
-                        'Content-Type' => 'application/json',
-                        'Accept' => 'application/json',
-                    ]);
-
-                foreach ($this->cfAccess as $key => $value) {
-                    $request = $request->withHeader($key, $value);
-                }
+                $request = $this->pinnedRequest();
 
                 $response = $request->post($url, $data);
 
@@ -428,16 +519,7 @@ class DapodikClient
             }
 
             try {
-                $request = Http::timeout(30)
-                    ->withHeaders([
-                        'Authorization' => 'Bearer '.$this->token,
-                        'Content-Type' => 'application/json',
-                        'Accept' => 'application/json',
-                    ]);
-
-                foreach ($this->cfAccess as $key => $value) {
-                    $request = $request->withHeader($key, $value);
-                }
+                $request = $this->pinnedRequest();
 
                 $response = $request->put($url, $data);
 

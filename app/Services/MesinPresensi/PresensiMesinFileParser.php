@@ -2,6 +2,7 @@
 
 namespace App\Services\MesinPresensi;
 
+use App\Support\SpreadsheetGuard;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
@@ -207,6 +208,10 @@ class PresensiMesinFileParser
             default => $this->makeCsvReader($file),
         };
         $reader->setReadDataOnly(false);
+
+        if ($ext === 'xlsx') {
+            SpreadsheetGuard::assertZipWithinLimit($file->getRealPath());
+        }
 
         $spreadsheet = $reader->load($file->getRealPath());
         $sheet = $spreadsheet->getActiveSheet();

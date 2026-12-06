@@ -407,6 +407,7 @@
         this.dataset.manual = this.value.trim() !== '' ? '1' : '';
     });
 
+    function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
     async function tarikNpsnSuperAdmin() {
         const npsnEl = document.getElementById('fld-superadmin-tenants-npsn');
         const statusEl = document.getElementById('superLookupStatus');
@@ -465,7 +466,7 @@
             }
 
             statusEl.style.color = '#059669';
-            statusEl.innerHTML = '<i class="fas fa-check-circle"></i> Data <b>' + (d.nama_sekolah || npsn) + '</b> berhasil ditarik otomatis!';
+            statusEl.innerHTML = '<i class="fas fa-check-circle"></i> Data <b>' + escHtml(d.nama_sekolah || npsn) + '</b> berhasil ditarik otomatis!';
         } catch (e) {
             statusEl.style.color = 'var(--bad)';
             statusEl.textContent = e.message || 'Gagal menarik data NPSN.';

@@ -248,9 +248,12 @@ class HardeningOperasionalTest extends TestCase
 
         Artisan::call('simantap:backup');
 
-        $sisa = collect(Storage::disk('cadangan')->files('backups'))
+        $semua = collect(Storage::disk('cadangan')->files('backups'))
             ->map(fn ($f) => basename($f))
             ->all();
+        // Berkas checksum pendamping (*.json.sha256) ikut dibuat untuk
+        // cadangan baru, tetapi tidak dihitung sebagai cadangan.
+        $sisa = array_values(array_filter($semua, fn (string $f) => str_ends_with($f, '.json')));
 
         $this->assertNotContains(
             'backup-simantap-20200101-000000.json',
@@ -259,6 +262,10 @@ class HardeningOperasionalTest extends TestCase
         );
         $this->assertContains('backup-simantap-20200102-000000.json', $sisa);
         $this->assertCount(2, $sisa, 'Harus tersisa 1 lama + 1 baru.');
+        $this->assertTrue(
+            collect($semua)->contains(fn (string $f) => str_ends_with($f, '.json.sha256')),
+            'Cadangan baru harus disertai berkas checksum .sha256.'
+        );
     }
 
     public function test_rotasi_tidak_menyentuh_berkas_yang_bukan_cadangan(): void
@@ -311,8 +318,10 @@ class HardeningOperasionalTest extends TestCase
         $utama = collect(Storage::disk('cadangan')->files('backups'))->map(fn ($f) => basename($f))->all();
         $offsite = collect(Storage::disk('offsite')->files('backups'))->map(fn ($f) => basename($f))->all();
 
-        $this->assertCount(1, $utama);
+        // Checksum pendamping ikut disalin ke offsite.
         $this->assertSame($utama, $offsite, 'Nama berkas salinan harus sama dengan cadangan utama.');
+        $this->assertCount(1, array_filter($utama, fn (string $f) => str_ends_with($f, '.json')));
+        $this->assertCount(1, array_filter($utama, fn (string $f) => str_ends_with($f, '.json.sha256')));
     }
 
     public function test_rotasi_juga_berlaku_pada_disk_offsite(): void
@@ -332,7 +341,31 @@ class HardeningOperasionalTest extends TestCase
 
         Artisan::call('simantap:backup');
 
-        $this->assertCount(1, Storage::disk('cadangan')->files('backups'));
+        $berkas = collect(Storage::disk('cadangan')->files('backups'));
+        $this->assertCount(1, $berkas->filter(fn (string $f) => str_ends_with($f, '.json')));
         $this->assertSame('', (string) config('backup.salinan_disk'));
+    }
+
+    public function test_rotasi_menghapus_cadangan_per_tenant_di_subdirektori(): void
+    {
+        $this->siapkanDiskCadangan();
+
+        // Cadangan per-sekolah dari ExportBackupJob tersimpan di
+        // subdirektori tenant-{id}/ dengan prefiks berbeda; rotasi
+        // harus menjangkau subdirektori tersebut.
+        Storage::disk('cadangan')->put('backups/tenant-7/backup-simantap-sekolah-7-20200101-000000.json', '{}');
+        touch(Storage::disk('cadangan')->path('backups/tenant-7/backup-simantap-sekolah-7-20200101-000000.json'), now()->subDays(400)->getTimestamp());
+        Storage::disk('cadangan')->put('backups/tenant-7/backup-simantap-sekolah-7-20200102-000000.json', '{}');
+        touch(Storage::disk('cadangan')->path('backups/tenant-7/backup-simantap-sekolah-7-20200102-000000.json'), now()->subDays(10)->getTimestamp());
+
+        Artisan::call('simantap:backup');
+
+        $this->assertFalse(
+            Storage::disk('cadangan')->exists('backups/tenant-7/backup-simantap-sekolah-7-20200101-000000.json'),
+            'Cadangan per-sekolah kedaluwarsa di subdirektori tenant harus ikut terotasi.'
+        );
+        $this->assertTrue(
+            Storage::disk('cadangan')->exists('backups/tenant-7/backup-simantap-sekolah-7-20200102-000000.json')
+        );
     }
 }

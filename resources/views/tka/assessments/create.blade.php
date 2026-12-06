@@ -190,20 +190,22 @@
 </form>
 
 <script>
-// Auto-save draft in localStorage
+// Auto-save draft in localStorage. Key per-pengguna agar draf tidak
+// tertukar antar-akun pada perangkat bersama (sekolah/lab).
+const TKA_DRAFT_KEY = 'tka_assessment_draft:{{ (int) auth()->id() }}';
 setInterval(() => {
     const form = document.getElementById('assessmentForm');
     if (!form) return;
     const formData = new FormData(form);
     const data = {};
     formData.forEach((value, key) => { data[key] = value; });
-    try { localStorage.setItem('tka_assessment_draft', JSON.stringify(data)); } catch (e) {}
+    try { localStorage.setItem(TKA_DRAFT_KEY, JSON.stringify(data)); } catch (e) {}
 }, 30000);
 
 // Load draft on page load
 window.addEventListener('load', () => {
     try {
-        const draft = localStorage.getItem('tka_assessment_draft');
+        const draft = localStorage.getItem(TKA_DRAFT_KEY);
         if (draft && confirm('Terdapat draf penilaian yang belum tersimpan sebelumnya. Ingin memulihkan data tersebut?')) {
             const data = JSON.parse(draft);
             Object.keys(data).forEach(key => {
@@ -216,7 +218,7 @@ window.addEventListener('load', () => {
 
 // Clear draft on submit
 document.getElementById('assessmentForm')?.addEventListener('submit', () => {
-    try { localStorage.removeItem('tka_assessment_draft'); } catch (e) {}
+    try { localStorage.removeItem(TKA_DRAFT_KEY); } catch (e) {}
 });
 </script>
 @endsection

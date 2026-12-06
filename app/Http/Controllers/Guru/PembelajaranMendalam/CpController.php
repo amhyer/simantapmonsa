@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\PembelajaranMendalam\GeminiPembelajaranService;
 use App\Services\PembelajaranMendalam\GuruScopeService;
 use App\Services\PembelajaranMendalam\PembelajaranContextService;
+use App\Support\SpreadsheetGuard;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -258,7 +259,9 @@ class CpController extends Controller
         ]);
 
         try {
+            SpreadsheetGuard::assertZipWithinLimit($request->file('file_excel')->getRealPath());
             $spreadsheet = IOFactory::load($request->file('file_excel')->getRealPath());
+            SpreadsheetGuard::assertSheetWithinLimit($spreadsheet->getActiveSheet(), 5000);
             $rows = $spreadsheet->getActiveSheet()->toArray(null, true, true, false);
         } catch (\Throwable $e) {
             return back()->with('error', 'Gagal membaca file Excel: '.$e->getMessage());

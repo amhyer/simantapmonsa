@@ -135,6 +135,40 @@ class BackupStreamWriter
         ];
     }
 
+    /**
+     * Hitung SHA-256 isi stream secara streaming (tanpa memuat seluruh
+     * berkas ke memori). Stream diputar ke awal setelah selesai agar
+     * siap diunggah pemanggil. Dipakai untuk berkas checksum pendamping
+     * (`<nama>.sha256`) pada setiap cadangan.
+     *
+     * @param  resource  $stream
+     */
+    public static function sha256OfStream($stream): string
+    {
+        rewind($stream);
+        $ctx = hash_init('sha256');
+
+        while (! feof($stream)) {
+            $chunk = fread($stream, 1024 * 1024);
+            if ($chunk === false) {
+                throw new RuntimeException('Gagal membaca stream cadangan untuk checksum.');
+            }
+            if ($chunk !== '') {
+                hash_update($ctx, $chunk);
+            }
+        }
+
+        rewind($stream);
+
+        return hash_final($ctx);
+    }
+
+    /** Isi berkas checksum format `sha256sum` standar. */
+    public static function checksumContents(string $sha256, string $filename): string
+    {
+        return $sha256.'  '.$filename."\n";
+    }
+
     /** @param resource $stream */
     private function writeMember($stream, string $key, array $value, int $flags): void
     {
