@@ -73,6 +73,28 @@ class RoleTaskSummaryService
     }
 
     /**
+     * Hapus cache notifikasi milik pengguna (dipanggil setelah mutasi
+     * yang mengubah isi daftar, mis. acknowledge pemberitahuan) agar
+     * perubahan langsung terlihat tanpa menunggu TTL 60 detik.
+     */
+    public function forgetFor(?User $user): void
+    {
+        if (! $user) {
+            return;
+        }
+
+        $segments = array_unique(array_filter([
+            TenantContext::check() ? (string) (int) TenantContext::id() : null,
+            $user->tenant_id !== null ? (string) (int) $user->tenant_id : null,
+            'global',
+        ]));
+
+        foreach ($segments as $segment) {
+            Cache::forget('role-task-notifs:v1:'.$user->peran.':'.($user->id ?? 0).':'.$segment);
+        }
+    }
+
+    /**
      * @return array<int, array{icon: string, teks: string, waktu: string, url: ?string}>
      */
     private function forSuperAdmin(): array

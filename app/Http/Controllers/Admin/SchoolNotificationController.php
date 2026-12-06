@@ -117,6 +117,10 @@ class SchoolNotificationController extends Controller
             $payload
         );
 
+        // Daftar notifikasi topbar ter-cache singkat di RoleTaskSummaryService;
+        // invalidate agar pemberitahuan yang baru diakui langsung hilang.
+        app(\App\Services\Navigation\RoleTaskSummaryService::class)->forgetFor(auth()->user());
+
         return back()->with('success', $tanggapan !== ''
             ? 'Konfirmasi & laporan tindak lanjut sekolah berhasil dikirim ke Super Admin.'
             : 'Pemberitahuan ditandai sudah dibaca dan dipahami.');
