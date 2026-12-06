@@ -78,6 +78,7 @@ class AdaptiveSimulation extends Model
         return parent::resolveRouteBinding($value, $field);
     }
 
+    /** @return BelongsTo<Siswa, AdaptiveSimulation> */
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class, 'siswa_id');

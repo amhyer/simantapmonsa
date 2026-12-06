@@ -19,98 +19,116 @@ parameters:
 			path: app/Console/Commands/AnalisisButir.php
 
 		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
-			path: app/Console/Commands/DapodikReconcileRombel.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: app/Console/Commands/DapodikReconcileRombel.php
-
-		-
-			message: '#^Offset ''kelas'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Console/Commands/DapodikReconcileRombel.php
-
-		-
-			message: '#^Offset ''nama_rombel'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Console/Commands/DapodikReconcileRombel.php
-
-		-
-			message: '#^Offset ''rombel'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Console/Commands/DapodikReconcileRombel.php
-
-		-
-			message: '#^Offset ''rombongan_belajar_id'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Console/Commands/DapodikReconcileRombel.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Console/Commands/ExamBackfill.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$questions\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/ExamBackfill.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:results\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Console/Commands/ExamBackfill.php
-
-		-
-			message: '#^Parameter \#1 \$tryoutSession of method App\\Services\\Exam\\LegacyExamMapper\:\:pastikanSesiTryout\(\) expects App\\Models\\Tryout\\Session, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/ExamBackfill.php
-
-		-
-			message: '#^Parameter \#2 \$subject of method App\\Services\\Exam\\LegacyExamMapper\:\:sectionTryout\(\) expects App\\Models\\Tryout\\Subject, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/ExamBackfill.php
-
-		-
-			message: '#^Empty array passed to foreach\.$#'
-			identifier: foreach.emptyArray
+			message: '#^Relation ''guru'' is not found in App\\Models\\Aktivitas model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Console/Commands/FullSyncSheet.php
 
 		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
+			message: '#^Relation ''guru'' is not found in App\\Models\\Catatan model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Console/Commands/FullSyncSheet.php
 
 		-
-			message: '#^Offset ''google_sheet'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
+			message: '#^Relation ''guru'' is not found in App\\Models\\Dimensi model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Console/Commands/FullSyncSheet.php
 
 		-
-			message: '#^Result of \|\| is always true\.$#'
-			identifier: booleanOr.alwaysTrue
-			count: 2
+			message: '#^Relation ''guru'' is not found in App\\Models\\HasilKuis model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
 			path: app/Console/Commands/FullSyncSheet.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
+			message: '#^Relation ''guru'' is not found in App\\Models\\Kehadiran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Kuis model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Materi model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Nilai model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\PengaturanGuru model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\RingkasanGuru model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''guru'' is not found in App\\Models\\Siswa model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''kuis'' is not found in App\\Models\\HasilKuis model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Catatan model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Dimensi model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\HasilKuis model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Kebiasaan model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/FullSyncSheet.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Nilai model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Console/Commands/FullSyncSheet.php
 
@@ -131,66 +149,6 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Console/Commands/IntegrasiDapodikCheck.php
-
-		-
-			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 3
-			path: app/Console/Commands/IntegrasiSheetsCheck.php
-
-		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
-			path: app/Console/Commands/IntegrasiSheetsCheck.php
-
-		-
-			message: '#^Left side of && is always false\.$#'
-			identifier: booleanAnd.leftAlwaysFalse
-			count: 1
-			path: app/Console/Commands/IntegrasiSheetsCheck.php
-
-		-
-			message: '#^Offset ''google_sheet'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Console/Commands/IntegrasiSheetsCheck.php
-
-		-
-			message: '#^Offset ''spreadsheet_id'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Console/Commands/IntegrasiSheetsCheck.php
-
-		-
-			message: '#^Offset ''spreadsheet_url'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Console/Commands/IntegrasiSheetsCheck.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Console/Commands/IntegrasiSheetsCheck.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between array\{''Google Sheets belum…''\|''Pengaturan sekolah…'', ''Spreadsheet ID…'', string\}\|array\{''Google Sheets belum…''\|''Pengaturan sekolah…'', string\}\|array\{''Google Sheets belum…''\}\|array\{''Pengaturan sekolah…''\} and array\{\} will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 2
-			path: app/Console/Commands/IntegrasiSheetsCheck.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between array\{\} and array\{\} will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 2
-			path: app/Console/Commands/IntegrasiSheetsCheck.php
-
-		-
-			message: '#^Ternary operator condition is always false\.$#'
-			identifier: ternary.alwaysFalse
-			count: 6
-			path: app/Console/Commands/IntegrasiSheetsCheck.php
 
 		-
 			message: '#^Call to function is_resource\(\) with resource will always evaluate to true\.$#'
@@ -373,210 +331,6 @@ parameters:
 			path: app/Http/Controllers/Admin/CetakController.php
 
 		-
-			message: '#^Call to function array_key_exists\(\) with ''pts_tabel_ekskul'' and array\{\} will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Call to function array_key_exists\(\) with ''pts_ttd_kepsek'' and array\{\} will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Call to function is_array\(\) with array\{\} will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 2
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 4
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 3
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Cannot unset offset string on array\{\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''font_family'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''kop_baris'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''kop_preset'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''pts_formatif_masuk'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''pts_kolom_kelas'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''rapor'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''show_watermark'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''size_isi_tabel'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''size_judul_rapor'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''size_judul_tabel'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''table_opacity'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''tampilan_rapor'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''terapkan_pts'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''terapkan_semester'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''ttd_wali_kelas'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''ttd_wali_kelas'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''warna_bg_cell'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''warna_bg_header'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''warna_border'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''warna_template'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''warna_text_cell'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''warna_text_header'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''watermark_data_uri'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''watermark_opacity'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset ''watermark_size'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset int\<1, 6\> on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset int\<1, max\> on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Offset non\-falsy\-string on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>alamat" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -598,12 +352,6 @@ parameters:
 			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 4
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Variable \$saved in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
 			path: app/Http/Controllers/Admin/CetakController.php
 
 		-
@@ -775,12 +523,6 @@ parameters:
 			path: app/Http/Controllers/Admin/LogController.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Admin/ModulController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 3
@@ -789,12 +531,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$tenant_id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/PetaKelasController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
 			count: 1
 			path: app/Http/Controllers/Admin/PetaKelasController.php
 
@@ -907,12 +643,6 @@ parameters:
 			path: app/Http/Controllers/Admin/PresensiLaporanController.php
 
 		-
-			message: '#^Parameter \#1 \$minutes of static method App\\Http\\Controllers\\Admin\\PresensiLaporanController\:\:formatDurationDetailed\(\) expects int, float given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between ''A'' and ''A'' will always evaluate to true\.$#'
 			identifier: identical.alwaysTrue
 			count: 3
@@ -963,19 +693,13 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 3
 			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\Cache\\Lock\:\:acquire\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
+			count: 3
 			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
 
 		-
@@ -1039,42 +763,6 @@ parameters:
 			path: app/Http/Controllers/Admin/RaporMerdekaController.php
 
 		-
-			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Http/Controllers/Admin/RaporMerdekaController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 3
-			path: app/Http/Controllers/Admin/RaporMerdekaController.php
-
-		-
-			message: '#^Offset ''forum_pengumuman'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Http/Controllers/Admin/RaporMerdekaController.php
-
-		-
-			message: '#^Offset ''id'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/RaporMerdekaController.php
-
-		-
-			message: '#^Offset ''teknik_penilaian'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/RaporMerdekaController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\) to function array_values is empty, call has no effect\.$#'
-			identifier: arrayValues.empty
-			count: 1
-			path: app/Http/Controllers/Admin/RaporMerdekaController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 4
@@ -1093,30 +781,6 @@ parameters:
 			path: app/Http/Controllers/Admin/SekolahController.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Http/Controllers/Admin/SekolahController.php
-
-		-
-			message: '#^Cannot unset offset ''gemini_api_key'' on array\{gemini_api_key_encrypted\: string\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: app/Http/Controllers/Admin/SekolahController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Admin/SheetController.php
-
-		-
-			message: '#^Offset ''google_sheet'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/SheetController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -1131,7 +795,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
 
 		-
@@ -1155,17 +819,11 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nisn\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
@@ -1249,18 +907,6 @@ parameters:
 			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Http/Controllers/Admin/TranskripController.php
-
-		-
-			message: '#^Property App\\Models\\SekolahSettings\:\:\$pengaturan \(string\|null\) does not accept array\<string, array\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Http/Controllers/Admin/TranskripController.php
-
-		-
 			message: '#^Relation ''mapel'' is not found in App\\Models\\TranskripNilai model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -1269,12 +915,6 @@ parameters:
 		-
 			message: '#^Relation ''transkripNilai'' is not found in App\\Models\\Siswa model\.$#'
 			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Admin/TranskripController.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
 			count: 2
 			path: app/Http/Controllers/Admin/TranskripController.php
 
@@ -1297,12 +937,6 @@ parameters:
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1315,31 +949,13 @@ parameters:
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sesi\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$questions\.$#'
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$question_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
@@ -1351,26 +967,14 @@ parameters:
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uuid\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.expr
 			count: 1
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Tryout\\Result\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{int, mixed, mixed, mixed, mixed, mixed, int, float, float, float, int, int, int, int, ''Lulus''\|''Tidak lulus'', non\-falsy\-string, non\-falsy\-string\}, Closure\(App\\Models\\Tryout\\Result, int\)\: array\{int, mixed, mixed, mixed, mixed, mixed, int, float, float, float, int, int, int, int, ''Lulus''\|''Tidak lulus'', non\-falsy\-string, non\-falsy\-string\} given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
 
@@ -1471,50 +1075,8 @@ parameters:
 			path: app/Http/Controllers/Api/DapodikSyncController.php
 
 		-
-			message: '#^Offset ''kelas'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Api/DapodikSyncController.php
-
-		-
-			message: '#^Offset ''nama_rombel'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Api/DapodikSyncController.php
-
-		-
-			message: '#^Offset ''rombel'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Api/DapodikSyncController.php
-
-		-
-			message: '#^Offset ''rombongan_belajar_id'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Api/DapodikSyncController.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Api/DapodikSyncController.php
-
-		-
-			message: '#^Right side of && is always false\.$#'
-			identifier: booleanAnd.rightAlwaysFalse
-			count: 1
-			path: app/Http/Controllers/Api/DapodikSyncController.php
-
-		-
 			message: '#^Right side of && is always true\.$#'
 			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: app/Http/Controllers/Api/DapodikSyncController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between non\-falsy\-string and \*NEVER\* will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: app/Http/Controllers/Api/DapodikSyncController.php
 
@@ -1585,12 +1147,6 @@ parameters:
 			path: app/Http/Controllers/Auth/LoginController.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Auth/MfaChallengeController.php
-
-		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
 			count: 4
@@ -1601,36 +1157,6 @@ parameters:
 			identifier: match.alwaysTrue
 			count: 1
 			path: app/Http/Controllers/Auth/MfaSettingsController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Http/Controllers/Auth/RegisterSekolahController.php
-
-		-
-			message: '#^Offset ''email_verification…'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Auth/RegisterSekolahController.php
-
-		-
-			message: '#^Result of \|\| is always true\.$#'
-			identifier: booleanOr.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/Auth/RegisterSekolahController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between '''' and '''' will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/Auth/RegisterSekolahController.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Http/Controllers/Auth/RegisterSekolahController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1663,20 +1189,14 @@ parameters:
 			path: app/Http/Controllers/Cbt/CbtStudentController.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Http/Controllers/Cbt/CbtStudentController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\CbtTestSession\:\:\$bank\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
-
-		-
-			message: '#^Parameter \#3 \$callback of static method Illuminate\\Cache\\Repository\:\:remember\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
 
@@ -1701,30 +1221,6 @@ parameters:
 		-
 			message: '#^Comparison operation "\>" between 15 and 0 is always true\.$#'
 			identifier: greater.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: '#^Offset ''kop_sekolah'' on array\{\}\|string in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: '#^Offset ''logo_pemda'' on array\{\}\|string in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: '#^Offset ''logo_sekolah'' on array\{\}\|string in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\|array\{int\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
 			count: 1
 			path: app/Http/Controllers/DashboardController.php
 
@@ -1771,82 +1267,10 @@ parameters:
 			path: app/Http/Controllers/Guru/AnalisisController.php
 
 		-
-			message: '#^Argument of an invalid type string supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Http/Controllers/Guru/AnalisisController.php
-
-		-
 			message: '#^Relation ''kuis'' is not found in App\\Models\\HasilKuis model\.$#'
 			identifier: larastan.relationExistence
 			count: 2
 			path: app/Http/Controllers/Guru/AnalisisController.php
-
-		-
-			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
-
-		-
-			message: '#^Offset ''ekskul'' on array\{\}\|string in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
-
-		-
-			message: '#^Offset ''google_sheet_url'' on array\{\}\|string in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
-
-		-
-			message: '#^Offset ''google_sheet_url'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
-
-		-
-			message: '#^Offset ''pilihan'' on string in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
-
-		-
-			message: '#^Offset ''riwayat_sinkron'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
-
-		-
-			message: '#^Offset ''spreadsheet_name'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
-
-		-
-			message: '#^Offset ''tujuan_pembelajaran'' does not exist on string\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
-
-		-
-			message: '#^Offset ''tujuan_pembelajaran'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
-
-		-
-			message: '#^Offset 0 on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/DashboardController.php
 
 		-
 			message: '#^Relation ''hasilKuis'' is not found in App\\Models\\Kuis model\.$#'
@@ -1867,22 +1291,22 @@ parameters:
 			path: app/Http/Controllers/Guru/DashboardController.php
 
 		-
+			message: '#^Method App\\Http\\Controllers\\Guru\\DimensiController\:\:syncToGoogleSheet\(\) should return bool but returns null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Guru/DimensiController.php
+
+		-
 			message: '#^Relation ''siswa'' is not found in App\\Models\\Dimensi model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Guru/DimensiController.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
+			message: '#^Result of method App\\Services\\GoogleSheetsService\:\:syncRow\(\) \(void\) is used\.$#'
+			identifier: method.void
 			count: 1
 			path: app/Http/Controllers/Guru/DimensiController.php
-
-		-
-			message: '#^Offset ''sekolah'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/ErapotGeneratorController.php
 
 		-
 			message: '#^Relation ''orangTua'' is not found in App\\Models\\Siswa model\.$#'
@@ -1906,12 +1330,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\NilaiErapot\:\:\$siswa\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Http/Controllers/Guru/ImportErapotController.php
-
-		-
-			message: '#^Offset ''bobot_erapor'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
 			path: app/Http/Controllers/Guru/ImportErapotController.php
 
 		-
@@ -1939,38 +1357,38 @@ parameters:
 			path: app/Http/Controllers/Guru/InputNilaiController.php
 
 		-
-			message: '#^Cannot unset offset ''google_sheet_url'' on array\{\}\|string\.$#'
-			identifier: unset.offset
+			message: '#^Relation ''guru'' is not found in App\\Models\\Kehadiran model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Guru/IntegrasiController.php
 
 		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Dimensi model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Guru/IntegrasiController.php
 
 		-
-			message: '#^Offset ''google_sheet'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/IntegrasiController.php
-
-		-
-			message: '#^Result of \|\| is always true\.$#'
-			identifier: booleanOr.alwaysTrue
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Kebiasaan model\.$#'
+			identifier: larastan.relationExistence
 			count: 2
 			path: app/Http/Controllers/Guru/IntegrasiController.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
+			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Guru/IntegrasiController.php
 
 		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
+			message: '#^Relation ''siswa'' is not found in App\\Models\\Nilai model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Guru/IntegrasiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Guru\\IzinPresensiController\:\:syncToGoogleSheet\(\) should return bool but returns null\.$#'
+			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/Guru/IzinPresensiController.php
 
@@ -1993,8 +1411,8 @@ parameters:
 			path: app/Http/Controllers/Guru/IzinPresensiController.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
+			message: '#^Result of method App\\Services\\GoogleSheetsService\:\:syncRow\(\) \(void\) is used\.$#'
+			identifier: method.void
 			count: 1
 			path: app/Http/Controllers/Guru/IzinPresensiController.php
 
@@ -2023,20 +1441,14 @@ parameters:
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 4
+			message: '#^Method App\\Http\\Controllers\\Guru\\KehadiranController\:\:siswaUntukJadwal\(\) should return Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Siswa\> but returns Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Model\>\.$#'
+			identifier: return.type
+			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
 		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: array, Closure\(App\\Models\\Siswa\)\: array given\.$#'
-			identifier: argument.type
+			message: '#^Method App\\Http\\Controllers\\Guru\\KehadiranController\:\:syncToGoogleSheet\(\) should return bool but returns null\.$#'
+			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
@@ -2077,8 +1489,8 @@ parameters:
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
+			message: '#^Result of method App\\Services\\GoogleSheetsService\:\:syncRow\(\) \(void\) is used\.$#'
+			identifier: method.void
 			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
@@ -2119,24 +1531,6 @@ parameters:
 			path: app/Http/Controllers/Guru/KelasDigitalController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Guru/KelasDigitalController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:flatMap\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: \(array\<mixed\>\|Illuminate\\Support\\Collection\<int\|string, mixed\>\), Closure\(App\\Models\\Elearning\\KelasDigitalModul\)\: Illuminate\\Support\\Collection\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Guru/KelasDigitalController.php
-
-		-
-			message: '#^Parameter \#5 \$siswa of method App\\Services\\Elearning\\KelasDigitalAccessService\:\:syncNilaiKeDaftarNilai\(\) expects App\\Models\\Siswa, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Guru/KelasDigitalController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -2161,27 +1555,27 @@ parameters:
 			path: app/Http/Controllers/Guru/NilaiController.php
 
 		-
+			message: '#^Method App\\Http\\Controllers\\Guru\\NilaiController\:\:syncToGoogleSheet\(\) should return bool but returns null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Guru/NilaiController.php
+
+		-
+			message: '#^Result of method App\\Services\\GoogleSheetsService\:\:syncRow\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: app/Http/Controllers/Guru/NilaiController.php
+
+		-
 			message: '#^Static method App\\Models\\Rombel\:\:apakahTerkunciUntukKelas\(\) invoked with 2 parameters, 1 required\.$#'
 			identifier: arguments.count
 			count: 3
 			path: app/Http/Controllers/Guru/NilaiController.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Http/Controllers/Guru/NilaiController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Http/Controllers/Guru/NilaiErapotController.php
-
-		-
-			message: '#^Offset ''bobot_erapor'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
 			path: app/Http/Controllers/Guru/NilaiErapotController.php
 
 		-
@@ -2251,18 +1645,6 @@ parameters:
 			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/KokurikulerPmController.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/KokurikulerPmController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kode_tp\.$#'
 			identifier: property.notFound
 			count: 2
@@ -2287,88 +1669,10 @@ parameters:
 			path: app/Http/Controllers/Guru/PembelajaranMendalam/ProtaController.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 3
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TandaTanganController.php
-
-		-
-			message: '#^Offset ''ttd_guru'' does not exist on array\{\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TandaTanganController.php
-
-		-
-			message: '#^Offset ''ttd_guru'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TandaTanganController.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TandaTanganController.php
-
-		-
-			message: '#^Call to function is_array\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TpController.php
-
-		-
-			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TpController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TpController.php
-
-		-
-			message: '#^Empty array passed to foreach\.$#'
-			identifier: foreach.emptyArray
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TpController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\Guru\\PembelajaranMendalam\\TpController\:\:authorizeTenant\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1
 			path: app/Http/Controllers/Guru/PembelajaranMendalam/TpController.php
-
-		-
-			message: '#^Offset ''deskripsi'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TpController.php
-
-		-
-			message: '#^Offset ''mata_pelajaran'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TpController.php
-
-		-
-			message: '#^Offset ''tujuan_pembelajaran'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TpController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<array\{id\: non\-empty\-string, kode\: non\-falsy\-string, mata_pelajaran\: string, fase\: ''Fase A''\|''Fase B''\|''Fase C''\|''Fase D''\|''Fase E''\|''Fase F'', semester\: ''Ganjil''\|''Genap'', deskripsi\: string, created_at\: string\}\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/TpController.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Guru/PerangkatController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>nama_rombel" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -2401,50 +1705,8 @@ parameters:
 			path: app/Http/Controllers/Guru/TkaInovasiController.php
 
 		-
-			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Guru/WaliKelasController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 3
-			path: app/Http/Controllers/Guru/WaliKelasController.php
-
-		-
-			message: '#^Offset ''tujuan_pembelajaran'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/WaliKelasController.php
-
-		-
-			message: '#^Offset ''tujuan_pembelajaran'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/WaliKelasController.php
-
-		-
-			message: '#^Offset ''tujuan_pembelajaran'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Guru/WaliKelasController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{array\{id\: non\-empty\-string, kode\: string, mata_pelajaran\: string, fase\: mixed, semester\: mixed, deskripsi\: string, created_at\: string\}\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Http/Controllers/Guru/WaliKelasController.php
-
-		-
 			message: '#^Relation ''mapel'' is not found in App\\Models\\TranskripNilai model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/WaliKelasController.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: app/Http/Controllers/Guru/WaliKelasController.php
 
@@ -2605,12 +1867,6 @@ parameters:
 			path: app/Http/Controllers/Kepsek/PetaKelasController.php
 
 		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Kepsek/PetaKelasController.php
-
-		-
 			message: '#^Relation ''kebiasaan'' is not found in App\\Models\\Siswa model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -2625,6 +1881,12 @@ parameters:
 		-
 			message: '#^Relation ''siswa'' is not found in App\\Models\\User model\.$#'
 			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Kepsek/PetaKelasController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
 			count: 1
 			path: app/Http/Controllers/Kepsek/PetaKelasController.php
 
@@ -2647,94 +1909,16 @@ parameters:
 			path: app/Http/Controllers/Kepsek/SupervisiPmController.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Http/Controllers/Kepsek/SupervisiPmController.php
-
-		-
-			message: '#^Offset ''ttd_kepsek'' does not exist on array\{\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: app/Http/Controllers/Kepsek/SupervisiPmController.php
-
-		-
-			message: '#^Offset ''ttd_kepsek'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Http/Controllers/Kepsek/SupervisiPmController.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Kepsek/SupervisiPmController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\|array\{int\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Http/Controllers/Ortu/CatatanController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\|array\{int\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Http/Controllers/Ortu/DashboardController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\|array\{int\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Http/Controllers/Ortu/IzinPresensiController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\|array\{int\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
+			message: '#^Method App\\Http\\Controllers\\Ortu\\KebiasaanController\:\:syncToGoogleSheet\(\) should return bool but returns null\.$#'
+			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/Ortu/KebiasaanController.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
+			message: '#^Result of method App\\Services\\GoogleSheetsService\:\:syncRow\(\) \(void\) is used\.$#'
+			identifier: method.void
 			count: 1
 			path: app/Http/Controllers/Ortu/KebiasaanController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\|array\{int\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Http/Controllers/Ortu/KehadiranController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\|array\{int\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Http/Controllers/Ortu/LaporanController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\|array\{int\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Http/Controllers/Ortu/RekapController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\|array\{int\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Http/Controllers/Ortu/TkaRiwayatController.php
-
-		-
-			message: '#^Parameter \#1 \$siswa of method App\\Services\\Tka\\TkaCognitiveAnalyticsService\:\:buildStudentCognitiveProfile\(\) expects App\\Models\\Siswa, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Ortu/TkaRiwayatController.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/Pegawai/PresensiController.php
 
 		-
 			message: '#^Relation ''lokasiMasuk'' is not found in App\\Models\\PresensiPegawai model\.$#'
@@ -2773,36 +1957,6 @@ parameters:
 			path: app/Http/Controllers/Pengawas/DashboardController.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 4
-			path: app/Http/Controllers/Pengawas/DashboardController.php
-
-		-
-			message: '#^Call to function is_numeric\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Http/Controllers/Pengawas/DashboardController.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Pengawas/DashboardController.php
-
-		-
-			message: '#^Offset ''ttd_pengawas'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Pengawas/DashboardController.php
-
-		-
-			message: '#^Offset ''ttd_pengawas'' on array\{nama_pengawas\: mixed, nip_pengawas\: mixed\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Http/Controllers/Pengawas/DashboardController.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between string and false will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -2817,24 +1971,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Rombel\:\:\$guru\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Siswa/DashboardController.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Siswa/DashboardController.php
-
-		-
-			message: '#^Cannot call method translatedFormat\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Siswa/DashboardController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Kehadiran\>\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Siswa/DashboardController.php
 
@@ -2887,18 +2023,6 @@ parameters:
 			path: app/Http/Controllers/Siswa/KelasDigitalController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pertemuan\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Siswa/KelasDigitalController.php
-
-		-
-			message: '#^Parameter \#2 \$kelasList of method App\\Services\\Elearning\\KelasDigitalAccessService\:\:progressSummaryForSiswa\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\Elearning\\KelasDigital\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Siswa/KelasDigitalController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$batas_waktu\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2947,40 +2071,10 @@ parameters:
 			path: app/Http/Controllers/Siswa/ProfilController.php
 
 		-
-			message: '#^Offset ''ekskul'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Siswa/RaporController.php
-
-		-
-			message: '#^Offset ''ttd_wali_kelas'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Siswa/RaporController.php
-
-		-
-			message: '#^Offset non\-falsy\-string on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Siswa/RaporController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Siswa/RaporController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Siswa/TkaSimulasiController.php
-
-		-
-			message: '#^Offset ''tka_simulasi_token'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Siswa/TkaSimulasiController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$catatan_langganan\.$#'
@@ -2999,12 +2093,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/SuperAdmin/PlatformBillingController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/PlatformMonitoringController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>kepala_sekolah" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
@@ -3051,36 +2139,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_siswa\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 3
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Offset ''approval_status'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between null and ''pending'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: app/Http/Controllers/SuperAdmin/TenantController.php
 
@@ -3145,50 +2203,26 @@ parameters:
 			path: app/Http/Controllers/Tka/TkaParentController.php
 
 		-
-			message: '#^Call to function in_array\(\) with arguments int, array\{\} and true will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Controllers/Tka/TkaParentController.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Http/Controllers/Tka/TkaParentController.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/Tka/TkaParentController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between array\{\} and array\{\} will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/Tka/TkaParentController.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Http/Controllers/Tka/TkaParentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Http/Controllers/Tryout/TryoutSessionController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$waktu_mulai\.$#'
-			identifier: property.notFound
-			count: 2
 			path: app/Http/Controllers/Tryout/TryoutSessionController.php
 
 		-
 			message: '#^Relation ''guru'' is not found in App\\Models\\Rombel model\.$#'
 			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Tryout/TryoutSessionController.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Tryout/TryoutSessionController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Tryout/TryoutSessionController.php
 
@@ -3199,26 +2233,20 @@ parameters:
 			path: app/Http/Controllers/Tryout/TryoutSessionController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/Tryout/TryoutStudentController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package_id\.$#'
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Tryout/TryoutStudentController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isOngoing\(\)\.$#'
-			identifier: method.notFound
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:sortBy\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Tryout/TryoutStudentController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:subjects\(\)\.$#'
-			identifier: method.notFound
+			message: '#^Parameter \#1 \$value of function collect contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Tryout/TryoutStudentController.php
 
@@ -3241,18 +2269,6 @@ parameters:
 			path: app/Http/Middleware/EnsureSchoolContext.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Http/Middleware/EnsureSchoolContext.php
-
-		-
-			message: '#^Call to function is_numeric\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Http/Middleware/EnsureSchoolContext.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3271,8 +2287,8 @@ parameters:
 			path: app/Http/Middleware/IdentifyTenant.php
 
 		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
 			count: 3
 			path: app/Http/Middleware/IdentifyTenant.php
 
@@ -3337,22 +2353,22 @@ parameters:
 			path: app/Http/Requests/Tryout/UpdateTryoutPackageRequest.php
 
 		-
-			message: '#^Call to function in_array\(\) with arguments int\<0, max\>, array\{\}\|array\{string\} and true will always evaluate to false\.$#'
-			identifier: function.impossibleType
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
 			count: 1
-			path: app/Jobs/ImportDapodikJob.php
+			path: app/Jobs/TarikKaryawanMesinJob.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Jobs/TarikPresensiRentangJob.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Jobs/TarikSemuaPresensiJob.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Mail/SchoolRegistrationStatusMail.php
 
 		-
 			message: '#^Dead catch \- Throwable is never thrown in the try block\.$#'
@@ -3367,22 +2383,82 @@ parameters:
 			path: app/Models/DapodikConfig.php
 
 		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Elearning\\KelasDigitalModul\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Elearning/KelasDigital.php
+
+		-
+			message: '#^Method App\\Models\\Elearning\\KelasDigital\:\:modul\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Elearning\\KelasDigitalModul\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Elearning\\KelasDigitalModul, \$this\(App\\Models\\Elearning\\KelasDigital\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Elearning/KelasDigital.php
+
+		-
+			message: '#^Method App\\Models\\Elearning\\KelasDigitalPengumpulan\:\:siswa\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Siswa, App\\Models\\Elearning\\KelasDigitalPengumpulan\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Siswa, \$this\(App\\Models\\Elearning\\KelasDigitalPengumpulan\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Elearning/KelasDigitalPengumpulan.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Exam\\Attempt\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Exam/Session.php
+
+		-
+			message: '#^Method App\\Models\\Exam\\Session\:\:attempts\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Exam\\Attempt\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Exam\\Attempt, \$this\(App\\Models\\Exam\\Session\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Exam/Session.php
+
+		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:forSchool\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Models/PengaturanGuru.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
+			message: '#^Method App\\Models\\Tka\\AdaptiveSimulation\:\:siswa\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Siswa, App\\Models\\Tka\\AdaptiveSimulation\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Siswa, \$this\(App\\Models\\Tka\\AdaptiveSimulation\)\>\.$#'
+			identifier: return.type
 			count: 1
-			path: app/Models/Rombel.php
+			path: app/Models/Tka/AdaptiveSimulation.php
 
 		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
+			message: '#^Method App\\Models\\Tka\\StudentAssessment\:\:siswa\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Siswa, App\\Models\\Tka\\StudentAssessment\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Siswa, \$this\(App\\Models\\Tka\\StudentAssessment\)\>\.$#'
+			identifier: return.type
 			count: 1
-			path: app/Models/Rombel.php
+			path: app/Models/Tka/StudentAssessment.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\Session\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Tryout/Package.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\Subject\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Tryout/Package.php
+
+		-
+			message: '#^Method App\\Models\\Tryout\\Package\:\:sessions\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\Session\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\Session, \$this\(App\\Models\\Tryout\\Package\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Tryout/Package.php
+
+		-
+			message: '#^Method App\\Models\\Tryout\\Package\:\:subjects\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\Subject\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\Subject, \$this\(App\\Models\\Tryout\\Package\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Tryout/Package.php
+
+		-
+			message: '#^Method App\\Models\\Tryout\\Result\:\:session\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Tryout\\Session, App\\Models\\Tryout\\Result\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Tryout\\Session, \$this\(App\\Models\\Tryout\\Result\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Tryout/Result.php
 
 		-
 			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
@@ -3391,76 +2467,46 @@ parameters:
 			path: app/Models/Tryout/Result.php
 
 		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\Result\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Tryout/Session.php
+
+		-
+			message: '#^Method App\\Models\\Tryout\\Session\:\:package\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Tryout\\Package, App\\Models\\Tryout\\Session\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Tryout\\Package, \$this\(App\\Models\\Tryout\\Session\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Tryout/Session.php
+
+		-
+			message: '#^Method App\\Models\\Tryout\\Session\:\:results\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\Result\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\Result, \$this\(App\\Models\\Tryout\\Session\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Tryout/Session.php
+
+		-
+			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\TryoutQuestion\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
+			identifier: generics.lessTypes
+			count: 1
+			path: app/Models/Tryout/Subject.php
+
+		-
+			message: '#^Method App\\Models\\Tryout\\Subject\:\:questions\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\TryoutQuestion\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\TryoutQuestion, \$this\(App\\Models\\Tryout\\Subject\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Tryout/Subject.php
+
+		-
+			message: '#^Method App\\Models\\Tryout\\TryoutQuestion\:\:subject\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Tryout\\Subject, App\\Models\\Tryout\\TryoutQuestion\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Tryout\\Subject, \$this\(App\\Models\\Tryout\\TryoutQuestion\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Tryout/TryoutQuestion.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Models/User.php
-
-		-
-			message: '#^Call to function array_key_exists\(\) with string and array\{\} will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Modules/Tenant/Models/Tenant.php
-
-		-
-			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Modules/Tenant/Models/Tenant.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 3
-			path: app/Modules/Tenant/Models/Tenant.php
-
-		-
-			message: '#^Cannot call method isPast\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Modules/Tenant/Models/Tenant.php
-
-		-
-			message: '#^Cannot call method startOfDay\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Modules/Tenant/Models/Tenant.php
-
-		-
-			message: '#^Offset ''approval_status'' does not exist on array\{\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Modules/Tenant/Models/Tenant.php
-
-		-
-			message: '#^Offset ''approval_status'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Modules/Tenant/Models/Tenant.php
-
-		-
-			message: '#^Offset ''email_verified_at'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Modules/Tenant/Models/Tenant.php
-
-		-
-			message: '#^Offset ''features'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Modules/Tenant/Models/Tenant.php
-
-		-
-			message: '#^Offset ''npsn_verified'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Modules/Tenant/Models/Tenant.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Modules/Tenant/Models/Tenant.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\CbtQuestion\:\:\$bank\.$#'
@@ -3475,18 +2521,6 @@ parameters:
 			path: app/Policies/CbtResultPolicy.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Policies/CbtResultPolicy.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between \*NEVER\* and array\{\} will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Policies/CbtResultPolicy.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 2
@@ -3495,24 +2529,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Policies/PembelajaranMendalamPolicy.php
-
-		-
-			message: '#^Call to function array_key_exists\(\) with ''pm_mode_kolaboratif'' and array\{\} will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Policies/PembelajaranMendalamPolicy.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Policies/PembelajaranMendalamPolicy.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
 			count: 1
 			path: app/Policies/PembelajaranMendalamPolicy.php
 
@@ -3529,12 +2545,6 @@ parameters:
 			path: app/Policies/SiswaFotoPolicy.php
 
 		-
-			message: '#^Parameter \#1 \$array \(array\{0\?\: int\<1, max\>\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Policies/SiswaFotoPolicy.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -3547,56 +2557,8 @@ parameters:
 			path: app/Policies/SiswaFotoPolicy.php
 
 		-
-			message: '#^Parameter \#2 \$siswa of method App\\Policies\\TkaAssessmentPolicy\:\:ownsStudent\(\) expects App\\Models\\Siswa\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Policies/TkaAssessmentPolicy.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$guru_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Policies/TryoutResultPolicy.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Policies/TryoutResultPolicy.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: app/Policies/TryoutResultPolicy.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between \*NEVER\* and array\{\} will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Policies/TryoutResultPolicy.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between \*NEVER\* and array\{\} will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Providers/AppServiceProvider.php
 
@@ -3613,68 +2575,14 @@ parameters:
 			path: app/Providers/TelescopeServiceProvider.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/Admin/AdminTenantDashboardService.php
-
-		-
-			message: '#^Offset ''gemini_api_key'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Services/Admin/AdminTenantDashboardService.php
-
-		-
-			message: '#^Offset ''gemini_api_key…'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Services/Admin/AdminTenantDashboardService.php
-
-		-
-			message: '#^Offset ''gemini_daily_quota'' on array\{\} in isset\(\) does not exist\.$#'
-			identifier: isset.offset
-			count: 1
-			path: app/Services/Admin/AdminTenantDashboardService.php
-
-		-
 			message: '#^Offset ''hasOwnGeminiKey'' on array\{totalUsers\: int\<0, max\>, guru\: int\<0, max\>, onlineCount\: int\<0, max\>, siswa\: int\<0, max\>, siswaAktif\: int\<0, max\>, siswaTanpaAkun\: int\<0, max\>, ptk\: int\<0, max\>, rombel\: int\<0, max\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Admin/AdminTenantDashboardService.php
 
 		-
-			message: '#^Offset ''logo_pemda'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Services/Admin/AdminTenantDashboardService.php
-
-		-
-			message: '#^Offset ''logo_sekolah'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Services/Admin/AdminTenantDashboardService.php
-
-		-
 			message: '#^Offset ''requestedAiQuota'' on array\{totalUsers\: int\<0, max\>, guru\: int\<0, max\>, onlineCount\: int\<0, max\>, siswa\: int\<0, max\>, siswaAktif\: int\<0, max\>, siswaTanpaAkun\: int\<0, max\>, ptk\: int\<0, max\>, rombel\: int\<0, max\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Admin/AdminTenantDashboardService.php
-
-		-
-			message: '#^Offset ''ttd_kepsek'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Services/Admin/AdminTenantDashboardService.php
-
-		-
-			message: '#^Result of \|\| is always false\.$#'
-			identifier: booleanOr.alwaysFalse
-			count: 3
-			path: app/Services/Admin/AdminTenantDashboardService.php
-
-		-
-			message: '#^Ternary operator condition is always false\.$#'
-			identifier: ternary.alwaysFalse
 			count: 1
 			path: app/Services/Admin/AdminTenantDashboardService.php
 
@@ -3733,45 +2641,9 @@ parameters:
 			path: app/Services/Admin/MassPasswordResetService.php
 
 		-
-			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/Admin/UserAccountService.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/Admin/UserAccountService.php
-
-		-
-			message: '#^Offset ''pelengkap'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Admin/UserAccountService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(App\\Models\\User\)\: void given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Admin/UserAccountService.php
-
-		-
-			message: '#^Parameter \#1 \$user of method App\\Services\\Admin\\UserAccountService\:\:deleteUserRelations\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Admin/UserAccountService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Services/Admin/UserBulkGeneratorService.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
 			path: app/Services/Admin/UserBulkGeneratorService.php
 
 		-
@@ -3795,12 +2667,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Services/Backup/EraporXspArchive.php
 
@@ -3883,19 +2749,13 @@ parameters:
 			path: app/Services/Backup/EraporXspBackupService.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
+			message: '#^Call to an undefined method App\\Models\\Rombel\:\:restore\(\)\.$#'
+			identifier: method.notFound
 			count: 1
 			path: app/Services/Backup/EraporXspBackupService.php
 
 		-
-			message: '#^Cannot call method restore\(\) on class\-string\|object\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Offset ''is_reguler'' on array\{peserta_didik_id\: non\-empty\-string, rombongan_belajar_id\: string, rombel_id\: mixed, kelas\: string, tingkat\: string, semester_code\: string, semester_id\: int\<0, max\>, tahun_ajaran\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			message: '#^Offset ''is_reguler'' on array\{peserta_didik_id\: non\-empty\-string, rombongan_belajar_id\: string, rombel_id\: int\<0, max\>\|null, kelas\: string, tingkat\: string, semester_code\: string, semester_id\: int\<0, max\>, tahun_ajaran\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 2
 			path: app/Services/Backup/EraporXspBackupService.php
@@ -4027,14 +2887,8 @@ parameters:
 			path: app/Services/CbtEngineBridge.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/CbtEngineBridge.php
-
-		-
-			message: '#^Empty array passed to foreach\.$#'
-			identifier: foreach.emptyArray
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Services/CbtEngineBridge.php
 
@@ -4045,50 +2899,14 @@ parameters:
 			path: app/Services/CbtExamService.php
 
 		-
-			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
 			count: 2
-			path: app/Services/CbtExamService.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/CbtExamService.php
-
-		-
-			message: '#^Offset ''options'' does not exist on non\-falsy\-string\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Services/CbtExamService.php
-
-		-
-			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>\|iterable\<\(int\|string\), mixed\>\|null, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
 			path: app/Services/CbtExamService.php
 
 		-
 			message: '#^Method App\\Services\\Cetak\\RaporCetakService\:\:daftarTahunAjaran\(\) should return Illuminate\\Support\\Collection\<int, string\> but returns Illuminate\\Support\\Collection\<int, non\-empty\-string\>\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Services/Cetak/RaporCetakService.php
-
-		-
-			message: '#^Offset ''nip_kepala_sekolah'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Cetak/RaporCetakService.php
-
-		-
-			message: '#^Offset ''ttd_wali_kelas'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Cetak/RaporCetakService.php
-
-		-
-			message: '#^Offset decimal\-int\-string&non\-falsy\-string on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Cetak/RaporCetakService.php
 
@@ -4123,24 +2941,6 @@ parameters:
 			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
 
 		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Kehadiran\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Siswa\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
 			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -4153,7 +2953,7 @@ parameters:
 			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
 
 		-
-			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
@@ -4243,216 +3043,6 @@ parameters:
 			path: app/Services/Dapodik/DapodikPushService.php
 
 		-
-			message: '#^Array has 2 duplicate keys with value ''alamat_jalan'' \(''alamat_jalan'', ''alamat_jalan''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''anak_ke'' \(''anak_ke'', ''anak_ke''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''berat_badan'' \(''berat_badan'', ''berat_badan''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''email'' \(''email'', ''email''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''golongan_darah'' \(''golongan_darah'', ''golongan_darah''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''handphone'' \(''handphone'', ''handphone''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''hari'' \(''hari'', ''hari''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''jam_mulai'' \(''jam_mulai'', ''jam_mulai''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''jam_selesai'' \(''jam_selesai'', ''jam_selesai''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''jumlah_saudara'' \(''jumlah_saudara'', ''jumlah_saudara''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''kabupaten'' \(''kabupaten'', ''kabupaten''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''kepala_sekolah'' \(''kepala_sekolah'', ''kepala_sekolah''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''mata_pelajaran'' \(''mata_pelajaran'', ''mata_pelajaran''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''nama'' \(''nama'', ''nama''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''nik'' \(''nik'', ''nik''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''nik_ayah'' \(''nik_ayah'', ''nik_ayah''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''no_kk'' \(''no_kk'', ''no_kk''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''no_kps'' \(''no_kps'', ''no_kps''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''npsn'' \(''npsn'', ''npsn''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''pekerjaan'' \(''pekerjaan'', ''pekerjaan''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''pendidikan_terakhir'' \(''pendidikan_terakhir'', ''pendidikan_terakhir''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''penghasilan'' \(''penghasilan'', ''penghasilan''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''provinsi'' \(''provinsi'', ''provinsi''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''ruangan'' \(''ruangan'', ''ruangan''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''status_sekolah'' \(''status_sekolah'', ''status_sekolah''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''tinggi_badan'' \(''tinggi_badan'', ''tinggi_badan''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 2 duplicate keys with value ''wali_kelas'' \(''wali_kelas'', ''wali_kelas''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 3 duplicate keys with value ''bidang_studi'' \(''bidang_studi'', ''bidang_studi'', ''bidang_studi''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 3 duplicate keys with value ''kecamatan'' \(''kecamatan'', ''kecamatan'', ''kecamatan''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 3 duplicate keys with value ''kode_pos'' \(''kode_pos'', ''kode_pos'', ''kode_pos''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 3 duplicate keys with value ''no_kip'' \(''no_kip'', ''no_kip'', ''no_kip''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 3 duplicate keys with value ''penerima_kip'' \(''penerima_kip'', ''penerima_kip'', ''penerima_kip''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 4 duplicate keys with value ''email'' \(''email'', ''email'', ''email'', ''email''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Array has 4 duplicate keys with value ''telepon'' \(''telepon'', ''telepon'', ''telepon'', ''telepon''\)\.$#'
-			identifier: array.duplicateKey
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
 			message: '#^Relation ''guru'' is not found in App\\Models\\JadwalPelajaran model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -4495,7 +3085,7 @@ parameters:
 			path: app/Services/Dapodik/DapodikPushService.php
 
 		-
-			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Dapodik/DapodikPushService.php
@@ -4503,7 +3093,7 @@ parameters:
 		-
 			message: '#^Using nullsafe property access "\?\-\>dapodik_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 2
+			count: 1
 			path: app/Services/Dapodik/DapodikPushService.php
 
 		-
@@ -4511,12 +3101,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Call to function in_array\(\) with arguments int\<0, max\>, array\{\}\|array\{string\} and true will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/Dapodik/DapodikSyncService.php
 
 		-
 			message: '#^If condition is always true\.$#'
@@ -4593,12 +3177,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\NilaiErapot\:\:\$siswa\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/ErapotKemdikbudService.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Services/ErapotKemdikbudService.php
 
@@ -4699,30 +3277,6 @@ parameters:
 			path: app/Services/Exam/ExamItemAnalysisService.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/Exam/ExamItemAnalysisService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, nilai\: float, jawaban\: array\<int, string\|null\>, benar\: array\<int, bool\>\}, Closure\(App\\Models\\Exam\\Attempt\)\: array\{id\: int\<0, max\>, nilai\: float, jawaban\: array\<int, string\|null\>, benar\: array\<int, bool\>\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Exam/ExamItemAnalysisService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Exam\\Attempt\)\: bool given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Exam/ExamItemAnalysisService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between array\{\} and array\{\} will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 1
-			path: app/Services/Exam/ExamItemAnalysisService.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>nilai_total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -4732,30 +3286,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Services/Exam/ExamReconciliationService.php
-
-		-
-			message: '#^Parameter \#2 \$subject of method App\\Services\\Exam\\ExamReconciliationService\:\:periksaMapelTryout\(\) expects App\\Models\\Tryout\\Subject, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Exam/ExamReconciliationService.php
-
-		-
-			message: '#^Parameter \#2 \$tryoutResult of method App\\Services\\Exam\\ExamReconciliationService\:\:periksaHasilTryout\(\) expects App\\Models\\Tryout\\Result, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Exam/ExamReconciliationService.php
-
-		-
-			message: '#^Parameter \#2 \$tryoutSession of method App\\Services\\Exam\\ExamReconciliationService\:\:periksaSesiTryout\(\) expects App\\Models\\Tryout\\Session, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Exam/ExamReconciliationService.php
-
-		-
-			message: '#^Parameter \#3 \$tryoutQuestion of method App\\Services\\Exam\\ExamReconciliationService\:\:periksaSoalTryout\(\) expects App\\Models\\Tryout\\TryoutQuestion, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
 			path: app/Services/Exam/ExamReconciliationService.php
 
 		-
@@ -4891,38 +3421,8 @@ parameters:
 			path: app/Services/Exam/LegacyExamMapper.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$questions\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$urutan\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
-			message: '#^Call to function is_numeric\(\) with 0 will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
-			message: '#^Method App\\Services\\Exam\\LegacyExamMapper\:\:atributOpsiCbt\(\) should return array\<string, array\{isi_opsi\: string, adalah_benar\: bool, urutan\: int\}\> but returns array\{array\{isi_opsi\: string, adalah_benar\: bool, urutan\: 0\}\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
-			message: '#^Parameter \#1 \$package of method App\\Services\\Exam\\LegacyExamMapper\:\:paketTryout\(\) expects App\\Models\\Tryout\\Package, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
-			message: '#^Parameter \#2 \$subject of method App\\Services\\Exam\\LegacyExamMapper\:\:sectionTryout\(\) expects App\\Models\\Tryout\\Subject, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Services/Exam/LegacyExamMapper.php
 
@@ -4969,12 +3469,6 @@ parameters:
 			path: app/Services/Exam/TryoutResultProvider.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sesi\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_maksimal\.$#'
 			identifier: property.notFound
 			count: 1
@@ -4988,12 +3482,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package\.$#'
 			identifier: property.notFound
 			count: 2
 			path: app/Services/Exam/TryoutResultProvider.php
@@ -5113,24 +3601,6 @@ parameters:
 			path: app/Services/Exam/TryoutStudentReader.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$deskripsi\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$durasi_total_menit\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$jumlah_mapel\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lulus\.$#'
 			identifier: property.notFound
 			count: 1
@@ -5146,30 +3616,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_paket\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sesi\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$package\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$passing_grade\.$#'
-			identifier: property.notFound
-			count: 1
 			path: app/Services/Exam/TryoutStudentReader.php
 
 		-
@@ -5341,12 +3787,6 @@ parameters:
 			path: app/Services/Media/SiswaFotoStorage.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/MesinPresensi/AttendanceDatabaseReader.php
-
-		-
 			message: '#^Method App\\Services\\MesinPresensi\\AttendanceDatabaseReader\:\:status\(\) should return array\{ok\: bool, pesan\: string, path\: string\|null, engine\: string, jumlah_pegawai\?\: int, jumlah_scan\?\: int, terakhir_scan\?\: string\|null\} but returns array\{ok\: true, pesan\: ''Terhubung ke mesin…'', path\: non\-falsy\-string, engine\: ''tcp'', jumlah_pegawai\: 0, jumlah_scan\: null\}\.$#'
 			identifier: return.type
 			count: 1
@@ -5369,36 +3809,6 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Services/MesinPresensi/PresensiMesinFileParser.php
-
-		-
-			message: '#^Call to function array_key_exists\(\) with string and array\{\} will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
-
-		-
-			message: '#^Call to function in_array\(\) with arguments ''tendik'', array\{''tendik'', ''guru''\} and true will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
-
-		-
-			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 3
-			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 5
-			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
-
-		-
-			message: '#^Cannot unset offset string on array\{\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
 
 		-
 			message: '#^Offset ''nama'' on array\{nik\: string, nama\: string, alasan\: string, sumber\: string, diperbarui_at\: string\} on left side of \?\? always exists and is not nullable\.$#'
@@ -5431,27 +3841,9 @@ parameters:
 			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
 
 		-
-			message: '#^Offset ''presensi_mesin_auto…'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
-			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
-
-		-
-			message: '#^Offset ''presensi_mesin…'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 4
-			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between array\{\} and array\{\} will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 1
-			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 2
 			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
 
 		-
@@ -5499,12 +3891,6 @@ parameters:
 		-
 			message: '#^Call to an undefined method App\\Services\\Elearning\\SiswaMateriVisibilityService\:\:resolveSiswaForUser\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: app/Services/Navigation/RoleTaskSummaryService.php
-
-		-
-			message: '#^Cannot call method diffForHumans\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Services/Navigation/RoleTaskSummaryService.php
 
@@ -5557,56 +3943,14 @@ parameters:
 			path: app/Services/PembelajaranMendalam/Evaluation/GeminiStatisticalEvaluator.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/PembelajaranMendalam/GeminiPembelajaranService.php
-
-		-
 			message: '#^Comparison operation "\<\=" between 1\|2 and 2 is always true\.$#'
 			identifier: smallerOrEqual.alwaysTrue
 			count: 1
 			path: app/Services/PembelajaranMendalam/GeminiPembelajaranService.php
 
 		-
-			message: '#^Offset ''gemini_api_key'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/GeminiPembelajaranService.php
-
-		-
-			message: '#^Offset ''gemini_api_key_encrypted'' does not exist on array\{\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Services/PembelajaranMendalam/GeminiPembelajaranService.php
-
-		-
-			message: '#^Offset ''gemini_api_key…'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/GeminiPembelajaranService.php
-
-		-
-			message: '#^Offset ''gemini_daily_quota'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/GeminiPembelajaranService.php
-
-		-
-			message: '#^Offset ''gemini_model'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/GeminiPembelajaranService.php
-
-		-
 			message: '#^Offset ''id'' on array\{id\: int, kode_tp\: string, deskripsi\: string\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/GeminiPembelajaranService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between '''' and '''' will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
 			count: 1
 			path: app/Services/PembelajaranMendalam/GeminiPembelajaranService.php
 
@@ -5647,18 +3991,6 @@ parameters:
 			path: app/Services/PembelajaranMendalam/GuruScopeService.php
 
 		-
-			message: '#^Call to function in_array\(\) with arguments int\<1, max\>, array\{\} and true will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/PembelajaranMendalam/KalenderPendidikanService.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/PembelajaranMendalam/KalenderPendidikanService.php
-
-		-
 			message: '#^Comparison operation "\<\=" between int\<1, 20\> and 0 is always false\.$#'
 			identifier: smallerOrEqual.alwaysFalse
 			count: 1
@@ -5689,44 +4021,8 @@ parameters:
 			path: app/Services/PembelajaranMendalam/PembelajaranContextService.php
 
 		-
-			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/PembelajaranMendalam/PengawasAnalyticsService.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/PembelajaranMendalam/PengawasAnalyticsService.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Services/PembelajaranMendalam/PengawasAnalyticsService.php
-
-		-
-			message: '#^Offset ''tujuan_pembelajaran'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/PengawasAnalyticsService.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Services/PembelajaranMendalam/PengawasAnalyticsService.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>kkm" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/PembelajaranMendalam/PengawasAnalyticsService.php
-
-		-
-			message: '#^Variable \$temuan in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
 			count: 1
 			path: app/Services/PembelajaranMendalam/PengawasAnalyticsService.php
 
@@ -5739,66 +4035,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Offset ''jabatan_guru'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Offset ''nama_pengawas'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Offset ''nip_guru'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Offset ''nip_kepsek'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Offset ''nip_pengawas'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Offset ''stempel_sekolah'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Offset ''ttd_guru'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Offset ''ttd_kepsek'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Offset ''ttd_pengawas'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
 
@@ -5893,44 +4129,14 @@ parameters:
 			path: app/Services/PresensiMesinService.php
 
 		-
-			message: '#^Cannot call method lte\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/PresensiMesinService.php
-
-		-
 			message: '#^Offset ''nik'' on array\{nik\: string, waktu\: Illuminate\\Support\\Carbon, jenis\: string, nama\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/PresensiMesinService.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/SchoolDataService.php
-
-		-
 			message: '#^Method App\\Services\\SchoolDataService\:\:getDapodikToken\(\) is unused\.$#'
 			identifier: method.unused
-			count: 1
-			path: app/Services/SchoolDataService.php
-
-		-
-			message: '#^Offset ''jabatan_kepala…'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/SchoolDataService.php
-
-		-
-			message: '#^Offset ''jabatan_operator'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/SchoolDataService.php
-
-		-
-			message: '#^Offset ''nama_operator'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/SchoolDataService.php
 
@@ -5947,82 +4153,10 @@ parameters:
 			path: app/Services/SuperAdmin/TenantDataDeletionService.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 3
-			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
-			message: '#^Cannot call method copy\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
-			message: '#^Cannot call method greaterThan\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
-			message: '#^Cannot unset offset ''is_trial'' on array\{kuota_ai_harian\: int\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
-			message: '#^Cannot unset offset ''is_trial'' on array\{\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
-			message: '#^Cannot unset offset ''last_expiry…'' on array\{kuota_ai_harian\: int\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
-			message: '#^Cannot unset offset ''last_expiry…'' on array\{\}\.$#'
-			identifier: unset.offset
-			count: 1
-			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
-			message: '#^Offset ''last_expiry…'' on array\{\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between null and non\-falsy\-string will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Services/SuperAdmin/TenantSubscriptionService.php
-
-		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 3
-			path: app/Services/Tenant/TenantQuotaService.php
-
-		-
-			message: '#^Comparison operation "\>" between 0 and 0 is always false\.$#'
-			identifier: greater.alwaysFalse
-			count: 1
-			path: app/Services/Tenant/TenantQuotaService.php
 
 		-
 			message: '#^Comparison operation "\>" between int\<10, max\> and 0 is always true\.$#'
@@ -6034,42 +4168,6 @@ parameters:
 			message: '#^Comparison operation "\>" between int\<104857600, max\> and 0 is always true\.$#'
 			identifier: greater.alwaysTrue
 			count: 1
-			path: app/Services/Tenant/TenantQuotaService.php
-
-		-
-			message: '#^Offset ''kuota_ai_harian'' on array\{\} in isset\(\) does not exist\.$#'
-			identifier: isset.offset
-			count: 1
-			path: app/Services/Tenant/TenantQuotaService.php
-
-		-
-			message: '#^Offset ''logo_pemda''\|''logo_sekolah''\|''stempel_sekolah''\|''ttd_kepsek''\|''ttd_pengawas'' does not exist on array\{\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Services/Tenant/TenantQuotaService.php
-
-		-
-			message: '#^Offset ''logo_pemda''\|''logo_sekolah''\|''stempel_sekolah''\|''ttd_kepsek''\|''ttd_pengawas'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Services/Tenant/TenantQuotaService.php
-
-		-
-			message: '#^Offset ''ttd_guru'' does not exist on array\{\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Services/Tenant/TenantQuotaService.php
-
-		-
-			message: '#^Offset ''ttd_guru'' on array\{\} in empty\(\) does not exist\.$#'
-			identifier: empty.offset
-			count: 1
-			path: app/Services/Tenant/TenantQuotaService.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 2
 			path: app/Services/Tenant/TenantQuotaService.php
 
 		-
@@ -6151,18 +4249,6 @@ parameters:
 			path: app/Services/Tka/Kesiapan/KesiapanAkses.php
 
 		-
-			message: '#^Parameter \#1 \$array \(array\{0\?\: int\<1, max\>\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 2
-			path: app/Services/Tka/Kesiapan/KesiapanAkses.php
-
-		-
-			message: '#^Parameter \#1 \$bukti of method App\\Services\\Tka\\Kesiapan\\KesiapanCalculator\:\:skorTerbobot\(\) expects Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>, Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Tka/Kesiapan/KesiapanCalculator.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between non\-empty\-array\<int, string\>\|int\|string and array\{\} will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -6229,56 +4315,8 @@ parameters:
 			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
 
 		-
-			message: '#^Offset ''bobot_erapor'' on array\{\}\|string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Offset ''formatif'' on array\{formatif\: 0\.3, sumatif\: 0\.4, sumatif_akhir\: 0\.3\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
 			message: '#^Offset ''mata_pelajaran'' on array\{mata_pelajaran\: string, komponen_target\?\: string, semester\?\: string, tahun_ajaran\?\: string, semester_id\?\: int\|null\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Offset ''sumatif'' on array\{formatif\: 0\.3, sumatif\: 0\.4, sumatif_akhir\: 0\.3\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Offset ''sumatif_akhir'' on array\{formatif\: 0\.3, sumatif\: 0\.4, sumatif_akhir\: 0\.3\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$args of method App\\Services\\JadwalPelajaranResolver\:\:resolve\(\) expects App\\Models\\NilaiErapot\|int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$args of method App\\Services\\JadwalPelajaranResolver\:\:resolve\(\) expects App\\Models\\NilaiErapot\|int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$args of method App\\Services\\JadwalPelajaranResolver\:\:resolve\(\) expects App\\Models\\NilaiErapot\|int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Parameter \#5 \.\.\.\$args of method App\\Services\\JadwalPelajaranResolver\:\:resolve\(\) expects App\\Models\\NilaiErapot\|int, string given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
 
@@ -6343,18 +4381,6 @@ parameters:
 			path: app/Services/TryoutEngineBridge.php
 
 		-
-			message: '#^Parameter \#1 \$tryoutSession of method App\\Services\\TryoutEngineBridge\:\:sesi\(\) expects App\\Models\\Tryout\\Session, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/TryoutEngineBridge.php
-
-		-
-			message: '#^Parameter \#2 \$subject of method App\\Services\\Exam\\LegacyExamMapper\:\:sectionTryout\(\) expects App\\Models\\Tryout\\Subject, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/TryoutEngineBridge.php
-
-		-
 			message: '#^Right side of && is always true\.$#'
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
@@ -6403,12 +4429,6 @@ parameters:
 			path: app/Services/TryoutResultDetailService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mata_pelajaran_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/TryoutResultDetailService.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>nama" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -6445,18 +4465,6 @@ parameters:
 			path: app/Support/SchoolLevel.php
 
 		-
-			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Support/SchoolLevel.php
-
-		-
-			message: '#^Offset ''jenjang'' on string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Support/SchoolLevel.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>meta" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -6467,30 +4475,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Support/SchoolLevel.php
-
-		-
-			message: '#^Variable \$metaJenjang in empty\(\) always exists and is always falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Support/SchoolLevel.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: app/Traits/SyncableToSheet.php
-
-		-
-			message: '#^Offset ''google_sheet'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Traits/SyncableToSheet.php
-
-		-
-			message: '#^Result of \|\| is always true\.$#'
-			identifier: booleanOr.alwaysTrue
-			count: 1
-			path: app/Traits/SyncableToSheet.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'

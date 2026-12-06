@@ -26,6 +26,7 @@ class UserAccountService
         'pengawas' => 'Pengawas Sekolah',
     ];
 
+    /** @return Builder<User> */
     public function accountsQuery(): Builder
     {
         $tenantId = TenantContext::id();

@@ -219,7 +219,8 @@ class KesiapanCalculator
         return $riwayat
             ->filter(fn ($b) => ! empty($b['periode_valid']))
             ->groupBy(fn ($b) => $b['tahun_ajaran'].'|'.$b['semester'])
-            ->map(function (Collection $g, string $kunci) {
+            ->map(function ($g, string $kunci) {
+                /** @var Collection<int, array<string, mixed>> $g */
                 [$tahun, $sem] = explode('|', $kunci);
                 $minPeriode = (int) $this->aturan['min_bukti_per_periode'];
                 $tanggalBeda = $g->pluck('tanggal')->unique()->count();

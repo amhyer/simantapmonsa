@@ -43,6 +43,7 @@ class Session extends Model
         });
     }
 
+    /** @return BelongsTo<Package, Session> */
     public function package(): BelongsTo
     {
         return $this->belongsTo(Package::class);
@@ -63,6 +64,7 @@ class Session extends Model
         return $this->belongsTo(Rombel::class);
     }
 
+    /** @return HasMany<Result> */
     public function results(): HasMany
     {
         return $this->hasMany(Result::class, 'tryout_session_id');

@@ -482,7 +482,7 @@ class PresensiLaporanController extends Controller
                     }
 
                     if ($rec->waktu_masuk && $rec->waktu_pulang) {
-                        $menit = max(0, Carbon::parse($rec->waktu_masuk)->diffInMinutes(Carbon::parse($rec->waktu_pulang), false));
+                        $menit = (int) max(0, Carbon::parse($rec->waktu_masuk)->diffInMinutes(Carbon::parse($rec->waktu_pulang), false));
                         $totalMenitPegawai += $menit;
                         $totalMenitKeseluruhan += $menit;
                         $label = self::formatShortHours($menit);

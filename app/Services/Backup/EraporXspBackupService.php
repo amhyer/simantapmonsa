@@ -433,6 +433,7 @@ class EraporXspBackupService
                     ? Rombel::withTrashed()->withoutGlobalScopes()
                     : Rombel::withoutGlobalScopes();
 
+                /** @var Rombel|null $rombel */
                 $rombel = $rombelQuery
                     ->where('tenant_id', $tenantId)
                     ->where('semester_id', $semMeta['id'])

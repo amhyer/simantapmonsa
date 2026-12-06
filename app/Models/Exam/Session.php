@@ -54,6 +54,7 @@ class Session extends Model
         return $this->belongsTo(Rombel::class, 'rombel_id');
     }
 
+    /** @return HasMany<Attempt> */
     public function attempts(): HasMany
     {
         return $this->hasMany(Attempt::class, 'session_id');

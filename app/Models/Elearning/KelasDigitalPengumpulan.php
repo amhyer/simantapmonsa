@@ -75,6 +75,7 @@ class KelasDigitalPengumpulan extends Model
         return $this->belongsTo(KelasDigitalTugas::class, 'tugas_id');
     }
 
+    /** @return BelongsTo<Siswa, KelasDigitalPengumpulan> */
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class, 'siswa_id');

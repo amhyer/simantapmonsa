@@ -24,7 +24,7 @@ class JadwalPelajaranResolver
      * Signature 1: resolve(NilaiErapot $nilai)
      * Signature 2: resolve(int $guruId, string $mapel, string $kelas, string $semester, string $tahunAjaran)
      *
-     * @param  NilaiErapot|int  ...$args
+     * @param  NilaiErapot|int|string  ...$args
      * @return int|null jadwal_pelajaran_id atau null jika tidak ditemukan
      */
     public function resolve(...$args): ?int
