@@ -245,7 +245,9 @@ class DapodikTenantIsolationTest extends TestCase
             'nama_lengkap' => 'Orang Tua A', 'nama_pengguna' => 'ortu-a', 'kata_sandi' => 'password-aman',
             'peran' => 'ortu', 'terhubung_dengan' => [$siswaB->id],
         ])->assertSessionHasErrors('terhubung_dengan');
-        $this->actingAs($adminA)->postJson(route('admin.users.proses-massal'), [])->assertStatus(503);
+        // Proses massal kini tersedia di multi-sekolah (job terikat tenant
+        // pengirim); payload kosong gagal validasi, bukan ditolak 503.
+        $this->actingAs($adminA)->postJson(route('admin.users.proses-massal'), [])->assertStatus(422);
         $this->actingAs($adminA)->deleteJson(route('admin.users.destroy-all', 'siswa'))->assertStatus(503);
         $this->assertDatabaseHas('users', ['id' => $userB->id, 'nama_lengkap' => 'Nama Rahasia B', 'deleted_at' => null]);
     }

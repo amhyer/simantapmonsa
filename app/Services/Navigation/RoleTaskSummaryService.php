@@ -18,6 +18,7 @@ use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Dapodik\SidebarSyncStatus;
 use App\Services\Elearning\SiswaMateriVisibilityService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -31,9 +32,17 @@ use Illuminate\Support\Facades\Schema;
  */
 class RoleTaskSummaryService
 {
+    /** @var array<string, bool> Memo hasil Schema::hasTable per proses PHP. */
+    private static array $schemaMemo = [];
+
     public function __construct(
         private readonly SiswaMateriVisibilityService $siswaVisibility,
     ) {}
+
+    private function hasTable(string $table): bool
+    {
+        return self::$schemaMemo[$table] ??= Schema::hasTable($table);
+    }
 
     /**
      * @return array<int, array{icon: string, teks: string, waktu: string, url: ?string}>
@@ -48,14 +57,19 @@ class RoleTaskSummaryService
             ? (int) TenantContext::id()
             : ($user->tenant_id !== null ? (int) $user->tenant_id : null);
 
-        return match ($user->peran) {
+        // Hasil hanya skalar (lihat docblock kelas) sehingga aman
+        // di-cache singkat per pengguna+tenant+peran. Sebelumnya service
+        // ini berjalan tanpa cache pada SETIAP render layout.
+        $cacheKey = 'role-task-notifs:v1:'.$user->peran.':'.($user->id ?? 0).':'.($tenantId ?? 'global');
+
+        return Cache::remember($cacheKey, 60, fn () => match ($user->peran) {
             'super_admin' => $this->forSuperAdmin(),
             'admin' => $this->forAdmin($tenantId),
             'guru' => $this->forGuru($user, $tenantId),
             'siswa' => $this->forSiswa($user, $tenantId),
             'kepsek' => $this->forKepsek($tenantId),
             default => [],
-        };
+        });
     }
 
     /**
@@ -66,7 +80,7 @@ class RoleTaskSummaryService
         $notifs = [];
 
         try {
-            if (Schema::hasTable('school_support_tickets')) {
+            if ($this->hasTable('school_support_tickets')) {
                 $tiketMenunggu = SchoolSupportTicket::query()
                     ->with('tenant:id,nama_sekolah')
                     ->where('status', 'menunggu')
@@ -85,7 +99,7 @@ class RoleTaskSummaryService
                 }
             }
 
-            if (Schema::hasTable('platform_notification_receipts') && Schema::hasTable('platform_notifications')) {
+            if ($this->hasTable('platform_notification_receipts') && $this->hasTable('platform_notifications')) {
                 $balasan = PlatformNotificationReceipt::query()
                     ->with(['notification:id,judul', 'tenant:id,nama_sekolah'])
                     ->whereNotNull('tanggapan_sekolah')
@@ -119,7 +133,7 @@ class RoleTaskSummaryService
         $notifs = [];
 
         try {
-            if (Schema::hasTable('platform_notifications')) {
+            if ($this->hasTable('platform_notifications')) {
                 $platformItems = PlatformNotification::query()
                     ->forSchool($tenantId)
                     ->with(['receipts' => fn ($q) => $q->where('tenant_id', $tenantId)])
@@ -164,7 +178,7 @@ class RoleTaskSummaryService
         }
 
         try {
-            if (Schema::hasTable('siswa') && Schema::hasTable('rombel')) {
+            if ($this->hasTable('siswa') && $this->hasTable('rombel')) {
                 $siswaQ = Siswa::query()->where('aktif', true)->whereNull('rombel_id');
                 $rombelQ = Rombel::query()->whereNull('guru_id');
                 if ($tenantId !== null) {
@@ -192,7 +206,7 @@ class RoleTaskSummaryService
 
         if ($tenantId === null && ! TenantContext::check()
             && ! TenantMode::isMultiSchool()
-            && Schema::hasTable('failed_jobs')) {
+            && $this->hasTable('failed_jobs')) {
             $gagal = DB::table('failed_jobs')->count();
             if ($gagal > 0) {
                 $notifs[] = [
@@ -215,7 +229,7 @@ class RoleTaskSummaryService
         $notifs = [];
 
         try {
-            if (Schema::hasTable('kelas_digital_pengumpulan') && Schema::hasTable('kelas_digital_tugas') && Schema::hasTable('kelas_digital')) {
+            if ($this->hasTable('kelas_digital_pengumpulan') && $this->hasTable('kelas_digital_tugas') && $this->hasTable('kelas_digital')) {
                 $belumDinilai = KelasDigitalPengumpulan::query()
                     ->whereIn('status', ['dikumpulkan', 'terlambat'])
                     ->whereHas('tugas.kelasDigital', function ($q) use ($guru, $tenantId): void {
@@ -236,7 +250,7 @@ class RoleTaskSummaryService
                 }
             }
 
-            if (Schema::hasTable('pengajuan_izin_presensi') && Schema::hasTable('siswa')) {
+            if ($this->hasTable('pengajuan_izin_presensi') && $this->hasTable('siswa')) {
                 $siswaWaliIds = Siswa::query()
                     ->where('aktif', true)
                     ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
@@ -262,7 +276,7 @@ class RoleTaskSummaryService
                 }
             }
 
-            if (Schema::hasTable('jurnal_mengajar')) {
+            if ($this->hasTable('jurnal_mengajar')) {
                 $jurnalHariIni = JurnalMengajar::query()
                     ->where('guru_id', $guru->id)
                     ->whereDate('tanggal', today());
@@ -293,7 +307,7 @@ class RoleTaskSummaryService
         $notifs = [];
 
         try {
-            if (! Schema::hasTable('siswa') || ! Schema::hasTable('kelas_digital_tugas') || ! Schema::hasTable('kelas_digital')) {
+            if (! $this->hasTable('siswa') || ! $this->hasTable('kelas_digital_tugas') || ! $this->hasTable('kelas_digital')) {
                 return [];
             }
 
@@ -344,7 +358,7 @@ class RoleTaskSummaryService
         $notifs = [];
 
         try {
-            if (Schema::hasTable('perangkat_pembelajaran')) {
+            if ($this->hasTable('perangkat_pembelajaran')) {
                 $q = PerangkatPembelajaran::query()->where('status', 'final');
                 if ($tenantId !== null) {
                     $q->where('tenant_id', $tenantId);

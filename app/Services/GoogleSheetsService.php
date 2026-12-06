@@ -136,6 +136,58 @@ class GoogleSheetsService
     }
 
     /**
+     * Cari nomor baris (1-based) berisi $key pada kolom A, atau null.
+     * Pemindaian dibatasi 10000 baris pertama agar panggilan API tetap
+     * terprediksi; spreadsheet sekolah berada jauh di bawah batas itu.
+     */
+    public function findRowByColumnA(string $spreadsheetId, string $tabName, string $key): ?int
+    {
+        if ($key === '') {
+            return null;
+        }
+
+        $response = $this->service->spreadsheets_values->get(
+            $spreadsheetId,
+            "'{$tabName}'!A1:A10000"
+        );
+        $values = $response->getValues() ?? [];
+
+        foreach ($values as $index => $row) {
+            if ((string) ($row[0] ?? '') === $key) {
+                return $index + 1;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Upsert satu baris berdasarkan kolom A (UUID/kunci baris): perbarui
+     * baris yang sudah ada, atau append bila belum ada. Menggantikan
+     * append-only lama yang membuat duplikat setiap penyimpanan ulang.
+     * Kegagalan pencarian fallback ke append agar data tidak hilang.
+     */
+    public function upsertRow(string $spreadsheetId, string $tabName, array $row): void
+    {
+        $key = (string) ($row[0] ?? '');
+
+        try {
+            $existingRow = $this->findRowByColumnA($spreadsheetId, $tabName, $key);
+        } catch (\Exception $e) {
+            Log::warning("Gagal mencari baris Sheets untuk upsert, fallback append: ".$e->getMessage());
+            $existingRow = null;
+        }
+
+        if ($existingRow !== null && $existingRow > 1) {
+            $this->writeRow($spreadsheetId, "'{$tabName}'!A{$existingRow}", [$row]);
+
+            return;
+        }
+
+        $this->syncRow($spreadsheetId, $tabName, $row);
+    }
+
+    /**
      * Batch sync multiple rows
      */
     public function syncBatch(string $spreadsheetId, string $tabName, array $rows): void

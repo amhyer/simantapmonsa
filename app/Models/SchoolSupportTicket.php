@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 class SchoolSupportTicket extends Model
 {
+    use BelongsToTenant;
+
     protected $table = 'school_support_tickets';
 
     protected $fillable = [
