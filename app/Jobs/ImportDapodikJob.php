@@ -67,8 +67,6 @@ class ImportDapodikJob implements ShouldQueue
 
     private function import(): void
     {
-        set_time_limit(0);
-
         $berhasil = 0;
         $gagal = 0;
         $diperbarui = 0;

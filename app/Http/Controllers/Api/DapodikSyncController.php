@@ -27,8 +27,6 @@ class DapodikSyncController extends Controller
 {
     public function store(Request $request, string $modul)
     {
-        @set_time_limit(300);
-
         // Mode multi-sekolah: konteks sekolah WAJIB berasal dari pemilik API Key
         // (middleware `tenant`), bukan dari payload Bridge.
         if ($this->isMultiSchool() && ! TenantContext::check()) {
