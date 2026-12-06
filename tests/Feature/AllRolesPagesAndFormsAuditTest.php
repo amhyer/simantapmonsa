@@ -55,7 +55,6 @@ class AllRolesPagesAndFormsAuditTest extends TestCase
             'nama_rombel' => 'Kelas 3A',
             'tingkat' => '3',
             'guru_id' => $this->guru->id,
-            'wali_kelas_id' => $this->guru->id,
         ]);
 
         MataPelajaran::create(['nama' => 'Matematika', 'kode' => 'MTK', 'aktif' => true]);

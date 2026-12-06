@@ -143,9 +143,13 @@ class TkaDayaSerapController extends Controller
      */
     private function resolveGuruSiswa(int $guruId, ?int $tenantId): EloquentCollection
     {
+        // Wali kelas ditandai lewat rombel.guru_id (relasi Rombel::guru()).
+        // Jangan pakai 'wali_kelas_id' — kolom itu tidak ada di skema; SQLite
+        // mendiamkannya (identifier dikutip ganda dianggap literal string),
+        // tetapi PostgreSQL error dan menggugurkan transaksi.
         $rombelIds = Rombel::query()
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
-            ->where('wali_kelas_id', $guruId)
+            ->where('guru_id', $guruId)
             ->pluck('id')
             ->all();
 
