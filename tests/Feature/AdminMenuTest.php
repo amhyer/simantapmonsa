@@ -79,7 +79,12 @@ class AdminMenuTest extends TestCase
         $this->actingAs($guru)->get('/admin/dapodik/push')->assertForbidden();
     }
 
-    public function test_sidebar_menyembunyikan_menu_tanpa_data_saat_kosong(): void
+    /**
+     * Sejak 838ca2c: data sekolah yang kosong BUKAN alasan menyembunyikan menu.
+     * Sekolah baru justru butuh menu-menu ini untuk mulai menyiapkan data;
+     * halaman terkait wajib menampilkan empty state, bukan error.
+     */
+    public function test_sidebar_tetap_menampilkan_menu_data_walau_sekolah_kosong(): void
     {
         $admin = User::factory()->admin()->create();
 
@@ -93,9 +98,9 @@ class AdminMenuTest extends TestCase
 
         $this->assertStringContainsString('Dasbor', $sidebarSetup);
         $this->assertStringContainsString('Dapodik &amp; Impor Data', $sidebarSetup);
-        $this->assertStringNotContainsString('Pendidik &amp; Peserta Didik', $sidebarSetup);
-        $this->assertStringNotContainsString('Kelas &amp; Pembelajaran', $sidebarSetup);
-        $this->assertStringNotContainsString('Data Sekolah &amp; Periode', $sidebarSetup);
+        $this->assertStringContainsString('Pendidik &amp; Peserta Didik', $sidebarSetup);
+        $this->assertStringContainsString('Kelas &amp; Pembelajaran', $sidebarSetup);
+        $this->assertStringContainsString('Data Sekolah &amp; Periode', $sidebarSetup);
     }
 
     /**
