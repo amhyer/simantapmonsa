@@ -83,7 +83,22 @@ class DapodikController extends Controller
             'archive_unlisted' => 'nullable|boolean',
             'auto_sync_enabled' => 'nullable|boolean',
             'auto_sync_interval_hours' => 'nullable|integer|min:1|max:168',
-            'cf_access' => 'nullable|array',
+            'cf_access' => [
+                'nullable',
+                'array',
+                // Nama header CF Access divalidasi ketat: hanya token HTTP
+                // valid dan tidak boleh menimpa header inti (Authorization,
+                // Host, Content-*). Kunci array tidak ter-cover rule .*.
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! is_array($value)) {
+                        return;
+                    }
+                    $clean = DapodikClient::sanitizeCfAccess($value);
+                    if (count($clean) !== count($value)) {
+                        $fail('Nama header CF Access tidak valid atau termasuk header terlarang (Authorization/Host/Content-*).');
+                    }
+                },
+            ],
             'cf_access.*' => 'string|max:255',
         ]);
 

@@ -951,7 +951,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var toast = document.createElement('div');
         var colors = { success: '#12805C', error: 'var(--bad)', warning: '#B54708', info: '#1F3864' };
         toast.style.cssText = 'background:'+(colors[type]||colors.info)+';color:#fff;padding:12px 24px;border-radius:99px;font-size:14px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,0.2);animation:slideUp 0.3s ease;display:flex;align-items:center;gap:10px';
-        toast.innerHTML = message;
+        toast.textContent = message;
         container.appendChild(toast);
         setTimeout(function() { toast.style.opacity = '0'; toast.style.transform = 'translateY(20px)'; setTimeout(function() { toast.remove(); }, 300); }, 3000);
     };

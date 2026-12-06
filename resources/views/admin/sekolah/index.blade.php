@@ -177,6 +177,8 @@
 
 @push('scripts')
 <script>
+    function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
+function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
     async function lookupNpsn() {
         const npsn = document.getElementById('npsn').value.trim();
         const statusEl = document.getElementById('lookupStatus');
@@ -221,15 +223,15 @@
             if (data.success && data.data) {
                 fillForm(data.data);
                 statusEl.style.color = '#0f766e';
-                statusEl.innerHTML = '<i class="fas fa-check-circle"></i> ' + data.message + ' Silakan periksa dan edit jika perlu.';
+                statusEl.innerHTML = '<i class="fas fa-check-circle"></i> ' + escHtml(data.message) + ' Silakan periksa dan edit jika perlu.';
             } else {
                 statusEl.style.color = 'var(--bad)';
-                statusEl.innerHTML = '<i class="fas fa-times-circle"></i> ' + (data.message || 'Tidak ditemukan di database sekolah.') +
-                    ' <button type="button" class="btn btn-sm" onclick="lookupFromApi(\'' + npsn + '\')" style="margin-left:8px;padding:2px 8px;font-size:11px;background:#1F3864;color:#fff;border-radius:4px;border:none;cursor:pointer"><i class="fas fa-cloud-download-alt"></i> Tarik dari Kemdikbud?</button>';
+                statusEl.innerHTML = '<i class="fas fa-times-circle"></i> ' + escHtml(data.message || 'Tidak ditemukan di database sekolah.') +
+                    ' <button type="button" class="btn btn-sm" onclick="lookupFromApi(\'' + escAttr(String(npsn).replace(/[^0-9]/g, '')) + '\')" style="margin-left:8px;padding:2px 8px;font-size:11px;background:#1F3864;color:#fff;border-radius:4px;border:none;cursor:pointer"><i class="fas fa-cloud-download-alt"></i> Tarik dari Kemdikbud?</button>';
             }
         } catch (err) {
             statusEl.style.color = 'var(--bad)';
-            statusEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <b>Error:</b> ' + err.message;
+            statusEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <b>Error:</b> ' + escHtml(err.message);
         } finally {
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-search"></i> Cari';
@@ -283,7 +285,7 @@
             }
         } catch (err) {
             statusEl.style.color = 'var(--bad)';
-            statusEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <b>Gagal menarik dari API Kemdikbud:</b> ' + err.message;
+            statusEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <b>Gagal menarik dari API Kemdikbud:</b> ' + escHtml(err.message);
         }
     }
 

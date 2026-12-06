@@ -21,6 +21,11 @@ class ImportDapodikJob implements ShouldQueue
 {
     use Queueable;
 
+    public int $tries = 3;
+
+    /** @var array<int, int> */
+    public array $backoff = [60, 300];
+
     public int $timeout = 300;
 
     protected array $data;

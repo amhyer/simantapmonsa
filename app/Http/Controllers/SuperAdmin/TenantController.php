@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\SuperAdmin;
 
-use App\Http\Controllers\Auth\RegisterSekolahController;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SuperAdmin\StoreTenantRequest;
 use App\Mail\SchoolRegistrationStatusMail;
 use App\Models\CbtQuestionBank;
 use App\Models\CbtResult;
@@ -13,6 +13,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
+use App\Modules\Tenant\Support\TenantMode;
 use App\Services\SuperAdmin\TenantDataDeletionService;
 use App\Services\SuperAdmin\TenantSubscriptionService;
 use App\Services\Tenant\TenantQuotaService;
@@ -25,7 +26,6 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class TenantController extends Controller
@@ -382,42 +382,20 @@ class TenantController extends Controller
         app(TenantDataDeletionService::class)->detachAndDeleteUserDependents($userIds);
     }
 
-    public function store(Request $request)
+    public function store(StoreTenantRequest $request)
     {
-        $request->merge([
-            'subdomain' => strtolower(trim((string) $request->input('subdomain', ''))),
-            'admin_email' => $request->filled('admin_email') ? strtolower(trim((string) $request->input('admin_email'))) : null,
-        ]);
+        // Guard transisi mode tunggal → multi-sekolah (sepadan dengan
+        // perintah CLI `tenant:create --force`): membuat tenant pertama
+        // saat SIMANTAP_MULTI_TENANT=false akan membuat akun tanpa
+        // tenant_id ditolak EnsureSchoolContext. Aktifkan mode
+        // multi-sekolah di server terlebih dahulu.
+        abort_unless(
+            TenantMode::isMultiSchool() || app()->runningUnitTests(),
+            403,
+            'Mode multi-sekolah belum aktif (SIMANTAP_MULTI_TENANT=false). Aktifkan di server sebelum mendaftarkan sekolah pertama.'
+        );
 
-        $validated = $request->validate([
-            'npsn' => 'required|string|max:16|unique:tenants,npsn',
-            'nama_sekolah' => 'required|string|max:255',
-            'wilayah' => 'nullable|string|max:100',
-            'subdomain' => [
-                'required',
-                'string',
-                'min:3',
-                'max:64',
-                'regex:/^[a-z0-9](?:[a-z0-9\-]{1,62}[a-z0-9])?$/',
-                Rule::notIn(RegisterSekolahController::RESERVED_SUBDOMAINS),
-                'unique:tenants,subdomain',
-            ],
-            'domain_kustom' => 'nullable|string|max:191|unique:tenants,domain_kustom',
-            'paket' => 'nullable|string|in:standar,pro,enterprise',
-            'kuota_siswa' => 'nullable|integer|min:10|max:100000',
-            'kuota_storage_mb' => 'nullable|integer|min:100|max:1048576',
-            'tgl_kedaluwarsa' => 'nullable|date',
-            'catatan_langganan' => 'nullable|string|max:1000',
-            'admin_nama' => 'required|string|max:255',
-            'admin_user' => ['required', 'string', 'max:64', Rule::unique('users', 'nama_pengguna')->whereNull('tenant_id')],
-            'admin_email' => 'nullable|email|max:255|unique:users,email',
-            'admin_password' => ['required', 'string', Password::defaults()],
-        ], [
-            'npsn.unique' => 'NPSN ini sudah terdaftar.',
-            'subdomain.unique' => 'Subdomain ini sudah digunakan.',
-            'domain_kustom.unique' => 'Domain kustom ini sudah terdaftar pada sekolah lain.',
-            'admin_user.unique' => 'Nama pengguna admin sudah dipakai.',
-        ]);
+        $validated = $request->validated();
 
         $subdomain = strtolower($validated['subdomain']);
         $adminEmail = ! empty($validated['admin_email'])

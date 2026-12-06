@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Modules\Tenant\Traits\BelongsToTenant;
 
 class MenuUsageDaily extends Model
 {
+    use BelongsToTenant;
+
     protected $table = 'menu_usage_daily';
 
     protected $fillable = [

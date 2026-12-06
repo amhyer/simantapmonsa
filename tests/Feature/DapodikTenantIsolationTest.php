@@ -106,7 +106,7 @@ class DapodikTenantIsolationTest extends TestCase
         // Konfigurasi Dapodik terisolasi per sekolah.
         $this->actingAs($adminA)->postJson(route('admin.dapodik.api.config.save'), [
             'npsn' => '10000001',
-            'host' => '10.0.0.1',
+            'host' => '203.0.113.10',
             'port' => 5774,
             'protocol' => 'http',
         ])->assertOk();
@@ -179,7 +179,11 @@ class DapodikTenantIsolationTest extends TestCase
             ->assertRedirect(route('admin.backup.index'));
 
         $filesA = Storage::disk('local')->files("backups/tenant-{$a->id}");
-        $this->assertCount(1, $filesA);
+        // Setiap .json ditemani sidecar .json.sha256 (checksum) — hitung hanya .json.
+        $jsonFilesA = array_values(array_filter($filesA, fn (string $f): bool => str_ends_with($f, '.json')));
+        $this->assertCount(1, $jsonFilesA);
+        $this->assertCount(1, array_filter($filesA, fn (string $f): bool => str_ends_with($f, '.json.sha256')));
+        $filesA = $jsonFilesA;
         $jsonA = (string) Storage::disk('local')->get($filesA[0]);
         $this->assertStringContainsString('Siswa Backup A', $jsonA);
         $this->assertStringNotContainsString('Siswa Rahasia B', $jsonA);
@@ -245,7 +249,9 @@ class DapodikTenantIsolationTest extends TestCase
             'nama_lengkap' => 'Orang Tua A', 'nama_pengguna' => 'ortu-a', 'kata_sandi' => 'password-aman',
             'peran' => 'ortu', 'terhubung_dengan' => [$siswaB->id],
         ])->assertSessionHasErrors('terhubung_dengan');
-        $this->actingAs($adminA)->postJson(route('admin.users.proses-massal'), [])->assertStatus(503);
+        // Proses massal kini tersedia di multi-sekolah (job terikat tenant
+        // pengirim); payload kosong gagal validasi, bukan ditolak 503.
+        $this->actingAs($adminA)->postJson(route('admin.users.proses-massal'), [])->assertStatus(422);
         $this->actingAs($adminA)->deleteJson(route('admin.users.destroy-all', 'siswa'))->assertStatus(503);
         $this->assertDatabaseHas('users', ['id' => $userB->id, 'nama_lengkap' => 'Nama Rahasia B', 'deleted_at' => null]);
     }

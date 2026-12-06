@@ -90,6 +90,8 @@ function getSelectedIds() {
     return [...document.querySelectorAll('.siswa-check:checked')].map(c => c.value);
 }
 
+function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
+function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
 function bulkGenerate() {
     const ids = getSelectedIds();
     const form = document.createElement('form');
@@ -97,7 +99,7 @@ function bulkGenerate() {
     form.action = '{{ route("guru.erapor.pdf-bulk") }}';
     form.innerHTML = '@csrf <input type="hidden" name="_method" value="POST">';
     ids.forEach(id => {
-        form.innerHTML += `<input type="hidden" name="siswa_ids[]" value="${id}">`;
+        form.innerHTML += `<input type="hidden" name="siswa_ids[]" value="${escAttr(id)}">`;
     });
     document.body.appendChild(form);
     form.submit();

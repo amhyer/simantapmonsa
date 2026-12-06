@@ -362,6 +362,7 @@
     </div>
 
     <script>
+        function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
         async function lookupKemendikdasmen() {
             const npsnInput = document.getElementById('npsn');
             const npsn = npsnInput.value.trim();
@@ -492,16 +493,16 @@
                     statusEl.style.border = '1px solid #A6F4C5';
 
                     let rincian = [];
-                    if (data.nama_sekolah) rincian.push('<b>Sekolah:</b> ' + data.nama_sekolah);
+                    if (data.nama_sekolah) rincian.push('<b>Sekolah:</b> ' + escHtml(data.nama_sekolah));
                     if (data.kepala_sekolah) {
-                        const jab = data.jabatan_kepala_sekolah ? ' (' + data.jabatan_kepala_sekolah + ')' : '';
-                        rincian.push('<b>Kepala Sekolah:</b> ' + data.kepala_sekolah + jab);
+                        const jab = data.jabatan_kepala_sekolah ? ' (' + escHtml(data.jabatan_kepala_sekolah) + ')' : '';
+                        rincian.push('<b>Kepala Sekolah:</b> ' + escHtml(data.kepala_sekolah) + jab);
                     }
                     if (data.operator) {
-                        const jabOp = data.jabatan_operator ? ' (' + data.jabatan_operator + ')' : '';
-                        rincian.push('<b>OPS:</b> ' + data.operator + jabOp);
+                        const jabOp = data.jabatan_operator ? ' (' + escHtml(data.jabatan_operator) + ')' : '';
+                        rincian.push('<b>OPS:</b> ' + escHtml(data.operator) + jabOp);
                     } else if (data.jabatan_operator) {
-                        rincian.push('<b>Jabatan Admin:</b> ' + data.jabatan_operator);
+                        rincian.push('<b>Jabatan Admin:</b> ' + escHtml(data.jabatan_operator));
                     }
 
                     statusEl.innerHTML = '✓ <b>Data Resmi Kemendikdasmen RI Berhasil Ditarik:</b><br>' +

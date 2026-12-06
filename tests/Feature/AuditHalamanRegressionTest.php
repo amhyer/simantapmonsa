@@ -160,9 +160,8 @@ class AuditHalamanRegressionTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        // Sejak ekspor dipecah dua jalur: permintaan JSON -> job async + 200,
-        // form biasa -> sinkron + redirect ke Riwayat Backup. Keduanya harus
-        // aman untuk tabel tanpa model (query builder / stdClass).
+        // Endpoint ekspor membedakan jalur JSON (async) dari form (sinkron+redirect)
+        // berdasarkan expectsJson() — test ini memang memeriksa jalur JSON.
         $this->actingAs($this->admin())
             ->postJson(route('admin.backup.export'))
             ->assertOk()

@@ -20,73 +20,51 @@ class DapodikClient
 
     public static function validateHostSafety(string $host, bool $multiSchool = false): ?string
     {
-        $normalized = strtolower(trim($host));
-        if ($normalized === '' || ! preg_match('/^[a-z0-9.-]+$/', $normalized)) {
-            return 'Host Dapodik harus berupa nama host atau alamat IP yang valid.';
-        }
-
-        $metadataHosts = [
-            'metadata.google.internal',
-            'metadata.goog',
-            'instance-data',
-            '100.100.100.200',
-        ];
-        if (in_array($normalized, $metadataHosts, true)) {
-            return 'Host metadata cloud tidak diizinkan.';
-        }
-
-        $ips = filter_var($normalized, FILTER_VALIDATE_IP) !== false
-            ? [$normalized]
-            : ((function () use ($normalized): array {
-                if (app()->runningUnitTests()) {
-                    return [];
-                }
-                $resolved = @gethostbynamel($normalized);
-
-                return is_array($resolved) ? $resolved : [];
-            })());
-
-        foreach ($ips as $ip) {
-            if (self::isLinkLocalOrUnspecifiedIp($ip)) {
-                return 'Alamat IP link-local/metadata tidak diizinkan sebagai host Dapodik.';
-            }
-            if ($multiSchool && ! config('dapodik.allow_private_host', false) && self::isLoopbackIp($ip)) {
-                return 'Alamat loopback tidak diizinkan sebagai host Dapodik pada mode multi-sekolah.';
-            }
-        }
-
-        if ($multiSchool && ! config('dapodik.allow_private_host', false)) {
-            if ($normalized === 'localhost' || str_ends_with($normalized, '.localhost') || $normalized === 'localhost.localdomain') {
-                return 'Host localhost tidak diizinkan sebagai host Dapodik pada mode multi-sekolah.';
-            }
-        }
-
-        return null;
+        return DapodikHostGuard::validateHostSafety($host, $multiSchool);
     }
 
-    private static function isLinkLocalOrUnspecifiedIp(string $ip): bool
+    /**
+     * Saring header CF Access dari konfigurasi (delegasi ke DapodikHostGuard).
+     *
+     * @return array<string, string>
+     */
+    public static function sanitizeCfAccess(array $cfAccess): array
     {
-        $long = ip2long($ip);
-        if ($long === false) {
-            return false;
-        }
-        $unsigned = (int) sprintf('%u', $long);
-
-        // 0.0.0.0/8 and 169.254.0.0/16 (cloud metadata)
-        return ($unsigned & 0xFF000000) === 0x00000000
-            || ($unsigned & 0xFFFF0000) === 0xA9FE0000;
+        return DapodikHostGuard::sanitizeCfAccess($cfAccess);
     }
 
-    private static function isLoopbackIp(string $ip): bool
+    /**
+     * Resolusi DNS host SATU KALI untuk dipin ke koneksi (CURLOPT_RESOLVE).
+     */
+    private function resolvePinnedIp(): ?string
     {
-        $long = ip2long($ip);
-        if ($long === false) {
-            return $ip === '::1';
-        }
-        $unsigned = (int) sprintf('%u', $long);
+        return DapodikHostGuard::resolvePinnedIpFor($this->host);
+    }
 
-        // 127.0.0.0/8
-        return ($unsigned & 0xFF000000) === 0x7F000000;
+    private function pinnedRequest(): \Illuminate\Http\Client\PendingRequest
+    {
+        $options = [];
+        $pinnedIp = $this->resolvePinnedIp();
+
+        if ($pinnedIp !== null) {
+            $options['curl'] = [
+                CURLOPT_RESOLVE => ["{$this->host}:{$this->port}:{$pinnedIp}"],
+            ];
+        }
+
+        $request = Http::timeout(30)
+            ->withOptions($options)
+            ->withHeaders([
+                'Authorization' => 'Bearer '.$this->token,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json',
+            ]);
+
+        foreach (self::sanitizeCfAccess($this->cfAccess) as $key => $value) {
+            $request = $request->withHeader($key, $value);
+        }
+
+        return $request;
     }
 
     private function base(): string
@@ -122,16 +100,7 @@ class DapodikClient
             }
 
             try {
-                $request = Http::timeout(30)
-                    ->withHeaders([
-                        'Authorization' => 'Bearer '.$this->token,
-                        'Content-Type' => 'application/json',
-                        'Accept' => 'application/json',
-                    ]);
-
-                foreach ($this->cfAccess as $key => $value) {
-                    $request = $request->withHeader($key, $value);
-                }
+                $request = $this->pinnedRequest();
 
                 $response = $request->get($url, array_merge(['npsn' => $this->npsn], $params));
 
@@ -309,16 +278,7 @@ class DapodikClient
             }
 
             try {
-                $request = Http::timeout(30)
-                    ->withHeaders([
-                        'Authorization' => 'Bearer '.$this->token,
-                        'Content-Type' => 'application/json',
-                        'Accept' => 'application/json',
-                    ]);
-
-                foreach ($this->cfAccess as $key => $value) {
-                    $request = $request->withHeader($key, $value);
-                }
+                $request = $this->pinnedRequest();
 
                 $response = $request->post($url, $data);
 
@@ -428,16 +388,7 @@ class DapodikClient
             }
 
             try {
-                $request = Http::timeout(30)
-                    ->withHeaders([
-                        'Authorization' => 'Bearer '.$this->token,
-                        'Content-Type' => 'application/json',
-                        'Accept' => 'application/json',
-                    ]);
-
-                foreach ($this->cfAccess as $key => $value) {
-                    $request = $request->withHeader($key, $value);
-                }
+                $request = $this->pinnedRequest();
 
                 $response = $request->put($url, $data);
 

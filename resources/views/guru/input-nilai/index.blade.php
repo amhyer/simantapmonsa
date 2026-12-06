@@ -146,6 +146,8 @@
         });
     }
 
+    function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
+function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
     function renderTabel() {
         const kkm = parseInt(document.getElementById('kkm').value) || 70;
         const tbody = document.getElementById('bodyNilai');
@@ -158,18 +160,18 @@
             const predikat = s.predikat ?? getPredikat(val);
             const status = isFilled ? (val >= kkm ? 'Tuntas' : 'Remidi') : '-';
             const below = isFilled && val < kkm;
-            return `<tr style="border-bottom:1px solid #F2F4F7" data-siswa="${s.siswa_id}">
+            return `<tr style="border-bottom:1px solid #F2F4F7" data-siswa="${escAttr(s.siswa_id)}">
                 <td style="padding:8px 14px;font-size:12px;color:#888">${i + 1}</td>
-                <td style="padding:8px 14px;font-weight:600;font-size:13px">${s.nama}</td>
-                <td style="padding:8px 14px;font-size:12px;color:#888">${s.nis}</td>
+                <td style="padding:8px 14px;font-weight:600;font-size:13px">${escHtml(s.nama)}</td>
+                <td style="padding:8px 14px;font-size:12px;color:#888">${escHtml(s.nis)}</td>
                 <td style="padding:8px 14px;text-align:center">
                     <input type="number" class="input-nilai ${below ? 'below-kkm' : ''}"
                            min="0" max="100" value="${val}"
-                           data-siswa="${s.siswa_id}"
+                           data-siswa="${escAttr(s.siswa_id)}"
                            onchange="updateRow(this)" onkeydown="navKey(event, this)">
                 </td>
                 <td style="padding:8px 14px;text-align:center">
-                    <span class="predikat-badge predikat-${predikat}">${predikat}</span>
+                    <span class="predikat-badge predikat-${escAttr(predikat)}">${escHtml(predikat)}</span>
                 </td>
                 <td style="padding:8px 14px;text-align:center">
                     <span class="status-${status.toLowerCase()}">${status}</span>

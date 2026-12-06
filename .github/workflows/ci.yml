@@ -73,6 +73,7 @@ jobs:
           php artisan view:cache
           php artisan event:cache
           php artisan route:list
+          php artisan schedule:list
 
       - name: Setup Node 22
         uses: actions/setup-node@v4

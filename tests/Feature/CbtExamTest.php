@@ -436,7 +436,10 @@ class CbtExamTest extends TestCase
 
         Storage::disk('local')->deleteDirectory('backups');
         (new ExportBackupJob)->handle(app(BackupStreamWriter::class));
-        $files = Storage::disk('local')->files('backups');
+        $files = array_values(array_filter(
+            Storage::disk('local')->files('backups'),
+            fn (string $f) => str_ends_with($f, '.json')
+        ));
         $this->assertCount(1, $files);
         $json = Storage::disk('local')->get($files[0]);
 

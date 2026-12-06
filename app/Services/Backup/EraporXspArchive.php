@@ -19,6 +19,21 @@ use ZipArchive;
  */
 class EraporXspArchive
 {
+    /** Batas ukuran terurai satu entri ZIP .xsp (100 MB) — anti zip-bomb. */
+    private const MAX_ENTRY_BYTES = 100 * 1024 * 1024;
+
+    /** Batas jumlah entri .enc dalam satu arsip .xsp. */
+    private const MAX_ENTRIES = 1000;
+
+    private function assertEntryWithinLimit(ZipArchive $zip, int $index): void
+    {
+        $stat = $zip->statIndex($index);
+        $size = (int) ($stat['size'] ?? 0);
+        if ($size > self::MAX_ENTRY_BYTES) {
+            throw new RuntimeException('Entri arsip .xsp melebihi batas ukuran aman (100 MB). File kemungkinan rusak atau berbahaya.');
+        }
+    }
+
     public function keyBinary(?string $customKeyHex = null): string
     {
         $hex = trim((string) ($customKeyHex ?: config('simantap.erapor_xsp_key_hex', EraporXspBackupService::DEFAULT_KEY_HEX)));
@@ -82,6 +97,7 @@ class EraporXspArchive
             if ($zipOuter->numFiles === 1) {
                 $firstName = (string) $zipOuter->getNameIndex(0);
                 if (str_ends_with(strtolower($firstName), '.xsp') || str_ends_with(strtolower($firstName), '.zip')) {
+                    $this->assertEntryWithinLimit($zipOuter, 0);
                     $innerBytes = $zipOuter->getFromIndex(0);
                     if ($innerBytes === false) {
                         throw new RuntimeException('Gagal membaca arsip lapis dalam pada file .xsp.');
@@ -99,6 +115,10 @@ class EraporXspArchive
                 }
             }
 
+            if ($activeZip->numFiles > self::MAX_ENTRIES) {
+                throw new RuntimeException('Arsip .xsp memuat terlalu banyak entri (batas '.self::MAX_ENTRIES.').');
+            }
+
             $tables = [];
             for ($i = 0; $i < $activeZip->numFiles; $i++) {
                 $entryName = (string) $activeZip->getNameIndex($i);
@@ -106,6 +126,7 @@ class EraporXspArchive
                     continue;
                 }
 
+                $this->assertEntryWithinLimit($activeZip, $i);
                 $encContent = $activeZip->getFromIndex($i);
                 if ($encContent === false || trim($encContent) === '') {
                     continue;

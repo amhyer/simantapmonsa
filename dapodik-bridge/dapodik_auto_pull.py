@@ -20,15 +20,32 @@ from selenium.webdriver.chrome.options import Options as ChromeOptions
 from webdriver_manager.chrome import ChromeDriverManager
 from selenium.webdriver.chrome.service import Service
 
-# Konfigurasi (dibaca dari environment atau argumen CLI; tanpa kredensial hardcode)
+# Konfigurasi (dibaca dari environment; tanpa kredensial hardcode).
+# Password TIDAK lagi diterima dari argv karena terlihat pada daftar
+# proses sistem (ps/task manager) oleh pengguna lain di komputer yang
+# sama. Urutan: env DAPODIK_PASSWORD -> prompt getpass (interaktif).
+# Argumen argv ke-3 tetap diterima demi kompatibilitas jadwal lama,
+# tetapi selalu disertai peringatan keras.
 DAPODIK_URL = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("DAPODIK_URL", "http://localhost:5774")).strip()
 USERNAME = (sys.argv[2] if len(sys.argv) > 2 else os.environ.get("DAPODIK_USERNAME", "")).strip()
-PASSWORD = (sys.argv[3] if len(sys.argv) > 3 else os.environ.get("DAPODIK_PASSWORD", "")).strip()
+PASSWORD = os.environ.get("DAPODIK_PASSWORD", "").strip()
+if not PASSWORD and len(sys.argv) > 3:
+    PASSWORD = sys.argv[3].strip()
+    if PASSWORD:
+        print(
+            "PERINGATAN: password diterima dari argumen CLI dan terlihat pada daftar proses. "
+            "Pindahkan ke environment variable DAPODIK_PASSWORD.",
+            file=sys.stderr,
+        )
+if not PASSWORD and sys.stdin.isatty():
+    import getpass
+
+    PASSWORD = getpass.getpass("Password Dapodik: ").strip()
 
 if not USERNAME or not PASSWORD:
     raise SystemExit(
         "ERROR: DAPODIK_USERNAME dan DAPODIK_PASSWORD wajib diisi melalui environment variable "
-        "atau argumen CLI: python dapodik_auto_pull.py <url> <username> <password>"
+        "(DAPODIK_PASSWORD lebih disarankan daripada argumen CLI)."
     )
 CSV_FOLDER = Path("csv_files")
 DOWNLOAD_FOLDER = Path.home() / "Downloads"
