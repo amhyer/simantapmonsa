@@ -47,6 +47,12 @@ class SemesterController extends Controller
         }
         $semester->delete();
 
+        // Bersihkan pointer semester aktif agar tidak menggantung ke
+        // semester yang sudah dihapus (setting() per-tenant).
+        if ((int) setting('active_semester_id') === (int) $semester->id) {
+            setting(['active_semester_id' => null]);
+        }
+
         return redirect()->route('admin.semester.index')->with('success', 'Semester berhasil dihapus.');
     }
 

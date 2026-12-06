@@ -35,6 +35,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\MfaChallengeController;
 use App\Http\Controllers\Auth\MfaSettingsController;
+use App\Http\Controllers\Auth\RegisterRedirectController;
 use App\Http\Controllers\Auth\RegisterSekolahController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\DashboardController;
@@ -118,9 +119,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/mfa/challenge', [MfaChallengeController::class, 'verify'])->middleware('throttle:10,1')->name('mfa.challenge.verify');
     // Tidak ada registrasi untuk guru, siswa, maupun orang tua.
     // Akses /register langsung diarahkan ke Pendaftaran Akun Sekolah (jika diaktifkan).
-    Route::get('/register', fn () => config('simantap.school_registration_enabled', true)
-        ? redirect()->route('sekolah.register')
-        : redirect()->route('login')->with('status', 'Pendaftaran mandiri ditutup.'))
+    Route::get('/register', RegisterRedirectController::class)
         ->name('register');
 
     // Reset sandi mandiri. Pengguna yang belum punya email tetap diarahkan ke admin.

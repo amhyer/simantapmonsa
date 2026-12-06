@@ -81,8 +81,13 @@ class DashboardController extends Controller
             $backupTenantId = $canSeeGlobalQueue ? null : (auth()->user()?->tenant_id ?? TenantContext::id());
             $backupDisk = BackupDirectory::disk();
             $backupDir = BackupDirectory::forTenant($backupTenantId !== null ? (int) $backupTenantId : null);
+            // Saring berkas checksum pendamping (`*.json.sha256`) agar
+            // tidak terhitung sebagai cadangan pada jumlah/ukuran.
             $backupFiles = ($canSeeGlobalQueue || $backupTenantId !== null)
-                ? $backupDisk->files($backupDir)
+                ? array_values(array_filter(
+                    $backupDisk->files($backupDir),
+                    fn (string $f) => str_ends_with($f, '.json')
+                ))
                 : [];
             $backupUkuran = 0;
             $backupTerakhir = null;

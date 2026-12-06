@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PlatformNotificationReceipt extends Model
 {
+    use BelongsToTenant;
+
     protected $table = 'platform_notification_receipts';
 
     protected $fillable = [

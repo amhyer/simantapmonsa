@@ -126,6 +126,7 @@
 @push('scripts')
 <script>
 (function () {
+function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
     const token = document.querySelector('meta[name="csrf-token"]').content;
     // Petakan key modul ke nama route push JSON yang sudah ada.
     const routeFor = (key) => ({
@@ -171,7 +172,7 @@
                     result.innerHTML = '<span class="tag tag-ok">Berhasil: ' + (json.data.berhasil ?? 0) + ' · Gagal: ' + (json.data.gagal ?? 0) + '</span>';
                     showToast(json.message || 'Push berhasil.', 'success');
                 } else {
-                    result.innerHTML = '<span class="tag tag-bad">' + (json.message || 'Push gagal.') + '</span>';
+                    result.innerHTML = '<span class="tag tag-bad">' + escHtml(json.message || 'Push gagal.') + '</span>';
                     showToast(json.message || 'Push gagal.', 'error');
                 }
             } catch (e) {

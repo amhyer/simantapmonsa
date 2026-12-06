@@ -6,17 +6,34 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Backup\BackupDirectory;
 use App\Services\Backup\BackupStreamWriter;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
-class ExportBackupJob implements ShouldQueue
+class ExportBackupJob implements ShouldBeUnique
 {
     use Queueable;
 
+    public int $tries = 3;
+
+    /** @var array<int, int> */
+    public array $backoff = [60, 300];
+
     public int $timeout = 300;
+
+    public int $uniqueFor = 3600;
+
+    /**
+     * Satu ekspor berjalan per sekolah pada satu waktu; dispatch ganda
+     * (klik berulang) digabung oleh lock unik Laravel.
+     */
+    public function uniqueId(): string
+    {
+        return 'export-backup-'.($this->tenantId ?? 'global');
+    }
 
     public ?int $tenantId = null;
 
@@ -52,11 +69,18 @@ class ExportBackupJob implements ShouldQueue
 
         try {
             $summary = $writer->writeTo($stream, $tenantId);
-            rewind($stream);
+            $checksum = BackupStreamWriter::sha256OfStream($stream);
 
             if (! Storage::disk($diskName)->put($path, $stream)) {
                 throw new RuntimeException("Gagal menyimpan backup ke disk '{$diskName}'.");
             }
+
+            // Berkas checksum pendamping (`<nama>.sha256`) untuk verifikasi
+            // integritas berkas sebelum restore (`sha256sum -c`).
+            Storage::disk($diskName)->put(
+                $path.'.sha256',
+                BackupStreamWriter::checksumContents($checksum, $filename)
+            );
 
             Log::info('Backup exported successfully.', [
                 'tenant_id' => $tenantId,

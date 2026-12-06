@@ -206,6 +206,7 @@
 
 @push('scripts')
 <script>
+function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
 function showViolations(url, studentName) {
     const modal = document.getElementById('violationsModal');
     const nameEl = document.getElementById('violModalStudentName');
@@ -243,7 +244,7 @@ function showViolations(url, studentName) {
             const label = typeLabels[item.type] || item.type || 'Peringatan Integritas';
             const dt = new Date(item.created_at);
             const formatted = isNaN(dt.getTime()) ? (item.created_at || '-') : dt.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'medium' });
-            html += `<tr><td>${idx + 1}</td><td><span class="tag tag-bad" style="font-size:11px"><i class="fas fa-exclamation-triangle"></i> ${label}</span></td><td>${formatted}</td></tr>`;
+            html += `<tr><td>${idx + 1}</td><td><span class="tag tag-bad" style="font-size:11px"><i class="fas fa-exclamation-triangle"></i> ${escHtml(label)}</span></td><td>${escHtml(formatted)}</td></tr>`;
         });
 
         html += '</tbody></table></div>';

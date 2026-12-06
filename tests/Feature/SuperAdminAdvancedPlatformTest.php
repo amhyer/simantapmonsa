@@ -57,10 +57,12 @@ class SuperAdminAdvancedPlatformTest extends TestCase
         $invoice = TenantInvoice::where('tenant_id', $sekolahA->id)->firstOrFail();
         $this->assertSame('unpaid', $invoice->status);
 
-        // 2. Sekolah B dilarang mengakses PDF / unggah bukti milik Sekolah A (isolasi ketat)
+        // 2. Sekolah B dilarang mengakses PDF / unggah bukti milik Sekolah A (isolasi ketat).
+        // TenantInvoice kini ter-scope BelongsToTenant: invoice sekolah lain
+        // tidak terlihat sama sekali sehingga responsnya 404, bukan 403.
         $this->actingAs($adminB)
             ->get(route('admin.tagihan.pdf', $invoice->uuid))
-            ->assertForbidden();
+            ->assertNotFound();
 
         // 3. Admin Sekolah A melihat tagihan, mengunduh PDF Invoice SPJ, & mengunggah bukti transfer
         $this->actingAs($adminA)

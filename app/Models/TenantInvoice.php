@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 class TenantInvoice extends Model
 {
+    use BelongsToTenant;
+
     protected $table = 'tenant_invoices';
 
     protected $fillable = [

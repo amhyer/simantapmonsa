@@ -745,5 +745,9 @@ def create_gui():
     window.close()
 
 
-if __name__ == "__main__":
+def main() -> None:
     create_gui()
+
+
+if __name__ == "__main__":
+    main()

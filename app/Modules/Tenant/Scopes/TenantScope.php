@@ -13,7 +13,17 @@ use Illuminate\Database\Eloquent\Scope;
  * Saat `TenantContext` aktif, setiap query otomatis diberi klausa
  * `WHERE <tabel>.tenant_id = <current_tenant_id>` sehingga kebocoran data
  * lintas sekolah (cross-tenant leak) dicegah di level ORM.
- * Saat mode sekolah tunggal (konteks tidak aktif), query berjalan normal.
+ *
+ * Kontrak fail-open yang disengaja: tanpa konteks tenant scope ini tidak
+ * menyaring apa pun. Konteks tanpa tenant adalah wilayah super-admin,
+ * console, dan job terjadwal yang memang harus melihat seluruh sekolah;
+ * request sekolah selalu dipasangi konteks oleh IdentifyTenant (dan
+ * ditolak 403/404/402 bila konteksnya tidak sah) SEBELUM controller
+ * berjalan. Karena itu JANGAN mengubah scope ini menjadi fail-closed
+ * (`1 = 0`) tanpa memisahkan jalur super-admin/console terlebih dahulu —
+ * pola fail-closed hanya dipakai HasSchoolOwnership untuk tabel lama
+ * yang tidak pernah diakses lintas-sekolah oleh super-admin.
+ * Job antrean wajib membawa tenant_id dan menjalankan TenantContext::run.
  */
 class TenantScope implements Scope
 {

@@ -38,9 +38,10 @@ if (! function_exists('setting')) {
         }
 
         $scope = tenantCacheScope();
+        $settingsBase = config('simantap.settings_storage_path') ?: storage_path('app');
         $path = $scope === 'single'
-            ? storage_path('app/settings.json')
-            : storage_path('app/settings-'.preg_replace('/[^a-zA-Z0-9_-]/', '_', $scope).'.json');
+            ? $settingsBase.'/settings.json'
+            : $settingsBase.'/settings-'.preg_replace('/[^a-zA-Z0-9_-]/', '_', $scope).'.json';
         $cacheKey = 'app_settings:'.$scope;
 
         $settings = Cache::remember($cacheKey, 300, function () use ($path) {

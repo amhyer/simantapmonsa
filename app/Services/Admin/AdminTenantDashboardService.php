@@ -104,7 +104,11 @@ class AdminTenantDashboardService
             $backupDir = BackupDirectory::forTenant($tenantId);
             $backupFiles = [];
             try {
-                $backupFiles = $backupDisk->files($backupDir);
+                // Abaikan berkas checksum pendamping (`*.json.sha256`).
+                $backupFiles = array_values(array_filter(
+                    $backupDisk->files($backupDir),
+                    fn (string $f) => str_ends_with($f, '.json')
+                ));
             } catch (\Throwable) {
                 $backupFiles = [];
             }

@@ -6,6 +6,15 @@ $ErrorActionPreference = 'Stop'
 
 function Write-Log($m) {
     $msg = "[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m
+
+    # Rotasi log sederhana: bila berkas melebihi 5 MB, arsipkan sebagai
+    # .old (hanya satu generasi) agar disk sekolah tidak penuh diam-diam.
+    try {
+        if ((Test-Path -LiteralPath $script:log_file) -and ((Get-Item -LiteralPath $script:log_file).Length -gt 5MB)) {
+            Move-Item -LiteralPath $script:log_file -Destination ($script:log_file + '.old') -Force
+        }
+    } catch { }
+
     Add-Content -Path $script:log_file -Value $msg
     Write-Host $msg
 }
@@ -19,8 +28,14 @@ function Get-Config {
     }
 
     $raw = Get-Content -Raw -Path $script:config_path | ConvertFrom-Json
-    if ([string]::IsNullOrWhiteSpace([string]$raw.server_url) -or [string]::IsNullOrWhiteSpace([string]$raw.api_key) -or [string]::IsNullOrWhiteSpace([string]$raw.db_path)) {
-        throw 'Isi server_url, api_key, dan db_path pada config.json.'
+    # api_key boleh berasal dari environment SIMANTAP_PRESENSI_API_KEY agar
+    # tidak wajib tersimpan plaintext di config.json.
+    $apiKey = [string]$raw.api_key
+    if (-not [string]::IsNullOrWhiteSpace($env:SIMANTAP_PRESENSI_API_KEY)) {
+        $apiKey = [string]$env:SIMANTAP_PRESENSI_API_KEY
+    }
+    if ([string]::IsNullOrWhiteSpace([string]$raw.server_url) -or [string]::IsNullOrWhiteSpace($apiKey) -or [string]::IsNullOrWhiteSpace([string]$raw.db_path)) {
+        throw 'Isi server_url dan db_path pada config.json, serta api_key pada config.json atau environment SIMANTAP_PRESENSI_API_KEY.'
     }
 
     $intervalMenit = 300
@@ -30,7 +45,7 @@ function Get-Config {
 
     return @{
         server_url = ([string]$raw.server_url).TrimEnd('/')
-        api_key    = [string]$raw.api_key
+        api_key    = $apiKey
         db_path    = [string]$raw.db_path
         log_file   = [string]$raw.log_file
         interval_menit = $intervalMenit

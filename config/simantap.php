@@ -33,6 +33,11 @@ return [
     // kolom `tenant_id`). Default false untuk instalasi sekolah tunggal.
     'multi_tenant_enabled' => env('SIMANTAP_MULTI_TENANT', false),
 
+    // Direktori berkas settings.json per-tenant (helper setting()).
+    // Default storage/app; suite test mengarahkannya ke direktori sementara
+    // per-proses agar aman dijalankan paralel (paratest).
+    'settings_storage_path' => env('SIMANTAP_SETTINGS_STORAGE_PATH'),
+
     // Pendaftaran mandiri Akun Sekolah Baru (/daftar-sekolah).
     // Pendaftaran mandiri guru, siswa, dan orang tua tidak disediakan;
     // publik hanya dapat mendaftarkan Akun Sekolah (Operator/Administrator).

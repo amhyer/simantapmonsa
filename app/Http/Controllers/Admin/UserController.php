@@ -189,9 +189,6 @@ class UserController extends Controller
     public function prosesAkunMassal(Request $request)
     {
         $this->accounts->accountsQuery();
-        if (TenantContext::check()) {
-            return response()->json(['success' => false, 'message' => 'Proses akun massal belum tersedia untuk multi-sekolah.'], 503);
-        }
 
         $siswaExistsRule = Rule::exists('siswa', 'id');
         if (TenantContext::check()) {

@@ -57,7 +57,11 @@ class BackupController extends Controller
         $disk = BackupDirectory::disk();
         $direktori = BackupDirectory::forTenant($tenantId);
 
-        $backups = $disk->files($direktori);
+        // Hanya berkas cadangan JSON yang ditampilkan; berkas checksum
+        // pendamping (`*.json.sha256`) bukan cadangan yang dapat diunduh.
+        $backups = collect($disk->files($direktori))
+            ->filter(fn (string $file) => str_ends_with($file, '.json'))
+            ->all();
         $backupList = collect($backups)->map(function ($file) use ($disk) {
             return [
                 'name' => basename($file),

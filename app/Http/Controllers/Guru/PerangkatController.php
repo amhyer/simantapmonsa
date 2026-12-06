@@ -527,7 +527,7 @@ class PerangkatController extends Controller
             'ringkasan' => ['nullable', 'string', 'max:2000'],
             'status' => ['nullable', 'string', 'in:draf,final'],
             'dibagikan_ke_walas' => ['nullable', 'boolean'],
-            'lampiran' => ['nullable', 'file', 'max:10240'],
+            'lampiran' => ElearningFileService::validationRuleGuru(),
         ]);
     }
 

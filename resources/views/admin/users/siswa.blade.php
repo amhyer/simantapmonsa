@@ -420,12 +420,13 @@
                 ['Nama Wali / Pekerjaan', (d.nama_wali || '-') + ' (' + (d.pekerjaan_wali || '-') + ')'],
                 ['Alamat & Telepon Wali', (d.alamat_wali || '-') + ' / ' + (d.telepon_wali || '-')]
             ];
+            function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
             const tbody = document.getElementById('detail_siswa_body');
             tbody.innerHTML = items.map(([k, v], i) =>
                 `<tr style="border-bottom:1px solid #F2F4F7">
                     <td style="padding:7px 10px;width:36px;color:#667085">${i + 1}.</td>
-                    <td style="padding:7px 10px;width:210px;font-weight:600;color:#344054">${k}</td>
-                    <td style="padding:7px 10px;color:#101828">${v || '-'}</td>
+                    <td style="padding:7px 10px;width:210px;font-weight:600;color:#344054">${escHtml(k)}</td>
+                    <td style="padding:7px 10px;color:#101828">${escHtml(v || '-')}</td>
                 </tr>`
             ).join('');
             document.getElementById('modal_detail_siswa').style.display = 'flex';

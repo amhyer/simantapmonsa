@@ -160,8 +160,10 @@ class AuditHalamanRegressionTest extends TestCase
             'updated_at' => now(),
         ]);
 
+        // Endpoint ekspor membedakan jalur JSON (async) dari form (sinkron+redirect)
+        // berdasarkan expectsJson() — test ini memang memeriksa jalur JSON.
         $this->actingAs($this->admin())
-            ->post(route('admin.backup.export'))
+            ->postJson(route('admin.backup.export'))
             ->assertOk()
             ->assertJson(['success' => true]);
     }
