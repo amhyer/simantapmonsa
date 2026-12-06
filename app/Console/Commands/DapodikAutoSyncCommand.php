@@ -31,7 +31,7 @@ class DapodikAutoSyncCommand extends Command
         if (config('simantap.multi_tenant_enabled', false) || Tenant::hasAnyTenant()) {
             foreach (Tenant::where('aktif', true)->pluck('id') as $tenantId) {
                 $antre = TenantContext::run((int) $tenantId, function () use ($dryRun): bool {
-                    $config = DapodikConfig::withoutGlobalScopes()
+                    $config = DapodikConfig::withoutGlobalScope('schoolOwnership')
                         ->where('tenant_id', TenantContext::id())
                         ->where('auto_sync_enabled', true)
                         ->first();
@@ -50,7 +50,7 @@ class DapodikAutoSyncCommand extends Command
                 $diantrekan += $antre ? 1 : 0;
             }
         } else {
-            $config = DapodikConfig::withoutGlobalScopes()
+            $config = DapodikConfig::withoutGlobalScope('schoolOwnership')
                 ->where('id', 'singleton')
                 ->where('auto_sync_enabled', true)
                 ->first();

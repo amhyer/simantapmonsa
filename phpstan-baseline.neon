@@ -1033,12 +1033,6 @@ parameters:
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
 
 		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Admin/UserController.php
-
-		-
 			message: '#^Offset ''guru''\|''ortu''\|''siswa''\|''tendik'' on array\{guru\: ''Guru'', siswa\: ''Siswa'', ortu\: ''Orang Tua'', kepsek\: ''Kepala Sekolah'', tendik\: ''Tenaga Kependidikan'', pengawas\: ''Pengawas Sekolah''\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
@@ -1291,20 +1285,8 @@ parameters:
 			path: app/Http/Controllers/Guru/DashboardController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\Guru\\DimensiController\:\:syncToGoogleSheet\(\) should return bool but returns null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Guru/DimensiController.php
-
-		-
 			message: '#^Relation ''siswa'' is not found in App\\Models\\Dimensi model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/DimensiController.php
-
-		-
-			message: '#^Result of method App\\Services\\GoogleSheetsService\:\:syncRow\(\) \(void\) is used\.$#'
-			identifier: method.void
 			count: 1
 			path: app/Http/Controllers/Guru/DimensiController.php
 
@@ -1387,12 +1369,6 @@ parameters:
 			path: app/Http/Controllers/Guru/IntegrasiController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\Guru\\IzinPresensiController\:\:syncToGoogleSheet\(\) should return bool but returns null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Guru/IzinPresensiController.php
-
-		-
 			message: '#^Relation ''orangTua'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -1407,12 +1383,6 @@ parameters:
 		-
 			message: '#^Relation ''siswa'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/IzinPresensiController.php
-
-		-
-			message: '#^Result of method App\\Services\\GoogleSheetsService\:\:syncRow\(\) \(void\) is used\.$#'
-			identifier: method.void
 			count: 1
 			path: app/Http/Controllers/Guru/IzinPresensiController.php
 
@@ -1442,12 +1412,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Http\\Controllers\\Guru\\KehadiranController\:\:siswaUntukJadwal\(\) should return Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Siswa\> but returns Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Model\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Guru\\KehadiranController\:\:syncToGoogleSheet\(\) should return bool but returns null\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
@@ -1485,12 +1449,6 @@ parameters:
 		-
 			message: '#^Relation ''siswa'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Result of method App\\Services\\GoogleSheetsService\:\:syncRow\(\) \(void\) is used\.$#'
-			identifier: method.void
 			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
@@ -1552,18 +1510,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Http/Controllers/Guru/NilaiController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Guru\\NilaiController\:\:syncToGoogleSheet\(\) should return bool but returns null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Guru/NilaiController.php
-
-		-
-			message: '#^Result of method App\\Services\\GoogleSheetsService\:\:syncRow\(\) \(void\) is used\.$#'
-			identifier: method.void
-			count: 1
 			path: app/Http/Controllers/Guru/NilaiController.php
 
 		-
@@ -1907,18 +1853,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Kepsek/SupervisiPmController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Ortu\\KebiasaanController\:\:syncToGoogleSheet\(\) should return bool but returns null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Ortu/KebiasaanController.php
-
-		-
-			message: '#^Result of method App\\Services\\GoogleSheetsService\:\:syncRow\(\) \(void\) is used\.$#'
-			identifier: method.void
-			count: 1
-			path: app/Http/Controllers/Ortu/KebiasaanController.php
 
 		-
 			message: '#^Relation ''lokasiMasuk'' is not found in App\\Models\\PresensiPegawai model\.$#'
@@ -3175,18 +3109,6 @@ parameters:
 			path: app/Services/Elearning/SiswaMateriVisibilityService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\NilaiErapot\:\:\$siswa\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ErapotKemdikbudService.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\NilaiErapot model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/ErapotKemdikbudService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mata_pelajaran\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3867,7 +3789,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: app/Services/Navigation/RoleTaskSummaryService.php
 
 		-
