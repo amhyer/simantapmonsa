@@ -87,6 +87,9 @@ jobs:
           fi
           exit "$pint_status"
 
+      - name: PHPStan (Larastan level 5 + baseline)
+        run: php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
       - name: Generate app key
         run: php artisan key:generate
 
