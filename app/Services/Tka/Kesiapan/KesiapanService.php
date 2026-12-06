@@ -4,6 +4,7 @@ namespace App\Services\Tka\Kesiapan;
 
 use App\Models\Siswa;
 use App\Models\Tka\Kesiapan\Pengaturan;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Support\Collection;
 
 /**
@@ -30,7 +31,7 @@ class KesiapanService
     public static function aturanTenant(?int $tenantId): array
     {
         $default = (array) config('tka_kesiapan.aturan', []);
-        $override = Pengaturan::query()->withoutGlobalScopes()
+        $override = Pengaturan::query()->withoutGlobalScope(TenantScope::class)
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId), fn ($q) => $q->whereNull('tenant_id'))
             ->value('aturan');
 

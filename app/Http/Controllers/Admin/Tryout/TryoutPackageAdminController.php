@@ -350,6 +350,8 @@ class TryoutPackageAdminController extends Controller
 
     /**
      * Build the shared, validated query used by the results table and export.
+     *
+     * @return Builder<Result>
      */
     private function resultsQuery(TryoutResultFiltersRequest $request): Builder
     {

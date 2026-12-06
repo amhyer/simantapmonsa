@@ -14,6 +14,7 @@ use App\Models\Siswa;
 use App\Models\TanggalRapor;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Backup\BackupDirectory;
 use App\Services\Tenant\TenantQuotaService;
 use Illuminate\Support\Facades\Cache;
@@ -45,11 +46,11 @@ class AdminTenantDashboardService
             $ptkHasSoftDelete = Schema::hasColumn('ptk', 'deleted_at');
             $rombelHasSoftDelete = Schema::hasColumn('rombel', 'deleted_at');
 
-            $baseUsers = fn () => User::withoutGlobalScopes()
+            $baseUsers = fn () => User::withTrashed()
                 ->when($usersHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
                 ->where('tenant_id', $tenantId);
 
-            $baseSiswa = fn () => Siswa::withoutGlobalScopes()
+            $baseSiswa = fn () => Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
                 ->when($siswaHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
                 ->where('tenant_id', $tenantId);
 
@@ -64,26 +65,26 @@ class AdminTenantDashboardService
             $siswaUserCount = $baseUsers()->where('peran', 'siswa')->count();
             $siswaTanpaAkun = max(0, $siswaAktif - $siswaUserCount);
 
-            $ptk = Ptk::withoutGlobalScopes()
+            $ptk = Ptk::withoutGlobalScope('schoolOwnership')
                 ->when($ptkHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
                 ->where('tenant_id', $tenantId)
                 ->count();
 
-            $rombelQuery = Rombel::withoutGlobalScopes()
+            $rombelQuery = Rombel::withoutGlobalScope(TenantScope::class)
                 ->when($rombelHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
                 ->where('tenant_id', $tenantId);
             $rombel = (clone $rombelQuery)->count();
             $rombelTanpaWali = (clone $rombelQuery)->whereNull('guru_id')->count();
 
-            $totalJadwal = JadwalPelajaran::withoutGlobalScopes()
+            $totalJadwal = JadwalPelajaran::withoutGlobalScope(TenantScope::class)
                 ->where('tenant_id', $tenantId)
                 ->count();
 
-            $nilaiEraporCount = NilaiErapot::withoutGlobalScopes()
+            $nilaiEraporCount = NilaiErapot::withoutGlobalScope(TenantScope::class)
                 ->where('tenant_id', $tenantId)
                 ->count();
 
-            $sekolahRow = SekolahSettings::withoutGlobalScopes()
+            $sekolahRow = SekolahSettings::withoutGlobalScope(TenantScope::class)
                 ->where('tenant_id', $tenantId)
                 ->first(['nama_sekolah', 'npsn', 'kepala_sekolah', 'pengaturan']);
 
@@ -95,7 +96,7 @@ class AdminTenantDashboardService
             $hasOwnGeminiKey = ! empty($cfg['gemini_api_key_encrypted']) || ! empty($cfg['gemini_api_key']);
             $requestedAiQuota = isset($cfg['gemini_daily_quota']) ? (int) $cfg['gemini_daily_quota'] : 60;
 
-            $hasTanggalRapor = TanggalRapor::withoutGlobalScopes()
+            $hasTanggalRapor = TanggalRapor::withoutGlobalScope(TenantScope::class)
                 ->where('tenant_id', $tenantId)
                 ->exists();
 

@@ -21,6 +21,7 @@ use App\Models\Tryout\Result;
 use App\Models\Tryout\Session;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Support\TenantExistenceCache;
 use App\Observers\NilaiErapotObserver;
 use App\Policies\CbtQuestionBankPolicy;
@@ -164,7 +165,7 @@ class AppServiceProvider extends ServiceProvider
                     'tenant-nama-'.$activeTenantId,
                     300,
                     function () use ($activeTenantId, $defaultNamaSekolah) {
-                        $settings = SekolahSettings::withoutGlobalScopes()
+                        $settings = SekolahSettings::withoutGlobalScope(TenantScope::class)
                             ->where('tenant_id', $activeTenantId)
                             ->first(['nama_sekolah']);
                         if ($settings && ! empty($settings->nama_sekolah) && ! in_array($settings->nama_sekolah, ['SIMANTAP', 'SIMANTAP_MONSA'], true)) {

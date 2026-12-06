@@ -8,6 +8,7 @@ use App\Models\Semester;
 use App\Models\Tka\Kesiapan\Audit;
 use App\Models\Tka\Kesiapan\Pemetaan;
 use App\Models\Tka\Kesiapan\TindakLanjut;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Tka\Kesiapan\KesiapanAkses;
 use App\Services\Tka\Kesiapan\KesiapanFilter;
 use App\Services\Tka\Kesiapan\KesiapanPengaturanService;
@@ -290,10 +291,10 @@ class KesiapanController extends Controller
         return view('tka.kesiapan.pengaturan', [
             'aturan' => KesiapanService::aturanTenant($user->tenant_id),
             'batas' => KesiapanPengaturanService::BATAS,
-            'pemetaan' => Pemetaan::query()->withoutGlobalScopes()
+            'pemetaan' => Pemetaan::query()->withoutGlobalScope(TenantScope::class)
                 ->when($user->tenant_id !== null, fn ($q) => $q->where('tenant_id', $user->tenant_id), fn ($q) => $q->whereNull('tenant_id'))
                 ->orderBy('label_sumber')->get(),
-            'audit' => Audit::query()->withoutGlobalScopes()
+            'audit' => Audit::query()->withoutGlobalScope(TenantScope::class)
                 ->when($user->tenant_id !== null, fn ($q) => $q->where('tenant_id', $user->tenant_id), fn ($q) => $q->whereNull('tenant_id'))
                 ->with('user:id,nama_lengkap')->latest('id')->limit(25)->get(),
             'indikator' => (array) config('tka_kesiapan.indikator'),

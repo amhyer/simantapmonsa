@@ -42,11 +42,13 @@ class Package extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /** @return HasMany<Subject> */
     public function subjects(): HasMany
     {
         return $this->hasMany(Subject::class, 'package_id');
     }
 
+    /** @return HasMany<Session> */
     public function sessions(): HasMany
     {
         return $this->hasMany(Session::class, 'package_id');

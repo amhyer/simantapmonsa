@@ -166,6 +166,10 @@ class AuditHalamanRegressionTest extends TestCase
             ->postJson(route('admin.backup.export'))
             ->assertOk()
             ->assertJson(['success' => true]);
+
+        $this->actingAs($this->admin())
+            ->post(route('admin.backup.export'))
+            ->assertRedirect(route('admin.backup.index'));
     }
 
     public function test_halaman_nilai_siswa_aman_saat_ada_hasil_kuis(): void
@@ -267,6 +271,17 @@ class AuditHalamanRegressionTest extends TestCase
     public function test_landing_page_anchor_memiliki_target_dan_tidak_ada_link_placeholder(): void
     {
         $sumber = (string) file_get_contents(resource_path('views/landing.blade.php'));
+
+        // Landing dipecah ke partial (7935279): target anchor (mis. id="faq")
+        // kini bisa berada di berkas partial yang di-include — ikutkan sumbernya.
+        preg_match_all("/@include\('([^']+)'\)/", $sumber, $includes);
+        foreach ($includes[1] as $view) {
+            $pathPartial = resource_path('views/'.str_replace('.', '/', $view).'.blade.php');
+            if (is_file($pathPartial)) {
+                $sumber .= "\n".(string) file_get_contents($pathPartial);
+            }
+        }
+
         $this->assertStringNotContainsString('href="#"', $sumber);
 
         preg_match_all('/href="#([A-Za-z][A-Za-z0-9_-]*)"/', $sumber, $tautan);

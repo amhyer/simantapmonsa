@@ -121,7 +121,7 @@ class UserBulkGeneratorService
             &$terbatasBatas,
             &$generatedCredentials
         ) {
-            $allUsers = User::withoutGlobalScopes()->withTrashed()->get();
+            $allUsers = User::withTrashed()->get();
 
             $allUsernames = [];
             $allEmails = [];

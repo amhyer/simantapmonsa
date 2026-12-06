@@ -1,0 +1,20 @@
+Hak Cipta (c) 2026 Pengelola SIMANTAP. Seluruh hak dilindungi undang-undang.
+Copyright (c) 2026 Pengelola SIMANTAP. All rights reserved.
+
+Perangkat lunak ini beserta seluruh dokumentasi dan berkas terkait
+("Perangkat Lunak") adalah kekayaan intelektual milik pengelola SIMANTAP
+dan bersifat proprietary (tertutup).
+
+Tanpa izin tertulis sebelumnya dari pemegang hak cipta, dilarang:
+menggunakan, menyalin, memodifikasi, menggabungkan, menerbitkan,
+mendistribusikan, mensublisensikan, dan/atau menjual salinan Perangkat
+Lunak ini, baik dalam bentuk kode sumber maupun biner.
+
+Kerangka kerja Laravel yang mendasari Perangkat Lunak ini berlisensi MIT
+(lihat vendor/laravel/framework/LICENSE.md setelah instalasi dependensi).
+Komponen pihak ketiga lainnya tunduk pada lisensi masing-masing sebagaimana
+tercantum dalam composer.json, package.json, dan berkas lock terkait.
+
+PERANGKAT LUNAK INI DISEDIAKAN "SEBAGAIMANA ADANYA", TANPA JAMINAN APA PUN,
+TERSURAT MAUPUN TERSIRAT, TERMASUK NAMUN TIDAK TERBATAS PADA JAMINAN
+KELAYAKAN UNTUK DIPERDAGANGKAN DAN KESESUAIAN UNTUK TUJUAN TERTENTU.

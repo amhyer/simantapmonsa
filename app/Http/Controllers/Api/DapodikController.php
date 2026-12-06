@@ -146,8 +146,6 @@ class DapodikController extends Controller
 
     public function testConnection(): JsonResponse
     {
-        set_time_limit(60);
-
         $config = DapodikConfig::getInstance();
 
         if (empty($config->npsn) || empty($config->token)) {
@@ -196,8 +194,6 @@ class DapodikController extends Controller
 
     public function preview(Request $request): JsonResponse
     {
-        set_time_limit(300);
-
         $validator = Validator::make($request->all(), [
             'semester_id' => 'nullable|string',
         ]);
@@ -239,8 +235,6 @@ class DapodikController extends Controller
 
     public function pull(Request $request): JsonResponse
     {
-        set_time_limit(300);
-
         $validator = Validator::make($request->all(), [
             'semester_id' => 'nullable|string',
         ]);
@@ -282,8 +276,6 @@ class DapodikController extends Controller
 
     public function semesters(): JsonResponse
     {
-        set_time_limit(120);
-
         $config = DapodikConfig::getInstance();
 
         if (empty($config->npsn) || empty($config->token)) {
@@ -320,8 +312,6 @@ class DapodikController extends Controller
 
     public function sync(Request $request): JsonResponse
     {
-        set_time_limit(300);
-
         $validator = Validator::make($request->all(), [
             'mode' => 'nullable|in:dry-run,commit',
             'semester_id' => 'nullable|string',

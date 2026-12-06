@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SekolahSettings;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Support\SchoolLevel;
 use Illuminate\Http\Request;
@@ -134,7 +135,7 @@ class SekolahController extends Controller
                     ->lockForUpdate()
                     ->first();
 
-                $existing = SekolahSettings::withoutGlobalScopes()
+                $existing = SekolahSettings::withoutGlobalScope(TenantScope::class)
                     ->where('tenant_id', $tenantId)
                     ->orderByDesc('updated_at')
                     ->orderByDesc('id')

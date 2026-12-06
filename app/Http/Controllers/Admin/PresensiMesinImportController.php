@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ImportPresensiMesinRequest;
+use App\Jobs\TarikKaryawanMesinJob;
+use App\Jobs\TarikPresensiRentangJob;
 use App\Jobs\TarikSemuaPresensiJob;
 use App\Models\PresensiMesinSyncLog;
 use App\Models\SekolahSettings;
@@ -150,40 +152,31 @@ class PresensiMesinImportController extends Controller
      * Ambil daftar pegawai (NIK/No.PIN + nama) langsung dari database mesin
      * lalu cocokkan dengan akun pegawai SIMANTAP berdasarkan nama.
      */
-    public function tarikKaryawan(Request $request, AttendanceDatabaseReader $reader): RedirectResponse
+    public function tarikKaryawan(Request $request): RedirectResponse
     {
-        // Membaca USERINFO lewat PowerShell bisa lambat pada peluncuran pertama.
-        @set_time_limit(300);
-        @ignore_user_abort(true);
+        // Tarik NIK karyawan berjalan di queue worker (baca USERINFO via
+        // PowerShell bisa lambat), dengan lock agar tidak bisa dikirim ganda.
+        // Hasilnya tercatat di Aktivitas oleh TarikKaryawanMesinJob.
+        $lock = Cache::lock(TarikKaryawanMesinJob::lockKey(), TarikKaryawanMesinJob::TTL_LOCK);
 
-        try {
-            $pegawai = $reader->pegawai();
-        } catch (\Throwable $e) {
-            report($e);
-
-            return back()->withErrors(['mesin' => 'Gagal membaca daftar pegawai dari database mesin: '.$e->getMessage()]);
-        }
-
-        if ($pegawai === []) {
-            return back()->with('success', 'Database mesin berhasil dibaca, tetapi belum ada data pegawai di dalamnya.');
+        if (! $lock->acquire()) {
+            return back()->withErrors(['mesin' => 'Tarik NIK karyawan sedang berjalan. Tunggu hingga selesai, lalu muat ulang halaman.']);
         }
 
         $autoCreate = $request->has('buat_akun_otomatis') ? $request->boolean('buat_akun_otomatis') : null;
         $peranDefault = $request->filled('peran_otomatis') ? (string) $request->input('peran_otomatis') : null;
 
-        $hasil = $this->karyawan->simpanNikKaryawan($pegawai, $autoCreate, $peranDefault);
+        try {
+            TarikKaryawanMesinJob::dispatch(auth()->id(), $autoCreate, $peranDefault, auth()->user()?->tenant_id);
+        } catch (\Throwable $e) {
+            // Driver queue bermasalah: jangan tinggalkan lock menggantung.
+            $lock->forceRelease();
+            report($e);
 
-        AktivitasService::log(
-            'tambah',
-            'Tarik NIK karyawan dari database mesin',
-            "Tarik data karyawan: {$hasil['diperbarui']} NIK diperbarui, {$hasil['akun_dibuat']} akun baru dibuat, {$hasil['tetap']} sudah sesuai, {$hasil['tidak_cocok']} nama tidak cocok, {$hasil['ambigu']} ambigu, {$hasil['bentrok']} bentrok.",
-            'users',
-            null,
-            null,
-            $hasil,
-        );
+            return back()->withErrors(['mesin' => 'Gagal menjadwalkan tarik NIK karyawan. Coba lagi atau hubungi admin server.']);
+        }
 
-        return back()->with('success', $this->pull->pesanKaryawan($hasil));
+        return back()->with('success', 'Tarik NIK karyawan dari database mesin dimulai di latar belakang. Hasilnya tercatat di Aktivitas — muat ulang halaman dalam beberapa saat.');
     }
 
     public function importLog(ImportPresensiMesinRequest $request, PresensiMesinService $presensi): RedirectResponse
@@ -219,12 +212,8 @@ class PresensiMesinImportController extends Controller
     /**
      * Tarik langsung dari database Attendance Management tanpa unggah file.
      */
-    public function tarik(Request $request, AttendanceDatabaseReader $reader, PresensiMesinService $presensi): RedirectResponse
+    public function tarik(Request $request): RedirectResponse
     {
-        // Membaca database Access (PowerShell) bisa melewati batas 30 detik.
-        @set_time_limit(300);
-        @ignore_user_abort(true);
-
         $data = $request->validate([
             'dari' => ['required', 'date'],
             'sampai' => ['required', 'date', 'after_or_equal:dari'],
@@ -239,45 +228,30 @@ class PresensiMesinImportController extends Controller
                 ->withInput();
         }
 
-        try {
-            $scans = $reader->baca($dari, $sampai);
-        } catch (\Throwable $e) {
-            report($e);
+        // Penarikan berjalan di queue worker (baca database Access via
+        // PowerShell bisa melewati batas waktu request web), dengan lock
+        // agar tidak bisa dikirim ganda. Hasil tercatat di Aktivitas +
+        // tandaiTerakhirTarik oleh TarikPresensiRentangJob.
+        $lock = Cache::lock(TarikPresensiRentangJob::lockKey(), TarikPresensiRentangJob::TTL_LOCK);
 
+        if (! $lock->acquire()) {
             return back()
-                ->withErrors(['mesin' => 'Gagal membaca database mesin: '.$e->getMessage()])
+                ->withErrors(['mesin' => 'Tarik data mesin sedang berjalan. Tunggu hingga selesai, lalu muat ulang halaman.'])
                 ->withInput();
         }
 
-        if ($scans === []) {
-            $this->pull->tandaiTerakhirTarik();
+        try {
+            TarikPresensiRentangJob::dispatch(auth()->id(), $dari->toDateString(), $sampai->toDateString(), auth()->user()?->tenant_id);
+        } catch (\Throwable $e) {
+            $lock->forceRelease();
+            report($e);
 
-            return back()->with(
-                'success',
-                'Database mesin berhasil dibaca, tetapi tidak ada scan pada '.$dari->format('d/m/Y').' – '.$sampai->format('d/m/Y').'.',
-            );
+            return back()
+                ->withErrors(['mesin' => 'Gagal menjadwalkan penarikan data. Coba lagi atau hubungi admin server.'])
+                ->withInput();
         }
 
-        $hasil = $presensi->importScans($scans, auth()->id());
-        $hasil['baris_diabaikan'] = 0;
-
-        $this->pull->catatPerubahanKehadiran($hasil);
-        $this->pull->tandaiTerakhirTarik();
-
-        AktivitasService::log(
-            'tambah',
-            'Tarik presensi dari database mesin',
-            "Tarik data mesin {$dari->toDateString()} s/d {$sampai->toDateString()}: {$hasil['dibuat']} data dibuat, {$hasil['diperbarui']} diperbarui, {$hasil['tetap']} tetap, {$hasil['dilindungi']} dilindungi, {$hasil['nik_tidak_dikenal']} NIK tidak dikenal.",
-            'presensi_pegawai',
-            null,
-            null,
-            $hasil,
-        );
-
-        return back()->with('success', $this->pull->pesanHasil(
-            $hasil,
-            'Tarik data mesin '.$dari->format('d/m/Y').' – '.$sampai->format('d/m/Y').' selesai',
-        ));
+        return back()->with('success', 'Tarik data mesin '.$dari->format('d/m/Y').' – '.$sampai->format('d/m/Y').' dimulai di latar belakang. Data akan muncul setelah proses selesai — muat ulang halaman dalam beberapa saat.');
     }
 
     /**

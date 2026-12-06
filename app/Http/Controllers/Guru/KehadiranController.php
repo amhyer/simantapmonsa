@@ -579,6 +579,7 @@ class KehadiranController extends Controller
         return $now->betweenIncluded($start, $end);
     }
 
+    /** @return EloquentCollection<int, Siswa> */
     private function siswaUntukJadwal(JadwalPelajaran $jadwal, MapelAttendancePolicy $policy): EloquentCollection
     {
         $query = Siswa::query()->where('aktif', true)->orderBy('nama_peserta_didik');

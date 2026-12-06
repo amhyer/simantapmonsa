@@ -54,8 +54,6 @@ class ExportBackupJob implements ShouldBeUnique
             throw new RuntimeException('Job backup global tidak boleh dijalankan oleh admin sekolah dalam instalasi multi-tenant.');
         }
 
-        set_time_limit(0);
-
         $prefix = $tenantId !== null ? 'backup-simantap-sekolah-'.$tenantId.'-' : 'backup-simantap-';
         $filename = $prefix.now()->format('Y-m-d-His').'.json';
         $directory = BackupDirectory::forTenant($tenantId);

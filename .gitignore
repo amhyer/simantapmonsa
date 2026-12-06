@@ -82,3 +82,6 @@ node_modules/
 # Arsip backup/dump e-Rapor lokal (berisi data riil siswa, jangan pernah di-commit)
 /docs/db/
 
+
+# Artefak hasil test lokal (jangan commit)
+/storage/test-results.txt

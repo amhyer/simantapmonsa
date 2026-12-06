@@ -84,13 +84,12 @@ jobs:
       - name: Install NPM dependencies (lockfile only, tanpa script)
         run: npm ci --ignore-scripts
 
-      # Audit keamanan: saat ini advisory (tidak memblokir merge) karena
-      # dependensi historis belum diaudit penuh. Setelah baseline bersih,
-      # hapus continue-on-error agar kerentanan baru memblokir merge.
-      - name: Composer security audit (advisory)
-        continue-on-error: true
+      # Audit keamanan MEMBLOKIR merge sejak baseline bersih (6 Des 2026):
+      # composer 0 advisory (laravel/framework v13.45.0 menambal CVE-2026-142610),
+      # npm 0 advisory (ws 8.23.1, katex 0.18.10). Kerentanan baru wajib ditambal
+      # sebelum merge — jangan kembalikan continue-on-error tanpa keputusan sadar.
+      - name: Composer security audit (blocking)
         run: composer audit --no-interaction
 
-      - name: NPM production security audit (advisory)
-        continue-on-error: true
+      - name: NPM production security audit (blocking)
         run: npm audit --omit=dev

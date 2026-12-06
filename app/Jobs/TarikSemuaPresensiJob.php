@@ -104,8 +104,6 @@ class TarikSemuaPresensiJob implements ShouldQueue
         PresensiMesinPullService $pull,
         User $user,
     ): void {
-        set_time_limit(0);
-
         try {
             $rentang = $reader->rentang();
         } catch (\Throwable $e) {

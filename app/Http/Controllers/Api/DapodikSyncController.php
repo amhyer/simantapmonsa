@@ -13,6 +13,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Dapodik\DapodikBridgeAcademicSyncService;
 use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Services\Tenant\TenantQuotaService;
@@ -27,8 +28,6 @@ class DapodikSyncController extends Controller
 {
     public function store(Request $request, string $modul)
     {
-        @set_time_limit(300);
-
         // Mode multi-sekolah: konteks sekolah WAJIB berasal dari pemilik API Key
         // (middleware `tenant`), bukan dari payload Bridge.
         if ($this->isMultiSchool() && ! TenantContext::check()) {
@@ -247,7 +246,7 @@ class DapodikSyncController extends Controller
                     $updateData = $mapped;
                     unset($updateData['guru_id']);
                     if ($existing->guru_id === null && $currentUserId !== null
-                        && ! SekolahSettings::withoutGlobalScopes()->where('guru_id', $currentUserId)->exists()) {
+                        && ! SekolahSettings::withoutGlobalScope(TenantScope::class)->where('guru_id', $currentUserId)->exists()) {
                         $updateData['guru_id'] = $currentUserId;
                     }
                     $existing->update($updateData);
@@ -255,7 +254,7 @@ class DapodikSyncController extends Controller
                     return 'diperbarui';
                 }
 
-                if ($currentUserId !== null && SekolahSettings::withoutGlobalScopes()->where('guru_id', $currentUserId)->exists()) {
+                if ($currentUserId !== null && SekolahSettings::withoutGlobalScope(TenantScope::class)->where('guru_id', $currentUserId)->exists()) {
                     $mapped['guru_id'] = null;
                 }
                 SekolahSettings::create($mapped);

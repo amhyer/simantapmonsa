@@ -10,6 +10,7 @@ use App\Models\TanggalRapor;
 use App\Models\TemaKokurikuler;
 use App\Models\TranskripNilai;
 use App\Models\User;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -101,7 +102,7 @@ class EraporXspRecordsImporter
             }
         }
 
-        $fallbackGuruId = User::withoutGlobalScopes()
+        $fallbackGuruId = User::withTrashed()
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->whereIn('peran', ['guru', 'admin'])
             ->value('id');
@@ -241,7 +242,7 @@ class EraporXspRecordsImporter
             if ($nmEkskul === '') {
                 continue;
             }
-            $eks = Ekstrakurikuler::withoutGlobalScopes()->firstOrCreate(
+            $eks = Ekstrakurikuler::withoutGlobalScope('schoolOwnership')->firstOrCreate(
                 ['tenant_id' => $tenantId, 'nama' => $nmEkskul],
                 ['tenant_owned' => $tenantId !== null, 'aktif' => true, 'deskripsi' => $row['sk_ekskul'] ?? null]
             );
@@ -264,7 +265,7 @@ class EraporXspRecordsImporter
                     ?? null;
 
                 if (! $eksId) {
-                    $defaultEks ??= Ekstrakurikuler::withoutGlobalScopes()->firstOrCreate(
+                    $defaultEks ??= Ekstrakurikuler::withoutGlobalScope('schoolOwnership')->firstOrCreate(
                         ['tenant_id' => $tenantId, 'nama' => 'Ekstrakurikuler Pilihan'],
                         ['tenant_owned' => $tenantId !== null, 'aktif' => true]
                     );
@@ -459,7 +460,7 @@ class EraporXspRecordsImporter
                 ? (substr($semCode, -1) === '2' ? "{$yr}-06-20" : "{$yr}-12-20")
                 : now()->toDateString();
 
-            Catatan::withTrashed()->withoutGlobalScopes()->updateOrCreate(
+            Catatan::withoutGlobalScope(TenantScope::class)->withTrashed()->updateOrCreate(
                 [
                     'tenant_id' => $tenantId,
                     'siswa_id' => $siswaId,
@@ -484,7 +485,7 @@ class EraporXspRecordsImporter
             if ($tgl === '') {
                 continue;
             }
-            TanggalRapor::withoutGlobalScopes()->updateOrCreate(
+            TanggalRapor::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                 [
                     'tenant_id' => $tenantId,
                     'tahun_ajaran' => $semMeta['tahun_ajaran'],
@@ -507,7 +508,7 @@ class EraporXspRecordsImporter
             if ($nama === '') {
                 continue;
             }
-            $tema = TemaKokurikuler::withoutGlobalScopes()->updateOrCreate(
+            $tema = TemaKokurikuler::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                 ['tenant_id' => $tenantId, 'nama' => $nama],
                 ['deskripsi' => 'Tema Kokurikuler e-Rapor', 'aktif' => ((string) ($row['status'] ?? '1')) === '1']
             );
@@ -526,7 +527,7 @@ class EraporXspRecordsImporter
                 continue;
             }
             $temaId = $temaUuidToId[trim((string) ($row['id_tema'] ?? ''))] ?? reset($temaUuidToId) ?: null;
-            $keg = KegiatanKokurikuler::withoutGlobalScopes()->updateOrCreate(
+            $keg = KegiatanKokurikuler::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                 ['tenant_id' => $tenantId, 'nama' => mb_substr($nama, 0, 255)],
                 [
                     'tema_id' => $temaId,
@@ -560,7 +561,7 @@ class EraporXspRecordsImporter
                     continue;
                 }
                 $kegId = $kelompokToKegiatanId[$klpUuid] ?? $firstKegiatanId;
-                $klp = KelompokKokurikuler::withoutGlobalScopes()->updateOrCreate(
+                $klp = KelompokKokurikuler::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                     ['tenant_id' => $tenantId, 'kegiatan_id' => $kegId, 'nama' => $nmKlp],
                     ['keterangan' => 'Fase '.trim((string) ($row['fase'] ?? 'A'))]
                 );

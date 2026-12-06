@@ -42,6 +42,7 @@ class Subject extends Model
         return $this->belongsTo(MataPelajaran::class);
     }
 
+    /** @return HasMany<TryoutQuestion> */
     public function questions(): HasMany
     {
         return $this->hasMany(TryoutQuestion::class, 'tryout_subject_id');

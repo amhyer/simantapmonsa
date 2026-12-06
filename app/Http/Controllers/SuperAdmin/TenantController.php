@@ -12,6 +12,7 @@ use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Support\TenantMode;
 use App\Services\SuperAdmin\TenantDataDeletionService;
 use App\Services\SuperAdmin\TenantSubscriptionService;
@@ -87,20 +88,20 @@ class TenantController extends Controller
 
         // Tambahkan metadata jumlah siswa, guru, dan tendik
         $tenantIds = $tenants->pluck('id')->all();
-        $adminUsers = User::withoutGlobalScopes()
+        $adminUsers = User::withTrashed()
             ->whereNull('deleted_at')
             ->whereIn('tenant_id', $tenantIds)
             ->where('peran', 'admin')
             ->get()
             ->keyBy('tenant_id');
 
-        $siswaCounts = Siswa::withoutGlobalScopes()
+        $siswaCounts = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
             ->whereIn('tenant_id', $tenantIds)
             ->select('tenant_id', DB::raw('count(*) as aggregate'))
             ->groupBy('tenant_id')
             ->pluck('aggregate', 'tenant_id');
 
-        $guruCounts = User::withoutGlobalScopes()
+        $guruCounts = User::withTrashed()
             ->whereNull('deleted_at')
             ->whereIn('tenant_id', $tenantIds)
             ->whereIn('peran', ['guru', 'kepsek'])
@@ -108,7 +109,7 @@ class TenantController extends Controller
             ->groupBy('tenant_id')
             ->pluck('aggregate', 'tenant_id');
 
-        $tendikCounts = User::withoutGlobalScopes()
+        $tendikCounts = User::withTrashed()
             ->whereNull('deleted_at')
             ->whereIn('tenant_id', $tenantIds)
             ->where('peran', 'tendik')
@@ -133,28 +134,28 @@ class TenantController extends Controller
 
     public function show(Tenant $tenant)
     {
-        $admin = User::withoutGlobalScopes()
+        $admin = User::withTrashed()
             ->whereNull('deleted_at')
             ->where('tenant_id', $tenant->id)
             ->where('peran', 'admin')
             ->first();
-        $totalSiswa = Siswa::withoutGlobalScopes()->where('tenant_id', $tenant->id)->count();
+        $totalSiswa = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->where('tenant_id', $tenant->id)->count();
         if ($totalSiswa === 0) {
-            $totalSiswa = User::withoutGlobalScopes()
+            $totalSiswa = User::withTrashed()
                 ->whereNull('deleted_at')
                 ->where('tenant_id', $tenant->id)
                 ->where('peran', 'siswa')
                 ->count();
         }
-        $totalGuru = User::withoutGlobalScopes()->whereNull('deleted_at')->where('tenant_id', $tenant->id)->where('peran', 'guru')->count();
-        $totalKepsek = User::withoutGlobalScopes()->whereNull('deleted_at')->where('tenant_id', $tenant->id)->where('peran', 'kepsek')->count();
-        $totalTendik = User::withoutGlobalScopes()->whereNull('deleted_at')->where('tenant_id', $tenant->id)->where('peran', 'tendik')->count();
+        $totalGuru = User::withTrashed()->whereNull('deleted_at')->where('tenant_id', $tenant->id)->where('peran', 'guru')->count();
+        $totalKepsek = User::withTrashed()->whereNull('deleted_at')->where('tenant_id', $tenant->id)->where('peran', 'kepsek')->count();
+        $totalTendik = User::withTrashed()->whereNull('deleted_at')->where('tenant_id', $tenant->id)->where('peran', 'tendik')->count();
 
-        $cbtBankCount = CbtQuestionBank::withoutGlobalScopes()->where('tenant_id', $tenant->id)->count();
-        $cbtSessionCount = CbtTestSession::withoutGlobalScopes()->where('tenant_id', $tenant->id)->count();
-        $cbtResultCount = CbtResult::withoutGlobalScopes()->where('tenant_id', $tenant->id)->count();
+        $cbtBankCount = CbtQuestionBank::withoutGlobalScope(TenantScope::class)->where('tenant_id', $tenant->id)->count();
+        $cbtSessionCount = CbtTestSession::withoutGlobalScope(TenantScope::class)->where('tenant_id', $tenant->id)->count();
+        $cbtResultCount = CbtResult::withoutGlobalScope(TenantScope::class)->where('tenant_id', $tenant->id)->count();
 
-        $recentUsers = User::withoutGlobalScopes()
+        $recentUsers = User::withTrashed()
             ->whereNull('deleted_at')
             ->where('tenant_id', $tenant->id)
             ->orderByDesc('created_at')
@@ -236,7 +237,7 @@ class TenantController extends Controller
             $meta['approved_at'] = now()->toIso8601String();
             $meta['approved_by'] = auth()->id();
             $tenant->meta = $meta;
-            User::withoutGlobalScopes()
+            User::withTrashed()
                 ->whereNull('deleted_at')
                 ->where('tenant_id', $tenant->id)
                 ->where('peran', 'admin')
@@ -267,7 +268,7 @@ class TenantController extends Controller
                 'meta' => $meta,
             ]);
 
-            User::withoutGlobalScopes()
+            User::withTrashed()
                 ->whereNull('deleted_at')
                 ->where('tenant_id', $tenant->id)
                 ->where('peran', 'admin')
@@ -297,7 +298,7 @@ class TenantController extends Controller
                 'meta' => $meta,
             ]);
 
-            User::withoutGlobalScopes()
+            User::withTrashed()
                 ->whereNull('deleted_at')
                 ->where('tenant_id', $tenant->id)
                 ->update(['aktif' => false]);
@@ -311,7 +312,7 @@ class TenantController extends Controller
     private function kirimNotifikasiKeputusanSekolah(Tenant $tenant, string $status, ?string $reason = null): void
     {
         try {
-            $admin = User::withoutGlobalScopes()
+            $admin = User::withTrashed()
                 ->whereNull('deleted_at')
                 ->where('tenant_id', $tenant->id)
                 ->where('peran', 'admin')
@@ -401,7 +402,7 @@ class TenantController extends Controller
             ? strtolower(trim($validated['admin_email']))
             : strtolower(trim($validated['admin_user'])).'@'.$subdomain.'.simantap.sch.id';
 
-        if (User::withoutGlobalScopes()->where('email', $adminEmail)->exists()) {
+        if (User::withTrashed()->where('email', $adminEmail)->exists()) {
             return back()->withErrors([
                 'admin_email' => 'Email admin sekolah ('.$adminEmail.') sudah digunakan. Masukkan alamat email lain yang unik.',
             ])->withInput();
@@ -440,7 +441,7 @@ class TenantController extends Controller
 
             // Auto-provision pengaturan dasar sekolah agar siap pakai saat login pertama
             if (Schema::hasTable('sekolah_settings')) {
-                SekolahSettings::withoutGlobalScopes()->firstOrCreate(
+                SekolahSettings::withoutGlobalScope(TenantScope::class)->firstOrCreate(
                     ['tenant_id' => $tenant->id],
                     [
                         'guru_id' => $adminUser->id,
@@ -470,7 +471,7 @@ class TenantController extends Controller
         $tab = $request->get('tab', 'semua'); // 'semua', 'per_sekolah', 'per_wilayah'
         $perPageParam = $request->get('per_page', '10');
 
-        $query = User::withoutGlobalScopes()->whereNull('deleted_at')->with('tenant');
+        $query = User::withTrashed()->whereNull('deleted_at')->with('tenant');
 
         if ($search !== '') {
             $needle = '%'.mb_strtolower($search, 'UTF-8').'%';
@@ -536,16 +537,16 @@ class TenantController extends Controller
             ->get()
             ->map(function ($rw) {
                 $tenantIds = Tenant::where('wilayah', $rw->wilayah)->pluck('id');
-                $rw->total_akun = User::withoutGlobalScopes()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->count();
-                $rw->total_siswa = User::withoutGlobalScopes()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'siswa')->count();
-                $rw->total_guru = User::withoutGlobalScopes()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'guru')->count();
-                $rw->total_admin = User::withoutGlobalScopes()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'admin')->count();
+                $rw->total_akun = User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->count();
+                $rw->total_siswa = User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'siswa')->count();
+                $rw->total_guru = User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'guru')->count();
+                $rw->total_admin = User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'admin')->count();
 
                 return $rw;
             });
 
-        $totalUsersPlatform = User::withoutGlobalScopes()->whereNull('deleted_at')->count();
-        $totalUnassigned = User::withoutGlobalScopes()->whereNull('deleted_at')->whereNull('tenant_id')->where('peran', '!=', 'super_admin')->count();
+        $totalUsersPlatform = User::withTrashed()->whereNull('deleted_at')->count();
+        $totalUnassigned = User::withTrashed()->whereNull('deleted_at')->whereNull('tenant_id')->where('peran', '!=', 'super_admin')->count();
 
         return view('superadmin.users.index', compact(
             'users',
@@ -627,7 +628,7 @@ class TenantController extends Controller
             return redirect()->route('home');
         }
 
-        $superAdmin = User::withoutGlobalScopes()->find($superAdminId);
+        $superAdmin = User::withTrashed()->find($superAdminId);
         if (! $superAdmin || ! $superAdmin->aktif || $superAdmin->archived_at !== null || $superAdmin->peran !== 'super_admin') {
             session()->forget(['impersonator_id', 'impersonator_tenant_uuid']);
             auth()->logout();
@@ -657,7 +658,7 @@ class TenantController extends Controller
 
     public function resetAdminMfa(Request $request, Tenant $tenant)
     {
-        $admin = User::withoutGlobalScopes()
+        $admin = User::withTrashed()
             ->whereNull('deleted_at')
             ->where('tenant_id', $tenant->id)
             ->where('peran', 'admin')
@@ -689,7 +690,7 @@ class TenantController extends Controller
 
     public function resetAdminPassword(Request $request, Tenant $tenant)
     {
-        $admin = User::withoutGlobalScopes()
+        $admin = User::withTrashed()
             ->whereNull('deleted_at')
             ->where('tenant_id', $tenant->id)
             ->where('peran', 'admin')
@@ -749,7 +750,7 @@ class TenantController extends Controller
         $currentId = (int) auth()->id();
         $rawIds = array_map('intval', $request->input('user_ids', []));
 
-        $targetIds = User::withoutGlobalScopes()
+        $targetIds = User::withTrashed()
             ->whereIn('id', $rawIds)
             ->where('id', '!=', $currentId)
             ->where('peran', '!=', 'super_admin')

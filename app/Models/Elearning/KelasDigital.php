@@ -81,6 +81,7 @@ class KelasDigital extends Model
         return $this->belongsTo(Semester::class, 'semester_id');
     }
 
+    /** @return HasMany<KelasDigitalModul> */
     public function modul(): HasMany
     {
         return $this->hasMany(KelasDigitalModul::class, 'kelas_digital_id')->orderBy('urutan')->orderBy('id');

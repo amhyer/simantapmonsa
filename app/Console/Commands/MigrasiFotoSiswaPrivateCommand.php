@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Http\Controllers\Media\SiswaFotoController;
 use App\Models\Siswa;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
@@ -61,7 +62,7 @@ class MigrasiFotoSiswaPrivateCommand extends Command
         ];
         $referencedPaths = [];
 
-        $query = Siswa::withoutGlobalScopes()
+        $query = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
             ->whereNotNull('foto')
             ->where('foto', '!=', '')
             ->orderBy('id');

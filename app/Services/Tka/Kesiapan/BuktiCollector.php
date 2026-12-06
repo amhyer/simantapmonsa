@@ -14,6 +14,7 @@ use App\Models\Tka\AdaptiveSimulation;
 use App\Models\Tka\StudentAssessment;
 use App\Models\Tryout\Result as TryoutResult;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -153,7 +154,7 @@ class BuktiCollector
 
     private function nilaiHarian(array $ids, Collection $siswa, array $syncNilaiIds, array &$diag): Collection
     {
-        $rows = $this->scopeTenant(Nilai::query()->withoutGlobalScopes()->whereNull('deleted_at'))
+        $rows = $this->scopeTenant(Nilai::query()->withoutGlobalScope(TenantScope::class)->withTrashed()->whereNull('deleted_at'))
             ->whereIn('siswa_id', $ids)
             ->get(['id', 'siswa_id', 'kuis_id', 'tanggal', 'jenis', 'judul_penilaian', 'mata_pelajaran', 'nilai', 'rekaman']);
 
@@ -210,7 +211,7 @@ class BuktiCollector
 
     private function erapor(array $ids, Collection $siswa, Collection $syncEraporRows, array &$diag, array &$kondisi): Collection
     {
-        $rows = $this->scopeTenant(NilaiErapot::query()->withoutGlobalScopes())
+        $rows = $this->scopeTenant(NilaiErapot::query()->withoutGlobalScope(TenantScope::class))
             ->whereIn('siswa_id', $ids)
             ->get(['id', 'siswa_id', 'mata_pelajaran', 'kelas', 'semester', 'tahun_ajaran', 'nilai_formatif', 'nilai_sumatif', 'nilai_sumatif_akhir', 'nilai_akhir']);
 
@@ -267,7 +268,7 @@ class BuktiCollector
     /** @return array{0: Collection<int, array<string, mixed>>, 1: array<string, true>} */
     private function ujianEngine(array $ids, Collection $siswa, array &$diag): array
     {
-        $attempts = $this->scopeTenant(Attempt::query()->withoutGlobalScopes(), 'exam_attempts.tenant_id')
+        $attempts = $this->scopeTenant(Attempt::query()->withoutGlobalScope(TenantScope::class), 'exam_attempts.tenant_id')
             ->whereIn('siswa_id', $ids)
             ->with(['result', 'session.bank', 'session.rombel', 'session.semester'])
             ->get();
@@ -397,7 +398,7 @@ class BuktiCollector
             return collect();
         }
 
-        $rows = $this->scopeTenant(CbtResult::query()->withoutGlobalScopes(), 'cbt_results.tenant_id')
+        $rows = $this->scopeTenant(CbtResult::query()->withoutGlobalScope(TenantScope::class), 'cbt_results.tenant_id')
             ->whereIn('siswa_id', $ids)
             ->with('session.bank')
             ->get();
@@ -438,7 +439,7 @@ class BuktiCollector
             return collect();
         }
 
-        $rows = $this->scopeTenant(TryoutResult::query()->withoutGlobalScopes(), 'tryout_results.tenant_id')
+        $rows = $this->scopeTenant(TryoutResult::query()->withoutGlobalScope(TenantScope::class), 'tryout_results.tenant_id')
             ->whereIn('siswa_id', $ids)
             ->with(['session.package', 'session.rombel', 'session.semester'])
             ->get();
@@ -518,7 +519,7 @@ class BuktiCollector
 
     private function asesmenTka(array $ids, Collection $siswa): Collection
     {
-        $rows = $this->scopeTenant(StudentAssessment::query()->withoutGlobalScopes(), 'tka_student_assessments.tenant_id')
+        $rows = $this->scopeTenant(StudentAssessment::query()->withoutGlobalScope(TenantScope::class), 'tka_student_assessments.tenant_id')
             ->whereIn('siswa_id', $ids)
             ->with('semester')
             ->get();
@@ -547,7 +548,7 @@ class BuktiCollector
 
     private function simulasiTka(array $ids, Collection $siswa): Collection
     {
-        $rows = $this->scopeTenant(AdaptiveSimulation::query()->withoutGlobalScopes())
+        $rows = $this->scopeTenant(AdaptiveSimulation::query()->withoutGlobalScope(TenantScope::class))
             ->whereIn('siswa_id', $ids)
             ->where('status', 'selesai')
             ->whereNotNull('submitted_at')
@@ -643,7 +644,7 @@ class BuktiCollector
     ): array {
         $ids = $siswaList->keys()->all();
         $kenaikan = Schema::hasTable('kenaikan_kelas')
-            ? $this->scopeTenant(KenaikanKelas::query()->withoutGlobalScopes())->whereIn('siswa_id', $ids)->get()
+            ? $this->scopeTenant(KenaikanKelas::query()->withoutGlobalScope(TenantScope::class))->whereIn('siswa_id', $ids)->get()
             : collect();
 
         foreach ($kenaikan->where('naik_kelas', false) as $kk) {

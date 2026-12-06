@@ -35,6 +35,7 @@ class TryoutQuestion extends Model
         });
     }
 
+    /** @return BelongsTo<Subject, TryoutQuestion> */
     public function subject(): BelongsTo
     {
         return $this->belongsTo(Subject::class, 'tryout_subject_id');

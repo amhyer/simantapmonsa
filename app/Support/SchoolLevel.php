@@ -6,6 +6,7 @@ use App\Models\SekolahSettings;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\PembelajaranMendalam\GuruScopeService;
 
 /**
@@ -79,7 +80,7 @@ final class SchoolLevel
     {
         $resolvedTenantId = $tenantId ?? (TenantContext::check() ? (int) TenantContext::id() : null);
 
-        $settingsQuery = SekolahSettings::withoutGlobalScopes();
+        $settingsQuery = SekolahSettings::withoutGlobalScope(TenantScope::class);
         if ($resolvedTenantId !== null) {
             $settingsQuery->where('tenant_id', $resolvedTenantId);
         } elseif (config('simantap.multi_tenant_enabled', false) || Tenant::hasAnyTenant()) {

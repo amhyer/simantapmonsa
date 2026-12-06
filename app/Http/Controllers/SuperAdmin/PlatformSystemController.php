@@ -45,7 +45,7 @@ class PlatformSystemController extends Controller
         $tenants = Tenant::query()->orderBy('nama_sekolah')->get(['id', 'nama_sekolah', 'npsn']);
         $tenantMap = $tenants->keyBy('id');
 
-        $logsQuery = Aktivitas::withoutGlobalScopes()->orderByDesc('created_at');
+        $logsQuery = Aktivitas::withoutGlobalScope('schoolOwnership')->orderByDesc('created_at');
         if ($tenantFilter !== null && $tenantFilter !== '') {
             if ($tenantFilter === 'pusat') {
                 $logsQuery->whereNull('tenant_id');

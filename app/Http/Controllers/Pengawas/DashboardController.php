@@ -9,6 +9,7 @@ use App\Models\SekolahSettings;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\PembelajaranMendalam\PembelajaranContextService;
 use App\Services\PembelajaranMendalam\PengawasAnalyticsService;
 use App\Services\PembelajaranMendalam\SupervisiPmService;
@@ -390,7 +391,10 @@ class DashboardController extends Controller
         ]);
 
         $namaSekolahDefault = ($tenantId !== null ? Tenant::query()->whereKey($tenantId)->value('nama_sekolah') : null)
-            ?: (SekolahSettings::withoutGlobalScopes()
+            ?: (SekolahSettings::withoutGlobalScope(TenantScope::class)
+                // Audit P1-3: fallback tidak boleh lintas tenant — saat mode SaaS,
+                // batasi ke tenant aktif agar nama sekolah lain tidak tertukar masuk.
+                ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
                 ->whereNotNull('nama_sekolah')
                 ->whereNotIn('nama_sekolah', ['SDN SIMANTAP', 'Sekolah Dasar'])
                 ->value('nama_sekolah') ?: config('app.name', 'SIMANTAP'));

@@ -44,13 +44,14 @@ class Gelombang7MenuAndValidationTest extends TestCase
         $admin = User::factory()->admin()->create();
         $superAdmin = User::factory()->superAdmin()->create();
 
-        // Saat data sekolah benar-benar kosong (hanya akun Admin), hanya menu inti yang muncul di Ctrl+K
+        // Saat data sekolah kosong (hanya akun Admin), menu data TETAP muncul di
+        // Ctrl+K (838ca2c): visibilitas hanya ditentukan feature flag & tabel pendukung.
         $adminKosongRoutes = collect($service->itemsFor($admin))->pluck('route')->all();
         $this->assertContains('admin.dashboard', $adminKosongRoutes);
         $this->assertContains('admin.dapodik.index', $adminKosongRoutes);
-        $this->assertNotContains('admin.validasi-data.index', $adminKosongRoutes);
-        $this->assertNotContains('admin.users.siswa', $adminKosongRoutes);
-        $this->assertNotContains('admin.cetak.nilai', $adminKosongRoutes);
+        $this->assertContains('admin.validasi-data.index', $adminKosongRoutes);
+        $this->assertContains('admin.users.siswa', $adminKosongRoutes);
+        $this->assertContains('admin.cetak.nilai', $adminKosongRoutes);
         $this->assertNotContains('superadmin.tenants.index', $adminKosongRoutes);
 
         $guruMapel = User::factory()->guru()->create(['is_wali_kelas' => false]);
@@ -74,12 +75,13 @@ class Gelombang7MenuAndValidationTest extends TestCase
         $this->assertContains('guru.walas.ekskul', $walasRoutes);
         $this->assertContains('guru.walas.leger', $walasRoutes);
 
-        // Begitu guru tersedia namun siswa belum ada, Validasi & Guru muncul tetapi Siswa/Cetak Rapor belum muncul
+        // Begitu guru tersedia, menu Siswa/Cetak Rapor juga tetap ada — tidak
+        // lagi menunggu data siswa terisi (838ca2c).
         $adminHanyaGuruRoutes = collect($service->itemsFor($admin))->pluck('route')->all();
         $this->assertContains('admin.validasi-data.index', $adminHanyaGuruRoutes);
         $this->assertContains('admin.referensi.guru', $adminHanyaGuruRoutes);
-        $this->assertNotContains('admin.users.siswa', $adminHanyaGuruRoutes);
-        $this->assertNotContains('admin.cetak.nilai', $adminHanyaGuruRoutes);
+        $this->assertContains('admin.users.siswa', $adminHanyaGuruRoutes);
+        $this->assertContains('admin.cetak.nilai', $adminHanyaGuruRoutes);
 
         // Begitu data siswa tersedia, menu Siswa dan e-Rapor ikut muncul di Ctrl+K
         Siswa::create([

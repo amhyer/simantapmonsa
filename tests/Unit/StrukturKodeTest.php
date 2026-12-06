@@ -121,6 +121,30 @@ class StrukturKodeTest extends TestCase
     /**
      * @return array<string, string>
      */
+    public function test_tidak_ada_bypass_penuh_without_global_scopes(): void
+    {
+        // Pengerasan P1-6 (lanjutan audit P1-3): bypass scope harus terarah —
+        // withoutGlobalScope(TenantScope::class), withoutGlobalScope('tenant'),
+        // withoutGlobalScope('schoolOwnership'), atau withTrashed() — agar scope
+        // lain (soft-delete, ownership, scope baru di masa depan) tetap aktif.
+        // withoutGlobalScopes() melepas SEMUA scope sekaligus dan dilarang.
+        $pelanggaran = [];
+
+        foreach ($this->daftarBerkasApp() as $relatif => $absolut) {
+            foreach (file($absolut) ?: [] as $nomor => $isi) {
+                if (str_contains($isi, 'withoutGlobalScopes(')) {
+                    $pelanggaran[] = $relatif.':'.($nomor + 1).' -> '.trim($isi);
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $pelanggaran,
+            "Bypass penuh withoutGlobalScopes() dilarang; lepas scope secara terarah:\n".implode("\n", $pelanggaran)
+        );
+    }
+
     private function daftarBerkasApp(): array
     {
         $hasil = [];

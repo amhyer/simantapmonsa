@@ -26,6 +26,7 @@ class UserAccountService
         'pengawas' => 'Pengawas Sekolah',
     ];
 
+    /** @return Builder<User> */
     public function accountsQuery(): Builder
     {
         $tenantId = TenantContext::id();
@@ -71,7 +72,7 @@ class UserAccountService
                 $candidate = $u->email
                     ? str_replace('@erapor.id', '@simantap.sch.id', $u->email)
                     : (strtolower($u->nama_pengguna).'@simantap.sch.id');
-                if (! User::withoutGlobalScopes()->withTrashed()->where('email', $candidate)->where('id', '!=', $u->id)->exists()) {
+                if (! User::withTrashed()->where('email', $candidate)->where('id', '!=', $u->id)->exists()) {
                     $u->email = $candidate;
                     $u->saveQuietly();
                 }

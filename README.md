@@ -154,6 +154,33 @@ tools/                Skrip verifikasi statis & pemeriksaan runtime
 
 ---
 
+### Alur arsitektur
+
+```
+Peramban (Blade + Tailwind/Vite; Bootstrap hanya entry tka-statistik)
+   │ HTTPS
+   ▼
+Middleware web: auth → peran → tenant → throttle → MFA
+   ▼
+Controller ──► Service ──► Model Eloquent ──► PostgreSQL 16 / SQLite
+   │            │          (TenantScope & schoolOwnership menjaga isolasi)
+   │            └──► dispatch job ──► tabel jobs ──► php artisan queue:work
+   │                                (impor Dapodik, ekspor backup,
+   ▼                                 tarik presensi mesin, akun massal)
+Respons web / redirect + flash
+
+Dapodik Bridge (Python, PC operator sekolah)
+   │ REST + API key (middleware tenant pemilik key)
+   ▼
+routes/api.php ──► Controller Api ──► Service ──► Model ──► DB
+```
+
+Proses berat tidak berjalan di request web: controller mem-dispatch job ke
+queue database dan worker permanen (`queue:work`, contoh Supervisor di
+`docs/DEPLOY.md`) yang mengeksekusinya. Hasil tercatat di Aktivitas/log.
+
+---
+
 ## Lisensi
 
 Proprietary — hak cipta milik pengelola SIMANTAP. Kerangka Laravel yang mendasarinya

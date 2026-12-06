@@ -89,7 +89,7 @@ class TenantSubscriptionService
             // Aktifkan kembali sekolah yang sebelumnya sudah disetujui tetapi sempat habis masa aktif
             if (! $locked->aktif && ! in_array($locked->approvalStatus(), ['pending', 'rejected'], true)) {
                 $updatePayload['aktif'] = true;
-                User::withoutGlobalScopes()
+                User::withTrashed()
                     ->whereNull('deleted_at')
                     ->where('tenant_id', $locked->id)
                     ->where('peran', 'admin')
@@ -171,7 +171,7 @@ class TenantSubscriptionService
     public function notifyOperator(Tenant $tenant, string $status, ?string $reason = null): bool
     {
         try {
-            $admin = User::withoutGlobalScopes()
+            $admin = User::withTrashed()
                 ->whereNull('deleted_at')
                 ->where('tenant_id', $tenant->id)
                 ->where('peran', 'admin')

@@ -45,6 +45,7 @@ class Result extends Model
         });
     }
 
+    /** @return BelongsTo<Session, Result> */
     public function session(): BelongsTo
     {
         return $this->belongsTo(Session::class, 'tryout_session_id');

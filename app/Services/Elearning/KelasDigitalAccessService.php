@@ -34,6 +34,8 @@ class KelasDigitalAccessService
      *  - Cocok dengan rombel_id siswa ATAU label kelas siswa (case-insensitive via LOWER/TRIM),
      *    DAN gurunya merupakan pengajar rombel/kelas siswa di JadwalPelajaran atau wali kelas siswa
      *    (atau kelas digital terikat langsung ke `rombel_id` milik siswa pada sekolah yang sama).
+     *
+     * @return Builder<KelasDigital>
      */
     public function queryForSiswa(Siswa $siswa): Builder
     {

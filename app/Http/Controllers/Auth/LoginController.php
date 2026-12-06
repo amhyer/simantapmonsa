@@ -60,7 +60,7 @@ class LoginController extends Controller
             // Izinkan Super Admin login dari portal mana saja (tanpa terhalang TenantScope karena super_admin memiliki tenant_id = null).
             // Selalu jalankan Hash::check (dengan dummy hash bila tidak ditemukan) untuk mencegah timing-oracle username.
             if (! $attemptSuccess) {
-                $superAdminUser = User::withoutGlobalScopes()
+                $superAdminUser = User::withTrashed()
                     ->whereNull('deleted_at')
                     ->where('nama_pengguna', $credentials['nama_pengguna'])
                     ->where('peran', 'super_admin')
@@ -169,7 +169,7 @@ class LoginController extends Controller
 
         // Jika operator sekolah yang belum aktif/belum verifikasi mencoba login dengan sandi yang benar,
         // arahkan atau tampilkan tombol ke halaman status pendaftaran & kirim ulang verifikasi email.
-        $pendingAdmin = User::withoutGlobalScopes()
+        $pendingAdmin = User::withTrashed()
             ->whereNull('deleted_at')
             ->where('nama_pengguna', $credentials['nama_pengguna'])
             ->where('peran', 'admin')

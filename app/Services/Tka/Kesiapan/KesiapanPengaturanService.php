@@ -6,6 +6,7 @@ use App\Models\Tka\Kesiapan\Audit;
 use App\Models\Tka\Kesiapan\Pemetaan;
 use App\Models\Tka\Kesiapan\Pengaturan;
 use App\Models\User;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -53,7 +54,7 @@ class KesiapanPengaturanService
         }
 
         return DB::transaction(function () use ($admin, $bersih, $alasan) {
-            $row = Pengaturan::query()->withoutGlobalScopes()
+            $row = Pengaturan::query()->withoutGlobalScope(TenantScope::class)
                 ->when($admin->tenant_id !== null, fn ($q) => $q->where('tenant_id', $admin->tenant_id), fn ($q) => $q->whereNull('tenant_id'))
                 ->first();
             $sebelum = $row?->aturan ?? [];
@@ -89,7 +90,7 @@ class KesiapanPengaturanService
         }
 
         return DB::transaction(function () use ($admin, $norm, $kode, $alasan) {
-            $row = Pemetaan::query()->withoutGlobalScopes()
+            $row = Pemetaan::query()->withoutGlobalScope(TenantScope::class)
                 ->when($admin->tenant_id !== null, fn ($q) => $q->where('tenant_id', $admin->tenant_id), fn ($q) => $q->whereNull('tenant_id'))
                 ->where('label_sumber', $norm)
                 ->first();
@@ -116,7 +117,7 @@ class KesiapanPengaturanService
     public function hapusPemetaan(User $admin, int $id, ?string $alasan = null): void
     {
         DB::transaction(function () use ($admin, $id, $alasan) {
-            $row = Pemetaan::query()->withoutGlobalScopes()
+            $row = Pemetaan::query()->withoutGlobalScope(TenantScope::class)
                 ->when($admin->tenant_id !== null, fn ($q) => $q->where('tenant_id', $admin->tenant_id), fn ($q) => $q->whereNull('tenant_id'))
                 ->whereKey($id)
                 ->firstOrFail();

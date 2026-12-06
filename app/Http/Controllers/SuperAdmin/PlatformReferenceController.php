@@ -11,6 +11,7 @@ use App\Models\Tka\AssessmentItem;
 use App\Models\Tka\Dimension;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\AktivitasService;
 use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Services\Platform\PlatformSettingService;
@@ -57,9 +58,9 @@ class PlatformReferenceController extends Controller
 
         $stats = [
             'active_schools' => $tenants->count(),
-            'total_libur_rows' => HariLibur::withoutGlobalScopes()->count(),
-            'total_mapel_rows' => MataPelajaran::withoutGlobalScopes()->count(),
-            'total_tgl_rapor_rows' => TanggalRapor::withoutGlobalScopes()->count(),
+            'total_libur_rows' => HariLibur::withoutGlobalScope(TenantScope::class)->count(),
+            'total_mapel_rows' => MataPelajaran::withoutGlobalScope(TenantScope::class)->count(),
+            'total_tgl_rapor_rows' => TanggalRapor::withoutGlobalScope(TenantScope::class)->count(),
         ];
 
         return view('superadmin.references.index', [
@@ -91,7 +92,7 @@ class PlatformReferenceController extends Controller
         $synced = 0;
         foreach ($targetIds as $tid) {
             TenantContext::run($tid, function () use ($tid, $validated) {
-                $existing = HariLibur::withoutGlobalScopes()
+                $existing = HariLibur::withoutGlobalScope(TenantScope::class)
                     ->where('tenant_id', $tid)
                     ->where('tahun_ajaran', $validated['tahun_ajaran'])
                     ->whereDate('tanggal_mulai', $validated['tanggal_mulai'])
@@ -105,7 +106,7 @@ class PlatformReferenceController extends Controller
                         'keterangan' => $validated['keterangan'] ?? 'Sinkronisasi Kalender Dinas Pusat',
                     ]);
                 } else {
-                    HariLibur::withoutGlobalScopes()->create([
+                    HariLibur::withoutGlobalScope(TenantScope::class)->create([
                         'uuid' => (string) Str::uuid(),
                         'tenant_id' => $tid,
                         'tahun_ajaran' => $validated['tahun_ajaran'],
@@ -150,7 +151,7 @@ class PlatformReferenceController extends Controller
         foreach ($targetIds as $tid) {
             TenantContext::run($tid, function () use ($tid, $paketMapel, $validated) {
                 foreach ($paketMapel as $m) {
-                    MataPelajaran::withoutGlobalScopes()->updateOrCreate(
+                    MataPelajaran::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                         ['tenant_id' => $tid, 'kode' => $m['kode']],
                         [
                             'nama' => $m['nama'],
@@ -196,7 +197,7 @@ class PlatformReferenceController extends Controller
         $synced = 0;
         foreach ($targetIds as $tid) {
             TenantContext::run($tid, function () use ($tid, $validated) {
-                TanggalRapor::withoutGlobalScopes()->updateOrCreate(
+                TanggalRapor::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                     [
                         'tenant_id' => $tid,
                         'tahun_ajaran' => $validated['tahun_ajaran'],
@@ -267,13 +268,13 @@ class PlatformReferenceController extends Controller
                 : [TkaSdFrameworkCatalog::bahasaIndonesia(), TkaSdFrameworkCatalog::matematika()];
 
             TenantContext::run($tid, function () use ($tid, $catalogs) {
-                $semester = Semester::withoutGlobalScopes()
+                $semester = Semester::withoutGlobalScope(TenantScope::class)
                     ->where('tenant_id', $tid)
                     ->orderByDesc('semester_id')
                     ->first();
 
                 if (! $semester) {
-                    $semester = Semester::withoutGlobalScopes()->create([
+                    $semester = Semester::withoutGlobalScope(TenantScope::class)->create([
                         'tenant_id' => $tid,
                         'semester_id' => '20252',
                         'tahun_ajaran' => '2025/2026',
@@ -284,7 +285,7 @@ class PlatformReferenceController extends Controller
                 foreach ($catalogs as $cat) {
                     foreach ($cat['groups'] as $grp) {
                         $kodeUnik = "T{$tid}-{$grp['kode']}";
-                        $dim = Dimension::withoutGlobalScopes()->withTrashed()->updateOrCreate(
+                        $dim = Dimension::withoutGlobalScope(TenantScope::class)->withTrashed()->updateOrCreate(
                             ['kode_dimensi' => $kodeUnik],
                             [
                                 'tenant_id' => $tid,
@@ -307,7 +308,7 @@ class PlatformReferenceController extends Controller
 
                         foreach ($grp['subgroups'] as $sub) {
                             foreach ($sub['items'] as $item) {
-                                AssessmentItem::withoutGlobalScopes()->updateOrCreate(
+                                AssessmentItem::withoutGlobalScope(TenantScope::class)->updateOrCreate(
                                     [
                                         'tenant_id' => $tid,
                                         'dimension_id' => $dim->id,

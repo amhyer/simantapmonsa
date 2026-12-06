@@ -41,6 +41,7 @@ class StudentAssessment extends Model
         });
     }
 
+    /** @return BelongsTo<Siswa, StudentAssessment> */
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
