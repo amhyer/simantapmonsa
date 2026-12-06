@@ -179,7 +179,11 @@ class DapodikTenantIsolationTest extends TestCase
             ->assertRedirect(route('admin.backup.index'));
 
         $filesA = Storage::disk('local')->files("backups/tenant-{$a->id}");
-        $this->assertCount(1, $filesA);
+        // Setiap .json ditemani sidecar .json.sha256 (checksum) — hitung hanya .json.
+        $jsonFilesA = array_values(array_filter($filesA, fn (string $f): bool => str_ends_with($f, '.json')));
+        $this->assertCount(1, $jsonFilesA);
+        $this->assertCount(1, array_filter($filesA, fn (string $f): bool => str_ends_with($f, '.json.sha256')));
+        $filesA = $jsonFilesA;
         $jsonA = (string) Storage::disk('local')->get($filesA[0]);
         $this->assertStringContainsString('Siswa Backup A', $jsonA);
         $this->assertStringNotContainsString('Siswa Rahasia B', $jsonA);

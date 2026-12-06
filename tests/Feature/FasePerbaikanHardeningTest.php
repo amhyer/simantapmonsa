@@ -100,6 +100,8 @@ class FasePerbaikanHardeningTest extends TestCase
                 'nomor_invoice' => 'INV/UJI/A',
                 'judul' => 'Invoice A',
                 'status' => 'unpaid',
+                'tgl_terbit' => now()->toDateString(),
+                'tgl_jatuh_tempo' => now()->addDays(14)->toDateString(),
             ]);
         });
 
