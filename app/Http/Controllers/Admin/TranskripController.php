@@ -115,22 +115,50 @@ class TranskripController extends Controller
         $updated = 0;
 
         DB::transaction(function () use ($rows, &$updated) {
+            $nisnList = [];
+            $nomorList = [];
+            foreach ($rows as $row) {
+                $nisn = trim((string) ($row['nisn'] ?? ''));
+                $nomor = trim((string) ($row['nomor_ijazah'] ?? ''));
+                if ($nisn !== '' && $nomor !== '') {
+                    $nisnList[$nisn] = $nisn;
+                    $nomorList[$nomor] = $nomor;
+                }
+            }
+
+            if ($nisnList === []) {
+                return;
+            }
+
+            $siswaByNisn = Siswa::whereIn('nisn', array_values($nisnList))
+                ->get()
+                ->keyBy(fn (Siswa $s): string => trim((string) $s->nisn));
+
+            $nomorTerpakai = Siswa::whereIn('nomor_ijazah', array_values($nomorList))
+                ->pluck('id', 'nomor_ijazah')
+                ->all();
+
             foreach ($rows as $row) {
                 $nisn = trim((string) ($row['nisn'] ?? ''));
                 $nomor = trim((string) ($row['nomor_ijazah'] ?? ''));
                 if ($nisn === '' || $nomor === '') {
                     continue;
                 }
-                $siswa = Siswa::where('nisn', $nisn)->first();
+                /** @var Siswa|null $siswa */
+                $siswa = $siswaByNisn->get($nisn);
                 if (! $siswa) {
                     continue;
                 }
-                $bentrok = Siswa::where('nomor_ijazah', $nomor)->where('id', '!=', $siswa->id)->exists();
-                if ($bentrok) {
+                if (isset($nomorTerpakai[$nomor]) && (int) $nomorTerpakai[$nomor] !== (int) $siswa->id) {
                     continue;
+                }
+                $nomorLama = $siswa->nomor_ijazah;
+                if ($nomorLama !== null && ($nomorTerpakai[$nomorLama] ?? null) == $siswa->id) {
+                    unset($nomorTerpakai[$nomorLama]);
                 }
                 $siswa->nomor_ijazah = $nomor;
                 $siswa->save();
+                $nomorTerpakai[$nomor] = $siswa->id;
                 $updated++;
             }
         });
@@ -173,17 +201,13 @@ class TranskripController extends Controller
             'nilai.*' => 'nullable|numeric|min:0|max:100',
         ]);
 
-        $mapelIds = $this->mapelTranskrip()->pluck('id')->all();
+        $mapelById = $this->mapelTranskrip()->keyBy('id');
         $disimpan = 0;
 
-        DB::transaction(function () use ($validated, $mapelIds, $siswa, &$disimpan) {
-            foreach ($mapelIds as $mapelId) {
+        DB::transaction(function () use ($validated, $mapelById, $siswa, &$disimpan) {
+            foreach ($mapelById as $mapelId => $mapel) {
                 $mentah = $validated['nilai'][$mapelId] ?? null;
                 if ($mentah === null || $mentah === '') {
-                    continue;
-                }
-                $mapel = MataPelajaran::find($mapelId);
-                if (! $mapel) {
                     continue;
                 }
                 $angka = round((float) $mentah, 2);
@@ -240,6 +264,22 @@ class TranskripController extends Controller
         $disimpan = 0;
 
         DB::transaction(function () use ($rows, $mapelByKode, &$disimpan) {
+            $nisnList = [];
+            foreach ($rows as $row) {
+                $nisn = trim((string) ($row['nisn'] ?? ''));
+                if ($nisn !== '') {
+                    $nisnList[$nisn] = $nisn;
+                }
+            }
+
+            if ($nisnList === []) {
+                return;
+            }
+
+            $siswaByNisn = Siswa::whereIn('nisn', array_values($nisnList))
+                ->get()
+                ->keyBy(fn (Siswa $s): string => trim((string) $s->nisn));
+
             foreach ($rows as $row) {
                 $nisn = trim((string) ($row['nisn'] ?? ''));
                 $kode = strtolower(trim((string) ($row['kode_mapel'] ?? '')));
@@ -251,7 +291,7 @@ class TranskripController extends Controller
                 if ($angka < 0 || $angka > 100) {
                     continue;
                 }
-                $siswa = Siswa::where('nisn', $nisn)->first();
+                $siswa = $siswaByNisn->get($nisn);
                 $mapel = $mapelByKode->get($kode);
                 if (! $siswa || ! $mapel) {
                     continue;
