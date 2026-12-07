@@ -50,9 +50,13 @@ class TryoutPackageAdminController extends Controller
             $query->where('tipe_ujian', $filters['tipe_ujian']);
         }
 
-        // Filter by mata pelajaran
+        // Filter by mata pelajaran (kolom langsung paket atau relasi subjects)
         if (isset($filters['mata_pelajaran_id'])) {
-            $query->where('mata_pelajaran_id', $filters['mata_pelajaran_id']);
+            $mapelId = (int) $filters['mata_pelajaran_id'];
+            $query->where(function (Builder $q) use ($mapelId) {
+                $q->where('mata_pelajaran_id', $mapelId)
+                    ->orWhereHas('subjects', fn (Builder $sq) => $sq->where('mata_pelajaran_id', $mapelId));
+            });
         }
 
         // Filter by year
