@@ -10,6 +10,7 @@ use App\Models\SekolahSettings;
 use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Services\SemesterAktifService;
 use App\Support\SchoolLevel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -98,7 +99,7 @@ class PembelajaranContextService
 
     public function tahunAjaranAktif(): string
     {
-        $semester = Semester::query()->orderByDesc('semester_id')->first();
+        $semester = app(SemesterAktifService::class)->current();
         if ($semester && ! empty($semester->tahun_ajaran)) {
             return (string) $semester->tahun_ajaran;
         }

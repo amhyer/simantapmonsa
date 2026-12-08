@@ -13,10 +13,10 @@ use App\Models\Kuis;
 use App\Models\MataPelajaran;
 use App\Models\Materi;
 use App\Models\Rombel;
-use App\Models\Semester;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\Elearning\ElearningFileService;
 use App\Services\Elearning\KelasDigitalAccessService;
+use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -87,7 +87,7 @@ class KelasDigitalController extends Controller
             $namaKelasRombel = $rombel->nama_rombel;
         }
 
-        $semesterId = Semester::orderByDesc('semester_id')->value('id');
+        $semesterId = app(SemesterAktifService::class)->currentId();
 
         $kelasDigital = KelasDigital::create([
             'uuid' => (string) Str::uuid(),

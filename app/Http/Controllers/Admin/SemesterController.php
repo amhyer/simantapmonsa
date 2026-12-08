@@ -6,15 +6,20 @@ use App\Http\Controllers\Controller;
 use App\Models\Semester;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Scopes\TenantScope;
+use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class SemesterController extends Controller
 {
+    public function __construct(
+        private readonly SemesterAktifService $semesterAktif,
+    ) {}
+
     public function index()
     {
         $semesters = Semester::orderByDesc('semester_id')->get();
-        $activeId = setting('active_semester_id');
+        $activeId = $this->semesterAktif->currentId();
 
         return view('admin.semester.index', compact('semesters', 'activeId'));
     }
@@ -50,16 +55,14 @@ class SemesterController extends Controller
 
         // Bersihkan pointer semester aktif agar tidak menggantung ke
         // semester yang sudah dihapus (setting() per-tenant).
-        if ((int) setting('active_semester_id') === (int) $semester->id) {
-            setting(['active_semester_id' => null]);
-        }
+        $this->semesterAktif->clearIfActive($semester);
 
         return redirect()->route('admin.semester.index')->with('success', 'Semester berhasil dihapus.');
     }
 
     public function activate(Semester $semester)
     {
-        setting(['active_semester_id' => $semester->id]);
+        $this->semesterAktif->activate($semester, SemesterAktifService::SUMBER_MANUAL);
 
         return redirect()->route('admin.semester.index')->with('success', "Semester {$semester->label} diaktifkan.");
     }

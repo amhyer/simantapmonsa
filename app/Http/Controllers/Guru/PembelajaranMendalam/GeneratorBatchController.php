@@ -18,6 +18,7 @@ use App\Services\PembelajaranMendalam\GeminiPembelajaranService;
 use App\Services\PembelajaranMendalam\GeneratorRencanaService;
 use App\Services\PembelajaranMendalam\GuruScopeService;
 use App\Services\PembelajaranMendalam\PembelajaranContextService;
+use App\Services\SemesterAktifService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -405,7 +406,7 @@ class GeneratorBatchController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        $semesterAktif = Semester::query()->orderByDesc('semester_id')->first();
+        $semesterAktif = app(SemesterAktifService::class)->current();
         $namaSemester = $semesterAktif?->nama_semester
             ? ucfirst(strtolower((string) $semesterAktif->nama_semester))
             : 'Ganjil';

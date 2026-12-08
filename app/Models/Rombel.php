@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenant;
+use App\Services\SemesterAktifService;
 use Illuminate\Database\Eloquent\Model;
 
 class Rombel extends Model
@@ -29,7 +30,15 @@ class Rombel extends Model
             return (bool) $sekolah->pengaturan['kunci_input_rapor_global'];
         }
 
-        return static::query()->exists() && ! static::where('kunci_input_rapor', false)->exists();
+        $activeSemesterId = app(SemesterAktifService::class)->currentId();
+        $scope = static::query();
+        if ($activeSemesterId !== null) {
+            $scope->where(function ($q) use ($activeSemesterId) {
+                $q->where('semester_id', $activeSemesterId)->orWhereNull('semester_id');
+            });
+        }
+
+        return (clone $scope)->exists() && ! (clone $scope)->where('kunci_input_rapor', false)->exists();
     }
 
     public static function apakahTerkunciUntukKelas(?string $kelas): bool
@@ -42,9 +51,17 @@ class Rombel extends Model
             return false;
         }
 
-        return static::where('nama_rombel', $kelas)
-            ->where('kunci_input_rapor', true)
-            ->exists();
+        $query = static::where('nama_rombel', $kelas)
+            ->where('kunci_input_rapor', true);
+
+        $activeSemesterId = app(SemesterAktifService::class)->currentId();
+        if ($activeSemesterId !== null) {
+            $query->where(function ($q) use ($activeSemesterId) {
+                $q->where('semester_id', $activeSemesterId)->orWhereNull('semester_id');
+            });
+        }
+
+        return $query->exists();
     }
 
     public function semester()

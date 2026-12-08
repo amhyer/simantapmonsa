@@ -122,7 +122,7 @@ class InputNilaiController extends Controller
             'nilai.*.nilai' => 'nullable|numeric|between:0,100',
         ]);
 
-        if ($request->filled('kelas') && Rombel::apakahTerkunciUntukKelas((string) $request->input('kelas'), $user->id)) {
+        if ($request->filled('kelas') && Rombel::apakahTerkunciUntukKelas((string) $request->input('kelas'))) {
             return response()->json([
                 'success' => false,
                 'message' => 'Input nilai untuk kelas ini sedang dikunci oleh Admin Sekolah.',
@@ -146,7 +146,7 @@ class InputNilaiController extends Controller
                 continue;
             }
             $kelasSiswa = $kelasBySiswa[$item['siswa_id']] ?? null;
-            if ($kelasSiswa && Rombel::apakahTerkunciUntukKelas((string) $kelasSiswa, $user->id)) {
+            if ($kelasSiswa && Rombel::apakahTerkunciUntukKelas((string) $kelasSiswa)) {
                 return response()->json([
                     'success' => false,
                     'message' => "Input nilai untuk kelas {$kelasSiswa} sedang dikunci oleh Admin Sekolah.",

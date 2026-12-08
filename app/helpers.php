@@ -5,6 +5,7 @@ use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\SemesterAktifService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -378,15 +379,7 @@ if (! function_exists('semesterAktifLabel')) {
                 if (! Schema::hasTable('semesters')) {
                     return null;
                 }
-                // Skema Dapodik standar tidak memiliki kolom is_aktif.
-                // Jangan mencoba query yang gagal: PostgreSQL membatalkan
-                // transaksi meskipun exception kemudian ditangkap.
-                $semester = Schema::hasColumn('semesters', 'is_aktif')
-                    ? Semester::where('is_aktif', true)->first()
-                    : null;
-                if (! $semester) {
-                    $semester = Semester::orderByDesc('semester_id')->first();
-                }
+                $semester = app(SemesterAktifService::class)->current();
                 if (! $semester) {
                     return null;
                 }
