@@ -92,7 +92,7 @@ class NilaiErapotController extends Controller
 
         $guru = auth()->user();
 
-        if (Rombel::apakahTerkunciUntukKelas($request->kelas, $guru->id)) {
+        if (Rombel::apakahTerkunciUntukKelas($request->kelas)) {
             return back()->with('error', "Input nilai rapor untuk kelas {$request->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
         $pengaturan = PengaturanGuru::where('guru_id', $guru->id)->first();
@@ -132,7 +132,7 @@ class NilaiErapotController extends Controller
                     ], 403);
                 }
 
-                if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas, $guru->id)) {
+                if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
                     DB::rollBack();
 
                     return back()->with('error', "Input nilai rapor untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
@@ -205,7 +205,7 @@ class NilaiErapotController extends Controller
         }
 
         $kelasAsli = (string) ($siswa->kelas ?: $request->kelas);
-        if (Rombel::apakahTerkunciUntukKelas($request->kelas, $guru->id) || Rombel::apakahTerkunciUntukKelas($kelasAsli, $guru->id)) {
+        if (Rombel::apakahTerkunciUntukKelas($request->kelas) || Rombel::apakahTerkunciUntukKelas($kelasAsli)) {
             return response()->json([
                 'success' => false,
                 'message' => "Input nilai rapor untuk kelas {$kelasAsli} sedang dikunci oleh Admin Sekolah.",

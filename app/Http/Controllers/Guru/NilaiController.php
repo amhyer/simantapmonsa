@@ -89,7 +89,7 @@ class NilaiController extends Controller
         if (empty($siswa->dapodik_id) && $siswa->guru_id !== null && $siswa->guru_id !== $guru->id) {
             return back()->withErrors(['siswa_id' => 'Siswa tidak ditemukan atau bukan milik Anda.'])->withInput();
         }
-        if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas, $guru->id)) {
+        if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
             return back()->with('error', "Input nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
 
@@ -152,7 +152,7 @@ class NilaiController extends Controller
         if (empty($siswa->dapodik_id) && $siswa->guru_id !== null && $siswa->guru_id !== auth()->id()) {
             return back()->withErrors(['siswa_id' => 'Siswa tidak ditemukan atau bukan milik Anda.'])->withInput();
         }
-        if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas, auth()->id())) {
+        if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
             return back()->with('error', "Input nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
         $nilai->update([
@@ -174,7 +174,7 @@ class NilaiController extends Controller
             abort(403);
         }
         $siswa = Siswa::find($nilai->siswa_id);
-        if ($siswa && $siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas, auth()->id())) {
+        if ($siswa && $siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
             return back()->with('error', "Penghapusan nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.");
         }
         $nilai->delete();
