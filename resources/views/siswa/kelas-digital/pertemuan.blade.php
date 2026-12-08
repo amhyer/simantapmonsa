@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $pertemuan->judul)
+@section('page_title', $pertemuan->judul)
 @section('sidebar') @include('siswa.partials.sidebar') @endsection
 
 @php $sudahSelesai = (bool) ($progress?->selesai ?? false); @endphp

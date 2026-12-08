@@ -10,9 +10,6 @@
 @section('page_subtitle', 'Pungut siswa dari kelas wali lain (tanpa ketik ulang)')
 
 @section('content')
-@if(session('success'))
-    <div class="toast toast-success" style="position:static;margin-bottom:16px">{{ session('success') }}</div>
-@endif
 
 <div class="card" style="margin-bottom:16px">
     <div class="card-header">

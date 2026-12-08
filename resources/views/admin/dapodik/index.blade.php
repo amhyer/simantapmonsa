@@ -11,16 +11,6 @@
 
 @section('content')
 
-@if(session('success'))
-<div role="status" style="padding:12px 16px;border-radius:8px;background:#E6F5F0;color:#059669;margin-bottom:16px;font-weight:600">
-    <i class="fas fa-check-circle" style="margin-right:6px"></i> {{ session('success') }}
-</div>
-@endif
-@if(session('error'))
-<div role="alert" style="padding:12px 16px;border-radius:8px;background:#FEE9E7;color:var(--bad);margin-bottom:16px;font-weight:600">
-    <i class="fas fa-exclamation-circle" style="margin-right:6px"></i> {{ session('error') }}
-</div>
-@endif
 @if($errors->any())
 <div role="alert" style="padding:12px 16px;border-radius:8px;background:#FEE9E7;color:var(--bad);margin-bottom:16px;font-weight:600">
     <ul style="margin:0;padding-left:20px">

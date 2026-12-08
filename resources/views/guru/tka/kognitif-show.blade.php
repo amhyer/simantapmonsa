@@ -10,12 +10,6 @@
 @section('page_subtitle', 'Kelas ' . ($siswa->kelas ?? '-') . ' • NIS: ' . ($siswa->nis ?? '-') . ' • Pemetaan Indikator, Tren & Paket Tindak Lanjut')
 
 @section('content')
-@if(session('success'))
-    <div class="note note-ok" style="margin-bottom:16px"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
-@endif
-@if(session('error'))
-    <div class="note note-warn" style="margin-bottom:16px"><i class="fas fa-exclamation-circle"></i> {{ session('error') }}</div>
-@endif
 
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
     <a href="{{ route('guru.tka.kognitif.index', ['kelas' => $siswa->kelas]) }}" class="btn btn-secondary btn-sm">

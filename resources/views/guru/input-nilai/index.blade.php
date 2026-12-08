@@ -15,9 +15,6 @@
             <i class="fas fa-lock"></i> <b>Mode Baca-Saja:</b> Semester aktif saat ini sudah ditutup oleh Admin Sekolah. Nilai tidak dapat ditambah atau diubah sampai dibuka kembali.
         </div>
     @endif
-    @if(session('success'))
-        <div class="toast toast-success" style="position:static;margin-bottom:16px">✅ {{ session('success') }}</div>
-    @endif
 
     <div class="grid grid-4" style="margin-bottom:16px">
         <div class="stat-card primary"><div class="stat-value" id="totalSiswa">{{ $siswa->count() }}</div><div class="stat-label">Total Siswa</div></div>

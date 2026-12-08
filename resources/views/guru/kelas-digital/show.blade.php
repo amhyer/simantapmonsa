@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $kelasDigital->nama_kelas)
+@section('page_title', $kelasDigital->nama_kelas)
 @section('sidebar') @include('guru.partials.sidebar') @endsection
 
 @php

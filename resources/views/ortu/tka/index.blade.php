@@ -12,9 +12,6 @@
 @section('content')
     @include('ortu.partials.pilih-anak', ['route' => 'ortu.tka-riwayat.index', 'terpilih' => $anak, 'anakList' => $anakList])
 
-    @if(session('success'))
-        <div class="note note-ok" style="margin-bottom:16px"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
-    @endif
 
     @if(!$anak || !$profile)
         <div class="note note-warn">

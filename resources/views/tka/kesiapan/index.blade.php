@@ -14,7 +14,6 @@
     use App\Support\KesiapanLabel;
     $rute = $peran.'.tka-kesiapan.';
 @endphp
-@if(session('success'))<div class="note note-ok" style="margin-bottom:16px">{{ session('success') }}</div>@endif
 
 @include('tka.kesiapan._disclaimer')
 @include('tka.kesiapan._filter')
