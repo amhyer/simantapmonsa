@@ -14,7 +14,7 @@ class NilaiErapot extends Model
     protected $table = 'nilai_erapor';
 
     protected $fillable = [
-        'uuid', 'tenant_id', 'siswa_id', 'guru_id', 'jadwal_pelajaran_id',
+        'uuid', 'tenant_id', 'siswa_id', 'guru_id', 'jadwal_pelajaran_id', 'semester_id',
         'mata_pelajaran', 'kelas',
         'semester', 'tahun_ajaran', 'fase',
         'nilai_formatif', 'nilai_sumatif', 'nilai_sumatif_akhir',
@@ -64,6 +64,11 @@ class NilaiErapot extends Model
     public function jadwalPelajaran()
     {
         return $this->belongsTo(JadwalPelajaran::class);
+    }
+
+    public function semesterRef()
+    {
+        return $this->belongsTo(Semester::class, 'semester_id');
     }
 
     public function hitungNilaiAkhir(float $bobotFormatif = 0.30, float $bobotSumatif = 0.40, float $bobotSumatifAkhir = 0.30): float
