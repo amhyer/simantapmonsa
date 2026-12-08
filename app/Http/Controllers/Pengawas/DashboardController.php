@@ -387,7 +387,7 @@ class DashboardController extends Controller
             'nama_pengawas' => ['required', 'string', 'max:150'],
             'nip_pengawas' => ['nullable', 'string', 'max:40'],
             'ttd_pengawas' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
-            'ttd_pengawas_canvas' => ['nullable', 'string'],
+            'ttd_pengawas_canvas' => ['nullable', 'string', 'max:1500000'],
         ]);
 
         $namaSekolahDefault = ($tenantId !== null ? Tenant::query()->whereKey($tenantId)->value('nama_sekolah') : null)
@@ -415,13 +415,25 @@ class DashboardController extends Controller
             $this->deleteIdentitasFile($cfgSekolah['ttd_pengawas'] ?? null);
             $cfgSekolah['ttd_pengawas'] = $request->file('ttd_pengawas')->store('private/identitas/ttd_pengawas', 'local');
         } elseif (! empty($data['ttd_pengawas_canvas']) && str_starts_with($data['ttd_pengawas_canvas'], 'data:image/png;base64,')) {
-            $raw = base64_decode(substr($data['ttd_pengawas_canvas'], strlen('data:image/png;base64,')));
-            if ($raw !== false && strlen($raw) > 100 && strlen($raw) <= 1048576) {
-                $this->deleteIdentitasFile($cfgSekolah['ttd_pengawas'] ?? null);
-                $filename = 'private/identitas/ttd_pengawas/pengawas_'.$pengawas->id.'_'.time().'.png';
-                Storage::disk('local')->put($filename, $raw);
-                $cfgSekolah['ttd_pengawas'] = $filename;
+            $raw = base64_decode(substr($data['ttd_pengawas_canvas'], strlen('data:image/png;base64,')), true);
+            $imageInfo = is_string($raw) ? @getimagesizefromstring($raw) : false;
+            $isValidPng = $raw !== false
+                && strlen($raw) > 100
+                && strlen($raw) <= 1048576
+                && str_starts_with($raw, "\x89PNG\r\n\x1a\n")
+                && is_array($imageInfo)
+                && ($imageInfo[2] ?? null) === IMAGETYPE_PNG;
+
+            if (! $isValidPng) {
+                return back()->withErrors([
+                    'ttd_pengawas_canvas' => 'Data kanvas tanda tangan bukan berkas PNG yang valid atau melebihi batas 1 MB.',
+                ])->withInput();
             }
+
+            $this->deleteIdentitasFile($cfgSekolah['ttd_pengawas'] ?? null);
+            $filename = 'private/identitas/ttd_pengawas/pengawas_'.$pengawas->id.'_'.time().'.png';
+            Storage::disk('local')->put($filename, $raw);
+            $cfgSekolah['ttd_pengawas'] = $filename;
         }
 
         $sekolah->update([
