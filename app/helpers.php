@@ -215,7 +215,7 @@ if (! function_exists('activeAdminTab')) {
     function activeAdminTab(): string
     {
         // CBT tab
-        if (request()->routeIs('admin.cbt.*', 'admin.tryout.*')) {
+        if (request()->routeIs('admin.cbt.*', 'admin.tryout.*', 'tryout.*')) {
             return 'cbt';
         }
 
@@ -231,15 +231,26 @@ if (! function_exists('activeAdminTab')) {
             'admin.pemberitahuan.*',
             'admin.tagihan.*',
             'admin.sekolah.*',
+            'admin.validasi-data.*',
             'admin.dapodik.*',
             'admin.users.*',
+            'admin.data-pengguna.*',
+            'admin.data-siswa.*',
+            'admin.data-guru.*',
+            'admin.edit-guru.*',
+            'admin.foto-siswa.*',
             'admin.referensi.guru',
+            'admin.referensi.guru.*',
             'admin.referensi.pembelajaran',
+            'admin.referensi.pembelajaran.*',
             'admin.referensi.foto-siswa',
+            'admin.referensi.foto-siswa.*',
             'admin.referensi.ekstrakurikuler',
+            'admin.referensi.ekstrakurikuler.*',
             'admin.referensi.kelompok-mapel',
             'admin.peta-kelas.*',
             'admin.mapel.*',
+            'admin.pm.*',
             'admin.semester.*',
             'admin.kode-akses.*',
             'admin.presensi.*',
@@ -247,7 +258,6 @@ if (! function_exists('activeAdminTab')) {
             'admin.rapor.teknik-penilaian*',
             'admin.rapor.siswa-belajar*',
             'admin.modul.*',
-            'admin.bobot.*',
             'admin.backup.*',
             'admin.api-keys.*',
             'admin.log.*',
@@ -262,6 +272,7 @@ if (! function_exists('activeAdminTab')) {
             'admin.perkembangan.*',
             'admin.transkrip.*',
             'admin.cetak.*',
+            'admin.bobot.*',
             'admin.referensi.*',
             'admin.rapor.*'
         )) {
