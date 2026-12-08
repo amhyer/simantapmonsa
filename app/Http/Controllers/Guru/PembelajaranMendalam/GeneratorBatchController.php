@@ -12,6 +12,7 @@ use App\Models\PembelajaranMendalam\ProtaItem;
 use App\Models\PembelajaranMendalam\TujuanPembelajaranPm;
 use App\Models\Perangkat\JurnalMengajar;
 use App\Models\Perangkat\PerangkatPembelajaran;
+use App\Models\Semester;
 use App\Models\User;
 use App\Services\PembelajaranMendalam\GeminiPembelajaranService;
 use App\Services\PembelajaranMendalam\GeneratorRencanaService;
@@ -205,7 +206,7 @@ class GeneratorBatchController extends Controller
                         'fase' => $fase,
                         'kelas' => $kelasLabel,
                         'tahun_ajaran' => $data['tahun_ajaran'],
-                        'semester' => $semester === 1 ? 'ganjil' : 'genap',
+                        'semester' => $semester === 1 ? 'Ganjil' : 'Genap',
                         'alokasi_waktu' => "{$item['jp']} JP",
                         'ringkasan' => "Tanggal: {$item['tanggal_id']} ({$item['hari']}) · Mode: ".strtoupper($data['mode']),
                         'konten' => $konten,
@@ -404,6 +405,11 @@ class GeneratorBatchController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
+        $semesterAktif = Semester::query()->orderByDesc('semester_id')->first();
+        $namaSemester = $semesterAktif?->nama_semester
+            ? ucfirst(strtolower((string) $semesterAktif->nama_semester))
+            : 'Ganjil';
+
         $perangkat = PerangkatPembelajaran::create([
             'tenant_id' => $tenantId,
             'guru_id' => $guru->id,
@@ -413,7 +419,7 @@ class GeneratorBatchController extends Controller
             'fase' => $fase,
             'kelas' => ! empty($data['kelas']) ? $data['kelas'] : (string) $tingkat,
             'tahun_ajaran' => $this->ctx->tahunAjaranAktif(),
-            'semester' => 'ganjil',
+            'semester' => $namaSemester,
             'alokasi_waktu' => ! empty($data['alokasi_waktu']) ? $data['alokasi_waktu'] : '2 x 35 menit',
             'ringkasan' => 'Disusun dengan AI Gemini (Pembelajaran Mendalam)',
             'konten' => $konten,

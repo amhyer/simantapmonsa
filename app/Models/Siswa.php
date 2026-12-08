@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -182,7 +183,8 @@ class Siswa extends Model
         return $this->hasMany(Catatan::class, 'siswa_id');
     }
 
-    public function dimensi()
+    /** @return HasMany<Dimensi, $this> */
+    public function dimensi(): HasMany
     {
         return $this->hasMany(Dimensi::class, 'siswa_id');
     }

@@ -22,11 +22,16 @@ class TKAController extends Controller
     public function index()
     {
         $guruId = auth()->id();
-        $siswaList = Siswa::where('guru_id', $guruId)->where('aktif', true)->get();
+        $siswaList = Siswa::with('dimensi')->where('guru_id', $guruId)->where('aktif', true)->get();
+
+        $dimensiByNo = Dimensi::where('guru_id', $guruId)
+            ->whereBetween('no_dimensi', [1, 6])
+            ->get(['no_dimensi', 'skor'])
+            ->groupBy('no_dimensi');
 
         $dimensiRataRata = [];
         for ($d = 1; $d <= 6; $d++) {
-            $skorDimensi = Dimensi::where('guru_id', $guruId)->where('no_dimensi', $d)->pluck('skor');
+            $skorDimensi = $dimensiByNo->get($d, collect())->pluck('skor');
             $dimensiRataRata[$d] = $skorDimensi->count() > 0 ? round($skorDimensi->avg(), 1) : 0;
         }
 
@@ -36,7 +41,7 @@ class TKAController extends Controller
         $countSkor = 0;
 
         foreach ($siswaList as $siswa) {
-            $dimensiSiswa = Dimensi::where('siswa_id', $siswa->id)->pluck('skor');
+            $dimensiSiswa = $siswa->dimensi->pluck('skor');
             if ($dimensiSiswa->count() > 0) {
                 $avg = $dimensiSiswa->avg();
                 $totalSkor += $avg;
