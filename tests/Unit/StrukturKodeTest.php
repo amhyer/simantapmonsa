@@ -21,13 +21,7 @@ class StrukturKodeTest extends TestCase
 {
     private const AMBANG_BARIS = 800;
 
-    private const BASELINE = [
-        'app/Services/MesinPresensi/AttendanceDatabaseReader.php' => 1250,
-        'app/Services/Dapodik/DapodikSyncService.php' => 1250,
-        'app/Services/Tka/TkaCognitiveAnalyticsService.php' => 1100,
-        'app/Http/Controllers/Admin/PresensiLaporanController.php' => 1025,
-        'app/Http/Controllers/Admin/DataReferensiController.php' => 825,
-    ];
+    private const BASELINE = [];
 
     private function baris(string $path): int
     {
@@ -94,7 +88,12 @@ class StrukturKodeTest extends TestCase
         // — yang dijaga adalah berkas rute milik aplikasi ini.
         $pelanggaran = [];
 
-        foreach (glob(base_path('routes').'/*.php') ?: [] as $berkas) {
+        $berkasRute = array_merge(
+            glob(base_path('routes').'/*.php') ?: [],
+            glob(base_path('routes/web').'/*.php') ?: [],
+        );
+
+        foreach ($berkasRute as $berkas) {
             $baris = file($berkas) ?: [];
             foreach ($baris as $nomor => $isi) {
                 if (preg_match('/Route::(get|post|put|patch|delete|any|match|fallback|view|redirect)\s*\(/', $isi) === 1
@@ -112,7 +111,7 @@ class StrukturKodeTest extends TestCase
         $jumlah = $this->baris(base_path('routes/web.php'));
 
         $this->assertLessThanOrEqual(
-            1200,
+            400,
             $jumlah,
             'routes/web.php mencapai '.$jumlah.' baris. Pecah sesuai docs/REFACTOR-RENCANA.md bagian 3.'
         );
