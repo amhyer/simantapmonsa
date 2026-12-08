@@ -106,6 +106,70 @@ class SemesterAktifService
     }
 
     /**
+     * Aktifkan semester secara otomatis (mis. pasca sinkron Dapodik penuh)
+     * HANYA jika kode semester lebih baru dari semester aktif saat ini.
+     * Menarik ulang semester lama tidak pernah menurunkan semester aktif.
+     *
+     * @return array{activated: bool, semester_id: string, label: string, previous_label: ?string, message: ?string}
+     */
+    public function activateIfNewer(Semester $semester, string $sumber = self::SUMBER_DAPODIK): array
+    {
+        $tenantId = $semester->tenant_id !== null
+            ? (int) $semester->tenant_id
+            : TenantContext::id();
+
+        $check = function () use ($semester): array {
+            $activeId = setting(self::SETTING_KEY);
+            $current = (is_numeric($activeId) && (int) $activeId > 0)
+                ? Semester::query()->whereKey((int) $activeId)->first()
+                : Semester::query()
+                    ->whereKeyNot($semester->id)
+                    ->orderByDesc('semester_id')
+                    ->orderByDesc('id')
+                    ->first();
+
+            $newCode = self::numericCode((string) $semester->semester_id);
+            $curCode = $current instanceof Semester ? self::numericCode((string) $current->semester_id) : 0;
+
+            return [
+                'current' => $current,
+                'should_activate' => $current === null || $newCode > $curCode,
+            ];
+        };
+
+        $eval = ($tenantId !== null && TenantContext::id() !== $tenantId)
+            ? TenantContext::run($tenantId, $check)
+            : $check();
+
+        /** @var Semester|null $current */
+        $current = $eval['current'];
+        if (! $eval['should_activate']) {
+            return [
+                'activated' => false,
+                'semester_id' => (string) $semester->semester_id,
+                'label' => $semester->label,
+                'previous_label' => $current?->label,
+                'message' => null,
+            ];
+        }
+
+        $this->activate($semester, $sumber);
+
+        return [
+            'activated' => true,
+            'semester_id' => (string) $semester->semester_id,
+            'label' => $semester->label,
+            'previous_label' => $current?->label,
+            'message' => "Semester aktif otomatis diperbarui ke {$semester->label} ({$semester->semester_id}) dari sinkronisasi Dapodik.",
+        ];
+    }
+
+    private static function numericCode(string $semesterId): int
+    {
+        return (int) preg_replace('/\D/', '', $semesterId);
+    }
+
+    /**
      * Bersihkan pointer semester aktif jika semester yang dihapus sedang aktif.
      */
     public function clearIfActive(Semester $semester): void
