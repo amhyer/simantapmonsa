@@ -387,7 +387,7 @@ class DashboardController extends Controller
             'nama_pengawas' => ['required', 'string', 'max:150'],
             'nip_pengawas' => ['nullable', 'string', 'max:40'],
             'ttd_pengawas' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
-            'ttd_pengawas_canvas' => ['nullable', 'string'],
+            'ttd_pengawas_canvas' => ['nullable', 'string', 'max:1400000'],
         ]);
 
         $namaSekolahDefault = ($tenantId !== null ? Tenant::query()->whereKey($tenantId)->value('nama_sekolah') : null)
@@ -416,7 +416,10 @@ class DashboardController extends Controller
             $cfgSekolah['ttd_pengawas'] = $request->file('ttd_pengawas')->store('private/identitas/ttd_pengawas', 'local');
         } elseif (! empty($data['ttd_pengawas_canvas']) && str_starts_with($data['ttd_pengawas_canvas'], 'data:image/png;base64,')) {
             $raw = base64_decode(substr($data['ttd_pengawas_canvas'], strlen('data:image/png;base64,')));
-            if ($raw !== false && strlen($raw) > 100 && strlen($raw) <= 1048576) {
+            // Audit 2026-12-06: terima hanya berkas yang benar-benar PNG
+            // (magic bytes) — prefix data URI saja tidak membuktikan isi.
+            if ($raw !== false && strlen($raw) > 100 && strlen($raw) <= 1048576
+                && str_starts_with($raw, "\x89PNG\r\n\x1a\n")) {
                 $this->deleteIdentitasFile($cfgSekolah['ttd_pengawas'] ?? null);
                 $filename = 'private/identitas/ttd_pengawas/pengawas_'.$pengawas->id.'_'.time().'.png';
                 Storage::disk('local')->put($filename, $raw);
