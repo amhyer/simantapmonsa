@@ -12,6 +12,12 @@
 @section('content')
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
+@if(! empty($semesterTerkunci))
+    <div class="note note-warn" role="status" style="margin-bottom:16px">
+        <i class="fas fa-lock"></i> <b>Mode Baca-Saja:</b> Semester {{ $semester }} {{ $tahunAjaran }} sudah ditutup oleh Admin Sekolah. Data nilai hanya dapat dilihat dan tidak dapat diubah.
+    </div>
+@endif
+
 @if(session('success'))
     <div class="toast toast-success" style="position:static;margin-bottom:16px">✅ {{ session('success') }}</div>
 @endif

@@ -10,6 +10,11 @@
 @section('page_subtitle', 'Input semua nilai siswa dalam satu halaman')
 
 @section('content')
+    @if(! empty($semesterTerkunci))
+        <div class="note note-warn" role="status" style="margin-bottom:16px">
+            <i class="fas fa-lock"></i> <b>Mode Baca-Saja:</b> Semester aktif saat ini sudah ditutup oleh Admin Sekolah. Nilai tidak dapat ditambah atau diubah sampai dibuka kembali.
+        </div>
+    @endif
     @if(session('success'))
         <div class="toast toast-success" style="position:static;margin-bottom:16px">✅ {{ session('success') }}</div>
     @endif

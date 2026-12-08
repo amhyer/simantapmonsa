@@ -50,7 +50,9 @@ class InputNilaiController extends Controller
             $siswa = Siswa::where('guru_id', $user->id)->orderBy('nama_peserta_didik')->get();
         }
 
-        return view('guru.input-nilai.index', compact('siswa', 'pengaturan', 'kuis', 'kelasList', 'selectedKelas'));
+        $semesterTerkunci = app(SemesterGuard::class)->isTerkunci();
+
+        return view('guru.input-nilai.index', compact('siswa', 'pengaturan', 'kuis', 'kelasList', 'selectedKelas', 'semesterTerkunci'));
     }
 
     public function getNilai(Request $request): JsonResponse
