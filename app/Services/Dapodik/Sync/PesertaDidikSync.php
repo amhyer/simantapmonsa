@@ -295,7 +295,7 @@ class PesertaDidikSync
         return null;
     }
 
-    private function ensureStudentUser(Siswa $siswa, ?string $nis, bool $isActive = true): void
+    public function ensureStudentUser(Siswa $siswa, ?string $nis, bool $isActive = true): void
     {
         try {
             $username = $nis ?: ($siswa->nis ?: ($siswa->nisn ?: 'siswa'.$siswa->id));

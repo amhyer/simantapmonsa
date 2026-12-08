@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\Ptk;
 use App\Models\Siswa;
 use App\Models\User;
-use App\Services\Dapodik\DapodikSyncService;
+use App\Services\Dapodik\Sync\PesertaDidikSync;
 use App\Services\DapodikService;
 use App\Support\InitialPassword;
 use Database\Seeders\E2eFixtureSeeder;
@@ -50,14 +50,12 @@ class InitialPasswordSecurityTest extends TestCase
         $this->assertTrue((bool) $g2->force_password_change);
         $this->assertNotSame($g1->kata_sandi, $g2->kata_sandi);
 
-        $syncService = app(DapodikSyncService::class);
+        $syncService = app(PesertaDidikSync::class);
         $s1Record = Siswa::create(['nama_peserta_didik' => 'Siswa Sync Satu', 'nisn' => '0099887701', 'nis' => '998801', 'jenis_kelamin' => 'L', 'kelas' => '4A', 'aktif' => true]);
         $s2Record = Siswa::create(['nama_peserta_didik' => 'Siswa Sync Dua', 'nisn' => '0099887702', 'nis' => '998802', 'jenis_kelamin' => 'P', 'kelas' => '4A', 'aktif' => true]);
 
-        $method = new \ReflectionMethod($syncService, 'ensureStudentUser');
-        $method->setAccessible(true);
-        $method->invoke($syncService, $s1Record, $s1Record->nisn, true);
-        $method->invoke($syncService, $s2Record, $s2Record->nisn, true);
+        $syncService->ensureStudentUser($s1Record, $s1Record->nisn, true);
+        $syncService->ensureStudentUser($s2Record, $s2Record->nisn, true);
 
         $s1 = User::where('nama_pengguna', '0099887701')->firstOrFail();
         $s2 = User::where('nama_pengguna', '0099887702')->firstOrFail();
@@ -176,11 +174,9 @@ class InitialPasswordSecurityTest extends TestCase
         $this->assertFalse((bool) $siswaFalse->force_password_change, 'Siswa mengikuti config false.');
 
         config(['simantap.force_change_siswa' => true]);
-        $syncService = app(DapodikSyncService::class);
+        $syncService = app(PesertaDidikSync::class);
         $siswaTrueRecord = Siswa::create(['nama_peserta_didik' => 'Siswa Config True', 'nisn' => '0077889901', 'nis' => '7788991', 'jenis_kelamin' => 'L', 'kelas' => '1B', 'aktif' => true]);
-        $method = new \ReflectionMethod($syncService, 'ensureStudentUser');
-        $method->setAccessible(true);
-        $method->invoke($syncService, $siswaTrueRecord, $siswaTrueRecord->nisn, true);
+        $syncService->ensureStudentUser($siswaTrueRecord, $siswaTrueRecord->nisn, true);
 
         $siswaTrue = User::where('nama_pengguna', '0077889901')->firstOrFail();
         $this->assertTrue((bool) $siswaTrue->force_password_change, 'Siswa mengikuti config true.');
