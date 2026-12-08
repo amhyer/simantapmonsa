@@ -97,18 +97,29 @@ class ImportErapotController extends Controller
             $berhasil = 0;
             $errors = [];
 
+            // Preload seluruh siswa milik guru (1 query) agar tidak terjadi N+1 hingga 5.000 baris.
+            $siswaList = Siswa::where('guru_id', $guru->id)->get();
+            $siswaByNisn = [];
+            $siswaByNis = [];
+            foreach ($siswaList as $item) {
+                $itemNisn = trim((string) ($item->nisn ?? ''));
+                if ($itemNisn !== '' && ! isset($siswaByNisn[$itemNisn])) {
+                    $siswaByNisn[$itemNisn] = $item;
+                }
+                $itemNis = trim((string) ($item->nis ?? ''));
+                if ($itemNis !== '' && ! isset($siswaByNis[$itemNis])) {
+                    $siswaByNis[$itemNis] = $item;
+                }
+            }
+            $kelasTerkunciCache = [];
+
             foreach ($rows as $index => $row) {
                 $nisn = trim($row[1] ?? '');
                 if (empty($nisn)) {
                     continue;
                 }
 
-                $siswa = Siswa::where('guru_id', $guru->id)
-                    ->where(function ($q) use ($nisn) {
-                        $q->where('nisn', $nisn)
-                            ->orWhere('nis', $nisn);
-                    })
-                    ->first();
+                $siswa = $siswaByNisn[$nisn] ?? $siswaByNis[$nisn] ?? null;
 
                 if (! $siswa) {
                     $errors[] = 'Baris '.($index + 2).": NISN {$nisn} tidak ditemukan.";
@@ -116,10 +127,15 @@ class ImportErapotController extends Controller
                     continue;
                 }
 
-                if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
-                    $errors[] = 'Baris '.($index + 2).": Kelas {$siswa->kelas} sedang dikunci.";
+                if ($siswa->kelas) {
+                    if (! array_key_exists($siswa->kelas, $kelasTerkunciCache)) {
+                        $kelasTerkunciCache[$siswa->kelas] = Rombel::apakahTerkunciUntukKelas($siswa->kelas);
+                    }
+                    if ($kelasTerkunciCache[$siswa->kelas]) {
+                        $errors[] = 'Baris '.($index + 2).": Kelas {$siswa->kelas} sedang dikunci.";
 
-                    continue;
+                        continue;
+                    }
                 }
 
                 $clamp = fn ($val): float => is_numeric($val) ? max(0.0, min(100.0, floatval($val))) : 0.0;
