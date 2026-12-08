@@ -11,6 +11,7 @@ use App\Models\Tka\HistoricalTracking;
 use App\Models\Tka\StudentAssessment;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\ExcelExportService;
+use App\Services\SemesterAktifService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -135,7 +136,7 @@ class TkaAdminController extends Controller
 
         $semesterId = ! empty($validated['semester_id'])
             ? Semester::findOrFail($validated['semester_id'])->id
-            : Semester::orderByDesc('tahun_ajaran')->orderByDesc('id')->value('id');
+            : app(SemesterAktifService::class)->currentId();
         if (! $semesterId) {
             return back()->withErrors(['semester_id' => 'Semester aktif belum tersedia.'])->withInput();
         }

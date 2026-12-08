@@ -4,9 +4,9 @@ namespace App\Services\MesinPresensi;
 
 use App\Models\PengaturanGuru;
 use App\Models\SekolahSettings;
-use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Services\SemesterAktifService;
 use App\Support\InitialPassword;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -551,8 +551,7 @@ class PresensiMesinKaryawanService
         ]);
 
         if ($peran === 'guru') {
-            $semesterAktif = Semester::orderByDesc('semester_id')->first()
-                ?? Semester::orderByDesc('id')->first();
+            $semesterAktif = app(SemesterAktifService::class)->current();
             $namaSemester = $semesterAktif?->nama_semester ? ucfirst($semesterAktif->nama_semester) : 'Ganjil';
             $tahunAjaran = $semesterAktif?->tahun_ajaran ?? (date('Y').'/'.(date('Y') + 1));
             $kkmDefault = function_exists('getKKM') ? getKKM() : 75;

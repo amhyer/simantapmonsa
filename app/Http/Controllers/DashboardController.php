@@ -16,7 +16,6 @@ use App\Models\NilaiErapot;
 use App\Models\Ptk;
 use App\Models\Rombel;
 use App\Models\SekolahSettings;
-use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\TanggalRapor;
 use App\Models\TemaKokurikuler;
@@ -26,6 +25,7 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Admin\AdminTenantDashboardService;
 use App\Services\Backup\BackupDirectory;
+use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +59,7 @@ class DashboardController extends Controller
             $rombel = Rombel::count();
 
             $sekolahSettings = SekolahSettings::first();
-            $semesterAktif = Semester::orderByDesc('semester_id')->first();
+            $semesterAktif = app(SemesterAktifService::class)->current();
             $syncLogs = DapodikSyncLog::orderByDesc('created_at')->take(5)->get();
             $lastSync = $syncLogs->first();
             $syncedSiswa = Siswa::whereNotNull('dapodik_id')->count();
@@ -208,7 +208,7 @@ class DashboardController extends Controller
 
         // Model segar setiap request (di luar cache).
         $data['sekolahSettings'] = SekolahSettings::first();
-        $data['semesterAktif'] = Semester::orderByDesc('semester_id')->first();
+        $data['semesterAktif'] = app(SemesterAktifService::class)->current();
         $data['syncLogs'] = DapodikSyncLog::orderByDesc('created_at')->take(5)->get();
         $data['lastSync'] = $data['syncLogs']->first();
         $data['aktivitasTerbaru'] = Aktivitas::orderByDesc('created_at')->take(6)->get();
