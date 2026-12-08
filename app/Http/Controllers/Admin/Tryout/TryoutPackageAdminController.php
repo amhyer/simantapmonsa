@@ -51,8 +51,10 @@ class TryoutPackageAdminController extends Controller
         }
 
         // Filter by mata pelajaran
+        // Audit 2026-12-06: mapel tidak disimpan di kolom paket (kolom fiktif
+        // lama memicu 500 di PostgreSQL); filter lewat subjek tryout paket.
         if (isset($filters['mata_pelajaran_id'])) {
-            $query->where('mata_pelajaran_id', $filters['mata_pelajaran_id']);
+            $query->whereHas('subjects', fn ($q) => $q->where('mata_pelajaran_id', $filters['mata_pelajaran_id']));
         }
 
         // Filter by year

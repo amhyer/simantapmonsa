@@ -17,7 +17,7 @@ class Package extends Model
 
     protected $fillable = [
         'uuid', 'tenant_id', 'category_id', 'kode_paket', 'nama_paket',
-        'deskripsi', 'jenjang', 'tahun_paket', 'jumlah_mapel',
+        'deskripsi', 'jenjang', 'tipe_ujian', 'tahun_paket', 'jumlah_mapel',
         'durasi_total_menit', 'passing_grade', 'standar_nilai', 'aktif',
     ];
 
