@@ -62,8 +62,47 @@ class SemesterController extends Controller
 
     public function activate(Semester $semester)
     {
+        $sebelumnya = $this->semesterAktif->current();
         $this->semesterAktif->activate($semester, SemesterAktifService::SUMBER_MANUAL);
 
-        return redirect()->route('admin.semester.index')->with('success', "Semester {$semester->label} diaktifkan.");
+        $redirect = redirect()->route('admin.semester.index')
+            ->with('success', "Semester {$semester->label} diaktifkan.");
+
+        if ($sebelumnya && $sebelumnya->id !== $semester->id && ! $sebelumnya->isTerkunci()) {
+            $redirect->with('tawarkan_tutup_semester', [
+                'id' => $sebelumnya->id,
+                'label' => $sebelumnya->label,
+            ]);
+        }
+
+        return $redirect;
+    }
+
+    public function close(Semester $semester)
+    {
+        if ($semester->isTerkunci()) {
+            return redirect()->route('admin.semester.index')
+                ->with('info', "Semester {$semester->label} sudah dalam keadaan ditutup.");
+        }
+
+        $this->semesterAktif->close($semester, auth()->user());
+
+        return redirect()->route('admin.semester.index')
+            ->with('success', "Semester {$semester->label} berhasil ditutup. Jalur tulis nilai untuk semester ini kini dikunci.");
+    }
+
+    public function reopen(Request $request, Semester $semester)
+    {
+        $validated = $request->validate([
+            'alasan' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'alasan.required' => 'Alasan pembukaan kembali semester wajib diisi.',
+            'alasan.min' => 'Alasan pembukaan kembali minimal 5 karakter.',
+        ]);
+
+        $this->semesterAktif->reopen($semester, auth()->user(), $validated['alasan']);
+
+        return redirect()->route('admin.semester.index')
+            ->with('success', "Semester {$semester->label} berhasil dibuka kembali dan tercatat di log aktivitas.");
     }
 }
