@@ -97,18 +97,28 @@ class ImportErapotController extends Controller
             $berhasil = 0;
             $errors = [];
 
+            // Audit 2026-12-06: preload peta siswa (NISN/NIS) dan status kunci
+            // sekali di awal — sebelumnya 3+ query per baris hingga 5.000 baris
+            // per impor. Status kunci dibekukan pada awal impor (transaksi singkat).
+            $siswaMap = [];
+            foreach (Siswa::where('guru_id', $guru->id)->orderBy('id')->get(['id', 'nisn', 'nis', 'kelas']) as $s) {
+                if ($s->nisn !== null && $s->nisn !== '') {
+                    $siswaMap[$s->nisn] ??= $s;
+                }
+                if ((string) $s->nis !== '') {
+                    $siswaMap[$s->nis] ??= $s;
+                }
+            }
+            $kunciGlobal = Rombel::apakahTerkunciGlobal();
+            $kelasTerkunci = $kunciGlobal ? [] : Rombel::where('kunci_input_rapor', true)->pluck('nama_rombel')->all();
+
             foreach ($rows as $index => $row) {
                 $nisn = trim($row[1] ?? '');
                 if (empty($nisn)) {
                     continue;
                 }
 
-                $siswa = Siswa::where('guru_id', $guru->id)
-                    ->where(function ($q) use ($nisn) {
-                        $q->where('nisn', $nisn)
-                            ->orWhere('nis', $nisn);
-                    })
-                    ->first();
+                $siswa = $siswaMap[$nisn] ?? null;
 
                 if (! $siswa) {
                     $errors[] = 'Baris '.($index + 2).": NISN {$nisn} tidak ditemukan.";
@@ -116,7 +126,8 @@ class ImportErapotController extends Controller
                     continue;
                 }
 
-                if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
+                $terkunci = $siswa->kelas && ($kunciGlobal || in_array($siswa->kelas, $kelasTerkunci, true));
+                if ($terkunci) {
                     $errors[] = 'Baris '.($index + 2).": Kelas {$siswa->kelas} sedang dikunci.";
 
                     continue;

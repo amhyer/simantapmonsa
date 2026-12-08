@@ -210,4 +210,40 @@ class TranskripTest extends TestCase
         $this->assertSame('B', TranskripNilai::tentukanPredikat(85));
         $this->assertSame('D', TranskripNilai::tentukanPredikat(10));
     }
+
+    public function test_import_nomor_csv_menolak_bentrok_antarbaris_dalam_satu_impor(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $siswa = $this->buatSiswa();
+        $lain = $this->buatSiswa('0987654321');
+
+        // Baris 1 memberi DN-009 ke siswa pertama; baris 2 dengan nomor sama
+        // untuk siswa lain harus dilewati (bentrok antarbaris satu impor).
+        $csv = "nisn,nomor_ijazah\n1234567890,DN-009\n0987654321,DN-009\n";
+        $file = UploadedFile::fake()->createWithContent('nomor.csv', $csv);
+
+        $this->actingAs($admin)->post(route('admin.transkrip.nomor.import'), [
+            'file' => $file,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('DN-009', $siswa->fresh()->nomor_ijazah);
+        $this->assertNull($lain->fresh()->nomor_ijazah);
+    }
+
+    public function test_import_nomor_csv_baris_kedua_siswa_sama_mengganti_nomor(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $siswa = $this->buatSiswa();
+
+        // Siswa sama, dua nomor berbeda: baris terakhir menang (nomor lama
+        // dilepas kepemilikannya, bukan diblokir sebagai bentrok diri sendiri).
+        $csv = "nisn,nomor_ijazah\n1234567890,DN-010\n1234567890,DN-011\n";
+        $file = UploadedFile::fake()->createWithContent('nomor.csv', $csv);
+
+        $this->actingAs($admin)->post(route('admin.transkrip.nomor.import'), [
+            'file' => $file,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('DN-011', $siswa->fresh()->nomor_ijazah);
+    }
 }

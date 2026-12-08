@@ -114,23 +114,43 @@ class TranskripController extends Controller
         [$rows, $skipped] = $parsed;
         $updated = 0;
 
-        DB::transaction(function () use ($rows, &$updated) {
+        // Audit 2026-12-06: preload peta NISN dan pemilik nomor ijazah sekali
+        // di awal (sebelumnya 2 query per baris). Kepemilikan nomor diperbarui
+        // in-memory agar bentrok antarbaris dalam satu impor tetap terdeteksi.
+        $siswaByNisn = [];
+        foreach (Siswa::query()->orderBy('id')->get(['id', 'nisn', 'nomor_ijazah']) as $s) {
+            if ($s->nisn !== null && $s->nisn !== '') {
+                $siswaByNisn[$s->nisn] ??= $s;
+            }
+        }
+        $pemilikNomor = [];
+        foreach (Siswa::whereNotNull('nomor_ijazah')->where('nomor_ijazah', '!=', '')->get(['id', 'nomor_ijazah']) as $s) {
+            $pemilikNomor[$s->nomor_ijazah][$s->id] = true;
+        }
+
+        DB::transaction(function () use ($rows, &$updated, $siswaByNisn, &$pemilikNomor) {
             foreach ($rows as $row) {
                 $nisn = trim((string) ($row['nisn'] ?? ''));
                 $nomor = trim((string) ($row['nomor_ijazah'] ?? ''));
                 if ($nisn === '' || $nomor === '') {
                     continue;
                 }
-                $siswa = Siswa::where('nisn', $nisn)->first();
+                $siswa = $siswaByNisn[$nisn] ?? null;
                 if (! $siswa) {
                     continue;
                 }
-                $bentrok = Siswa::where('nomor_ijazah', $nomor)->where('id', '!=', $siswa->id)->exists();
-                if ($bentrok) {
+                $pemilik = $pemilikNomor[$nomor] ?? [];
+                unset($pemilik[$siswa->id]);
+                if ($pemilik !== []) {
                     continue;
+                }
+                $nomorLama = $siswa->nomor_ijazah;
+                if ($nomorLama !== null && $nomorLama !== '') {
+                    unset($pemilikNomor[$nomorLama][$siswa->id]);
                 }
                 $siswa->nomor_ijazah = $nomor;
                 $siswa->save();
+                $pemilikNomor[$nomor][$siswa->id] = true;
                 $updated++;
             }
         });
@@ -174,15 +194,17 @@ class TranskripController extends Controller
         ]);
 
         $mapelIds = $this->mapelTranskrip()->pluck('id')->all();
+        // Audit 2026-12-06: cache mapel sekali di awal (sebelumnya find per baris).
+        $mapelById = MataPelajaran::whereIn('id', $mapelIds)->get()->keyBy('id');
         $disimpan = 0;
 
-        DB::transaction(function () use ($validated, $mapelIds, $siswa, &$disimpan) {
+        DB::transaction(function () use ($validated, $mapelIds, $mapelById, $siswa, &$disimpan) {
             foreach ($mapelIds as $mapelId) {
                 $mentah = $validated['nilai'][$mapelId] ?? null;
                 if ($mentah === null || $mentah === '') {
                     continue;
                 }
-                $mapel = MataPelajaran::find($mapelId);
+                $mapel = $mapelById->get($mapelId);
                 if (! $mapel) {
                     continue;
                 }
@@ -237,9 +259,16 @@ class TranskripController extends Controller
 
         [$rows, $skipped] = $parsed;
         $mapelByKode = $this->mapelTranskrip()->keyBy(fn ($m) => strtolower(trim((string) ($m->kode ?: $m->nama))));
+        // Audit 2026-12-06: preload peta NISN sekali di awal (sebelumnya 1 query per baris).
+        $siswaByNisn = [];
+        foreach (Siswa::query()->orderBy('id')->get(['id', 'nisn']) as $s) {
+            if ($s->nisn !== null && $s->nisn !== '') {
+                $siswaByNisn[$s->nisn] ??= $s;
+            }
+        }
         $disimpan = 0;
 
-        DB::transaction(function () use ($rows, $mapelByKode, &$disimpan) {
+        DB::transaction(function () use ($rows, $mapelByKode, $siswaByNisn, &$disimpan) {
             foreach ($rows as $row) {
                 $nisn = trim((string) ($row['nisn'] ?? ''));
                 $kode = strtolower(trim((string) ($row['kode_mapel'] ?? '')));
@@ -251,7 +280,7 @@ class TranskripController extends Controller
                 if ($angka < 0 || $angka > 100) {
                     continue;
                 }
-                $siswa = Siswa::where('nisn', $nisn)->first();
+                $siswa = $siswaByNisn[$nisn] ?? null;
                 $mapel = $mapelByKode->get($kode);
                 if (! $siswa || ! $mapel) {
                     continue;
