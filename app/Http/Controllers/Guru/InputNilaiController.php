@@ -10,6 +10,7 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\NilaiService;
+use App\Services\SemesterGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -129,6 +130,8 @@ class InputNilaiController extends Controller
             ], 423);
         }
 
+        app(SemesterGuard::class)->assertTerbuka();
+
         $jenis = $validated['jenis'] === 'UH' ? 'Ulangan Harian' : $validated['jenis'];
 
         $saved = 0;
@@ -191,6 +194,7 @@ class InputNilaiController extends Controller
     public function pasteFromExcel(Request $request): JsonResponse
     {
         $request->validate(['data' => 'required|string|max:20000']);
+        app(SemesterGuard::class)->assertTerbuka();
 
         $user = Auth::user();
         $lines = preg_split('/\r\n|\r|\n/', trim($request->data));
