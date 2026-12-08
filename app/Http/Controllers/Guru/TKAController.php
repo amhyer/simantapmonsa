@@ -24,9 +24,15 @@ class TKAController extends Controller
         $guruId = auth()->id();
         $siswaList = Siswa::where('guru_id', $guruId)->where('aktif', true)->get();
 
+        // Audit 2026-12-06: agregat diambil dengan dua query lalu dikelompokkan
+        // in-memory (sebelumnya 6 + N query — satu per siswa, tak terbatas).
+        $perDimensi = Dimensi::where('guru_id', $guruId)
+            ->get(['no_dimensi', 'skor'])
+            ->groupBy('no_dimensi');
+
         $dimensiRataRata = [];
         for ($d = 1; $d <= 6; $d++) {
-            $skorDimensi = Dimensi::where('guru_id', $guruId)->where('no_dimensi', $d)->pluck('skor');
+            $skorDimensi = ($perDimensi[$d] ?? collect())->pluck('skor');
             $dimensiRataRata[$d] = $skorDimensi->count() > 0 ? round($skorDimensi->avg(), 1) : 0;
         }
 
@@ -35,8 +41,13 @@ class TKAController extends Controller
         $totalSkor = 0;
         $countSkor = 0;
 
+        $siswaIds = $siswaList->pluck('id');
+        $perSiswa = $siswaIds->isEmpty()
+            ? collect()
+            : Dimensi::whereIn('siswa_id', $siswaIds)->get(['siswa_id', 'skor'])->groupBy('siswa_id');
+
         foreach ($siswaList as $siswa) {
-            $dimensiSiswa = Dimensi::where('siswa_id', $siswa->id)->pluck('skor');
+            $dimensiSiswa = ($perSiswa[$siswa->id] ?? collect())->pluck('skor');
             if ($dimensiSiswa->count() > 0) {
                 $avg = $dimensiSiswa->avg();
                 $totalSkor += $avg;
