@@ -326,7 +326,7 @@ if (! function_exists('modulAsesmenAktif')) {
      */
     function modulAsesmenAktif(): bool
     {
-        return (bool) config('simantap.cbt_enabled', false);
+        return (bool) config('simantap.cbt_enabled', false) && tenantFeatureEnabled('cbt');
     }
 }
 
@@ -336,7 +336,7 @@ if (! function_exists('kesiapanTkaAktif')) {
      */
     function kesiapanTkaAktif(): bool
     {
-        return (bool) config('tka_kesiapan.aktif', true);
+        return (bool) config('tka_kesiapan.aktif', true) && tenantFeatureEnabled('cbt');
     }
 }
 

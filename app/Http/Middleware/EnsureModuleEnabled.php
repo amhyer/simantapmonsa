@@ -18,7 +18,11 @@ class EnsureModuleEnabled
 {
     public function handle(Request $request, Closure $next)
     {
-        // Admin super selalu memiliki akses ke pengelolaan modul asesmen & CBT/TKA
+        if (! tenantFeatureEnabled('cbt')) {
+            abort(403, 'Modul CBT/TKA tidak diaktifkan untuk sekolah ini.');
+        }
+
+        // Admin sekolah tetap dapat mengakses halaman persiapan ketika kill switch global mati
         if (auth()->check() && auth()->user()->peran === 'admin') {
             return $next($request);
         }
