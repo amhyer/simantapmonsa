@@ -9,6 +9,7 @@ use App\Models\Siswa;
 use App\Models\Tka\AdaptiveSimulation;
 use App\Models\Tka\EraporSyncLog;
 use App\Models\Tka\LearningRecommendation;
+use App\Services\SemesterGuard;
 use App\Services\Tka\TkaCognitiveAnalyticsService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -229,6 +230,8 @@ class TkaInovasiController extends Controller
             'siswa_uuid' => 'nullable|uuid',
             'kelas' => 'nullable|string|max:50',
         ]);
+
+        app(SemesterGuard::class)->assertTerbuka($validated['tahun_ajaran'], $validated['semester']);
 
         $guru = auth()->user();
 

@@ -10,6 +10,7 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\JadwalPelajaranResolver;
+use App\Services\SemesterGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -95,6 +96,8 @@ class NilaiErapotController extends Controller
         if (Rombel::apakahTerkunciUntukKelas($request->kelas)) {
             return back()->with('error', "Input nilai rapor untuk kelas {$request->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
+
+        app(SemesterGuard::class)->assertTerbuka($request->tahun_ajaran, $request->semester);
         $pengaturan = PengaturanGuru::where('guru_id', $guru->id)->first();
         $kkm = $pengaturan->kkm ?? 70;
         $bobot = ($pengaturan->pengaturan ?? [])['bobot_erapor'] ?? ['formatif' => 0.30, 'sumatif' => 0.40, 'sumatif_akhir' => 0.30];
@@ -187,6 +190,8 @@ class NilaiErapotController extends Controller
             'semester' => 'required|in:Ganjil,Genap',
             'tahun_ajaran' => 'required|string',
         ]);
+
+        app(SemesterGuard::class)->assertTerbuka($request->tahun_ajaran, $request->semester);
 
         $siswa = Siswa::find($request->siswa_id);
         if (! $siswa) {

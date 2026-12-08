@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Semester;
+use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Support\Facades\Cache;
@@ -167,6 +168,63 @@ class SemesterAktifService
     private static function numericCode(string $semesterId): int
     {
         return (int) preg_replace('/\D/', '', $semesterId);
+    }
+
+    /**
+     * Tutup/kunci semester sehingga tidak dapat lagi diubah oleh jalur tulis nilai.
+     */
+    public function close(Semester $semester, User $actor): Semester
+    {
+        $semester->update([
+            'dikunci_at' => now(),
+            'dikunci_oleh' => $actor->id,
+        ]);
+
+        AktivitasService::log(
+            'ubah',
+            'Tutup Semester',
+            "Semester {$semester->label} ({$semester->semester_id}) ditutup/dikunci oleh {$actor->nama_lengkap}.",
+            'semester',
+            (int) $semester->id,
+            ['dikunci_at' => null],
+            ['dikunci_at' => $semester->dikunci_at?->toIso8601String(), 'dikunci_oleh' => $actor->id],
+        );
+
+        return $semester->fresh() ?? $semester;
+    }
+
+    /**
+     * Buka kembali semester yang sebelumnya ditutup (wajib menyertakan alasan audit).
+     */
+    public function reopen(Semester $semester, User $actor, string $alasan): Semester
+    {
+        $alasanBersih = trim($alasan);
+        if ($alasanBersih === '') {
+            throw new InvalidArgumentException('Alasan pembukaan kembali semester wajib diisi.');
+        }
+
+        $lama = [
+            'dikunci_at' => $semester->dikunci_at?->toIso8601String(),
+            'dikunci_oleh' => $semester->dikunci_oleh,
+        ];
+
+        $semester->update([
+            'dikunci_at' => null,
+            'dikunci_oleh' => null,
+            'alasan_buka_kunci' => $alasanBersih,
+        ]);
+
+        AktivitasService::log(
+            'ubah',
+            'Buka Kembali Semester',
+            "Semester {$semester->label} ({$semester->semester_id}) dibuka kembali oleh {$actor->nama_lengkap}. Alasan: {$alasanBersih}",
+            'semester',
+            (int) $semester->id,
+            $lama,
+            ['dikunci_at' => null, 'alasan_buka_kunci' => $alasanBersih],
+        );
+
+        return $semester->fresh() ?? $semester;
     }
 
     /**

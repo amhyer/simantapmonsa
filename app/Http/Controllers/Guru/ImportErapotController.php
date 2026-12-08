@@ -7,6 +7,7 @@ use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Services\SemesterGuard;
 use App\Support\SpreadsheetGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,8 @@ class ImportErapotController extends Controller
             'semester' => 'required|in:Ganjil,Genap',
             'tahun_ajaran' => 'required|string',
         ]);
+
+        app(SemesterGuard::class)->assertTerbuka($request->tahun_ajaran, $request->semester);
 
         if (Rombel::apakahTerkunciUntukKelas($request->kelas)) {
             return response()->json([

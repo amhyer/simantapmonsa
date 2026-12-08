@@ -6,8 +6,15 @@
 @section('page_subtitle', 'Kelola semester aktif dan tahun ajaran')
 
 @section('content')
-@if(session('success'))
-    <div class="toast toast-success" style="position:static;margin-bottom:16px">{{ session('success') }}</div>
+@if(session('tawarkan_tutup_semester'))
+    @php $tawaran = session('tawarkan_tutup_semester'); @endphp
+    <div class="note note-warn" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <span><i class="fas fa-lock"></i> Semester sebelumnya (<b>{{ $tawaran['label'] }}</b>) masih terbuka. Apakah Anda ingin menutupnya agar nilainya tidak berubah?</span>
+        <form action="{{ route('admin.semester.close', $tawaran['id']) }}" method="POST" style="display:inline">
+            @csrf
+            <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-lock"></i> Tutup {{ $tawaran['label'] }}</button>
+        </form>
+    </div>
 @endif
 
 <div class="grid grid-2" style="margin-bottom:16px">
@@ -73,6 +80,7 @@
                             <th style="padding:10px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">Tahun Ajaran</th>
                             <th style="padding:10px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">Semester</th>
                             <th style="padding:10px 12px;text-align:center;font-size:10px;text-transform:uppercase;color:#667085">Status</th>
+                            <th style="padding:10px 12px;text-align:center;font-size:10px;text-transform:uppercase;color:#667085">Kunci</th>
                             <th style="padding:10px 12px;text-align:center;font-size:10px;text-transform:uppercase;color:#667085">Aksi</th>
                         </tr>
                     </thead>
@@ -90,11 +98,34 @@
                                 @endif
                             </td>
                             <td style="padding:10px 12px;text-align:center">
+                                @if($s->isTerkunci())
+                                    <span class="tag tag-bad"><i class="fas fa-lock"></i> Ditutup</span>
+                                @else
+                                    <span class="tag tag-ok"><i class="fas fa-lock-open"></i> Terbuka</span>
+                                @endif
+                            </td>
+                            <td style="padding:10px 12px;text-align:center">
                                 @if($activeId != $s->id)
                                     <form action="{{ route('admin.semester.activate', $s->id) }}" method="POST" style="display:inline">
                                         @csrf
                                         <button class="btn btn-ghost btn-sm" style="color:#059669" type="submit"><i class="fas fa-check-circle"></i> Aktifkan</button>
                                     </form>
+                                @endif
+                                @if(! $s->isTerkunci())
+                                    <form action="{{ route('admin.semester.close', $s->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Tutup semester {{ $s->label }}? Jalur tulis nilai untuk semester ini akan dikunci.')">
+                                        @csrf
+                                        <button class="btn btn-ghost btn-sm" style="color:#B45309" type="submit"><i class="fas fa-lock"></i> Tutup</button>
+                                    </form>
+                                @else
+                                    <details style="display:inline-block;text-align:left">
+                                        <summary class="btn btn-ghost btn-sm" style="color:#1F3864;cursor:pointer;list-style:none"><i class="fas fa-unlock"></i> Buka Kembali</summary>
+                                        <form action="{{ route('admin.semester.reopen', $s->id) }}" method="POST" style="margin-top:6px;display:flex;gap:6px;align-items:center">
+                                            @csrf
+                                            <label for="alasan-buka-{{ $s->id }}" class="sr-only">Alasan buka kembali</label>
+                                            <input id="alasan-buka-{{ $s->id }}" type="text" name="alasan" required minlength="5" placeholder="Alasan wajib diisi..." style="padding:4px 8px;border:1px solid #D0D5DD;border-radius:6px;font-size:12px;width:180px">
+                                            <button type="submit" class="btn btn-primary btn-sm">Buka</button>
+                                        </form>
+                                    </details>
                                 @endif
                                 <form action="{{ route('admin.semester.destroy', $s->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus semester ini?')">
                                     @csrf @method('DELETE')
