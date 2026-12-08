@@ -2,11 +2,18 @@
 
 namespace App\Models;
 
+use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use App\Services\NilaiService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
+/**
+ * @property int|null $tenant_id
+ * @property int|null $semester_id
+ */
 class NilaiErapot extends Model
 {
     use BelongsToTenant;
@@ -38,6 +45,33 @@ class NilaiErapot extends Model
         static::creating(function ($model) {
             if (! $model->uuid) {
                 $model->uuid = Str::uuid();
+            }
+        });
+        static::saving(function (self $model): void {
+            if ($model->semester_id !== null || empty($model->tahun_ajaran) || empty($model->semester)) {
+                return;
+            }
+            if (! Schema::hasTable('semesters')) {
+                return;
+            }
+
+            $smtRaw = mb_strtolower(trim((string) $model->semester));
+            $smtNorm = str_contains($smtRaw, 'genap') ? 'genap' : (str_contains($smtRaw, 'ganjil') ? 'ganjil' : $smtRaw);
+
+            $query = Semester::withoutGlobalScope(TenantScope::class)
+                ->where('tahun_ajaran', trim((string) $model->tahun_ajaran))
+                ->whereRaw('LOWER(nama_semester) = ?', [$smtNorm]);
+
+            $tenantId = $model->tenant_id ?? TenantContext::id();
+            if ($tenantId !== null) {
+                $query->where('tenant_id', $tenantId);
+            } else {
+                $query->whereNull('tenant_id');
+            }
+
+            $matchedId = $query->value('id');
+            if ($matchedId !== null) {
+                $model->semester_id = (int) $matchedId;
             }
         });
     }

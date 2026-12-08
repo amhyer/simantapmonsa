@@ -10,6 +10,7 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\JadwalPelajaranResolver;
+use App\Services\SemesterAktifService;
 use App\Services\SemesterGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,10 +50,12 @@ class NilaiErapotController extends Controller
     {
         $guru = auth()->user();
         $pengaturan = PengaturanGuru::where('guru_id', $guru->id)->first();
+        $periodeAktif = app(SemesterAktifService::class)->currentPeriode();
         $kelas = $request->get('kelas', optional($pengaturan)->kelas ?? 'V A');
         $mapel = $request->get('mapel', optional($pengaturan)->mata_pelajaran ?? 'Matematika');
-        $semester = $request->get('semester', optional($pengaturan)->semester ?? 'Ganjil');
-        $tahunAjaran = $request->get('tahun_ajaran', optional($pengaturan)->tahun_pelajaran ?? date('Y').'/'.(date('Y') + 1));
+        $semester = $request->get('semester', $periodeAktif['semester'] ?? optional($pengaturan)->semester ?? 'Ganjil');
+        $tahunAjaran = $request->get('tahun_ajaran', $periodeAktif['tahun_ajaran'] ?? optional($pengaturan)->tahun_pelajaran ?? date('Y').'/'.(date('Y') + 1));
+        $semesterTerkunci = app(SemesterGuard::class)->isTerkunci($tahunAjaran, $semester);
 
         $siswa = Siswa::where('guru_id', $guru->id)
             ->where('kelas', $kelas)
@@ -70,7 +73,7 @@ class NilaiErapotController extends Controller
 
         return view('guru.nilai-erapor.index', compact(
             'siswa', 'nilaiExisting', 'kelas', 'mapel',
-            'semester', 'tahunAjaran', 'pengaturan'
+            'semester', 'tahunAjaran', 'pengaturan', 'semesterTerkunci'
         ));
     }
 
