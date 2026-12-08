@@ -1051,21 +1051,25 @@
             window.localStorage.removeItem(outboxStorageKey);
         } catch (e) {}
 
+        let redirected = false;
+        const performExitRedirect = () => {
+            if (redirected) return;
+            redirected = true;
+            clearTimeout(fallbackRedirectTimer);
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+            window.location.replace(exitUrl);
+        };
+
+        const fallbackRedirectTimer = setTimeout(performExitRedirect, 350);
+
         fetch(integrityUrl, {
             method: 'POST',
             keepalive: true,
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
             body: JSON.stringify({ type: type, reset_answers: true })
-        }).catch(() => {}).finally(() => {
-            if (document.fullscreenElement && document.exitFullscreen) {
-                document.exitFullscreen().catch(() => {});
-            }
-            window.location.replace(exitUrl);
-        });
-
-        setTimeout(() => {
-            window.location.replace(exitUrl);
-        }, 350);
+        }).catch(() => {}).finally(performExitRedirect);
     }
 
     // Secret Admin Sekolah / Proktor unlock: Ctrl+K (no UI hint shown to student)
