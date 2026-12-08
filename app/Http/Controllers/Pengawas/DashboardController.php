@@ -422,7 +422,7 @@ class DashboardController extends Controller
                 && strlen($raw) <= 1048576
                 && str_starts_with($raw, "\x89PNG\r\n\x1a\n")
                 && is_array($imageInfo)
-                && ($imageInfo[2] ?? null) === IMAGETYPE_PNG;
+                && $imageInfo[2] === IMAGETYPE_PNG;
 
             if (! $isValidPng) {
                 return back()->withErrors([
