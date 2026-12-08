@@ -228,6 +228,7 @@ Route::middleware(['auth', 'role:super_admin', 'force.password.change', 'mfa.set
     Route::get('/tagihan/{invoice}/pdf', [PlatformBillingController::class, 'cetakPdf'])->name('billing.pdf');
 
     Route::get('/referensi', [PlatformReferenceController::class, 'index'])->name('references.index');
+    Route::get('/referensi/mapel', [PlatformReferenceController::class, 'redirectToIndex'])->name('references.mapel.redirect');
     Route::post('/referensi/hari-libur', [PlatformReferenceController::class, 'pushHoliday'])->middleware('throttle:15,1')->name('references.push-holiday');
     Route::post('/referensi/mapel', [PlatformReferenceController::class, 'pushSubjects'])->middleware('throttle:15,1')->name('references.push-subjects');
     Route::post('/referensi/tanggal-rapor', [PlatformReferenceController::class, 'pushTanggalRapor'])->middleware('throttle:15,1')->name('references.push-rapor-date');
