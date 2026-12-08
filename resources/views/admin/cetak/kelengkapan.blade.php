@@ -1,9 +1,5 @@
-@extends('layouts.app')
+@extends('layouts.admin-with-tabs')
 @section('title', 'Kelengkapan Nilai Akhir - SIMANTAP')
-
-@section('sidebar')
-    @include('admin.partials.sidebar')
-@endsection
 
 @section('page_title', 'Matriks Kelengkapan Nilai Akhir')
 @section('page_subtitle', 'Pantau progres pengisian nilai akhir per kelas dan kunci input rapor per rombel')

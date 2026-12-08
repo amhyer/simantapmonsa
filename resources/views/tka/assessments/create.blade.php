@@ -15,10 +15,6 @@
     </a>
 @endsection
 
-@section('sidebar')
-    @include('guru.partials.sidebar')
-@endsection
-
 @section('content')
 <form action="{{ route('tka.assessments.store') }}" method="POST" id="assessmentForm">
     @csrf
