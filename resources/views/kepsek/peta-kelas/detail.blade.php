@@ -245,10 +245,10 @@
                 new Chart(ctx1, {
                     type: 'line',
                     data: {
-                        labels: {!! json_encode($chartLabels ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
+                        labels: <x-chart-data :value="$chartLabels ?? []" />,
                         datasets: [{
                             label: 'Rata-rata Kelas',
-                            data: {!! json_encode($chartData ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
+                            data: <x-chart-data :value="$chartData ?? []" />,
                             borderColor: '#1F3864',
                             backgroundColor: 'rgba(31,56,100,.09)',
                             fill: true,
@@ -258,7 +258,7 @@
                             pointBackgroundColor: '#1F3864'
                         }, {
                             label: 'KKM',
-                            data: {!! json_encode($chartKKM ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
+                            data: <x-chart-data :value="$chartKKM ?? []" />,
                             borderColor: '#B8860B',
                             borderDash: [6, 4],
                             borderWidth: 2,
@@ -286,7 +286,7 @@
                     data: {
                         labels: ['A · Sangat Baik', 'B · Baik', 'C · Cukup', 'D · Perlu Bimbingan'],
                         datasets: [{
-                            data: {!! json_encode($chartPredikatData ?? [0, 0, 0, 0], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
+                            data: <x-chart-data :value="$chartPredikatData ?? [0, 0, 0, 0]" />,
                             backgroundColor: ['#12805C', '#1F3864', '#B8860B', getComputedStyle(document.documentElement).getPropertyValue('--bad').trim()],
                             borderWidth: 2,
                             borderColor: '#fff'

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use App\Services\NilaiService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -40,6 +41,17 @@ class NilaiErapot extends Model
                 $model->uuid = Str::uuid();
             }
         });
+    }
+
+    /**
+     * Filter semester tanpa membedakan huruf besar/kecil (didukung indeks fungsional PostgreSQL).
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeSemesterCaseInsensitive(Builder $query, string $semester): Builder
+    {
+        return $query->whereRaw('LOWER(semester) = ?', [mb_strtolower(trim($semester))]);
     }
 
     public function siswa()

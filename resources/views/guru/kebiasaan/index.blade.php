@@ -164,8 +164,8 @@
     @vite('resources/js/charts.js')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const labels = {!! json_encode($chartLabels ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
-            const data = {!! json_encode($chartData ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
+            const labels = <x-chart-data :value="$chartLabels ?? []" />;
+            const data = <x-chart-data :value="$chartData ?? []" />;
             const ctx = document.getElementById('chartKebiasaan').getContext('2d');
             new Chart(ctx, {
                 type: 'bar',

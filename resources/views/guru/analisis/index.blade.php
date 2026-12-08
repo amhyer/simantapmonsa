@@ -202,8 +202,8 @@
     @vite('resources/js/charts.js')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const labels = {!! json_encode($kuisLabels ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
-            const rataData = {!! json_encode($kuisRataRata ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
+            const labels = <x-chart-data :value="$kuisLabels ?? []" />;
+            const rataData = <x-chart-data :value="$kuisRataRata ?? []" />;
 
             const ctx1 = document.getElementById('chartPerforma').getContext('2d');
             new Chart(ctx1, {
@@ -245,7 +245,7 @@
                 data: {
                     labels: ['A · Sangat Baik', 'B · Baik', 'C · Cukup', 'D · Perlu Bimbingan'],
                     datasets: [{
-                        data: {!! json_encode($predikatCount ?? [0, 0, 0, 0], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
+                        data: <x-chart-data :value="$predikatCount ?? [0, 0, 0, 0]" />,
                         backgroundColor: ['#12805C', '#1F3864', '#B8860B', getComputedStyle(document.documentElement).getPropertyValue('--bad').trim()],
                         borderWidth: 2,
                         borderColor: '#fff'

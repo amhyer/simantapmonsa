@@ -205,10 +205,10 @@
                     })->sortKeys()->toArray();
                 @endphp
 
-                if (Object.keys({!! json_encode($bulanData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!}).length) {
+                if (Object.keys(<x-chart-data :value="$bulanData" />).length) {
                     const ctx2 = document.getElementById('chartBulanan').getContext('2d');
-                    const bulanLabels = {!! json_encode(array_keys($bulanData), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
-                    const bulanValues = {!! json_encode(array_values($bulanData), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
+                    const bulanLabels = <x-chart-data :value="array_keys($bulanData)" />;
+                    const bulanValues = <x-chart-data :value="array_values($bulanData)" />;
                     new Chart(ctx2, {
                         type: 'bar',
                         data: {
