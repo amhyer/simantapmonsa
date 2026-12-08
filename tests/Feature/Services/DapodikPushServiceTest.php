@@ -90,7 +90,7 @@ class DapodikPushServiceTest extends TestCase
             'tenant_id' => $this->tenant->id,
             'semester_id' => '20261',
             'tahun_ajaran' => '2026/2027',
-            'nama_semester' => 'Ganjil',
+            'nama_semester' => 'ganjil',
         ]);
 
         $service = new DapodikPushService;
