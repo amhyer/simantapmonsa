@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 class CbtQuestion extends Model
@@ -23,7 +24,10 @@ class CbtQuestion extends Model
 
     protected $hidden = ['correct_answer'];
 
-    public function bank()
+    /**
+     * @return BelongsTo<CbtQuestionBank, $this>
+     */
+    public function bank(): BelongsTo
     {
         return $this->belongsTo(CbtQuestionBank::class, 'bank_id');
     }

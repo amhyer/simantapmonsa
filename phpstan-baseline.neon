@@ -1171,12 +1171,6 @@ parameters:
 			path: app/Http/Controllers/Cbt/CbtQuestionBankController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CbtQuestion\:\:\$bank\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Cbt/CbtQuestionController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2421,12 +2415,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Models/User.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\CbtQuestion\:\:\$bank\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Policies/CbtQuestionPolicy.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'

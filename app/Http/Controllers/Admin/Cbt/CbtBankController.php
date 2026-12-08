@@ -146,7 +146,7 @@ class CbtBankController extends Controller
     {
         return response()->json([
             'total_banks' => CbtQuestionBank::count(),
-            'total_questions' => CbtQuestion::count(),
+            'total_questions' => CbtQuestion::whereHas('bank')->count(),
             'banks_with_sessions' => CbtQuestionBank::whereHas('sessions')->count(),
         ]);
     }

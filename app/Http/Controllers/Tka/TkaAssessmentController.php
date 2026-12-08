@@ -12,6 +12,7 @@ use App\Models\Tka\EarlyWarning;
 use App\Models\Tka\HistoricalTracking;
 use App\Models\Tka\StudentAssessment;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Services\SemesterGuard;
 use App\Services\Tka\TkaCognitiveAnalyticsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -72,6 +73,7 @@ class TkaAssessmentController extends Controller
         $siswa = Siswa::findOrFail($validated['siswa_id']);
         $semester = Semester::findOrFail($validated['semester_id']);
         $this->authorize('createForStudent', [new StudentAssessment, $siswa]);
+        app(SemesterGuard::class)->assertTerbuka(semesterId: (int) $semester->id);
 
         $itemIds = collect($validated['responses'])->pluck('assessment_item_id')->unique()->values()->all();
         $items = AssessmentItem::with('dimension')->whereIn('id', $itemIds)->get()->keyBy('id');
