@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Kelas Digital')
+@section('page_title', 'Kelas Digital Saya')
 @section('sidebar') @include('siswa.partials.sidebar') @endsection
 
 @section('content')

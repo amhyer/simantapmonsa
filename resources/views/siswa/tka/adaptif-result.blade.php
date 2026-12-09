@@ -9,9 +9,6 @@
 @section('page_subtitle', $simulation->paket_judul . ' • Dilaporkan Otomatis ke Profil Kognitif & Akun Orang Tua')
 
 @section('content')
-@if(session('success'))
-    <div class="note note-ok" style="margin-bottom:16px"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
-@endif
 
 <div class="grid grid-4" style="margin-bottom:20px">
     <div class="stat-card primary">

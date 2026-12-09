@@ -14,9 +14,6 @@
         </div>
     @endif
 
-    @if(session('success'))
-        <div class="toast toast-success" style="position:static;margin-bottom:16px">✅ {{ session('success') }}</div>
-    @endif
 
     <div class="grid grid-4" style="margin-bottom:20px">
         <div class="stat-card primary"><div class="stat-value">{{ $keys->count() }}</div><div class="stat-label">Total API Keys</div></div>

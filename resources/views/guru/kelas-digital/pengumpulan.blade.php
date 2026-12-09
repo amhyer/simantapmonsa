@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Pengumpulan Tugas — ' . $tugas->judul)
+@section('page_title', 'Pengumpulan Tugas')
 @section('sidebar') @include('guru.partials.sidebar') @endsection
 
 @section('content')

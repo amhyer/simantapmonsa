@@ -10,9 +10,6 @@
 @endsection
 
 @section('content')
-    @if(session('success'))
-        <div class="toast toast-success" style="position:static;margin-bottom:16px">✅ {{ session('success') }}</div>
-    @endif
 
     @php
         $syncedSiswa = \App\Models\Siswa::whereNotNull('dapodik_id')->count();

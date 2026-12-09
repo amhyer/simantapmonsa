@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Hasil Tryout')
+@section('page_title', 'Hasil Tryout')
 
 @section('sidebar')
     @include('siswa.partials.sidebar')
@@ -14,12 +15,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show">
-        {{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-    </div>
-    @endif
 
     <!-- Summary Card -->
     <div class="row mb-4">

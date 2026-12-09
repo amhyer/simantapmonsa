@@ -21,9 +21,6 @@
 @endsection
 
 @section('content')
-    @if(session('success'))
-        <div class="alert alert-ok" style="margin-bottom:14px">{{ session('success') }}</div>
-    @endif
 
     @if(!$isOwner)
         <div class="alert alert-info" style="margin-bottom:14px">

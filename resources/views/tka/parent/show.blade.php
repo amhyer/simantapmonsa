@@ -15,10 +15,6 @@
     </a>
 @endsection
 
-@section('sidebar')
-    @include('ortu.partials.sidebar')
-@endsection
-
 @section('content')
 @if(!$report->dibaca_oleh_ortu)
     <div class="note note-ok" style="margin-bottom:20px;display:flex;align-items:center;gap:10px">

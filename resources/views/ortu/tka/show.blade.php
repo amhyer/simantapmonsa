@@ -10,9 +10,6 @@
 @section('page_subtitle', $simulation->paket_judul . ' • Diselesaikan pada ' . ($simulation->submitted_at?->format('d M Y, H:i') ?? '-'))
 
 @section('content')
-@if(session('success'))
-    <div class="note note-ok" style="margin-bottom:16px"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
-@endif
 
 <div style="margin-bottom:16px">
     <a href="{{ route('ortu.tka-riwayat.index', ['siswa_id' => $simulation->siswa_id]) }}" class="btn btn-secondary btn-sm">

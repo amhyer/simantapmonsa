@@ -18,10 +18,6 @@
     </div>
 @endif
 
-@if(session('success'))
-    <div class="toast toast-success" style="position:static;margin-bottom:16px">✅ {{ session('success') }}</div>
-@endif
-
 <div class="grid grid-4" style="margin-bottom:16px">
     <div class="stat-card primary"><div class="stat-value" id="totalSiswa">{{ $siswa->count() }}</div><div class="stat-label">Total Siswa</div></div>
     <div class="stat-card ok"><div class="stat-value" id="terisi">0</div><div class="stat-label">Sudah Diisi</div></div>

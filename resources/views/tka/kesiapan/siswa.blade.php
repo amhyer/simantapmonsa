@@ -11,8 +11,6 @@
 
 @section('content')
 @php use App\Support\KesiapanLabel; @endphp
-@if(session('success'))<div class="note note-ok" style="margin-bottom:16px">{{ session('success') }}</div>@endif
-@if($errors->any())<div class="note note-warn">{{ $errors->first() }}</div>@endif
 
 @include('tka.kesiapan._disclaimer')
 @include('tka.kesiapan._filter')

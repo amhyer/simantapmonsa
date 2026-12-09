@@ -10,12 +10,6 @@
 @section('page_subtitle', 'Salurkan Capaian Kognitif TKA Langsung ke Daftar Nilai Kognitif & Nilai Akhir e-Rapor Beserta Deskripsi Capaian')
 
 @section('content')
-@if(session('success'))
-    <div class="note note-ok" style="margin-bottom:16px"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
-@endif
-@if(session('error'))
-    <div class="note note-warn" style="margin-bottom:16px"><i class="fas fa-exclamation-circle"></i> {{ session('error') }}</div>
-@endif
 
 {{-- Form Sinkronisasi Massal Kelas --}}
 <div class="card" style="margin-bottom:20px;border-left:4px solid var(--navy)">
