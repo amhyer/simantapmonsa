@@ -333,6 +333,9 @@
             border: 2px solid #fff;
         }
         .topbar-right .user-dropdown {
+            position: relative;
+        }
+        .topbar-right .user-dropdown-trigger {
             display: flex;
             align-items: center;
             gap: 10px;
@@ -342,8 +345,11 @@
             cursor: pointer;
             transition: 0.15s;
             background: #fff;
+            font: inherit;
+            color: inherit;
         }
-        .topbar-right .user-dropdown:hover {
+        .topbar-right .user-dropdown-trigger:hover,
+        .topbar-right .user-dropdown-trigger[aria-expanded="true"] {
             border-color: var(--navy);
         }
         .topbar-right .user-dropdown .avatar-sm {
