@@ -170,8 +170,8 @@
         @endif
         <header class="topbar">
             <div class="topbar-left">
-                <button class="topbar-toggle" onclick="toggleSidebar()" aria-label="Buka Menu Navigasi">
-                    <i class="fas fa-bars"></i>
+                <button type="button" class="topbar-toggle" id="sidebarToggleBtn" onclick="toggleSidebar()" aria-label="Buka Menu Navigasi" aria-controls="sidebar" aria-expanded="false">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
                 </button>
                 <div class="topbar-title">
                     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -199,24 +199,24 @@
                 @endif
 
                 <button type="button" class="topbar-search-btn" onclick="openCommandPalette()" title="Cari Menu Cepat (Ctrl+K)">
-                    <i class="fas fa-search"></i>
+                    <i class="fas fa-search" aria-hidden="true"></i>
                     <span class="search-hint">Cari menu...</span>
                     <kbd>Ctrl K</kbd>
                 </button>
                 <div class="notif-wrap">
                     @php $notifs = $layoutNotifs ?? []; @endphp
-                    <button class="topbar-btn" title="Notifikasi & Tugas" onclick="document.getElementById('notifPanel').classList.toggle('show')" style="position:relative">
-                        <i class="fas fa-bell"></i>
+                    <button type="button" class="topbar-btn" id="notifBtn" title="Notifikasi & Tugas" aria-label="Notifikasi & Tugas" aria-haspopup="true" aria-expanded="false" aria-controls="notifPanel" onclick="toggleTopbarPanel('notif')" style="position:relative">
+                        <i class="fas fa-bell" aria-hidden="true"></i>
                         @if(count($notifs) > 0)
                             <span style="position:absolute;top:2px;right:2px;min-width:16px;height:16px;border-radius:999px;background:var(--bad);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px">{{ count($notifs) }}</span>
                         @endif
                     </button>
-                    <div class="notif-panel" id="notifPanel">
-                        <div class="notif-head">Notifikasi &amp; Tugas</div>
+                    <div class="notif-panel" id="notifPanel" role="region" aria-labelledby="notifPanelTitle">
+                        <div class="notif-head" id="notifPanelTitle">Notifikasi &amp; Tugas</div>
                         @forelse($notifs as $notif)
                             @if(!empty($notif['url']))
                                 <a href="{{ $notif['url'] }}" class="notif-item" style="text-decoration:none;color:inherit">
-                                    <i class="{{ $notif['icon'] }}"></i>
+                                    <i class="{{ $notif['icon'] }}" aria-hidden="true"></i>
                                     <div>
                                         <div>{{ $notif['teks'] }}</div>
                                         <small>{{ $notif['waktu'] }}</small>
@@ -224,7 +224,7 @@
                                 </a>
                             @else
                                 <div class="notif-item">
-                                    <i class="{{ $notif['icon'] }}"></i>
+                                    <i class="{{ $notif['icon'] }}" aria-hidden="true"></i>
                                     <div>
                                         <div>{{ $notif['teks'] }}</div>
                                         <small>{{ $notif['waktu'] }}</small>
@@ -233,7 +233,7 @@
                             @endif
                         @empty
                             <div class="notif-empty">
-                                <span class="icon"><i class="fas fa-bell-slash"></i></span>
+                                <span class="icon" aria-hidden="true"><i class="fas fa-bell-slash"></i></span>
                                 Belum ada notifikasi baru.
                             </div>
                         @endforelse
@@ -241,40 +241,42 @@
                 </div>
                 
                 {{-- Profil Pengguna Selalu di Posisi Paling Kanan --}}
-                <div class="user-dropdown" style="position:relative" onclick="this.querySelector('.dropdown-menu').classList.toggle('show')">
-                    @if($userFoto)
-                        <img src="{{ $userFoto }}" alt="Foto" class="avatar-sm" style="object-fit:cover">
-                    @else
-                        <div class="avatar-sm">{{ $currentUser ? substr($currentUser->nama_lengkap, 0, 2) : '?' }}</div>
-                    @endif
-                    <span class="user-name">{{ $currentUser ? $currentUser->nama_lengkap : 'Guest' }}</span>
-                    <i class="fas fa-chevron-down chevron"></i>
-                    <div class="dropdown-menu" style="display:none;position:absolute;top:100%;right:0;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:210px;z-index:200;overflow:hidden">
+                <div class="user-dropdown">
+                    <button type="button" class="user-dropdown-trigger" id="userMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenuPanel" onclick="toggleTopbarPanel('user')">
+                        @if($userFoto)
+                            <img src="{{ $userFoto }}" alt="Foto" class="avatar-sm" style="object-fit:cover">
+                        @else
+                            <div class="avatar-sm" aria-hidden="true">{{ $currentUser ? substr($currentUser->nama_lengkap, 0, 2) : '?' }}</div>
+                        @endif
+                        <span class="user-name">{{ $currentUser ? $currentUser->nama_lengkap : 'Guest' }}</span>
+                        <i class="fas fa-chevron-down chevron" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-menu" id="userMenuPanel" role="menu" aria-labelledby="userMenuBtn" style="display:none;position:absolute;top:100%;right:0;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:210px;z-index:200;overflow:hidden">
                         @if($currentUser && $currentUser->peran === 'super_admin')
                             <div style="padding:10px 16px 6px;font-size:11px;font-weight:700;color:#4338CA;text-transform:uppercase;letter-spacing:0.5px">Super Administrator</div>
-                            <a href="{{ route('superadmin.dashboard') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-tachometer-alt" style="width:16px;color:#4338CA"></i> Dasbor Multi-Sekolah</a>
-                            <a href="{{ route('superadmin.notifications.index') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-bullhorn" style="width:16px;color:#4338CA"></i> Pemberitahuan &amp; Tiket</a>
-                            <a href="{{ route('superadmin.tenants.index') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-school" style="width:16px;color:#4338CA"></i> Katalog Sekolah</a>
-                            <a href="{{ route('superadmin.users.index') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-users" style="width:16px;color:#4338CA"></i> Semua Pengguna</a>
-                            <div style="border-top:1px solid var(--line)"></div>
-                            <a href="{{ route('account.profile.show') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-cog" style="width:16px;color:#4338CA"></i> Profil &amp; Ubah Sandi</a>
-                            <a href="{{ route('account.mfa.show') }}" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-shield-halved" style="width:16px;color:#4338CA"></i> Keamanan MFA</a>
+                            <a href="{{ route('superadmin.dashboard') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-tachometer-alt" aria-hidden="true" style="width:16px;color:#4338CA"></i> Dasbor Multi-Sekolah</a>
+                            <a href="{{ route('superadmin.notifications.index') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-bullhorn" aria-hidden="true" style="width:16px;color:#4338CA"></i> Pemberitahuan &amp; Tiket</a>
+                            <a href="{{ route('superadmin.tenants.index') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-school" aria-hidden="true" style="width:16px;color:#4338CA"></i> Katalog Sekolah</a>
+                            <a href="{{ route('superadmin.users.index') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-users" aria-hidden="true" style="width:16px;color:#4338CA"></i> Semua Pengguna</a>
+                            <div style="border-top:1px solid var(--line)" role="separator"></div>
+                            <a href="{{ route('account.profile.show') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-cog" aria-hidden="true" style="width:16px;color:#4338CA"></i> Profil &amp; Ubah Sandi</a>
+                            <a href="{{ route('account.mfa.show') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-shield-halved" aria-hidden="true" style="width:16px;color:#4338CA"></i> Keamanan MFA</a>
                         @elseif($currentUser && $currentUser->peran === 'admin')
-                            <a href="{{ route('home') }}" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-home" style="width:16px"></i> Beranda</a>
-                            <a href="{{ route('admin.profile') }}" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-shield" style="width:16px"></i> Profil Admin</a>
+                            <a href="{{ route('home') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-home" aria-hidden="true" style="width:16px"></i> Beranda</a>
+                            <a href="{{ route('admin.profile') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-shield" aria-hidden="true" style="width:16px"></i> Profil Admin</a>
                         @elseif($currentUser && $currentUser->peran === 'siswa')
-                            <a href="{{ route('home') }}" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-home" style="width:16px"></i> Beranda</a>
-                            <a href="{{ route('siswa.profil.show') }}" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user" style="width:16px"></i> Profil Saya</a>
+                            <a href="{{ route('home') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-home" aria-hidden="true" style="width:16px"></i> Beranda</a>
+                            <a href="{{ route('siswa.profil.show') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user" aria-hidden="true" style="width:16px"></i> Profil Saya</a>
                         @else
-                            <a href="{{ route('home') }}" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-home" style="width:16px"></i> Beranda</a>
+                            <a href="{{ route('home') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-home" aria-hidden="true" style="width:16px"></i> Beranda</a>
                             @if($currentUser)
-                                <a href="{{ route('account.profile.show') }}" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-cog" style="width:16px"></i> Profil &amp; Ubah Sandi</a>
+                                <a href="{{ route('account.profile.show') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-cog" aria-hidden="true" style="width:16px"></i> Profil &amp; Ubah Sandi</a>
                             @endif
                         @endif
-                        <div style="border-top:1px solid var(--line)"></div>
+                        <div style="border-top:1px solid var(--line)" role="separator"></div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--bad);text-decoration:none;background:none;border:none;width:100%;cursor:pointer;text-align:left"><i class="fas fa-sign-out-alt" style="width:16px"></i> Keluar</button>
+                            <button type="submit" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--bad);text-decoration:none;background:none;border:none;width:100%;cursor:pointer;text-align:left"><i class="fas fa-sign-out-alt" aria-hidden="true" style="width:16px"></i> Keluar</button>
                         </form>
                     </div>
                 </div>
@@ -328,25 +330,70 @@
     
     <script>
         function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('open');
-            document.getElementById('sidebarOverlay').classList.toggle('active');
+            const sidebar = document.getElementById('sidebar');
+            const isOpen = sidebar.classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active', isOpen);
+            const toggleBtn = document.getElementById('sidebarToggleBtn');
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         }
         window.addEventListener('resize', function() {
             if (window.innerWidth > 768) {
                 document.getElementById('sidebar').classList.remove('open');
                 document.getElementById('sidebarOverlay').classList.remove('active');
+                const toggleBtn = document.getElementById('sidebarToggleBtn');
+                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
             }
         });
+        function closeTopbarPanels(restoreFocusFor) {
+            const notifPanel = document.getElementById('notifPanel');
+            const notifBtn = document.getElementById('notifBtn');
+            const userPanel = document.getElementById('userMenuPanel');
+            const userBtn = document.getElementById('userMenuBtn');
+            if (notifPanel) notifPanel.classList.remove('show');
+            if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
+            if (userPanel) userPanel.classList.remove('show');
+            if (userBtn) userBtn.setAttribute('aria-expanded', 'false');
+            if (restoreFocusFor === 'notif' && notifBtn) notifBtn.focus();
+            if (restoreFocusFor === 'user' && userBtn) userBtn.focus();
+        }
+        function toggleTopbarPanel(which) {
+            const isNotif = which === 'notif';
+            const panel = document.getElementById(isNotif ? 'notifPanel' : 'userMenuPanel');
+            const btn = document.getElementById(isNotif ? 'notifBtn' : 'userMenuBtn');
+            if (!panel || !btn) return;
+            const willOpen = !panel.classList.contains('show');
+            closeTopbarPanels();
+            if (willOpen) {
+                panel.classList.add('show');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        }
         document.addEventListener('click', function(e) {
             const dropdown = document.querySelector('.user-dropdown');
-            if (dropdown && !dropdown.contains(e.target)) {
-                const menu = dropdown.querySelector('.dropdown-menu');
-                if (menu) menu.classList.remove('show');
+            const userPanel = document.getElementById('userMenuPanel');
+            const userBtn = document.getElementById('userMenuBtn');
+            if (dropdown && userPanel && !dropdown.contains(e.target)) {
+                userPanel.classList.remove('show');
+                if (userBtn) userBtn.setAttribute('aria-expanded', 'false');
             }
             const notifWrap = document.querySelector('.notif-wrap');
             const notifPanel = document.getElementById('notifPanel');
+            const notifBtn = document.getElementById('notifBtn');
             if (notifWrap && notifPanel && !notifWrap.contains(e.target)) {
                 notifPanel.classList.remove('show');
+                if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key !== 'Escape') return;
+            const notifPanel = document.getElementById('notifPanel');
+            if (notifPanel && notifPanel.classList.contains('show')) {
+                closeTopbarPanels('notif');
+                return;
+            }
+            const userPanel = document.getElementById('userMenuPanel');
+            if (userPanel && userPanel.classList.contains('show')) {
+                closeTopbarPanels('user');
             }
         });
         function showToast(message, type = 'success') {
@@ -365,6 +412,7 @@
             const msgEl = document.getElementById('simantapConfirmMessage');
             const okBtn = document.getElementById('simantapConfirmOk');
             const cancelBtn = document.getElementById('simantapConfirmCancel');
+            const previousFocus = document.activeElement;
             titleEl.textContent = options.title || 'Konfirmasi Tindakan';
             msgEl.textContent = String(message || 'Lanjutkan tindakan ini?');
             okBtn.textContent = options.confirmText || 'Ya, Lanjutkan';
@@ -378,12 +426,30 @@
                     cancelBtn.removeEventListener('click', onCancel);
                     backdrop.removeEventListener('click', onBackdrop);
                     document.removeEventListener('keydown', onKey);
+                    if (previousFocus && typeof previousFocus.focus === 'function') {
+                        previousFocus.focus();
+                    }
                     resolve(result);
                 };
                 const onOk = () => cleanup(true);
                 const onCancel = () => cleanup(false);
                 const onBackdrop = (ev) => { if (ev.target === backdrop) cleanup(false); };
-                const onKey = (ev) => { if (ev.key === 'Escape') cleanup(false); };
+                const onKey = (ev) => {
+                    if (ev.key === 'Escape') {
+                        ev.preventDefault();
+                        cleanup(false);
+                        return;
+                    }
+                    if (ev.key === 'Tab') {
+                        if (ev.shiftKey && document.activeElement === cancelBtn) {
+                            ev.preventDefault();
+                            okBtn.focus();
+                        } else if (!ev.shiftKey && document.activeElement === okBtn) {
+                            ev.preventDefault();
+                            cancelBtn.focus();
+                        }
+                    }
+                };
                 okBtn.addEventListener('click', onOk);
                 cancelBtn.addEventListener('click', onCancel);
                 backdrop.addEventListener('click', onBackdrop);
