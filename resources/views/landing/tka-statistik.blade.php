@@ -114,7 +114,7 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <h6 class="fw-bold mb-3">Rekap Pendaftaran per Jenjang</h6>
-                    <div class="table-responsive">
+                    <div class="table-wrapper">
                         <table class="table table-bordered table-striped table-sm">
                             <thead style="background:var(--navy);color:#fff">
                                 <tr>

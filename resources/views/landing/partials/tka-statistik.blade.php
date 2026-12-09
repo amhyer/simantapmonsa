@@ -103,7 +103,7 @@
                 </div>
                 {{-- Tab: Calon Peserta --}}
                 <div id="tka-tab-peserta" class="tka-tab-content">
-                    <div class="table-responsive">
+                    <div class="table-wrapper">
                         <table class="table tka-tbl mb-0">
                             <thead>
                                 <tr>
@@ -160,7 +160,7 @@
                 </div>
                 {{-- Tab: Pendaftar --}}
                 <div id="tka-tab-daftar" class="tka-tab-content" style="display:none">
-                    <div class="table-responsive">
+                    <div class="table-wrapper">
                         <table class="table tka-tbl mb-0">
                             <thead>
                                 <tr>
@@ -269,7 +269,7 @@
             @if(count($wilayahRekap) > 0)
             <div class="tka-card mb-4" data-aos="fade-up" data-aos-delay="300">
                 <div class="tka-card-header"><i class="fas fa-map-marked-alt"></i> <h6>Rekap per Provinsi</h6></div>
-                <div class="table-responsive">
+                <div class="table-wrapper">
                     <table class="table tka-tbl mb-0">
                         <thead>
                             <tr>
