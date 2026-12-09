@@ -10,6 +10,7 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\NilaiService;
+use App\Services\SemesterGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,7 +50,9 @@ class InputNilaiController extends Controller
             $siswa = Siswa::where('guru_id', $user->id)->orderBy('nama_peserta_didik')->get();
         }
 
-        return view('guru.input-nilai.index', compact('siswa', 'pengaturan', 'kuis', 'kelasList', 'selectedKelas'));
+        $semesterTerkunci = app(SemesterGuard::class)->isTerkunci();
+
+        return view('guru.input-nilai.index', compact('siswa', 'pengaturan', 'kuis', 'kelasList', 'selectedKelas', 'semesterTerkunci'));
     }
 
     public function getNilai(Request $request): JsonResponse
@@ -122,12 +125,14 @@ class InputNilaiController extends Controller
             'nilai.*.nilai' => 'nullable|numeric|between:0,100',
         ]);
 
-        if ($request->filled('kelas') && Rombel::apakahTerkunciUntukKelas((string) $request->input('kelas'), $user->id)) {
+        if ($request->filled('kelas') && Rombel::apakahTerkunciUntukKelas((string) $request->input('kelas'))) {
             return response()->json([
                 'success' => false,
                 'message' => 'Input nilai untuk kelas ini sedang dikunci oleh Admin Sekolah.',
             ], 423);
         }
+
+        app(SemesterGuard::class)->assertTerbuka();
 
         $jenis = $validated['jenis'] === 'UH' ? 'Ulangan Harian' : $validated['jenis'];
 
@@ -146,7 +151,7 @@ class InputNilaiController extends Controller
                 continue;
             }
             $kelasSiswa = $kelasBySiswa[$item['siswa_id']] ?? null;
-            if ($kelasSiswa && Rombel::apakahTerkunciUntukKelas((string) $kelasSiswa, $user->id)) {
+            if ($kelasSiswa && Rombel::apakahTerkunciUntukKelas((string) $kelasSiswa)) {
                 return response()->json([
                     'success' => false,
                     'message' => "Input nilai untuk kelas {$kelasSiswa} sedang dikunci oleh Admin Sekolah.",
@@ -191,6 +196,7 @@ class InputNilaiController extends Controller
     public function pasteFromExcel(Request $request): JsonResponse
     {
         $request->validate(['data' => 'required|string|max:20000']);
+        app(SemesterGuard::class)->assertTerbuka();
 
         $user = Auth::user();
         $lines = preg_split('/\r\n|\r|\n/', trim($request->data));

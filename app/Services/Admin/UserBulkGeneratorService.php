@@ -4,10 +4,10 @@ namespace App\Services\Admin;
 
 use App\Models\PengaturanGuru;
 use App\Models\Ptk;
-use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Services\AktivitasService;
+use App\Services\SemesterAktifService;
 use App\Support\InitialPassword;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -102,8 +102,7 @@ class UserBulkGeneratorService
         $batasMassal = max(1, (int) config('simantap.reset_massal_max', 100));
         $generatedCredentials = [];
 
-        $semesterAktif = Semester::orderByDesc('semester_id')->first()
-            ?? Semester::orderByDesc('id')->first();
+        $semesterAktif = app(SemesterAktifService::class)->current();
         $namaSemesterDefault = $semesterAktif?->nama_semester ? ucfirst($semesterAktif->nama_semester) : 'Ganjil';
         $tahunAjaranDefault = $semesterAktif?->tahun_ajaran ?? (date('Y').'/'.(date('Y') + 1));
         $kkmDefault = function_exists('getKKM') ? getKKM() : 75;

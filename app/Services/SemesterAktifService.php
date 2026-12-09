@@ -1,0 +1,307 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Semester;
+use App\Models\User;
+use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Scopes\TenantScope;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+use InvalidArgumentException;
+
+/**
+ * Satu sumber kebenaran untuk semester aktif per sekolah (tenant).
+ *
+ * Menyimpan hanya ID skalar `active_semester_id` pada tabel `settings`
+ * per tenant (bukan model Eloquent di cache).
+ */
+class SemesterAktifService
+{
+    public const SETTING_KEY = 'active_semester_id';
+
+    public const SUMBER_MANUAL = 'manual';
+
+    public const SUMBER_DAPODIK = 'dapodik';
+
+    /**
+     * Ambil semester aktif sekolah. Jika belum diatur atau tidak valid,
+     * kembali ke semester dengan kode `semester_id` terbaru.
+     */
+    public function current(?int $tenantId = null): ?Semester
+    {
+        if (! Schema::hasTable('semesters')) {
+            return null;
+        }
+
+        if ($tenantId !== null) {
+            return TenantContext::run($tenantId, fn (): ?Semester => $this->resolveCurrentForActiveContext());
+        }
+
+        return $this->resolveCurrentForActiveContext();
+    }
+
+    public function currentId(?int $tenantId = null): ?int
+    {
+        $semester = $this->current($tenantId);
+
+        return $semester !== null ? (int) $semester->id : null;
+    }
+
+    /**
+     * Kembalikan periode default dalam format tahun ajaran & semester (Ganjil/Genap).
+     *
+     * @return array{tahun_ajaran: string, semester: string}|null
+     */
+    public function currentPeriode(?int $tenantId = null): ?array
+    {
+        $semester = $this->current($tenantId);
+        if (! $semester || empty($semester->tahun_ajaran)) {
+            return null;
+        }
+
+        return [
+            'tahun_ajaran' => trim((string) $semester->tahun_ajaran),
+            'semester' => stripos((string) $semester->nama_semester, 'genap') !== false ? 'Genap' : 'Ganjil',
+        ];
+    }
+
+    /**
+     * Aktifkan semester untuk sekolah saat ini, bersihkan cache label,
+     * dan catat ke log aktivitas.
+     */
+    public function activate(Semester $semester, string $sumber = self::SUMBER_MANUAL): Semester
+    {
+        if (! in_array($sumber, [self::SUMBER_MANUAL, self::SUMBER_DAPODIK], true)) {
+            throw new InvalidArgumentException("Sumber aktivasi semester tidak valid: {$sumber}");
+        }
+
+        $tenantId = $semester->tenant_id !== null
+            ? (int) $semester->tenant_id
+            : TenantContext::id();
+
+        $sebelumnya = $this->current($tenantId);
+
+        $write = function () use ($semester, $tenantId): void {
+            $this->writeSetting((int) $semester->id, $tenantId);
+            forgetSemesterAktifLabelCache($tenantId);
+        };
+
+        if ($tenantId !== null && TenantContext::id() !== $tenantId) {
+            TenantContext::run($tenantId, $write);
+        } else {
+            $write();
+        }
+
+        AktivitasService::log(
+            'ubah',
+            'Aktivasi Semester Aktif',
+            "Semester {$semester->label} ({$semester->semester_id}) diaktifkan melalui {$sumber}.",
+            'semester',
+            (int) $semester->id,
+            $sebelumnya ? ['semester_id' => $sebelumnya->semester_id, 'label' => $sebelumnya->label] : null,
+            ['semester_id' => $semester->semester_id, 'label' => $semester->label, 'sumber' => $sumber],
+        );
+
+        return $semester;
+    }
+
+    /**
+     * Aktifkan semester secara otomatis (mis. pasca sinkron Dapodik penuh)
+     * HANYA jika kode semester lebih baru dari semester aktif saat ini.
+     * Menarik ulang semester lama tidak pernah menurunkan semester aktif.
+     *
+     * @return array{activated: bool, semester_id: string, label: string, previous_label: ?string, message: ?string}
+     */
+    public function activateIfNewer(Semester $semester, string $sumber = self::SUMBER_DAPODIK): array
+    {
+        $tenantId = $semester->tenant_id !== null
+            ? (int) $semester->tenant_id
+            : TenantContext::id();
+
+        $check = function () use ($semester): array {
+            $activeId = setting(self::SETTING_KEY);
+            $current = (is_numeric($activeId) && (int) $activeId > 0)
+                ? Semester::query()->whereKey((int) $activeId)->first()
+                : Semester::query()
+                    ->whereKeyNot($semester->id)
+                    ->orderByDesc('semester_id')
+                    ->orderByDesc('id')
+                    ->first();
+
+            $newCode = self::numericCode((string) $semester->semester_id);
+            $curCode = $current instanceof Semester ? self::numericCode((string) $current->semester_id) : 0;
+
+            return [
+                'current' => $current,
+                'should_activate' => $current === null || $newCode > $curCode,
+            ];
+        };
+
+        $eval = ($tenantId !== null && TenantContext::id() !== $tenantId)
+            ? TenantContext::run($tenantId, $check)
+            : $check();
+
+        /** @var Semester|null $current */
+        $current = $eval['current'];
+        if (! $eval['should_activate']) {
+            return [
+                'activated' => false,
+                'semester_id' => (string) $semester->semester_id,
+                'label' => $semester->label,
+                'previous_label' => $current?->label,
+                'message' => null,
+            ];
+        }
+
+        $this->activate($semester, $sumber);
+
+        return [
+            'activated' => true,
+            'semester_id' => (string) $semester->semester_id,
+            'label' => $semester->label,
+            'previous_label' => $current?->label,
+            'message' => "Semester aktif otomatis diperbarui ke {$semester->label} ({$semester->semester_id}) dari sinkronisasi Dapodik.",
+        ];
+    }
+
+    private static function numericCode(string $semesterId): int
+    {
+        return (int) preg_replace('/\D/', '', $semesterId);
+    }
+
+    /**
+     * Tutup/kunci semester sehingga tidak dapat lagi diubah oleh jalur tulis nilai.
+     */
+    public function close(Semester $semester, User $actor): Semester
+    {
+        $semester->update([
+            'dikunci_at' => now(),
+            'dikunci_oleh' => $actor->id,
+        ]);
+
+        AktivitasService::log(
+            'ubah',
+            'Tutup Semester',
+            "Semester {$semester->label} ({$semester->semester_id}) ditutup/dikunci oleh {$actor->nama_lengkap}.",
+            'semester',
+            (int) $semester->id,
+            ['dikunci_at' => null],
+            ['dikunci_at' => $semester->dikunci_at?->toIso8601String(), 'dikunci_oleh' => $actor->id],
+        );
+
+        return $semester->fresh() ?? $semester;
+    }
+
+    /**
+     * Buka kembali semester yang sebelumnya ditutup (wajib menyertakan alasan audit).
+     */
+    public function reopen(Semester $semester, User $actor, string $alasan): Semester
+    {
+        $alasanBersih = trim($alasan);
+        if ($alasanBersih === '') {
+            throw new InvalidArgumentException('Alasan pembukaan kembali semester wajib diisi.');
+        }
+
+        $lama = [
+            'dikunci_at' => $semester->dikunci_at?->toIso8601String(),
+            'dikunci_oleh' => $semester->dikunci_oleh,
+        ];
+
+        $semester->update([
+            'dikunci_at' => null,
+            'dikunci_oleh' => null,
+            'alasan_buka_kunci' => $alasanBersih,
+        ]);
+
+        AktivitasService::log(
+            'ubah',
+            'Buka Kembali Semester',
+            "Semester {$semester->label} ({$semester->semester_id}) dibuka kembali oleh {$actor->nama_lengkap}. Alasan: {$alasanBersih}",
+            'semester',
+            (int) $semester->id,
+            $lama,
+            ['dikunci_at' => null, 'alasan_buka_kunci' => $alasanBersih],
+        );
+
+        return $semester->fresh() ?? $semester;
+    }
+
+    /**
+     * Bersihkan pointer semester aktif jika semester yang dihapus sedang aktif.
+     */
+    public function clearIfActive(Semester $semester): void
+    {
+        $tenantId = $semester->tenant_id !== null
+            ? (int) $semester->tenant_id
+            : TenantContext::id();
+
+        $clear = function () use ($semester, $tenantId): void {
+            if ((int) setting(self::SETTING_KEY) === (int) $semester->id) {
+                $this->writeSetting(null, $tenantId);
+            }
+            forgetSemesterAktifLabelCache($tenantId);
+        };
+
+        if ($tenantId !== null && TenantContext::id() !== $tenantId) {
+            TenantContext::run($tenantId, $clear);
+        } else {
+            $clear();
+        }
+    }
+
+    private function writeSetting(?int $semesterId, ?int $tenantId): void
+    {
+        $scope = tenantCacheScope($tenantId);
+        $settingsBase = config('simantap.settings_storage_path') ?: storage_path('app');
+        $path = $scope === 'single'
+            ? $settingsBase.'/settings.json'
+            : $settingsBase.'/settings-'.preg_replace('/[^a-zA-Z0-9_-]/', '_', $scope).'.json';
+        $cacheKey = 'app_settings:'.$scope;
+
+        $settings = file_exists($path)
+            ? (json_decode((string) file_get_contents($path), true) ?? [])
+            : [];
+
+        $settings[self::SETTING_KEY] = $semesterId;
+
+        $dir = dirname($path);
+        if (! is_dir($dir)) {
+            mkdir($dir, 0750, true);
+        }
+
+        file_put_contents($path, json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+        Cache::forget($cacheKey);
+    }
+
+    private function resolveCurrentForActiveContext(): ?Semester
+    {
+        $activeId = setting(self::SETTING_KEY);
+        if (is_numeric($activeId) && (int) $activeId > 0) {
+            $active = Semester::query()->whereKey((int) $activeId)->first();
+            if ($active instanceof Semester) {
+                return $active;
+            }
+        }
+
+        return Semester::query()
+            ->orderByDesc('semester_id')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
+     * Cari semester berdasarkan id tanpa melepas isolasi tenant secara sembarangan.
+     */
+    public function findForTenant(int $semesterId, ?int $tenantId = null): ?Semester
+    {
+        if ($tenantId !== null) {
+            return Semester::withoutGlobalScope(TenantScope::class)
+                ->where('tenant_id', $tenantId)
+                ->whereKey($semesterId)
+                ->first();
+        }
+
+        return Semester::query()->whereKey($semesterId)->first();
+    }
+}

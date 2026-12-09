@@ -348,9 +348,14 @@ class DapodikController extends Controller
                     'last_sync_by' => $request->user()->nama_lengkap ?? 'System',
                 ]);
 
+                $message = 'Sinkronisasi data ke database berhasil.';
+                if (! empty($result['semester_activated']['activated']) && ! empty($result['semester_activated']['message'])) {
+                    $message .= ' '.$result['semester_activated']['message'];
+                }
+
                 return response()->json([
                     'success' => true,
-                    'message' => 'Sinkronisasi data ke database berhasil.',
+                    'message' => $message,
                     'data' => $result,
                 ]);
             } else {

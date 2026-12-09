@@ -347,7 +347,7 @@ class SiswaController extends Controller
         $pengaturanKelas = PengaturanGuru::where('guru_id', $guru->id)->value('kelas');
         $targetKelas = $rombelGuru?->nama_rombel ?: ($pengaturanKelas ?: $guru->kelas_mata_pelajaran);
 
-        if ($targetKelas && Rombel::apakahTerkunciUntukKelas($targetKelas, $guru->id)) {
+        if ($targetKelas && Rombel::apakahTerkunciUntukKelas($targetKelas)) {
             return back()->with('error', "Kelas {$targetKelas} sedang dikunci oleh Admin Sekolah.");
         }
 
@@ -359,7 +359,7 @@ class SiswaController extends Controller
                 continue;
             }
 
-            if ($asal->kelas && Rombel::apakahTerkunciUntukKelas($asal->kelas, $guru->id)) {
+            if ($asal->kelas && Rombel::apakahTerkunciUntukKelas($asal->kelas)) {
                 continue;
             }
 

@@ -5,6 +5,7 @@ use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\SemesterAktifService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -214,7 +215,7 @@ if (! function_exists('activeAdminTab')) {
     function activeAdminTab(): string
     {
         // CBT tab
-        if (request()->routeIs('admin.cbt.*', 'admin.tryout.*')) {
+        if (request()->routeIs('admin.cbt.*', 'admin.tryout.*', 'tryout.*')) {
             return 'cbt';
         }
 
@@ -230,15 +231,26 @@ if (! function_exists('activeAdminTab')) {
             'admin.pemberitahuan.*',
             'admin.tagihan.*',
             'admin.sekolah.*',
+            'admin.validasi-data.*',
             'admin.dapodik.*',
             'admin.users.*',
+            'admin.data-pengguna.*',
+            'admin.data-siswa.*',
+            'admin.data-guru.*',
+            'admin.edit-guru.*',
+            'admin.foto-siswa.*',
             'admin.referensi.guru',
+            'admin.referensi.guru.*',
             'admin.referensi.pembelajaran',
+            'admin.referensi.pembelajaran.*',
             'admin.referensi.foto-siswa',
+            'admin.referensi.foto-siswa.*',
             'admin.referensi.ekstrakurikuler',
+            'admin.referensi.ekstrakurikuler.*',
             'admin.referensi.kelompok-mapel',
             'admin.peta-kelas.*',
             'admin.mapel.*',
+            'admin.pm.*',
             'admin.semester.*',
             'admin.kode-akses.*',
             'admin.presensi.*',
@@ -246,7 +258,6 @@ if (! function_exists('activeAdminTab')) {
             'admin.rapor.teknik-penilaian*',
             'admin.rapor.siswa-belajar*',
             'admin.modul.*',
-            'admin.bobot.*',
             'admin.backup.*',
             'admin.api-keys.*',
             'admin.log.*',
@@ -261,6 +272,7 @@ if (! function_exists('activeAdminTab')) {
             'admin.perkembangan.*',
             'admin.transkrip.*',
             'admin.cetak.*',
+            'admin.bobot.*',
             'admin.referensi.*',
             'admin.rapor.*'
         )) {
@@ -325,7 +337,7 @@ if (! function_exists('modulAsesmenAktif')) {
      */
     function modulAsesmenAktif(): bool
     {
-        return (bool) config('simantap.cbt_enabled', false);
+        return (bool) config('simantap.cbt_enabled', false) && tenantFeatureEnabled('cbt');
     }
 }
 
@@ -335,7 +347,7 @@ if (! function_exists('kesiapanTkaAktif')) {
      */
     function kesiapanTkaAktif(): bool
     {
-        return (bool) config('tka_kesiapan.aktif', true);
+        return (bool) config('tka_kesiapan.aktif', true) && tenantFeatureEnabled('cbt');
     }
 }
 
@@ -378,15 +390,7 @@ if (! function_exists('semesterAktifLabel')) {
                 if (! Schema::hasTable('semesters')) {
                     return null;
                 }
-                // Skema Dapodik standar tidak memiliki kolom is_aktif.
-                // Jangan mencoba query yang gagal: PostgreSQL membatalkan
-                // transaksi meskipun exception kemudian ditangkap.
-                $semester = Schema::hasColumn('semesters', 'is_aktif')
-                    ? Semester::where('is_aktif', true)->first()
-                    : null;
-                if (! $semester) {
-                    $semester = Semester::orderByDesc('semester_id')->first();
-                }
+                $semester = app(SemesterAktifService::class)->current();
                 if (! $semester) {
                     return null;
                 }

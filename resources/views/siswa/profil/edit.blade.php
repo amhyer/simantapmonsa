@@ -15,16 +15,6 @@
             <h3><i class="fas fa-user-edit" style="margin-right:8px;color:var(--navy)"></i>Edit Profil</h3>
         </div>
         <div class="card-body">
-            @if(session('success'))
-                <div class="note note-ok" style="margin-bottom:16px">
-                    <i class="fas fa-check-circle"></i> {{ session('success') }}
-                </div>
-            @endif
-            @if(session('error'))
-                <div class="note note-warn" style="margin-bottom:16px">
-                    <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
-                </div>
-            @endif
 
             <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
                 <div style="text-align:center;flex:0 0 140px">

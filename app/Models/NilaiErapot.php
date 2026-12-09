@@ -2,12 +2,19 @@
 
 namespace App\Models;
 
+use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use App\Services\NilaiService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
+/**
+ * @property int|null $tenant_id
+ * @property int|null $semester_id
+ */
 class NilaiErapot extends Model
 {
     use BelongsToTenant;
@@ -15,7 +22,7 @@ class NilaiErapot extends Model
     protected $table = 'nilai_erapor';
 
     protected $fillable = [
-        'uuid', 'tenant_id', 'siswa_id', 'guru_id', 'jadwal_pelajaran_id',
+        'uuid', 'tenant_id', 'siswa_id', 'guru_id', 'jadwal_pelajaran_id', 'semester_id',
         'mata_pelajaran', 'kelas',
         'semester', 'tahun_ajaran', 'fase',
         'nilai_formatif', 'nilai_sumatif', 'nilai_sumatif_akhir',
@@ -39,6 +46,33 @@ class NilaiErapot extends Model
         static::creating(function ($model) {
             if (! $model->uuid) {
                 $model->uuid = Str::uuid();
+            }
+        });
+        static::saving(function (self $model): void {
+            if ($model->semester_id !== null || empty($model->tahun_ajaran) || empty($model->semester)) {
+                return;
+            }
+            if (! Schema::hasTable('semesters')) {
+                return;
+            }
+
+            $smtRaw = mb_strtolower(trim((string) $model->semester));
+            $smtNorm = str_contains($smtRaw, 'genap') ? 'genap' : (str_contains($smtRaw, 'ganjil') ? 'ganjil' : $smtRaw);
+
+            $query = Semester::withoutGlobalScope(TenantScope::class)
+                ->where('tahun_ajaran', trim((string) $model->tahun_ajaran))
+                ->whereRaw('LOWER(nama_semester) = ?', [$smtNorm]);
+
+            $tenantId = $model->tenant_id ?? TenantContext::id();
+            if ($tenantId !== null) {
+                $query->where('tenant_id', $tenantId);
+            } else {
+                $query->whereNull('tenant_id');
+            }
+
+            $matchedId = $query->value('id');
+            if ($matchedId !== null) {
+                $model->semester_id = (int) $matchedId;
             }
         });
     }
@@ -76,6 +110,11 @@ class NilaiErapot extends Model
     public function jadwalPelajaran()
     {
         return $this->belongsTo(JadwalPelajaran::class);
+    }
+
+    public function semesterRef()
+    {
+        return $this->belongsTo(Semester::class, 'semester_id');
     }
 
     public function hitungNilaiAkhir(float $bobotFormatif = 0.30, float $bobotSumatif = 0.40, float $bobotSumatifAkhir = 0.30): float

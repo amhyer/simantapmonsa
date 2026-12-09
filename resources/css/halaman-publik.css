@@ -22,3 +22,10 @@
 @import '@fortawesome/fontawesome-free/css/all.min.css';
 
 @import 'aos/dist/aos.css';
+
+/* Standar wrapper tabel layar seragam dengan layout aplikasi (.table-wrapper). */
+.table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+}

@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Buat Kelas Digital')
+@section('page_title', 'Buat Kelas Digital Baru')
 @section('sidebar') @include('guru.partials.sidebar') @endsection
 
 @section('content')

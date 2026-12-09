@@ -1,9 +1,5 @@
-@extends('layouts.app')
+@extends('layouts.admin-with-tabs')
 @section('title', 'Pengaturan & Kustomisasi Cetak Rapor - SIMANTAP')
-
-@section('sidebar')
-    @include('admin.partials.sidebar')
-@endsection
 
 @section('page_title', 'Pengaturan & Kustomisasi Cetak Rapor')
 @section('page_subtitle', 'Atur kop kementerian, ukuran kertas, format nilai, tanda tangan digital, dan pratinjau langsung')

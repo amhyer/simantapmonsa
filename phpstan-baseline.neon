@@ -1093,12 +1093,6 @@ parameters:
 			path: app/Http/Controllers/Cbt/CbtQuestionBankController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CbtQuestion\:\:\$bank\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Cbt/CbtQuestionController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1248,11 +1242,6 @@ parameters:
 			count: 1
 			path: app/Http/Controllers/Guru/InputNilaiController.php
 
-		-
-			message: '#^Static method App\\Models\\Rombel\:\:apakahTerkunciUntukKelas\(\) invoked with 2 parameters, 1 required\.$#'
-			identifier: arguments.count
-			count: 2
-			path: app/Http/Controllers/Guru/InputNilaiController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>kelas" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1434,11 +1423,6 @@ parameters:
 			count: 2
 			path: app/Http/Controllers/Guru/NilaiController.php
 
-		-
-			message: '#^Static method App\\Models\\Rombel\:\:apakahTerkunciUntukKelas\(\) invoked with 2 parameters, 1 required\.$#'
-			identifier: arguments.count
-			count: 3
-			path: app/Http/Controllers/Guru/NilaiController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
@@ -1446,11 +1430,6 @@ parameters:
 			count: 1
 			path: app/Http/Controllers/Guru/NilaiErapotController.php
 
-		-
-			message: '#^Static method App\\Models\\Rombel\:\:apakahTerkunciUntukKelas\(\) invoked with 2 parameters, 1 required\.$#'
-			identifier: arguments.count
-			count: 4
-			path: app/Http/Controllers/Guru/NilaiErapotController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>nama" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1554,11 +1533,6 @@ parameters:
 			count: 1
 			path: app/Http/Controllers/Guru/PerangkatController.php
 
-		-
-			message: '#^Static method App\\Models\\Rombel\:\:apakahTerkunciUntukKelas\(\) invoked with 2 parameters, 1 required\.$#'
-			identifier: arguments.count
-			count: 2
-			path: app/Http/Controllers/Guru/SiswaController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1810,12 +1784,6 @@ parameters:
 			message: '#^Call to an undefined method App\\Services\\PembelajaranMendalam\\PembelajaranContextService\:\:semesterAktif\(\)\.$#'
 			identifier: method.notFound
 			count: 6
-			path: app/Http/Controllers/Pengawas/DashboardController.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and false will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
 			path: app/Http/Controllers/Pengawas/DashboardController.php
 
 		-
@@ -2363,12 +2331,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Models/User.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\CbtQuestion\:\:\$bank\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Policies/CbtQuestionPolicy.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'

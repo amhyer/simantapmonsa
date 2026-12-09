@@ -16,11 +16,6 @@
 @endsection
 
 @section('content')
-    @if(session('success'))
-        <div class="note note-ok" style="margin-bottom:16px">
-            <i class="fas fa-check-circle"></i> {{ session('success') }}
-        </div>
-    @endif
 
     @if(isset($kartuSaya))
         <div class="card" style="margin-bottom:20px" x-data="{ sisi: 'depan' }">

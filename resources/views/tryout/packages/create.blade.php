@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends(auth()->user()?->peran === 'admin' ? 'layouts.admin-with-tabs' : 'layouts.app')
 
 @section('title', 'Tambah Paket Tryout - SIMANTAP')
 
 @section('sidebar')
-    @include('guru.partials.sidebar')
+    @include(auth()->user()?->peran === 'admin' ? 'admin.partials.sidebar' : 'guru.partials.sidebar')
 @endsection
 
 @section('page_title', 'Tambah Paket Tryout')

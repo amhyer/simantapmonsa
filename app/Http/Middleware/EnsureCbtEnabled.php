@@ -21,6 +21,10 @@ class EnsureCbtEnabled
             abort(404);
         }
 
+        if (! tenantFeatureEnabled('cbt')) {
+            abort(403, 'Modul CBT/Ujian tidak diaktifkan untuk sekolah ini.');
+        }
+
         return $next($request);
     }
 }

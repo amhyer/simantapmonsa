@@ -292,6 +292,8 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
         Route::post('/', [SemesterController::class, 'store'])->middleware('throttle:30,1')->name('store');
         Route::delete('/{semester}', [SemesterController::class, 'destroy'])->middleware('throttle:20,1')->name('destroy');
         Route::post('/{semester}/activate', [SemesterController::class, 'activate'])->middleware('throttle:20,1')->name('activate');
+        Route::post('/{semester}/tutup', [SemesterController::class, 'close'])->middleware('throttle:20,1')->name('close');
+        Route::post('/{semester}/buka', [SemesterController::class, 'reopen'])->middleware('throttle:20,1')->name('reopen');
     });
 
     // Dapodik Import

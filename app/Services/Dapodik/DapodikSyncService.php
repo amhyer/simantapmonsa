@@ -14,6 +14,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\Dapodik\Sync\DapodikPreviewBuilder;
 use App\Services\Dapodik\Sync\PesertaDidikSync;
 use App\Services\Navigation\SchoolDataAvailabilityService;
+use App\Services\SemesterAktifService;
 use App\Support\InitialPassword;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -218,10 +219,14 @@ class DapodikSyncService
         ]);
 
         SchoolDataAvailabilityService::forget(TenantContext::id());
+        $semesterActivated = ($allErrors === [] && $totalGagal === 0)
+            ? app(SemesterAktifService::class)->activateIfNewer($semester, SemesterAktifService::SUMBER_DAPODIK)
+            : ['activated' => false, 'semester_id' => (string) $semester->semester_id, 'label' => $semester->label, 'previous_label' => null, 'message' => null];
 
         return [
             'mode' => 'commit',
             'semester_id' => $semesterId,
+            'semester_activated' => $semesterActivated,
             'log_id' => $log->id,
             'sekolah' => $sekolahResult,
             'rombel' => $rombelResult,
@@ -619,14 +624,11 @@ class DapodikSyncService
 
     private function detectActiveSemester(): string
     {
-        $month = (int) date('n');
-        $year = (int) date('Y');
-
-        if ($month >= 7) {
-            return $year.'1';
+        if ($aktif = app(SemesterAktifService::class)->current()?->semester_id) {
+            return (string) $aktif;
         }
 
-        return $year.'2';
+        return ((int) date('n') >= 7) ? date('Y').'1' : date('Y').'2';
     }
 
     private function fetchRemoteData(string $semesterId): array

@@ -11,7 +11,32 @@ class Semester extends Model
 
     protected $table = 'semesters';
 
-    protected $fillable = ['tenant_id', 'semester_id', 'tahun_ajaran', 'nama_semester'];
+    protected $fillable = [
+        'tenant_id',
+        'semester_id',
+        'tahun_ajaran',
+        'nama_semester',
+        'dikunci_at',
+        'dikunci_oleh',
+        'alasan_buka_kunci',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'dikunci_at' => 'datetime',
+        ];
+    }
+
+    public function dikunciOleh()
+    {
+        return $this->belongsTo(User::class, 'dikunci_oleh');
+    }
+
+    public function isTerkunci(): bool
+    {
+        return $this->dikunci_at !== null;
+    }
 
     public function siswa()
     {

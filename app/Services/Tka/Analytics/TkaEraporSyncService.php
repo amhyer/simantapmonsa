@@ -12,6 +12,7 @@ use App\Models\Tka\StudentAssessment;
 use App\Models\User;
 use App\Services\AktivitasService;
 use App\Services\JadwalPelajaranResolver;
+use App\Services\SemesterAktifService;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -38,7 +39,7 @@ class TkaEraporSyncService
         $pengaturan = PengaturanGuru::query()->where('guru_id', $guru->id)->first();
         $semesterModel = ! empty($options['semester_id'])
             ? Semester::find($options['semester_id'])
-            : Semester::query()->orderByDesc('tahun_ajaran')->orderByDesc('id')->first();
+            : app(SemesterAktifService::class)->current();
 
         $semesterLabel = $options['semester']
             ?? ($semesterModel ? ucfirst(strtolower((string) $semesterModel->nama_semester)) : null)

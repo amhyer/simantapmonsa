@@ -14,6 +14,7 @@ use App\Models\SekolahSettings;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\SemesterAktifService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -92,6 +93,11 @@ class RaporCetakService
      */
     public function periodeDefault(): array
     {
+        $periodeAktif = app(SemesterAktifService::class)->currentPeriode();
+        if ($periodeAktif !== null) {
+            return $periodeAktif;
+        }
+
         if (Schema::hasTable('nilai_erapor')) {
             $latestNilai = NilaiErapot::query()
                 ->whereNotNull('tahun_ajaran')
@@ -104,16 +110,6 @@ class RaporCetakService
                 return [
                     'tahun_ajaran' => trim((string) $latestNilai->tahun_ajaran),
                     'semester' => stripos((string) $latestNilai->semester, 'genap') !== false ? 'Genap' : 'Ganjil',
-                ];
-            }
-        }
-
-        if (Schema::hasTable('semesters')) {
-            $latestSem = Semester::query()->orderByDesc('semester_id')->first();
-            if ($latestSem && ! empty($latestSem->tahun_ajaran)) {
-                return [
-                    'tahun_ajaran' => trim((string) $latestSem->tahun_ajaran),
-                    'semester' => stripos((string) $latestSem->nama_semester, 'genap') !== false ? 'Genap' : 'Ganjil',
                 ];
             }
         }

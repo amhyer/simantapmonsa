@@ -8,6 +8,7 @@ use App\Models\PengaturanGuru;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Services\SemesterGuard;
 use App\Traits\SyncableToSheet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -89,9 +90,11 @@ class NilaiController extends Controller
         if (empty($siswa->dapodik_id) && $siswa->guru_id !== null && $siswa->guru_id !== $guru->id) {
             return back()->withErrors(['siswa_id' => 'Siswa tidak ditemukan atau bukan milik Anda.'])->withInput();
         }
-        if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas, $guru->id)) {
+        if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
             return back()->with('error', "Input nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
+
+        app(SemesterGuard::class)->assertTerbuka();
 
         $nilai = Nilai::create([
             'uuid' => Str::uuid(),
@@ -130,6 +133,8 @@ class NilaiController extends Controller
             abort(403);
         }
 
+        app(SemesterGuard::class)->assertTerbuka();
+
         $guru = auth()->user();
         $tenantId = TenantContext::id() ?? $guru?->tenant_id;
         $tenantScope = fn ($q) => $tenantId !== null ? $q->where('tenant_id', $tenantId) : $q->whereNull('tenant_id');
@@ -152,9 +157,11 @@ class NilaiController extends Controller
         if (empty($siswa->dapodik_id) && $siswa->guru_id !== null && $siswa->guru_id !== auth()->id()) {
             return back()->withErrors(['siswa_id' => 'Siswa tidak ditemukan atau bukan milik Anda.'])->withInput();
         }
-        if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas, auth()->id())) {
+        if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
             return back()->with('error', "Input nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
+
+        app(SemesterGuard::class)->assertTerbuka();
         $nilai->update([
             'siswa_id' => $validated['siswa_id'],
             'nama_siswa' => $siswa->nama_peserta_didik,
@@ -173,8 +180,9 @@ class NilaiController extends Controller
         if ($nilai->guru_id !== auth()->id()) {
             abort(403);
         }
+        app(SemesterGuard::class)->assertTerbuka();
         $siswa = Siswa::find($nilai->siswa_id);
-        if ($siswa && $siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas, auth()->id())) {
+        if ($siswa && $siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
             return back()->with('error', "Penghapusan nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.");
         }
         $nilai->delete();

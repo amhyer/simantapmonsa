@@ -10,7 +10,6 @@ use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
 use App\Models\Ptk;
 use App\Models\SekolahSettings;
-use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\TanggalRapor;
 use App\Models\User;
@@ -18,6 +17,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\JadwalPelajaranResolver;
 use App\Services\Media\SiswaFotoStorage;
 use App\Services\Referensi\FotoSiswaReferensiService;
+use App\Services\SemesterAktifService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -66,8 +66,7 @@ class DataReferensiController extends Controller
             'kata_sandi' => ['nullable', 'string', Password::defaults()],
         ]);
 
-        $semester = Semester::orderByDesc('semester_id')->first()
-            ?? Semester::orderByDesc('id')->first();
+        $semester = app(SemesterAktifService::class)->current();
 
         $ptk = Ptk::create([
             'nama' => trim($validated['nama']),

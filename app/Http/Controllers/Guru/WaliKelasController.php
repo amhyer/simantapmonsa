@@ -17,6 +17,7 @@ use App\Models\Siswa;
 use App\Models\TemaKokurikuler;
 use App\Models\TranskripNilai;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Services\SemesterGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -240,6 +241,8 @@ class WaliKelasController extends Controller
             return back()->with('error', 'Input nilai rapor sedang dikunci oleh Admin Sekolah.');
         }
 
+        app(SemesterGuard::class)->assertTerbuka();
+
         $siswa = $this->siswaKelas($validated['kelas'] ?? null);
         $allowedSet = array_flip($siswa->pluck('id')->all());
 
@@ -341,6 +344,8 @@ class WaliKelasController extends Controller
             return back()->with('error', 'Input nilai rapor sedang dikunci oleh Admin Sekolah.');
         }
 
+        app(SemesterGuard::class)->assertTerbuka();
+
         $siswaList = $this->siswaKelas($validated['kelas'] ?? null)->keyBy('id');
 
         DB::transaction(function () use ($validated, $siswaList) {
@@ -408,9 +413,13 @@ class WaliKelasController extends Controller
             'keputusan.*.catatan' => 'nullable|string|max:255',
         ]);
 
+        app(SemesterGuard::class)->assertTerbuka($validated['tahun_ajaran'], $validated['semester']);
+
         if (Rombel::apakahTerkunciUntukKelas($validated['kelas'] ?? null)) {
             return back()->with('error', 'Input nilai rapor sedang dikunci oleh Admin Sekolah.');
         }
+
+        app(SemesterGuard::class)->assertTerbuka();
 
         $siswa = $this->siswaKelas($validated['kelas'] ?? null);
         $allowedSet = array_flip($siswa->pluck('id')->all());
@@ -579,6 +588,7 @@ class WaliKelasController extends Controller
     public function transkripSimpan(Request $request, Siswa $siswa)
     {
         $this->pastikanSiswaPerwalian($siswa);
+        app(SemesterGuard::class)->assertTerbuka();
 
         $ijazahRule = Rule::unique('siswa', 'nomor_ijazah')
             ->ignore($siswa->id)

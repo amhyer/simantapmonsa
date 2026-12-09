@@ -15,6 +15,7 @@ use App\Services\AktivitasService;
 use App\Services\Elearning\ElearningFileService;
 use App\Services\PembelajaranMendalam\GuruScopeService;
 use App\Services\Perangkat\PerangkatAccessService;
+use App\Services\SemesterAktifService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -681,7 +682,7 @@ class PerangkatController extends Controller
 
     private function semesterAktif(User $guru): ?Semester
     {
-        return Semester::query()->orderByDesc('semester_id')->first();
+        return app(SemesterAktifService::class)->current();
     }
 
     private function resolveRombel(?int $rombelId, ?int $tenantId): ?Rombel

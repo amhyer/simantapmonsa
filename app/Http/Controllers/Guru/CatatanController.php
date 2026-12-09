@@ -7,6 +7,7 @@ use App\Models\Catatan;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Services\SemesterGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -47,6 +48,8 @@ class CatatanController extends Controller
             'catatan' => 'required|string|max:1000',
         ]);
 
+        app(SemesterGuard::class)->assertTerbuka();
+
         $guru = auth()->user();
         $siswa = Siswa::where('aktif', true)->whereNull('archived_at')->find($validated['siswa_id']);
         if (! $siswa) {
@@ -78,6 +81,7 @@ class CatatanController extends Controller
         if ($catatan->guru_id !== auth()->id()) {
             abort(403);
         }
+        app(SemesterGuard::class)->assertTerbuka();
         $catatan->delete();
 
         return back()->with('success', 'Catatan berhasil dihapus.');

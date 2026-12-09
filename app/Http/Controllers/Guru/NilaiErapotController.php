@@ -10,6 +10,8 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\JadwalPelajaranResolver;
+use App\Services\SemesterAktifService;
+use App\Services\SemesterGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -48,10 +50,12 @@ class NilaiErapotController extends Controller
     {
         $guru = auth()->user();
         $pengaturan = PengaturanGuru::where('guru_id', $guru->id)->first();
+        $periodeAktif = app(SemesterAktifService::class)->currentPeriode();
         $kelas = $request->get('kelas', optional($pengaturan)->kelas ?? 'V A');
         $mapel = $request->get('mapel', optional($pengaturan)->mata_pelajaran ?? 'Matematika');
-        $semester = $request->get('semester', optional($pengaturan)->semester ?? 'Ganjil');
-        $tahunAjaran = $request->get('tahun_ajaran', optional($pengaturan)->tahun_pelajaran ?? date('Y').'/'.(date('Y') + 1));
+        $semester = $request->get('semester', $periodeAktif['semester'] ?? optional($pengaturan)->semester ?? 'Ganjil');
+        $tahunAjaran = $request->get('tahun_ajaran', $periodeAktif['tahun_ajaran'] ?? optional($pengaturan)->tahun_pelajaran ?? date('Y').'/'.(date('Y') + 1));
+        $semesterTerkunci = app(SemesterGuard::class)->isTerkunci($tahunAjaran, $semester);
 
         $siswa = Siswa::where('guru_id', $guru->id)
             ->where('kelas', $kelas)
@@ -69,7 +73,7 @@ class NilaiErapotController extends Controller
 
         return view('guru.nilai-erapor.index', compact(
             'siswa', 'nilaiExisting', 'kelas', 'mapel',
-            'semester', 'tahunAjaran', 'pengaturan'
+            'semester', 'tahunAjaran', 'pengaturan', 'semesterTerkunci'
         ));
     }
 
@@ -92,9 +96,11 @@ class NilaiErapotController extends Controller
 
         $guru = auth()->user();
 
-        if (Rombel::apakahTerkunciUntukKelas($request->kelas, $guru->id)) {
+        if (Rombel::apakahTerkunciUntukKelas($request->kelas)) {
             return back()->with('error', "Input nilai rapor untuk kelas {$request->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
+
+        app(SemesterGuard::class)->assertTerbuka($request->tahun_ajaran, $request->semester);
         $pengaturan = PengaturanGuru::where('guru_id', $guru->id)->first();
         $kkm = $pengaturan->kkm ?? 70;
         $bobot = ($pengaturan->pengaturan ?? [])['bobot_erapor'] ?? ['formatif' => 0.30, 'sumatif' => 0.40, 'sumatif_akhir' => 0.30];
@@ -132,7 +138,7 @@ class NilaiErapotController extends Controller
                     ], 403);
                 }
 
-                if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas, $guru->id)) {
+                if ($siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
                     DB::rollBack();
 
                     return back()->with('error', "Input nilai rapor untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
@@ -188,6 +194,8 @@ class NilaiErapotController extends Controller
             'tahun_ajaran' => 'required|string',
         ]);
 
+        app(SemesterGuard::class)->assertTerbuka($request->tahun_ajaran, $request->semester);
+
         $siswa = Siswa::find($request->siswa_id);
         if (! $siswa) {
             return response()->json([
@@ -205,7 +213,7 @@ class NilaiErapotController extends Controller
         }
 
         $kelasAsli = (string) ($siswa->kelas ?: $request->kelas);
-        if (Rombel::apakahTerkunciUntukKelas($request->kelas, $guru->id) || Rombel::apakahTerkunciUntukKelas($kelasAsli, $guru->id)) {
+        if (Rombel::apakahTerkunciUntukKelas($request->kelas) || Rombel::apakahTerkunciUntukKelas($kelasAsli)) {
             return response()->json([
                 'success' => false,
                 'message' => "Input nilai rapor untuk kelas {$kelasAsli} sedang dikunci oleh Admin Sekolah.",

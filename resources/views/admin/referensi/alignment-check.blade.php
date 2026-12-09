@@ -4,15 +4,10 @@
 @extends('layouts.admin-with-tabs')
 
 @section('title', 'Cek Alignment E-Rapor')
-
-@section('sidebar')
-    @include('admin.partials.sidebar')
-@endsection
+@section('page_title', 'Cek Alignment E-Rapor')
 
 @section('content')
 <div class="container mx-auto px-4 py-6">
-    <h1 class="text-2xl font-bold mb-6">Cek Alignment E-Rapor</h1>
-    
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div class="card">

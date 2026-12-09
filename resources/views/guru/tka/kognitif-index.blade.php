@@ -10,12 +10,6 @@
 @section('page_subtitle', 'Rekap Otomatis Capaian Indikator Kognitif TKA, Tren Perkembangan, Zona Kemampuan & Paket Personalisasi')
 
 @section('content')
-@if(session('success'))
-    <div class="note note-ok" style="margin-bottom:16px"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
-@endif
-@if(session('error'))
-    <div class="note note-warn" style="margin-bottom:16px"><i class="fas fa-exclamation-circle"></i> {{ session('error') }}</div>
-@endif
 
 {{-- Ringkasan Zona Kemampuan Kelompok --}}
 <div class="grid grid-4" style="margin-bottom:20px">

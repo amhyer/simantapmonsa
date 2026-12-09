@@ -37,24 +37,33 @@ Alpine.start();
 // - Angka statistik mencacah naik (mendukung format 78,5 & %)
 // - Bilah progres navigasi + tombol kembali-ke-atas
 // - Auto-animate untuk tbody & toast yang berubah via JS
-// Nonaktif otomatis bila pengguna memilih reduced-motion.
+// Kelompok `motion` nonaktif otomatis bila pengguna memilih reduced-motion,
+// sementara kelompok `behavior` (pencarian tabel, akordeon sidebar,
+// kembali-ke-atas, progres navigasi) selalu aktif.
 // ============================================================
 (function initSimantapUI() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const prefersReducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    );
 
     const onReady = (fn) => {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
         else fn();
     };
     onReady(() => {
-        initReveal();
-        initCountUp();
-        initBars();
+        // Kelompok behavior: selalu aktif termasuk pada prefers-reduced-motion.
         initPageProgress();
-        initBackToTop();
-        initLiveAnimate();
+        initBackToTop(prefersReducedMotion);
         initTableSearch();
         initSidebarAccordion();
+
+        // Kelompok motion: animasi dekoratif saja, lewati saat reduced-motion.
+        if (!prefersReducedMotion) {
+            initReveal();
+            initCountUp();
+            initBars();
+            initLiveAnimate();
+        }
     });
 
     function observeOnce(elements, callback, options) {
@@ -195,17 +204,19 @@ Alpine.start();
     }
 
     // --- Tombol kembali ke atas ---
-    function initBackToTop() {
+    function initBackToTop(reducedMotion) {
         const btn = document.createElement('button');
         btn.id = 'toTop';
         btn.type = 'button';
         btn.setAttribute('aria-label', 'Kembali ke atas');
-        btn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+        btn.innerHTML = '<i class="fas fa-arrow-up" aria-hidden="true"></i>';
         document.body.appendChild(btn);
         window.addEventListener('scroll', () => {
             btn.classList.toggle('show', window.scrollY > 400);
         }, { passive: true });
-        btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        btn.addEventListener('click', () =>
+            window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' }),
+        );
     }
 
     // --- Animasikan perubahan DOM real-time (filter JS, toast) ---

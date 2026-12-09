@@ -18,7 +18,9 @@ use App\Services\Platform\PlatformSettingService;
 use App\Services\Tka\DayaSerap\TkaSdFrameworkCatalog;
 use App\Services\Tka\DayaSerap\TkaSmpFrameworkCatalog;
 use App\Support\SchoolLevel;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PlatformReferenceController extends Controller
@@ -131,6 +133,11 @@ class PlatformReferenceController extends Controller
         return back()->with('success', "Agenda kalender '{$validated['nama']}' berhasil didistribusikan ke {$synced} sekolah.");
     }
 
+    public function redirectToIndex(): RedirectResponse
+    {
+        return redirect()->route('superadmin.references.index');
+    }
+
     public function pushSubjects(Request $request)
     {
         $validated = $request->validate([
@@ -149,20 +156,37 @@ class PlatformReferenceController extends Controller
         $schoolCount = 0;
 
         foreach ($targetIds as $tid) {
-            TenantContext::run($tid, function () use ($tid, $paketMapel, $validated) {
-                foreach ($paketMapel as $m) {
-                    MataPelajaran::withoutGlobalScope(TenantScope::class)->updateOrCreate(
-                        ['tenant_id' => $tid, 'kode' => $m['kode']],
-                        [
-                            'nama' => $m['nama'],
-                            'jenjang' => $validated['jenjang'],
-                            'kelompok' => $m['kelompok'],
-                            'urutan' => $m['urutan'],
-                            'masuk_transkrip' => true,
-                            'aktif' => true,
-                        ]
-                    );
-                }
+            DB::transaction(function () use ($tid, $paketMapel, $validated) {
+                TenantContext::run($tid, function () use ($tid, $paketMapel, $validated) {
+                    foreach ($paketMapel as $m) {
+                        $existing = MataPelajaran::withoutGlobalScope(TenantScope::class)
+                            ->where('tenant_id', $tid)
+                            ->where('nama', $m['nama'])
+                            ->where('jenjang', $validated['jenjang'])
+                            ->first();
+
+                        if ($existing) {
+                            $existing->update([
+                                'kode' => $existing->kode ?: $m['kode'],
+                                'kelompok' => $m['kelompok'],
+                                'urutan' => $m['urutan'],
+                                'masuk_transkrip' => true,
+                                'aktif' => true,
+                            ]);
+                        } else {
+                            MataPelajaran::withoutGlobalScope(TenantScope::class)->create([
+                                'tenant_id' => $tid,
+                                'kode' => $m['kode'],
+                                'nama' => $m['nama'],
+                                'jenjang' => $validated['jenjang'],
+                                'kelompok' => $m['kelompok'],
+                                'urutan' => $m['urutan'],
+                                'masuk_transkrip' => true,
+                                'aktif' => true,
+                            ]);
+                        }
+                    }
+                });
             });
             SchoolDataAvailabilityService::forget($tid);
             $schoolCount++;

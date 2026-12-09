@@ -16,6 +16,7 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Dapodik\DapodikBridgeAcademicSyncService;
 use App\Services\Navigation\SchoolDataAvailabilityService;
+use App\Services\SemesterAktifService;
 use App\Services\Tenant\TenantQuotaService;
 use App\Support\InitialPassword;
 use Illuminate\Http\Request;
@@ -105,6 +106,10 @@ class DapodikSyncController extends Controller
 
         SchoolDataAvailabilityService::forget(TenantContext::id());
 
+        $semesterActivated = ((int) ($result['gagal'] ?? 0) === 0)
+            ? app(SemesterAktifService::class)->activateIfNewer($semester, SemesterAktifService::SUMBER_DAPODIK)
+            : ['activated' => false, 'semester_id' => (string) $semester->semester_id, 'label' => $semester->label, 'previous_label' => null, 'message' => null];
+
         return response()->json([
             'success' => true,
             'modul' => $modul,
@@ -113,6 +118,7 @@ class DapodikSyncController extends Controller
             'diperbarui' => $result['diperbarui'],
             'dilewati' => $result['dilewati'],
             'gagal' => $result['gagal'],
+            'semester_activated' => $semesterActivated,
         ]);
     }
 
