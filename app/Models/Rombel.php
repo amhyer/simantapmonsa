@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use App\Services\SemesterAktifService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Rombel extends Model
 {
@@ -64,17 +66,20 @@ class Rombel extends Model
         return $query->exists();
     }
 
-    public function semester()
+    /** @return BelongsTo<Semester, $this> */
+    public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class);
     }
 
-    public function guru()
+    /** @return BelongsTo<User, $this> */
+    public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
     }
 
-    public function siswa()
+    /** @return HasMany<Siswa, $this> */
+    public function siswa(): HasMany
     {
         return $this->hasMany(Siswa::class, 'rombel_id');
     }

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 class CbtQuestionBank extends Model
@@ -24,17 +26,20 @@ class CbtQuestionBank extends Model
         return Carbon::instance($date)->timezone(config('app.timezone'))->format('Y-m-d H:i:s');
     }
 
-    public function guru()
+    /** @return BelongsTo<User, $this> */
+    public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
     }
 
-    public function questions()
+    /** @return HasMany<CbtQuestion, $this> */
+    public function questions(): HasMany
     {
         return $this->hasMany(CbtQuestion::class, 'bank_id');
     }
 
-    public function sessions()
+    /** @return HasMany<CbtTestSession, $this> */
+    public function sessions(): HasMany
     {
         return $this->hasMany(CbtTestSession::class, 'bank_id');
     }

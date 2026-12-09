@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 class CbtTestSession extends Model
@@ -26,17 +28,20 @@ class CbtTestSession extends Model
 
     protected $hidden = ['question_snapshot', 'participant_ids'];
 
-    public function guru()
+    /** @return BelongsTo<User, $this> */
+    public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
     }
 
-    public function bank()
+    /** @return BelongsTo<CbtQuestionBank, $this> */
+    public function bank(): BelongsTo
     {
         return $this->belongsTo(CbtQuestionBank::class, 'bank_id');
     }
 
-    public function results()
+    /** @return HasMany<CbtResult, $this> */
+    public function results(): HasMany
     {
         return $this->hasMany(CbtResult::class, 'session_id');
     }

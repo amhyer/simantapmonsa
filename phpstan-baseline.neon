@@ -1,24 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property App\\Models\\CbtTestSession\:\:\$results_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/AnalisisButir.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\CbtTestSession\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Console/Commands/AnalisisButir.php
-
-		-
-			message: '#^Relation ''results'' is not found in App\\Models\\CbtTestSession model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/AnalisisButir.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
 			identifier: property.notFound
 			count: 1
@@ -80,12 +62,6 @@ parameters:
 
 		-
 			message: '#^Relation ''guru'' is not found in App\\Models\\RingkasanGuru model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Siswa model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Console/Commands/FullSyncSheet.php
@@ -247,26 +223,14 @@ parameters:
 			path: app/Http/Controllers/Admin/BobotController.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\CbtQuestionBank model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Admin/Cbt/CbtBankController.php
-
-		-
-			message: '#^Relation ''questions'' is not found in App\\Models\\CbtQuestionBank model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/Cbt/CbtBankController.php
-
-		-
-			message: '#^Relation ''sessions'' is not found in App\\Models\\CbtQuestionBank model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/Http/Controllers/Admin/Cbt/CbtBankController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\CbtTestSession\:\:\$bank\.$#'
+			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$violations_count\.$#'
 			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
 			count: 1
 			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
 
@@ -277,26 +241,20 @@ parameters:
 			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
 
 		-
-			message: '#^Relation ''bank'' is not found in App\\Models\\CbtTestSession model\.$#'
+			message: '#^Relation ''siswa'' is not found in App\\Models\\CbtResult model\.$#'
 			identifier: larastan.relationExistence
-			count: 4
+			count: 2
 			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\CbtQuestionBank model\.$#'
+			message: '#^Relation ''violations'' is not found in App\\Models\\CbtResult model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\CbtTestSession model\.$#'
-			identifier: larastan.relationExistence
-			count: 4
-			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
-
-		-
-			message: '#^Relation ''results'' is not found in App\\Models\\CbtTestSession model\.$#'
-			identifier: larastan.relationExistence
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Admin/Cbt/CbtSessionController.php
 
@@ -367,12 +325,6 @@ parameters:
 			path: app/Http/Controllers/Admin/DapodikImportController.php
 
 		-
-			message: '#^Relation ''semester'' is not found in App\\Models\\Rombel model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/DapodikImportController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>nama_lengkap" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -387,7 +339,7 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:forSchool\(\)\.$#'
 			identifier: method.notFound
-			count: 2
+			count: 1
 			path: app/Http/Controllers/Admin/DataReferensiController.php
 
 		-
@@ -397,31 +349,7 @@ parameters:
 			path: app/Http/Controllers/Admin/DataReferensiController.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\JadwalPelajaran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Relation ''nilaiErapot'' is not found in App\\Models\\JadwalPelajaran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
 			message: '#^Relation ''pembina'' is not found in App\\Models\\Ekstrakurikuler model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\JadwalPelajaran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Relation ''semester'' is not found in App\\Models\\JadwalPelajaran model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Admin/DataReferensiController.php
@@ -541,30 +469,6 @@ parameters:
 			path: app/Http/Controllers/Admin/PetaKelasController.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Rombel model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Admin/PetaKelasController.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/PetaKelasController.php
-
-		-
-			message: '#^Relation ''semester'' is not found in App\\Models\\Rombel model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Admin/PetaKelasController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Rombel model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Admin/PetaKelasController.php
-
-		-
 			message: '#^Call to an undefined method App\\Models\\PresensiPegawai\:\:saveNoLog\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -599,12 +503,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Admin/PresensiController.php
-
-		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/Http/Controllers/Admin/PresensiKartuController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>nama_rombel" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -961,12 +859,6 @@ parameters:
 			path: app/Http/Controllers/Admin/UserController.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/Http/Controllers/Admin/UserController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\DapodikConfig\:\:\$masked_token\.$#'
 			identifier: property.notFound
 			count: 3
@@ -1087,12 +979,6 @@ parameters:
 			path: app/Http/Controllers/Cbt/CbtIntegrityController.php
 
 		-
-			message: '#^Relation ''questions'' is not found in App\\Models\\CbtQuestionBank model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Cbt/CbtQuestionBankController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1105,14 +991,32 @@ parameters:
 			path: app/Http/Controllers/Cbt/CbtStudentController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\CbtTestSession\:\:\$bank\.$#'
+			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$violations_count\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
 
 		-
-			message: '#^Relation ''results'' is not found in App\\Models\\CbtTestSession model\.$#'
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
+
+		-
+			message: '#^Relation ''siswa'' is not found in App\\Models\\CbtResult model\.$#'
 			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
+
+		-
+			message: '#^Relation ''violations'' is not found in App\\Models\\CbtResult model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
 
@@ -1242,7 +1146,6 @@ parameters:
 			count: 1
 			path: app/Http/Controllers/Guru/InputNilaiController.php
 
-
 		-
 			message: '#^Using nullsafe property access "\?\-\>kelas" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
@@ -1286,12 +1189,6 @@ parameters:
 			path: app/Http/Controllers/Guru/IzinPresensiController.php
 
 		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/IzinPresensiController.php
-
-		-
 			message: '#^Relation ''siswa'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -1328,19 +1225,7 @@ parameters:
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
 		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\JadwalPelajaran model\.$#'
-			identifier: larastan.relationExistence
-			count: 6
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
 			message: '#^Relation ''rombel'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
@@ -1423,13 +1308,11 @@ parameters:
 			count: 2
 			path: app/Http/Controllers/Guru/NilaiController.php
 
-
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Guru/NilaiErapotController.php
-
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>nama" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1532,7 +1415,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Guru/PerangkatController.php
-
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1681,18 +1563,12 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:forSchool\(\)\.$#'
 			identifier: method.notFound
-			count: 2
+			count: 1
 			path: app/Http/Controllers/Kepsek/KebiasaanController.php
 
 		-
 			message: '#^Illuminate\\Support\\Collection\<string, int\> does not accept float\|int\.$#'
 			identifier: offsetAssign.valueType
-			count: 1
-			path: app/Http/Controllers/Kepsek/KebiasaanController.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Kepsek/KebiasaanController.php
 
@@ -1793,18 +1669,6 @@ parameters:
 			path: app/Http/Controllers/Pengawas/DashboardController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Rombel\:\:\$guru\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Siswa/DashboardController.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Rombel model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Siswa/DashboardController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>guru" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -1881,12 +1745,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Siswa/KuisController.php
-
-		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Siswa/ProfilController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>nama_rombel" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1973,12 +1831,6 @@ parameters:
 			path: app/Http/Controllers/Tka/KesiapanController.php
 
 		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Tka/KesiapanController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2029,12 +1881,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Tryout/TryoutSessionController.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Rombel model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Tryout/TryoutSessionController.php
 
@@ -2819,12 +2665,6 @@ parameters:
 			path: app/Services/Dapodik/DapodikClient.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$guru\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$rombonganBelajar\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2843,44 +2683,14 @@ parameters:
 			path: app/Services/Dapodik/DapodikPushService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Rombel\:\:\$guru\.$#'
+			message: '#^Access to an undefined property App\\Models\\Semester\:\:\$semester\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Rombel\:\:\$semester\.$#'
-			identifier: property.notFound
-			count: 2
 			path: app/Services/Dapodik/DapodikPushService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$nuptk\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\JadwalPelajaran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Rombel model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Services/Dapodik/DapodikPushService.php
 
@@ -3001,12 +2811,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\Exam\\Session\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/Exam/CbtDashboardProvider.php
-
-		-
-			message: '#^Relation ''bank'' is not found in App\\Models\\CbtTestSession model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Services/Exam/CbtDashboardProvider.php
 
@@ -3701,12 +3505,6 @@ parameters:
 			path: app/Services/Navigation/RoleTaskSummaryService.php
 
 		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/Navigation/RoleTaskSummaryService.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>judul" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -3783,18 +3581,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Services/PembelajaranMendalam/GeneratorRencanaService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$rombel\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/PembelajaranMendalam/GuruScopeService.php
-
-		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\JadwalPelajaran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/PembelajaranMendalam/GuruScopeService.php
 
 		-
 			message: '#^Comparison operation "\<\=" between int\<1, 20\> and 0 is always false\.$#'
@@ -4001,12 +3787,6 @@ parameters:
 			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$rombel\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Presensi/MapelAttendancePolicy.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$jenjang\.$#'
 			identifier: property.notFound
 			count: 2
@@ -4167,12 +3947,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Tka/Kesiapan/KesiapanPengaturanService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$rombel\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tka/Kesiapan/KesiapanService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
