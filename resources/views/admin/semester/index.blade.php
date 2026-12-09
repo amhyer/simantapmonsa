@@ -25,23 +25,20 @@
                 @csrf
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px">
                     <div>
-                        <label for="fld-admin-semester-semester-id" style="font-size:12px;color:#667085;display:block;margin-bottom:4px">Semester ID</label>
-                        <input id="fld-admin-semester-semester-id" type="text" name="semester_id" placeholder="20261" required
-                            style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px;font-size:13px"
+                        <label for="fld-admin-semester-semester-id" class="form-label">Semester ID</label>
+                        <input id="fld-admin-semester-semester-id" type="text" name="semester_id" class="form-control" placeholder="20261" required
                             value="{{ old('semester_id') }}">
                         @error('semester_id') <span class="field-error">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="fld-admin-semester-tahun-ajaran" style="font-size:12px;color:#667085;display:block;margin-bottom:4px">Tahun Ajaran</label>
-                        <input id="fld-admin-semester-tahun-ajaran" type="text" name="tahun_ajaran" placeholder="2025/2026" required
-                            style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px;font-size:13px"
+                        <label for="fld-admin-semester-tahun-ajaran" class="form-label">Tahun Ajaran</label>
+                        <input id="fld-admin-semester-tahun-ajaran" type="text" name="tahun_ajaran" class="form-control" placeholder="2025/2026" required
                             value="{{ old('tahun_ajaran') }}">
                         @error('tahun_ajaran') <span class="field-error">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="fld-admin-semester-nama-semester" style="font-size:12px;color:#667085;display:block;margin-bottom:4px">Semester</label>
-                        <select id="fld-admin-semester-nama-semester" name="nama_semester" required
-                            style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px;font-size:13px">
+                        <label for="fld-admin-semester-nama-semester" class="form-label">Semester</label>
+                        <select id="fld-admin-semester-nama-semester" name="nama_semester" class="form-control w-100" required>
                             <option value="ganjil" {{ old('nama_semester') == 'ganjil' ? 'selected' : '' }}>Ganjil</option>
                             <option value="genap" {{ old('nama_semester') == 'genap' ? 'selected' : '' }}>Genap</option>
                         </select>
