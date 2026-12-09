@@ -251,32 +251,32 @@
                         <span class="user-name">{{ $currentUser ? $currentUser->nama_lengkap : 'Guest' }}</span>
                         <i class="fas fa-chevron-down chevron" aria-hidden="true"></i>
                     </button>
-                    <div class="dropdown-menu" id="userMenuPanel" role="menu" aria-labelledby="userMenuBtn" style="display:none;position:absolute;top:100%;right:0;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:210px;z-index:200;overflow:hidden">
+                    <div class="dropdown-menu" id="userMenuPanel" role="menu" aria-labelledby="userMenuBtn">
                         @if($currentUser && $currentUser->peran === 'super_admin')
-                            <div style="padding:10px 16px 6px;font-size:11px;font-weight:700;color:#4338CA;text-transform:uppercase;letter-spacing:0.5px">Super Administrator</div>
-                            <a href="{{ route('superadmin.dashboard') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-tachometer-alt" aria-hidden="true" style="width:16px;color:#4338CA"></i> Dasbor Multi-Sekolah</a>
-                            <a href="{{ route('superadmin.notifications.index') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-bullhorn" aria-hidden="true" style="width:16px;color:#4338CA"></i> Pemberitahuan &amp; Tiket</a>
-                            <a href="{{ route('superadmin.tenants.index') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-school" aria-hidden="true" style="width:16px;color:#4338CA"></i> Katalog Sekolah</a>
-                            <a href="{{ route('superadmin.users.index') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-users" aria-hidden="true" style="width:16px;color:#4338CA"></i> Semua Pengguna</a>
-                            <div style="border-top:1px solid var(--line)" role="separator"></div>
-                            <a href="{{ route('account.profile.show') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-cog" aria-hidden="true" style="width:16px;color:#4338CA"></i> Profil &amp; Ubah Sandi</a>
-                            <a href="{{ route('account.mfa.show') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-shield-halved" aria-hidden="true" style="width:16px;color:#4338CA"></i> Keamanan MFA</a>
+                            <div class="dropdown-label">Super Administrator</div>
+                            <a href="{{ route('superadmin.dashboard') }}" role="menuitem" class="dropdown-item dropdown-item-sa"><i class="fas fa-tachometer-alt" aria-hidden="true"></i> Dasbor Multi-Sekolah</a>
+                            <a href="{{ route('superadmin.notifications.index') }}" role="menuitem" class="dropdown-item dropdown-item-sa"><i class="fas fa-bullhorn" aria-hidden="true"></i> Pemberitahuan &amp; Tiket</a>
+                            <a href="{{ route('superadmin.tenants.index') }}" role="menuitem" class="dropdown-item dropdown-item-sa"><i class="fas fa-school" aria-hidden="true"></i> Katalog Sekolah</a>
+                            <a href="{{ route('superadmin.users.index') }}" role="menuitem" class="dropdown-item dropdown-item-sa"><i class="fas fa-users" aria-hidden="true"></i> Semua Pengguna</a>
+                            <div class="dropdown-divider" role="separator"></div>
+                            <a href="{{ route('account.profile.show') }}" role="menuitem" class="dropdown-item dropdown-item-sa"><i class="fas fa-user-cog" aria-hidden="true"></i> Profil &amp; Ubah Sandi</a>
+                            <a href="{{ route('account.mfa.show') }}" role="menuitem" class="dropdown-item dropdown-item-sa"><i class="fas fa-shield-halved" aria-hidden="true"></i> Keamanan MFA</a>
                         @elseif($currentUser && $currentUser->peran === 'admin')
-                            <a href="{{ route('home') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-home" aria-hidden="true" style="width:16px"></i> Beranda</a>
-                            <a href="{{ route('admin.profile') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-shield" aria-hidden="true" style="width:16px"></i> Profil Admin</a>
+                            <a href="{{ route('home') }}" role="menuitem" class="dropdown-item"><i class="fas fa-home" aria-hidden="true"></i> Beranda</a>
+                            <a href="{{ route('admin.profile') }}" role="menuitem" class="dropdown-item"><i class="fas fa-user-shield" aria-hidden="true"></i> Profil Admin</a>
                         @elseif($currentUser && $currentUser->peran === 'siswa')
-                            <a href="{{ route('home') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-home" aria-hidden="true" style="width:16px"></i> Beranda</a>
-                            <a href="{{ route('siswa.profil.show') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user" aria-hidden="true" style="width:16px"></i> Profil Saya</a>
+                            <a href="{{ route('home') }}" role="menuitem" class="dropdown-item"><i class="fas fa-home" aria-hidden="true"></i> Beranda</a>
+                            <a href="{{ route('siswa.profil.show') }}" role="menuitem" class="dropdown-item"><i class="fas fa-user" aria-hidden="true"></i> Profil Saya</a>
                         @else
-                            <a href="{{ route('home') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-home" aria-hidden="true" style="width:16px"></i> Beranda</a>
+                            <a href="{{ route('home') }}" role="menuitem" class="dropdown-item"><i class="fas fa-home" aria-hidden="true"></i> Beranda</a>
                             @if($currentUser)
-                                <a href="{{ route('account.profile.show') }}" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--text);text-decoration:none"><i class="fas fa-user-cog" aria-hidden="true" style="width:16px"></i> Profil &amp; Ubah Sandi</a>
+                                <a href="{{ route('account.profile.show') }}" role="menuitem" class="dropdown-item"><i class="fas fa-user-cog" aria-hidden="true"></i> Profil &amp; Ubah Sandi</a>
                             @endif
                         @endif
-                        <div style="border-top:1px solid var(--line)" role="separator"></div>
+                        <div class="dropdown-divider" role="separator"></div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" role="menuitem" style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;color:var(--bad);text-decoration:none;background:none;border:none;width:100%;cursor:pointer;text-align:left"><i class="fas fa-sign-out-alt" aria-hidden="true" style="width:16px"></i> Keluar</button>
+                            <button type="submit" role="menuitem" class="dropdown-item dropdown-item-danger"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Keluar</button>
                         </form>
                     </div>
                 </div>
