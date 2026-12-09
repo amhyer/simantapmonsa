@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
@@ -148,27 +149,32 @@ class Siswa extends Model
         return route('media.siswa.foto', $this);
     }
 
-    public function semester()
+    /** @return BelongsTo<Semester, $this> */
+    public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class);
     }
 
-    public function guru()
+    /** @return BelongsTo<User, $this> */
+    public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
     }
 
-    public function rombel()
+    /** @return BelongsTo<Rombel, $this> */
+    public function rombel(): BelongsTo
     {
         return $this->belongsTo(Rombel::class, 'rombel_id');
     }
 
-    public function nilai()
+    /** @return HasMany<Nilai, $this> */
+    public function nilai(): HasMany
     {
         return $this->hasMany(Nilai::class, 'siswa_id');
     }
 
-    public function kehadiran()
+    /** @return HasMany<Kehadiran, $this> */
+    public function kehadiran(): HasMany
     {
         return $this->hasMany(Kehadiran::class, 'siswa_id');
     }
@@ -178,7 +184,8 @@ class Siswa extends Model
         return $this->hasMany(HasilKuis::class, 'siswa_id');
     }
 
-    public function catatan()
+    /** @return HasMany<Catatan, $this> */
+    public function catatan(): HasMany
     {
         return $this->hasMany(Catatan::class, 'siswa_id');
     }

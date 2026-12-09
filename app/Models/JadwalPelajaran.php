@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class JadwalPelajaran extends Model
 {
@@ -16,30 +18,36 @@ class JadwalPelajaran extends Model
         'kelas', 'mata_pelajaran', 'hari', 'jam_mulai', 'jam_selesai', 'ruangan',
     ];
 
-    public function guru()
+    /** @return BelongsTo<User, $this> */
+    public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
     }
 
-    public function semester()
+    /** @return BelongsTo<Semester, $this> */
+    public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class);
     }
 
-    public function rombel()
+    /** @return BelongsTo<Rombel, $this> */
+    public function rombel(): BelongsTo
     {
         return $this->belongsTo(Rombel::class, 'rombel_id');
     }
 
     /**
      * Nilai e-Rapor yang terpetakan ke pembelajaran ini.
+     *
+     * @return HasMany<NilaiErapot, $this>
      */
-    public function nilaiErapot()
+    public function nilaiErapot(): HasMany
     {
         return $this->hasMany(NilaiErapot::class);
     }
 
-    public function kehadiranMapel()
+    /** @return HasMany<KehadiranMapel, $this> */
+    public function kehadiranMapel(): HasMany
     {
         return $this->hasMany(KehadiranMapel::class, 'jadwal_pelajaran_id');
     }
