@@ -7,8 +7,8 @@
 
 @section('content')
     @if($sekolahSettings && $sekolahSettings->npsn)
-        <div style="display:flex;align-items:center;gap:8px;padding:10px 16px;background:#EEF2F9;border-radius:8px;border-left:3px solid var(--navy);margin-bottom:16px;font-size:13px">
-            <i class="fas fa-link" style="color:var(--navy)"></i>
+        <div class="note" style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+            <i class="fas fa-link" aria-hidden="true" style="color:var(--navy)"></i>
             <span>Data ini bersumber dari <b>Dapodik Bridge</b> (NPSN: {{ $sekolahSettings->npsn }}). Anda dapat mengedit jika ada perubahan.</span>
         </div>
     @endif
@@ -21,24 +21,24 @@
             <form action="{{ route('admin.sekolah.update') }}" method="POST" id="sekolahForm">
                 @csrf
                 <div style="margin-bottom:16px">
-                    <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="nama_sekolah">Nama Sekolah *</label>
-                    <input type="text" name="nama_sekolah" id="nama_sekolah" value="{{ old('nama_sekolah', $sekolahSettings->nama_sekolah ?? '') }}" required style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="nama_sekolah">Nama Sekolah *</label>
+                    <input type="text" name="nama_sekolah" id="nama_sekolah" class="form-control" value="{{ old('nama_sekolah', $sekolahSettings->nama_sekolah ?? '') }}" required>
                 </div>
 
                 <div class="grid grid-2" style="margin-bottom:16px">
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="npsn">NPSN</label>
+                        <label class="form-label" for="npsn">NPSN</label>
                         <div style="display:flex;gap:8px">
-                            <input type="text" name="npsn" id="npsn" value="{{ old('npsn', $sekolahSettings->npsn ?? '') }}" maxlength="8" placeholder="8 digit angka" style="flex:1;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
-                            <button type="button" id="btnLookup" onclick="lookupNpsn()" style="padding:10px 16px;background:#1F3864;color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;font-size:13px">
-                                <i class="fas fa-search"></i> Cari
+                            <input type="text" name="npsn" id="npsn" class="form-control" value="{{ old('npsn', $sekolahSettings->npsn ?? '') }}" maxlength="8" placeholder="8 digit angka" style="flex:1">
+                            <button type="button" id="btnLookup" onclick="lookupNpsn()" class="btn btn-primary">
+                                <i class="fas fa-search" aria-hidden="true"></i> Cari
                             </button>
                         </div>
                         <div id="lookupStatus" style="margin-top:6px;font-size:12px;display:none"></div>
                     </div>
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="jenis_sekolah">Jenis Sekolah</label>
-                        <select name="jenis_sekolah" id="jenis_sekolah" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="jenis_sekolah">Jenis Sekolah</label>
+                        <select name="jenis_sekolah" id="jenis_sekolah" class="form-control w-100">
                             <option value="">-- Pilih --</option>
                             <option value="Negeri" {{ ($sekolahSettings->jenis_sekolah ?? '') === 'Negeri' ? 'selected' : '' }}>Negeri</option>
                             <option value="Swasta" {{ ($sekolahSettings->jenis_sekolah ?? '') === 'Swasta' ? 'selected' : '' }}>Swasta</option>
@@ -48,8 +48,8 @@
 
                 <div class="grid grid-2" style="margin-bottom:16px">
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="jenjang">Jenjang</label>
-                        <select name="jenjang" id="jenjang" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="jenjang">Jenjang</label>
+                        <select name="jenjang" id="jenjang" class="form-control w-100">
                             <option value="">-- Pilih --</option>
                             @foreach(\App\Support\SchoolLevel::VALID_JENJANG as $j)
                                 <option value="{{ $j }}" {{ ($sekolahSettings->jenjang ?? '') === $j ? 'selected' : '' }}>{{ $j }}</option>
@@ -57,8 +57,8 @@
                         </select>
                     </div>
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="akreditasi">Akreditasi</label>
-                        <select name="akreditasi" id="akreditasi" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="akreditasi">Akreditasi</label>
+                        <select name="akreditasi" id="akreditasi" class="form-control w-100">
                             <option value="">-- Pilih --</option>
                             @foreach(['A', 'B', 'C', 'D'] as $ak)
                                 <option value="{{ $ak }}" {{ ($sekolahSettings->akreditasi ?? '') === $ak ? 'selected' : '' }}>{{ $ak }}</option>
@@ -69,47 +69,47 @@
 
                 <div class="grid grid-2" style="margin-bottom:16px">
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="kepala_sekolah">Kepala Sekolah</label>
-                        <input type="text" name="kepala_sekolah" id="kepala_sekolah" value="{{ old('kepala_sekolah', $sekolahSettings->kepala_sekolah ?? '') }}" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="kepala_sekolah">Kepala Sekolah</label>
+                        <input type="text" name="kepala_sekolah" id="kepala_sekolah" class="form-control" value="{{ old('kepala_sekolah', $sekolahSettings->kepala_sekolah ?? '') }}">
                     </div>
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="website">Website</label>
-                        <input type="url" name="website" id="website" value="{{ old('website', $sekolahSettings->website ?? '') }}" placeholder="https://" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="website">Website</label>
+                        <input type="url" name="website" id="website" class="form-control" value="{{ old('website', $sekolahSettings->website ?? '') }}" placeholder="https://">
                     </div>
                 </div>
 
                 <div style="margin-bottom:16px">
-                    <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="alamat">Alamat</label>
-                    <textarea name="alamat" id="alamat" rows="2" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px;resize:vertical">{{ old('alamat', $sekolahSettings->alamat ?? '') }}</textarea>
+                    <label class="form-label" for="alamat">Alamat</label>
+                    <textarea name="alamat" id="alamat" rows="2" class="form-control">{{ old('alamat', $sekolahSettings->alamat ?? '') }}</textarea>
                 </div>
 
                 <div class="grid grid-3" style="margin-bottom:16px">
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="kecamatan">Kecamatan</label>
-                        <input type="text" name="kecamatan" id="kecamatan" value="{{ old('kecamatan', $sekolahSettings->kecamatan ?? '') }}" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="kecamatan">Kecamatan</label>
+                        <input type="text" name="kecamatan" id="kecamatan" class="form-control" value="{{ old('kecamatan', $sekolahSettings->kecamatan ?? '') }}">
                     </div>
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="kota">Kota/Kabupaten</label>
-                        <input type="text" name="kota" id="kota" value="{{ old('kota', $sekolahSettings->kota ?? '') }}" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="kota">Kota/Kabupaten</label>
+                        <input type="text" name="kota" id="kota" class="form-control" value="{{ old('kota', $sekolahSettings->kota ?? '') }}">
                     </div>
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="provinsi">Provinsi</label>
-                        <input type="text" name="provinsi" id="provinsi" value="{{ old('provinsi', $sekolahSettings->provinsi ?? '') }}" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="provinsi">Provinsi</label>
+                        <input type="text" name="provinsi" id="provinsi" class="form-control" value="{{ old('provinsi', $sekolahSettings->provinsi ?? '') }}">
                     </div>
                 </div>
 
                 <div class="grid grid-3" style="margin-bottom:16px">
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="kode_pos">Kode Pos</label>
-                        <input type="text" name="kode_pos" id="kode_pos" value="{{ old('kode_pos', $sekolahSettings->kode_pos ?? '') }}" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="kode_pos">Kode Pos</label>
+                        <input type="text" name="kode_pos" id="kode_pos" class="form-control" value="{{ old('kode_pos', $sekolahSettings->kode_pos ?? '') }}">
                     </div>
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="telepon">Telepon</label>
-                        <input type="text" name="telepon" id="telepon" value="{{ old('telepon', $sekolahSettings->telepon ?? '') }}" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="telepon">Telepon</label>
+                        <input type="text" name="telepon" id="telepon" class="form-control" value="{{ old('telepon', $sekolahSettings->telepon ?? '') }}">
                     </div>
                     <div>
-                        <label style="font-weight:600;font-size:13px;display:block;margin-bottom:6px" for="email">Email</label>
-                        <input type="email" name="email" id="email" value="{{ old('email', $sekolahSettings->email ?? '') }}" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" name="email" id="email" class="form-control" value="{{ old('email', $sekolahSettings->email ?? '') }}">
                     </div>
                 </div>
 
@@ -117,37 +117,34 @@
                     $aiCfg = is_array($sekolahSettings?->pengaturan) ? $sekolahSettings->pengaturan : [];
                     $hasGeminiKey = !empty($aiCfg['gemini_api_key_encrypted']) || !empty($aiCfg['gemini_api_key']);
                 @endphp
-                <div style="margin:18px 0;padding:16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px">
-                    <div style="font-weight:700;font-size:13px;color:#101828;margin-bottom:10px">
-                        <i class="fas fa-magic" style="color:var(--navy);margin-right:6px"></i>Integrasi AI Pembelajaran Mendalam (Google Gemini)
+                <div style="margin:18px 0;padding:16px;background:var(--surface-subtle);border:1px solid var(--line);border-radius:10px">
+                    <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:10px">
+                        <i class="fas fa-magic" aria-hidden="true" style="color:var(--navy);margin-right:6px"></i>Integrasi AI Pembelajaran Mendalam (Google Gemini)
                     </div>
                     <div class="grid grid-3" style="gap:12px">
                         <div>
-                            <label for="fld-admin-sekolah-gemini-api-key" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">
+                            <label for="fld-admin-sekolah-gemini-api-key" class="form-label">
                                 Gemini API Key
                                 @if($hasGeminiKey)<span class="tag tag-ok" style="font-size:10px;padding:1px 6px;margin-left:4px">Tersimpan</span>@endif
                             </label>
-                            <input id="fld-admin-sekolah-gemini-api-key" type="password" name="gemini_api_key" autocomplete="new-password"
-                                   placeholder="{{ $hasGeminiKey ? '•••••••• (kosongkan jika tidak diubah)' : 'AIzaSy...' }}"
-                                   style="width:100%;padding:8px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
+                            <input id="fld-admin-sekolah-gemini-api-key" type="password" name="gemini_api_key" class="form-control" autocomplete="new-password"
+                                   placeholder="{{ $hasGeminiKey ? '•••••••• (kosongkan jika tidak diubah)' : 'AIzaSy...' }}">
                         </div>
                         <div>
-                            <label for="fld-admin-sekolah-gemini-model" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Model Gemini</label>
-                            <input id="fld-admin-sekolah-gemini-model" type="text" name="gemini_model"
-                                   value="{{ old('gemini_model', $aiCfg['gemini_model'] ?? 'gemini-2.5-flash') }}"
-                                   style="width:100%;padding:8px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
+                            <label for="fld-admin-sekolah-gemini-model" class="form-label">Model Gemini</label>
+                            <input id="fld-admin-sekolah-gemini-model" type="text" name="gemini_model" class="form-control"
+                                   value="{{ old('gemini_model', $aiCfg['gemini_model'] ?? 'gemini-2.5-flash') }}">
                         </div>
                         <div>
-                            <label for="fld-admin-sekolah-gemini-daily-quota" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Kuota Harian AI (req/hari)</label>
-                            <input id="fld-admin-sekolah-gemini-daily-quota" type="number" name="gemini_daily_quota" min="1" max="5000"
-                                   value="{{ old('gemini_daily_quota', $aiCfg['gemini_daily_quota'] ?? 60) }}"
-                                   style="width:100%;padding:8px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
+                            <label for="fld-admin-sekolah-gemini-daily-quota" class="form-label">Kuota Harian AI (req/hari)</label>
+                            <input id="fld-admin-sekolah-gemini-daily-quota" type="number" name="gemini_daily_quota" class="form-control" min="1" max="5000"
+                                   value="{{ old('gemini_daily_quota', $aiCfg['gemini_daily_quota'] ?? 60) }}">
                         </div>
                     </div>
-                    <small style="display:block;margin-top:8px;color:#667085">Jika dikosongkan, sistem otomatis memakai konfigurasi <code>GEMINI_API_KEY</code> di file <code>.env</code>.</small>
+                    <small class="text-muted" style="display:block;margin-top:8px">Jika dikosongkan, sistem otomatis memakai konfigurasi <code>GEMINI_API_KEY</code> di file <code>.env</code>.</small>
                 </div>
 
-                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:14px;border-top:1px solid #E4E7EC">
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)">
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save"></i> Simpan Identitas
                     </button>

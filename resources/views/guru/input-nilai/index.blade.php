@@ -30,8 +30,8 @@
         <div class="card-body">
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end">
                 <div>
-                    <label style="font-weight:600;font-size:12px;display:block;margin-bottom:4px" for="jenisNilai">Jenis Penilaian</label>
-                    <select id="jenisNilai" onchange="loadNilai()" style="width:100%;padding:9px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="jenisNilai">Jenis Penilaian</label>
+                    <select id="jenisNilai" class="form-control w-100" onchange="loadNilai()">
                         <option value="Ulangan Harian">Ulangan Harian</option>
                         <option value="Tugas">Tugas</option>
                         <option value="PTS">PTS</option>
@@ -40,12 +40,12 @@
                     </select>
                 </div>
                 <div>
-                    <label style="font-weight:600;font-size:12px;display:block;margin-bottom:4px" for="judulPenilaian">Judul / Nomor</label>
-                    <input type="text" id="judulPenilaian" placeholder="Contoh: UH 1, Tugas Bab 1" style="width:100%;padding:9px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="judulPenilaian">Judul / Nomor</label>
+                    <input type="text" id="judulPenilaian" class="form-control" placeholder="Contoh: UH 1, Tugas Bab 1">
                 </div>
                 <div>
-                    <label style="font-weight:600;font-size:12px;display:block;margin-bottom:4px" for="kkm">KKM</label>
-                    <input type="number" id="kkm" value="70" style="width:80px;padding:9px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="kkm">KKM</label>
+                    <input type="number" id="kkm" class="form-control" value="70" style="width:80px">
                 </div>
                 <div>
                     <button class="btn btn-primary" onclick="loadNilai()">🔄 Muat</button>
