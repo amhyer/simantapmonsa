@@ -4,8 +4,6 @@ namespace App\Services\Tka;
 
 use App\Models\Dimensi;
 use App\Models\Nilai;
-use App\Models\NilaiErapot;
-use App\Models\PengaturanGuru;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\Tka\AdaptiveSimulation;
@@ -13,12 +11,9 @@ use App\Models\Tka\EraporSyncLog;
 use App\Models\Tka\LearningRecommendation;
 use App\Models\Tka\StudentAssessment;
 use App\Models\User;
-use App\Services\AktivitasService;
-use App\Services\JadwalPelajaranResolver;
-use App\Services\SemesterAktifService;
+use App\Services\Tka\Analytics\TkaClassHeatmapBuilder;
+use App\Services\Tka\Analytics\TkaEraporSyncService;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use RuntimeException;
 
 class TkaCognitiveAnalyticsService
 {
@@ -366,7 +361,7 @@ class TkaCognitiveAnalyticsService
             ];
         }
 
-        $resolvedSemesterId = $semesterId ?? app(SemesterAktifService::class)->currentId();
+        $resolvedSemesterId = $semesterId ?? Semester::query()->orderByDesc('tahun_ajaran')->orderByDesc('id')->value('id');
 
         $existing = LearningRecommendation::query()
             ->where('siswa_id', $siswa->id)
@@ -411,192 +406,8 @@ class TkaCognitiveAnalyticsService
     public function syncStudentToErapor(Siswa $siswa, User $guru, array $options): EraporSyncLog
     {
         $profile = $this->buildStudentCognitiveProfile($siswa);
-        if ($profile['jumlah_pengujian'] === 0) {
-            throw new RuntimeException("Siswa {$siswa->nama_peserta_didik} belum memiliki data penilaian atau simulasi TKA untuk disinkronkan.");
-        }
 
-        $mapel = trim((string) ($options['mata_pelajaran'] ?? 'Matematika'));
-        $komponen = in_array($options['komponen_target'] ?? 'sumatif', ['formatif', 'sumatif', 'sumatif_akhir'], true)
-            ? (string) $options['komponen_target']
-            : 'sumatif';
-
-        $pengaturan = PengaturanGuru::query()->where('guru_id', $guru->id)->first();
-        $semesterModel = ! empty($options['semester_id'])
-            ? Semester::find($options['semester_id'])
-            : app(SemesterAktifService::class)->current();
-
-        $semesterLabel = $options['semester']
-            ?? ($semesterModel ? ucfirst(strtolower((string) $semesterModel->nama_semester)) : null)
-            ?? ($pengaturan->semester ?? 'Ganjil');
-        if (! in_array($semesterLabel, ['Ganjil', 'Genap'], true)) {
-            $semesterLabel = str_contains(strtolower($semesterLabel), 'genap') ? 'Genap' : 'Ganjil';
-        }
-
-        $tahunAjaran = $options['tahun_ajaran']
-            ?? ($semesterModel->tahun_ajaran ?? null)
-            ?? ($pengaturan->tahun_pelajaran ?? (date('Y').'/'.(date('Y') + 1)));
-
-        $kkm = (int) ($pengaturan->kkm ?? getKKM());
-        $bobot = ($pengaturan->pengaturan ?? [])['bobot_erapor']
-            ?? ['formatif' => 0.30, 'sumatif' => 0.40, 'sumatif_akhir' => 0.30];
-
-        $skorKonversi = round(max(0.0, min(100.0, (float) $profile['skor_kognitif'])), 2);
-        $latestAssessment = StudentAssessment::query()
-            ->where('siswa_id', $siswa->id)
-            ->latest('tanggal_penilaian')
-            ->latest('id')
-            ->first();
-
-        $measured = array_filter($profile['indikator_scores'], fn (array $d) => $d['terukur']);
-        uasort($measured, fn (array $a, array $b) => $b['skor'] <=> $a['skor']);
-        $indikatorTertinggi = array_key_first($measured) ?? 'penalaran kognitif TKA';
-        $indikatorTerendah = count($measured) > 1 ? array_key_last($measured) : null;
-
-        $jadwalId = app(JadwalPelajaranResolver::class)->resolve(
-            $guru->id,
-            $mapel,
-            (string) $siswa->kelas,
-            $semesterLabel,
-            $tahunAjaran
-        );
-
-        return DB::transaction(function () use (
-            $siswa,
-            $guru,
-            $mapel,
-            $komponen,
-            $semesterLabel,
-            $tahunAjaran,
-            $semesterModel,
-            $kkm,
-            $bobot,
-            $skorKonversi,
-            $latestAssessment,
-            $indikatorTertinggi,
-            $indikatorTerendah,
-            $jadwalId,
-            $profile
-        ) {
-            $judulPenilaian = "Integrasi Kognitif TKA ({$semesterLabel} {$tahunAjaran})";
-
-            $jenisNilai = match ($komponen) {
-                'formatif' => 'Tugas',
-                'sumatif_akhir' => 'PAS',
-                default => 'Ulangan Harian',
-            };
-
-            $nilaiRow = Nilai::query()->updateOrCreate(
-                [
-                    'siswa_id' => $siswa->id,
-                    'guru_id' => $guru->id,
-                    'mata_pelajaran' => $mapel,
-                    // `nilai.jenis` adalah enum (Tugas/Ulangan Harian/Praktik/PTS/PAS):
-                    // nilai di luar daftar itu melanggar check constraint PostgreSQL
-                    // (nilai_jenis_check) dan membuat sinkronisasi gagal diam-diam.
-                    'jenis' => $jenisNilai,
-                    'judul_penilaian' => $judulPenilaian,
-                ],
-                [
-                    'tenant_id' => $siswa->tenant_id,
-                    'nama_guru' => $guru->nama_lengkap,
-                    'nama_siswa' => $siswa->nama_peserta_didik,
-                    'tanggal' => now()->toDateString(),
-                    'nilai' => $skorKonversi,
-                    'rekaman' => [
-                        'sumber' => 'tka_kognitif',
-                        'komponen_target' => $komponen,
-                        'zona_kemampuan' => $profile['zona_kemampuan'],
-                        'jumlah_pengujian' => $profile['jumlah_pengujian'],
-                    ],
-                ]
-            );
-
-            $erapor = NilaiErapot::query()
-                ->where('siswa_id', $siswa->id)
-                ->where('mata_pelajaran', $mapel)
-                ->where('semester', $semesterLabel)
-                ->where('tahun_ajaran', $tahunAjaran)
-                ->first();
-
-            $kolomTarget = 'nilai_'.$komponen;
-            if (! $erapor) {
-                $erapor = new NilaiErapot([
-                    'tenant_id' => $siswa->tenant_id,
-                    'siswa_id' => $siswa->id,
-                    'guru_id' => $guru->id,
-                    'jadwal_pelajaran_id' => $jadwalId,
-                    'mata_pelajaran' => $mapel,
-                    'kelas' => (string) $siswa->kelas,
-                    'semester' => $semesterLabel,
-                    'tahun_ajaran' => $tahunAjaran,
-                    'fase' => $this->inferFaseFromKelas((string) $siswa->kelas),
-                    'nilai_formatif' => $skorKonversi,
-                    'nilai_sumatif' => $skorKonversi,
-                    'nilai_sumatif_akhir' => $skorKonversi,
-                ]);
-            } else {
-                $erapor->guru_id = $guru->id;
-                $erapor->kelas = (string) $siswa->kelas;
-                if ($jadwalId !== null && $erapor->jadwal_pelajaran_id === null) {
-                    $erapor->jadwal_pelajaran_id = $jadwalId;
-                }
-                $erapor->{$kolomTarget} = $skorKonversi;
-            }
-
-            $erapor->capaian_tertinggi = 'indikator TKA '.strtolower($indikatorTertinggi);
-            if ($indikatorTerendah !== null && ($profile['indikator_scores'][$indikatorTerendah]['skor'] ?? 100) < 75) {
-                $erapor->capaian_terendah = 'indikator TKA '.strtolower($indikatorTerendah);
-            }
-
-            $erapor->nilai_akhir = $erapor->hitungNilaiAkhir(
-                (float) ($bobot['formatif'] ?? 0.30),
-                (float) ($bobot['sumatif'] ?? 0.40),
-                (float) ($bobot['sumatif_akhir'] ?? 0.30)
-            );
-            $erapor->predikat = $erapor->generatePredikat($kkm);
-            $erapor->deskripsi_capaian = $erapor->generateDeskripsi();
-            $erapor->save();
-
-            $syncLog = EraporSyncLog::create([
-                'tenant_id' => $siswa->tenant_id,
-                'siswa_id' => $siswa->id,
-                'guru_id' => $guru->id,
-                'semester_id' => $semesterModel?->id,
-                'assessment_id' => $latestAssessment?->id,
-                'nilai_id' => $nilaiRow->id,
-                'nilai_erapor_id' => $erapor->id,
-                'mata_pelajaran' => $mapel,
-                'komponen_target' => $komponen,
-                'skor_tka_konversi' => $skorKonversi,
-                'nilai_akhir_erapor' => $erapor->nilai_akhir,
-                'ringkasan_sumber' => [
-                    'skor_kognitif' => $profile['skor_kognitif'],
-                    'zona_kemampuan' => $profile['zona_kemampuan'],
-                    'jumlah_pengujian' => $profile['jumlah_pengujian'],
-                    'indikator_tertinggi' => $indikatorTertinggi,
-                    'indikator_terendah' => $indikatorTerendah,
-                ],
-                'synced_at' => now(),
-            ]);
-
-            AktivitasService::log(
-                'ubah',
-                'Sinkronisasi TKA ke Penilaian & e-Rapor',
-                "Skor kognitif TKA {$siswa->nama_peserta_didik} ({$skorKonversi}) disinkronkan ke {$mapel} ({$komponen}).",
-                'nilai_erapor',
-                $erapor->id,
-                null,
-                [
-                    'siswa_id' => $siswa->id,
-                    'mata_pelajaran' => $mapel,
-                    'komponen' => $komponen,
-                    'skor_tka' => $skorKonversi,
-                    'nilai_akhir_erapor' => $erapor->nilai_akhir,
-                ]
-            );
-
-            return $syncLog;
-        });
+        return app(TkaEraporSyncService::class)->sync($siswa, $guru, $profile, $options);
     }
 
     /**
@@ -607,174 +418,13 @@ class TkaCognitiveAnalyticsService
      */
     public function buildSchoolClassHeatmap(?string $jenjangFilter = null, float $targetSkor = 70.0, ?int $guruId = null): array
     {
-        $siswaQuery = Siswa::query()
-            ->where('aktif', true)
-            ->when($guruId !== null, fn ($q) => $q->where('guru_id', $guruId))
-            ->orderBy('kelas')
-            ->orderBy('nama_peserta_didik');
-
-        $allSiswa = $siswaQuery->get();
-
-        $jenjangOptions = $allSiswa
-            ->map(fn (Siswa $s) => $this->extractTingkat((string) $s->kelas))
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values()
-            ->all();
-
-        if ($jenjangFilter !== null && $jenjangFilter !== '') {
-            $allSiswa = $allSiswa->filter(
-                fn (Siswa $s) => $this->extractTingkat((string) $s->kelas) === $jenjangFilter
-            )->values();
-        }
-
-        $cohort = $this->buildCohortProfiles($allSiswa);
-        $profilesBySiswa = collect($cohort['profiles'])->keyBy(fn (array $p) => $p['siswa']->id);
-
-        $indikatorColumns = self::INDIKATOR_STANDAR;
-        foreach ($cohort['profiles'] as $prof) {
-            foreach (array_keys($prof['indikator_scores']) as $indName) {
-                if (! in_array($indName, $indikatorColumns, true)) {
-                    $indikatorColumns[] = $indName;
-                }
-            }
-        }
-
-        $groupedByKelas = $allSiswa->groupBy(fn (Siswa $s) => trim((string) $s->kelas) ?: 'Tanpa Kelas');
-
-        $kelasRows = [];
-        $priorityGaps = [];
-        $jenjangRollup = [];
-
-        foreach ($groupedByKelas as $namaKelas => $siswaKelas) {
-            $tingkat = $this->extractTingkat((string) $namaKelas);
-            $indikatorCells = [];
-            $kelasMeasuredScores = [];
-            $terukurSiswaCount = 0;
-            $zonaKelas = [
-                'di_atas_rata_rata' => 0,
-                'rata_rata' => 0,
-                'di_bawah_rata_rata' => 0,
-            ];
-
-            foreach ($siswaKelas as $s) {
-                $prof = $profilesBySiswa->get($s->id);
-                if ($prof && $prof['jumlah_pengujian'] > 0) {
-                    $terukurSiswaCount++;
-                    $kelasMeasuredScores[] = $prof['skor_kognitif'];
-                    $zonaKelas[$prof['zona_kemampuan']]++;
-                }
-            }
-
-            foreach ($indikatorColumns as $ind) {
-                $vals = [];
-                foreach ($siswaKelas as $s) {
-                    $prof = $profilesBySiswa->get($s->id);
-                    if ($prof && ! empty($prof['indikator_scores'][$ind]['terukur'])) {
-                        $vals[] = (float) $prof['indikator_scores'][$ind]['skor'];
-                    }
-                }
-
-                if ($vals === []) {
-                    $indikatorCells[$ind] = [
-                        'terukur' => false,
-                        'rata_skor' => null,
-                        'kesenjangan' => null,
-                        'level_heatmap' => 'kosong',
-                        'jumlah_sampel' => 0,
-                    ];
-
-                    continue;
-                }
-
-                $avgInd = round(array_sum($vals) / count($vals), 1);
-                $gap = round($avgInd - $targetSkor, 1);
-                $heatLevel = $this->heatmapSeverity($avgInd, $targetSkor);
-
-                $indikatorCells[$ind] = [
-                    'terukur' => true,
-                    'rata_skor' => $avgInd,
-                    'kesenjangan' => $gap,
-                    'level_heatmap' => $heatLevel,
-                    'jumlah_sampel' => count($vals),
-                ];
-
-                if ($gap < 0) {
-                    $priorityGaps[] = [
-                        'kelas' => $namaKelas,
-                        'tingkat' => $tingkat,
-                        'indikator' => $ind,
-                        'rata_skor' => $avgInd,
-                        'target_skor' => $targetSkor,
-                        'kesenjangan' => $gap,
-                        'level_heatmap' => $heatLevel,
-                    ];
-                }
-            }
-
-            $rataKelas = count($kelasMeasuredScores) > 0
-                ? round(array_sum($kelasMeasuredScores) / count($kelasMeasuredScores), 1)
-                : null;
-
-            $kelasRows[] = [
-                'kelas' => $namaKelas,
-                'tingkat' => $tingkat,
-                'jumlah_siswa' => $siswaKelas->count(),
-                'siswa_terukur' => $terukurSiswaCount,
-                'rata_skor' => $rataKelas,
-                'kesenjangan_umum' => $rataKelas !== null ? round($rataKelas - $targetSkor, 1) : null,
-                'zona' => $zonaKelas,
-                'cells' => $indikatorCells,
-            ];
-
-            if (! isset($jenjangRollup[$tingkat])) {
-                $jenjangRollup[$tingkat] = [
-                    'tingkat' => $tingkat,
-                    'jumlah_kelas' => 0,
-                    'jumlah_siswa' => 0,
-                    'siswa_terukur' => 0,
-                    'scores' => [],
-                ];
-            }
-            $jenjangRollup[$tingkat]['jumlah_kelas']++;
-            $jenjangRollup[$tingkat]['jumlah_siswa'] += $siswaKelas->count();
-            $jenjangRollup[$tingkat]['siswa_terukur'] += $terukurSiswaCount;
-            if ($rataKelas !== null) {
-                $jenjangRollup[$tingkat]['scores'][] = $rataKelas;
-            }
-        }
-
-        usort($priorityGaps, fn (array $a, array $b) => $a['kesenjangan'] <=> $b['kesenjangan']);
-
-        $jenjangSummary = [];
-        ksort($jenjangRollup);
-        foreach ($jenjangRollup as $t => $info) {
-            $avgJenjang = count($info['scores']) > 0
-                ? round(array_sum($info['scores']) / count($info['scores']), 1)
-                : null;
-            $jenjangSummary[] = [
-                'tingkat' => $t,
-                'jumlah_kelas' => $info['jumlah_kelas'],
-                'jumlah_siswa' => $info['jumlah_siswa'],
-                'siswa_terukur' => $info['siswa_terukur'],
-                'rata_skor' => $avgJenjang,
-                'kesenjangan' => $avgJenjang !== null ? round($avgJenjang - $targetSkor, 1) : null,
-            ];
-        }
-
-        return [
-            'target_skor' => $targetSkor,
-            'jenjang_filter' => $jenjangFilter,
-            'jenjang_options' => $jenjangOptions,
-            'indikator_columns' => $indikatorColumns,
-            'rata_rata_sekolah' => $cohort['rata_rata_kelompok'],
-            'zona_sekolah' => $cohort['zona_counts'],
-            'total_siswa' => $allSiswa->count(),
-            'kelas_rows' => $kelasRows,
-            'jenjang_summary' => $jenjangSummary,
-            'priority_gaps' => array_slice($priorityGaps, 0, 10),
-        ];
+        return app(TkaClassHeatmapBuilder::class)->build(
+            $this,
+            self::INDIKATOR_STANDAR,
+            $jenjangFilter,
+            $targetSkor,
+            $guruId,
+        );
     }
 
     /**
@@ -1012,62 +662,5 @@ class TkaCognitiveAnalyticsService
         $mapped = $this->mapToCognitiveIndicator($indikator, '');
 
         return self::KATALOG_TINDAK_LANJUT[$mapped] ?? self::KATALOG_TINDAK_LANJUT['Logika & Penalaran Kritis'];
-    }
-
-    private function extractTingkat(string $kelas): string
-    {
-        $normalized = strtoupper(trim($kelas));
-        if ($normalized === '') {
-            return 'Lainnya';
-        }
-
-        if (preg_match('/^(XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I)\b/', $normalized, $m)) {
-            $romanMap = [
-                'I' => '1', 'II' => '2', 'III' => '3', 'IV' => '4', 'V' => '5', 'VI' => '6',
-                'VII' => '7', 'VIII' => '8', 'IX' => '9', 'X' => '10', 'XI' => '11', 'XII' => '12',
-            ];
-
-            return 'Kelas '.($romanMap[$m[1]] ?? $m[1]);
-        }
-
-        if (preg_match('/(\d{1,2})/', $normalized, $m)) {
-            return 'Kelas '.(int) $m[1];
-        }
-
-        return 'Kelas '.$normalized;
-    }
-
-    private function inferFaseFromKelas(string $kelas): string
-    {
-        $tingkatLabel = $this->extractTingkat($kelas);
-        if (preg_match('/(\d{1,2})/', $tingkatLabel, $m)) {
-            $num = (int) $m[1];
-
-            return match (true) {
-                $num <= 2 => 'A',
-                $num <= 4 => 'B',
-                $num <= 6 => 'C',
-                $num <= 9 => 'D',
-                $num === 10 => 'E',
-                default => 'F',
-            };
-        }
-
-        return 'C';
-    }
-
-    private function heatmapSeverity(float $skor, float $target): string
-    {
-        if ($skor >= max(85.0, $target + 10.0)) {
-            return 'unggul';
-        }
-        if ($skor >= $target) {
-            return 'memadai';
-        }
-        if ($skor >= $target - 15.0) {
-            return 'waspada';
-        }
-
-        return 'kritis';
     }
 }

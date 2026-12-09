@@ -613,84 +613,6 @@ parameters:
 			path: app/Http/Controllers/Admin/PresensiKartuController.php
 
 		-
-			message: '#^Match arm comparison between ''A''\|''I''\|''S''\|null and ''HADIR'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Match arm comparison between ''A''\|''I''\|null and ''SAKIT'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Match arm comparison between ''A''\|null and ''IZIN'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Match arm comparison between null and ''ALPA'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''A'' and ''A'' will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 3
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''A'' and ''IZIN'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 3
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''A''\|''I'' and ''SAKIT'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 3
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''A''\|''I''\|''S'' and ''HADIR'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 3
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between \*NEVER\* and ''ALPA'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 3
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>keterangan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\PresensiPegawai\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiLaporanController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 3
@@ -2999,26 +2921,8 @@ parameters:
 			path: app/Services/Dapodik/DapodikPushService.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: app/Services/Dapodik/DapodikSyncService.php
-
-		-
 			message: '#^Offset ''existing_dapodik_ids'' on array\{berhasil\: \(float\|int\), gagal\: \(float\|int\), diperbarui\: \(float\|int\), dilewati\: \(float\|int\), existing_dapodik_ids\: array\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Dapodik/DapodikSyncService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>guru_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Dapodik/DapodikSyncService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_rombel" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Dapodik/DapodikSyncService.php
 
@@ -3039,6 +2943,24 @@ parameters:
 			identifier: nullCoalesce.variable
 			count: 1
 			path: app/Services/Dapodik/DapodikSyncService.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Services/Dapodik/Sync/PesertaDidikSync.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>guru_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Dapodik/Sync/PesertaDidikSync.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nama_rombel" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Dapodik/Sync/PesertaDidikSync.php
 
 		-
 			message: '#^Relation ''orangTua'' is not found in App\\Models\\Siswa model\.$#'
@@ -4001,6 +3923,84 @@ parameters:
 			path: app/Services/Presensi/IdentityCardService.php
 
 		-
+			message: '#^Match arm comparison between ''A''\|''I''\|''S''\|null and ''HADIR'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Match arm comparison between ''A''\|''I''\|null and ''SAKIT'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Match arm comparison between ''A''\|null and ''IZIN'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Match arm comparison between null and ''ALPA'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''A'' and ''A'' will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 3
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''A'' and ''IZIN'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 3
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''A''\|''I'' and ''SAKIT'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 3
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between ''A''\|''I''\|''S'' and ''HADIR'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 3
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between \*NEVER\* and ''ALPA'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 3
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>keterangan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\PresensiPegawai\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$rombel\.$#'
 			identifier: property.notFound
 			count: 1
@@ -4053,6 +4053,24 @@ parameters:
 			identifier: greater.alwaysTrue
 			count: 1
 			path: app/Services/Tenant/TenantQuotaService.php
+
+		-
+			message: '#^Offset ''I''\|''II''\|''III''\|''IV''\|''IX''\|''V''\|''VI''\|''VII''\|''VIII''\|''X''\|''XI''\|''XII'' on array\{I\: ''1'', II\: ''2'', III\: ''3'', IV\: ''4'', V\: ''5'', VI\: ''6'', VII\: ''7'', VIII\: ''8'', \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Tka/Analytics/TkaClassHeatmapBuilder.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/Tka/Analytics/TkaEraporSyncService.php
+
+		-
+			message: '#^Offset ''mata_pelajaran'' on array\{mata_pelajaran\: string, komponen_target\?\: string, semester\?\: string, tahun_ajaran\?\: string, semester_id\?\: int\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Tka/Analytics/TkaEraporSyncService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
@@ -4171,7 +4189,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 1
 			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
 
 		-
@@ -4189,18 +4207,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$skor\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Offset ''I''\|''II''\|''III''\|''IV''\|''IX''\|''V''\|''VI''\|''VII''\|''VIII''\|''X''\|''XI''\|''XII'' on array\{I\: ''1'', II\: ''2'', III\: ''3'', IV\: ''4'', V\: ''5'', VI\: ''6'', VII\: ''7'', VIII\: ''8'', \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Offset ''mata_pelajaran'' on array\{mata_pelajaran\: string, komponen_target\?\: string, semester\?\: string, tahun_ajaran\?\: string, semester_id\?\: int\|null\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
 

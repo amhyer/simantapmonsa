@@ -167,9 +167,9 @@
                 // Chart.js dimuat sebagai modul Vite (deferred), jadi inisialisasi
                 // harus menunggu DOM siap — sama seperti halaman grafik lainnya.
                 document.addEventListener('DOMContentLoaded', function() {
-                const labels = {!! json_encode($allNilai->pluck('tanggal')->reverse()->map(fn($t) => \Carbon\Carbon::parse($t)->translatedFormat('d M'))->toArray(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
-                const dataValues = {!! json_encode($allNilai->pluck('nilai')->reverse()->toArray(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
-                const types = {!! json_encode($allNilai->pluck('jenis')->reverse()->toArray(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
+                const labels = <x-chart-data :value="$allNilai->pluck('tanggal')->reverse()->map(fn($t) => \Carbon\Carbon::parse($t)->translatedFormat('d M'))->toArray()" />;
+                const dataValues = <x-chart-data :value="$allNilai->pluck('nilai')->reverse()->toArray()" />;
+                const types = <x-chart-data :value="$allNilai->pluck('jenis')->reverse()->toArray()" />;
 
                 const typeColors = {
                     'Kuis': '#1F3864',

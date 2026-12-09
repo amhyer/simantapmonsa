@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\JadwalPelajaranResolver;
 use App\Services\Media\SiswaFotoStorage;
+use App\Services\Referensi\FotoSiswaReferensiService;
 use App\Services\SemesterAktifService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -625,7 +626,7 @@ class DataReferensiController extends Controller
         return back()->with('success', "Foto {$siswa->nama_peserta_didik} berhasil diperbarui.");
     }
 
-    public function storeFotoSiswa(Request $request, SiswaFotoStorage $fotoStorage)
+    public function storeFotoSiswa(Request $request, FotoSiswaReferensiService $fotoService)
     {
         $request->validate([
             'foto' => 'nullable|array|max:100',
@@ -644,148 +645,15 @@ class DataReferensiController extends Controller
             return back()->with('error', 'Pilih file foto (.jpg/.png/.webp) atau arsip .zip terlebih dahulu.');
         }
 
-        // Opsi Reset Semua Foto Siswa sebelum upload massal (sesuai e-Rapor SD)
-        if ($request->boolean('reset_semua')) {
-            $berfoto = Siswa::whereNotNull('foto')->get();
-            foreach ($berfoto as $s) {
-                $fotoStorage->deleteFromAllDisks($s->foto);
-                $s->update(['foto' => null]);
-            }
-        }
-
-        $cocok = 0;
-        $tidakCocok = [];
-        $maxZipEntries = max(1, (int) config('simantap.foto_zip_max_entries', 200));
-        $maxZipBytes = max(1, (int) config('simantap.foto_zip_max_uncompressed_bytes', 100 * 1024 * 1024));
-
-        // Batch-load seluruh kandidat siswa sekali saja (mencegah N+1 query di dalam loop ZIP/multi-file).
-        $siswaByKey = [];
-        $allSiswa = Siswa::query()->get(['id', 'tenant_id', 'nisn', 'nis', 'foto']);
-        foreach ($allSiswa as $s) {
-            if (! empty($s->nisn)) {
-                $siswaByKey[(string) $s->nisn] = $s;
-            }
-            if (! empty($s->nis)) {
-                $siswaByKey[(string) $s->nis] = $s;
-            }
-        }
-
-        // 1. Proses ekstraksi file .zip jika diunggah (ala `#modal_masal` e-Rapor SD)
-        if ($request->hasFile('file_zip') && class_exists(\ZipArchive::class)) {
-            $zipFile = $request->file('file_zip');
-            $zip = new \ZipArchive;
-            if ($zip->open($zipFile->getRealPath()) === true) {
-                $processedEntries = 0;
-                $totalUncompressedBytes = 0;
-
-                for ($i = 0; $i < $zip->numFiles; $i++) {
-                    $entryName = $zip->getNameIndex($i);
-                    if (! $entryName || str_ends_with($entryName, '/') || str_starts_with(basename($entryName), '.')) {
-                        continue;
-                    }
-
-                    $processedEntries++;
-                    if ($processedEntries > $maxZipEntries) {
-                        $tidakCocok[] = 'Batas maksimal entri ZIP terlampaui.';
-
-                        break;
-                    }
-
-                    $kunci = trim(pathinfo($entryName, PATHINFO_FILENAME));
-                    $siswa = $siswaByKey[$kunci] ?? null;
-                    if (! $siswa) {
-                        $tidakCocok[] = basename($entryName);
-
-                        continue;
-                    }
-
-                    // Baca stream secara terbatas terhadap byte nyata (tidak hanya percaya header/stat ZIP)
-                    $remainingBudget = $maxZipBytes - $totalUncompressedBytes;
-                    if ($remainingBudget <= 0) {
-                        $tidakCocok[] = 'Batas total ukuran terdekompresi ZIP terlampaui.';
-
-                        break;
-                    }
-
-                    $entryLimit = min(SiswaFotoStorage::MAX_IMAGE_BYTES, $remainingBudget);
-                    $stream = $zip->getStream($entryName);
-                    if ($stream === false) {
-                        $tidakCocok[] = basename($entryName);
-
-                        continue;
-                    }
-
-                    $contents = '';
-                    $exceededEntry = false;
-                    while (! feof($stream)) {
-                        $chunk = fread($stream, 8192);
-                        if ($chunk === false) {
-                            break;
-                        }
-                        $contents .= $chunk;
-                        if (strlen($contents) > $entryLimit) {
-                            $exceededEntry = true;
-
-                            break;
-                        }
-                    }
-                    fclose($stream);
-
-                    $totalUncompressedBytes += strlen($contents);
-                    if ($exceededEntry) {
-                        if ($totalUncompressedBytes > $maxZipBytes) {
-                            $tidakCocok[] = 'Batas total ukuran terdekompresi ZIP terlampaui.';
-
-                            break;
-                        }
-                        $tidakCocok[] = basename($entryName);
-
-                        continue;
-                    }
-
-                    $targetPath = $fotoStorage->storeRawBytes($contents);
-                    if ($targetPath === null) {
-                        $tidakCocok[] = basename($entryName);
-
-                        continue;
-                    }
-
-                    $fotoStorage->deleteFromAllDisks($siswa->foto);
-                    $siswa->update(['foto' => $targetPath]);
-                    $cocok++;
-                }
-                $zip->close();
-            }
-        }
-
-        // 2. Proses multiple file gambar langsung (`foto[]`)
-        if ($request->hasFile('foto')) {
-            foreach ($request->file('foto') as $file) {
-                $kunci = trim(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
-                $siswa = $siswaByKey[$kunci] ?? null;
-
-                if (! $siswa) {
-                    $tidakCocok[] = $file->getClientOriginalName();
-
-                    continue;
-                }
-
-                $newPath = $fotoStorage->storeUploadedFile($file);
-                if ($newPath === null) {
-                    $tidakCocok[] = $file->getClientOriginalName();
-
-                    continue;
-                }
-
-                $fotoStorage->deleteFromAllDisks($siswa->foto);
-                $siswa->update(['foto' => $newPath]);
-                $cocok++;
-            }
-        }
+        $hasil = $fotoService->importMassal(
+            $request->file('file_zip'),
+            $request->hasFile('foto') ? $request->file('foto') : [],
+            $request->boolean('reset_semua'),
+        );
 
         return redirect()->route('admin.referensi.foto-siswa')->with([
-            'success' => "{$cocok} foto berhasil dipasangkan, ".count($tidakCocok).' tidak cocok.',
-            'foto_tidak_cocok' => array_slice($tidakCocok, 0, 20),
+            'success' => "{$hasil['cocok']} foto berhasil dipasangkan, ".count($hasil['tidak_cocok']).' tidak cocok.',
+            'foto_tidak_cocok' => array_slice($hasil['tidak_cocok'], 0, 20),
         ]);
     }
 
@@ -797,15 +665,9 @@ class DataReferensiController extends Controller
         return back()->with('success', "Foto {$siswa->nama_peserta_didik} berhasil dihapus.");
     }
 
-    public function resetSemuaFotoSiswa(SiswaFotoStorage $fotoStorage)
+    public function resetSemuaFotoSiswa(FotoSiswaReferensiService $fotoService)
     {
-        $berfoto = Siswa::whereNotNull('foto')->get();
-        $jumlah = 0;
-        foreach ($berfoto as $siswa) {
-            $fotoStorage->deleteFromAllDisks($siswa->foto);
-            $siswa->update(['foto' => null]);
-            $jumlah++;
-        }
+        $jumlah = $fotoService->resetSemua();
 
         return back()->with('success', "Berhasil mereset {$jumlah} foto siswa.");
     }

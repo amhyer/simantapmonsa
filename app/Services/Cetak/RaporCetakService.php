@@ -136,7 +136,7 @@ class RaporCetakService
         if ($tahunAjaran && $semester && Schema::hasTable('nilai_erapor')) {
             $nilaiKelas = NilaiErapot::query()
                 ->where('tahun_ajaran', $tahunAjaran)
-                ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                ->semesterCaseInsensitive($semester)
                 ->whereNotNull('kelas')
                 ->distinct()
                 ->pluck('kelas');
@@ -265,7 +265,7 @@ class RaporCetakService
             $query->withCount([
                 'nilaiErapot' => fn ($q) => $q
                     ->where('tahun_ajaran', $tahunAjaran)
-                    ->whereRaw('LOWER(semester) = ?', [$semLower]),
+                    ->semesterCaseInsensitive($semLower),
             ]);
         }
 
@@ -348,7 +348,7 @@ class RaporCetakService
         if ($tahunAjaran && $semester && Schema::hasTable('nilai_erapor')) {
             $eraporIds = NilaiErapot::query()
                 ->where('tahun_ajaran', $tahunAjaran)
-                ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                ->semesterCaseInsensitive($semester)
                 ->whereRaw("LOWER(TRIM(kelas)) IN ({$placeholders})", $lowered)
                 ->distinct()
                 ->pluck('siswa_id')
@@ -369,7 +369,7 @@ class RaporCetakService
         if ($activeIds !== [] && $tahunAjaran && $semester && Schema::hasTable('nilai_erapor')) {
             $kelasLain = NilaiErapot::query()
                 ->where('tahun_ajaran', $tahunAjaran)
-                ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                ->semesterCaseInsensitive($semester)
                 ->whereIn('siswa_id', $activeIds)
                 ->whereNotNull('kelas')
                 ->whereRaw("LOWER(TRIM(kelas)) NOT IN ({$placeholders})", $lowered)
@@ -419,7 +419,7 @@ class RaporCetakService
         if ($tahunAjaran && $semester && Schema::hasTable('nilai_erapor')) {
             $baris = NilaiErapot::query()
                 ->where('tahun_ajaran', $tahunAjaran)
-                ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                ->semesterCaseInsensitive($semester)
                 ->whereNotNull('kelas')
                 ->select('siswa_id', 'kelas')
                 ->distinct()
@@ -503,7 +503,7 @@ class RaporCetakService
             $pool = $pool->merge(
                 NilaiErapot::query()
                     ->where('tahun_ajaran', $tahunAjaran)
-                    ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+                    ->semesterCaseInsensitive($semester)
                     ->whereNotNull('kelas')
                     ->distinct()
                     ->pluck('kelas')
@@ -565,7 +565,7 @@ class RaporCetakService
         array $mapelMetaMap,
     ): array {
         $nilaiRaw = NilaiErapot::where('siswa_id', $siswa->id)
-            ->whereRaw('LOWER(semester) = ?', [mb_strtolower($semester)])
+            ->semesterCaseInsensitive($semester)
             ->where('tahun_ajaran', $tahunAjaran)
             ->get();
 

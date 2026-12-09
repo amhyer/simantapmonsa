@@ -144,8 +144,8 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const kkmSekolah = {{ (int) ($kkm ?? 70) }};
-            const kelasLabels = {!! json_encode($chartKelasLabels ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
-            const kelasRataRata = {!! json_encode($chartKelasRataRata ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
+            const kelasLabels = <x-chart-data :value="$chartKelasLabels ?? []" />;
+            const kelasRataRata = <x-chart-data :value="$chartKelasRataRata ?? []" />;
 
             const ctx1 = document.getElementById('chartPerbandingan').getContext('2d');
             new Chart(ctx1, {
@@ -183,7 +183,7 @@
             });
 
             const ctx2 = document.getElementById('chartTren').getContext('2d');
-            const trenDatasets = {!! json_encode($chartTrenDatasets ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
+            const trenDatasets = <x-chart-data :value="$chartTrenDatasets ?? []" />;
             const warnaBad = getComputedStyle(document.documentElement).getPropertyValue('--bad').trim();
             const warna = ['#1F3864', '#B8860B', '#12805C', warnaBad, '#667085', '#2B4A80'];
             const datasets = trenDatasets.map(function(item, i) {
@@ -200,7 +200,7 @@
             new Chart(ctx2, {
                 type: 'line',
                 data: {
-                    labels: {!! json_encode($chartTrenLabels ?? ['Tugas', 'UH', 'Praktik', 'PTS', 'PAS'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!},
+                    labels: <x-chart-data :value="$chartTrenLabels ?? ['Tugas', 'UH', 'Praktik', 'PTS', 'PAS']" />,
                     datasets: datasets
                 },
                 options: {
@@ -220,10 +220,10 @@
                 data: {
                     labels: kelasLabels,
                     datasets: [
-                        { label: 'A', data: {!! json_encode($chartPredikatA ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!}, backgroundColor: '#12805C', borderRadius: 4 },
-                        { label: 'B', data: {!! json_encode($chartPredikatB ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!}, backgroundColor: '#1F3864', borderRadius: 4 },
-                        { label: 'C', data: {!! json_encode($chartPredikatC ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!}, backgroundColor: '#B8860B', borderRadius: 4 },
-                        { label: 'D', data: {!! json_encode($chartPredikatD ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!}, backgroundColor: warnaBad, borderRadius: 4 }
+                        { label: 'A', data: <x-chart-data :value="$chartPredikatA ?? []" />, backgroundColor: '#12805C', borderRadius: 4 },
+                        { label: 'B', data: <x-chart-data :value="$chartPredikatB ?? []" />, backgroundColor: '#1F3864', borderRadius: 4 },
+                        { label: 'C', data: <x-chart-data :value="$chartPredikatC ?? []" />, backgroundColor: '#B8860B', borderRadius: 4 },
+                        { label: 'D', data: <x-chart-data :value="$chartPredikatD ?? []" />, backgroundColor: warnaBad, borderRadius: 4 }
                     ]
                 },
                 options: {
@@ -238,7 +238,7 @@
             });
 
             const ctx4 = document.getElementById('chartKetuntasan').getContext('2d');
-            const ketuntasanData = {!! json_encode($chartKetuntasanData ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) !!};
+            const ketuntasanData = <x-chart-data :value="$chartKetuntasanData ?? []" />;
             new Chart(ctx4, {
                 type: 'bar',
                 data: {
