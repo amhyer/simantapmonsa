@@ -35,7 +35,7 @@ jobs:
           ini-values: sys_temp_dir=/tmp
 
       - name: Setup Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -201,7 +201,7 @@ jobs:
           ini-values: sys_temp_dir=/tmp
 
       - name: Setup Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -306,7 +306,7 @@ jobs:
           ini-values: sys_temp_dir=/tmp
 
       - name: Setup Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -401,7 +401,7 @@ jobs:
           ini-values: sys_temp_dir=/tmp
 
       - name: Setup Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
