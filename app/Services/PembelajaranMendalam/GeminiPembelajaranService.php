@@ -9,6 +9,7 @@ use App\Services\Tenant\TenantQuotaService;
 use App\Support\SchoolLevel;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -18,6 +19,8 @@ class GeminiPembelajaranService
     private const TRANSIENT_HTTP_STATUSES = [429, 500, 502, 503, 504];
 
     private const MAX_HTTP_ATTEMPTS = 2;
+
+    public const HTTP_TIMEOUT_SECONDS = 25;
 
     public function resolveConfig(?int $tenantId = null): array
     {
@@ -454,15 +457,22 @@ class GeminiPembelajaranService
             throw new RuntimeException('Modul AI Pembelajaran sedang dinonaktifkan pada paket sekolah Anda oleh Pengelola Platform.');
         }
 
-        $quota = $this->quotaStatus($tenantId);
-        if (! $quota['configured']) {
-            throw new RuntimeException('API Key Google Gemini belum dikonfigurasi. Atur GEMINI_API_KEY di .env atau Pengaturan Sekolah.');
-        }
-        if ($quota['remaining'] <= 0) {
-            throw new RuntimeException("Kuota harian AI ({$quota['limit']} permintaan/hari) sudah habis. Silakan coba lagi besok.");
-        }
-
         $cfg = $this->resolveConfig($tenantId);
+        $lockScope = $tenantId !== null ? 't'.$tenantId : 'single';
+
+        /** @var AiUsageLog $usageLog */
+        $usageLog = Cache::lock("ai-quota:{$lockScope}", 5)->block(5, function () use ($tenantId, $userId, $fitur, $cfg): AiUsageLog {
+            $quota = $this->quotaStatus($tenantId);
+            if (! $quota['configured']) {
+                throw new RuntimeException('API Key Google Gemini belum dikonfigurasi. Atur GEMINI_API_KEY di .env atau Pengaturan Sekolah.');
+            }
+            if ($quota['remaining'] <= 0) {
+                throw new RuntimeException("Kuota harian AI ({$quota['limit']} permintaan/hari) sudah habis. Silakan coba lagi besok.");
+            }
+
+            return $this->reserveUsage($tenantId, $userId, $fitur, $cfg['model']);
+        });
+
         $endpoint = "{$cfg['base_url']}/models/{$cfg['model']}:generateContent";
         $payload = [
             'contents' => [
@@ -479,7 +489,7 @@ class GeminiPembelajaranService
 
         for ($attempt = 1; $attempt <= self::MAX_HTTP_ATTEMPTS; $attempt++) {
             try {
-                $response = Http::timeout(45)
+                $response = Http::timeout(self::HTTP_TIMEOUT_SECONDS)
                     ->acceptJson()
                     ->withHeaders([
                         'x-goog-api-key' => $cfg['api_key'],
@@ -498,7 +508,7 @@ class GeminiPembelajaranService
             } catch (ConnectionException $e) {
                 $lastError = $e->getMessage();
                 if ($attempt === self::MAX_HTTP_ATTEMPTS) {
-                    $this->logUsage($tenantId, $userId, $fitur, $cfg['model'], 'error');
+                    $usageLog->update(['status' => 'error']);
                     throw new RuntimeException("Gagal menghubungi Gemini AI: {$lastError}");
                 }
             }
@@ -509,7 +519,7 @@ class GeminiPembelajaranService
         }
 
         if ($response === null || ! $response->successful()) {
-            $this->logUsage($tenantId, $userId, $fitur, $cfg['model'], 'error');
+            $usageLog->update(['status' => 'error']);
             $msg = $lastError ?: 'Respons HTTP tidak valid';
             throw new RuntimeException("Gagal menghubungi Gemini AI: {$msg}");
         }
@@ -518,11 +528,11 @@ class GeminiPembelajaranService
         $decoded = $this->decodeJsonText($text);
 
         if (! is_array($decoded)) {
-            $this->logUsage($tenantId, $userId, $fitur, $cfg['model'], 'invalid_json');
+            $usageLog->update(['status' => 'invalid_json']);
             throw new RuntimeException('Respons AI tidak dapat dibaca sebagai data terstruktur. Silakan coba lagi.');
         }
 
-        $this->logUsage($tenantId, $userId, $fitur, $cfg['model'], 'ok');
+        $usageLog->update(['status' => 'ok']);
 
         return $decoded;
     }
@@ -659,14 +669,14 @@ class GeminiPembelajaranService
         return mb_substr($clean, 0, $maxLength);
     }
 
-    private function logUsage(?int $tenantId, int $userId, string $fitur, string $model, string $status): void
+    private function reserveUsage(?int $tenantId, int $userId, string $fitur, string $model): AiUsageLog
     {
-        AiUsageLog::create([
+        return AiUsageLog::create([
             'tenant_id' => $tenantId,
             'user_id' => $userId,
             'fitur' => $fitur,
             'model' => $model,
-            'status' => $status,
+            'status' => 'pending',
             'tanggal' => now()->toDateString(),
         ]);
     }

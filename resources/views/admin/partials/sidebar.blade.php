@@ -10,33 +10,9 @@
     // Status sinkron dipisah menggunakan tenant_id yang ditetapkan server.
     $lastSyncAt = \App\Services\Dapodik\SidebarSyncStatus::latest()['created_at'] ?? null;
     $multiSchoolMode = \App\Modules\Tenant\Support\TenantMode::isMultiSchool();
-    $currSidebarTenantId = \App\Modules\Tenant\Contexts\TenantContext::check()
-        ? (int) \App\Modules\Tenant\Contexts\TenantContext::id()
-        : (auth()->user()?->tenant_id !== null ? (int) auth()->user()->tenant_id : null);
-
-    $unreadPlatformCount = 0;
-    $hasCriticalUnread = false;
-    try {
-        if (\Illuminate\Support\Facades\Schema::hasTable('platform_notifications')) {
-            $pendingItems = \App\Models\PlatformNotification::query()
-                ->forSchool($currSidebarTenantId)
-                ->with(['receipts' => fn ($q) => $q->where('tenant_id', $currSidebarTenantId)])
-                ->limit(15)
-                ->get()
-                ->filter(function ($n) {
-                    $rc = $n->receipts->first();
-                    if (! $rc || ! $rc->acknowledged_at) {
-                        return true;
-                    }
-
-                    return $n->wajib_tindak_lanjut && empty($rc->tanggapan_sekolah);
-                });
-            $unreadPlatformCount = $pendingItems->count();
-            $hasCriticalUnread = $pendingItems->contains(fn ($n) => $n->tingkat === 'critical');
-        }
-    } catch (\Throwable) {
-        $unreadPlatformCount = 0;
-    }
+    // Badge pemberitahuan platform disediakan oleh View::composer di AppServiceProvider (cache skalar 60 detik).
+    $unreadPlatformCount = (int) ($unreadPlatformCount ?? 0);
+    $hasCriticalUnread = (bool) ($hasCriticalUnread ?? false);
     // Aturan: grup yang punya 'children' dirender sebagai header lipat
     // (<details>), TANPA label grup terpisah — persis pola e-Rapor.
     // Item 'planned' => true berarti backend belum ada (Fase 2): tampil

@@ -526,8 +526,12 @@ class KehadiranController extends Controller
         }
 
         AktivitasService::log('kehadiran', 'Tandai hadir serentak', null, 'jadwal_pelajaran', $jadwal->id, null, ['jumlah' => $updatedCount, 'tanggal' => $today]);
-        foreach ($changedDaily as $daily) {
-            $this->syncToGoogleSheet('kehadiran', $daily->fresh('siswa', 'guru'));
+        if ($changedDaily !== []) {
+            $this->syncBatchToGoogleSheet(
+                'kehadiran',
+                Kehadiran::class,
+                array_map(static fn (Kehadiran $daily): int => (int) $daily->getKey(), $changedDaily)
+            );
         }
 
         return back()->with('success', "Berhasil menandai {$updatedCount} siswa sebagai Hadir.");

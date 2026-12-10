@@ -13,8 +13,12 @@ use App\Models\PembelajaranMendalam\KokurikulerPm;
 use App\Models\PembelajaranMendalam\ProsemItem;
 use App\Models\PembelajaranMendalam\ProtaItem;
 use App\Models\PembelajaranMendalam\TujuanPembelajaranPm;
+use App\Models\PlatformNotification;
+use App\Models\PlatformNotificationReceipt;
+use App\Models\SchoolSupportTicket;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
+use App\Models\TenantInvoice;
 use App\Models\Tka\Kesiapan\TindakLanjut;
 use App\Models\Tka\StudentAssessment;
 use App\Models\Tryout\Result;
@@ -38,11 +42,13 @@ use App\Policies\TryoutSessionPolicy;
 use App\Services\Navigation\RoleTaskSummaryService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -95,6 +101,32 @@ class AppServiceProvider extends ServiceProvider
         });
         RateLimiter::for('csp-report', function (Request $request): Limit {
             return Limit::perMinute(30)->by('csp-report:'.$request->ip());
+        });
+
+        // Limiter ujian terpisah per siswa + rute + sesi agar autosave tidak menghabiskan kuota submit.
+        // Klien ExamOutbox & TKA mengirim 0ms debounce + flush periodik 8 detik (~80-100 req/menit puncak).
+        $examLimiterKey = static function (string $bucket, Request $request): string {
+            $actor = $request->user()?->getAuthIdentifier() ?: $request->ip();
+            $route = $request->route();
+            $routeName = $route?->getName() ?: $request->path();
+            $sesi = $route?->parameter('result')
+                ?? $route?->parameter('simulation')
+                ?? $route?->parameter('id')
+                ?? 'global';
+            if ($sesi instanceof Model) {
+                $sesi = $sesi->getKey();
+            }
+
+            return "{$bucket}:{$actor}:{$routeName}:{$sesi}";
+        };
+        RateLimiter::for('exam-answer', function (Request $request) use ($examLimiterKey): Limit {
+            return Limit::perMinute(150)->by($examLimiterKey('exam-answer', $request));
+        });
+        RateLimiter::for('exam-submit', function (Request $request) use ($examLimiterKey): Limit {
+            return Limit::perMinute(20)->by($examLimiterKey('exam-submit', $request));
+        });
+        RateLimiter::for('exam-integrity', function (Request $request) use ($examLimiterKey): Limit {
+            return Limit::perMinute(30)->by($examLimiterKey('exam-integrity', $request));
         });
         // Policies modul asesmen (Fase 2). Didaftarkan eksplisit agar model
         // bernamespace (Tryout\*) tidak bergantung pada auto-discovery.
@@ -234,6 +266,88 @@ class AppServiceProvider extends ServiceProvider
             $notifs = app(RoleTaskSummaryService::class)->notificationsFor($user);
 
             $view->with('layoutNotifs', $notifs);
+        });
+
+        // Badge sidebar SuperAdmin (cache skalar 60 detik, tanpa query di Blade).
+        View::composer('superadmin.partials.sidebar', function ($view): void {
+            $badges = Cache::remember('sidebar-superadmin-badges-v1', 60, static function (): array {
+                return [
+                    'totalSekolah' => Schema::hasTable('tenants') ? Tenant::count() : 0,
+                    'jumlahBalasanSekolah' => Schema::hasTable('platform_notification_receipts')
+                        ? PlatformNotificationReceipt::query()->whereNotNull('tanggapan_sekolah')->count()
+                        : 0,
+                    'jumlahTiketMenunggu' => Schema::hasTable('school_support_tickets')
+                        ? SchoolSupportTicket::query()->where('status', 'menunggu')->count()
+                        : 0,
+                    'jumlahTagihanVerifikasi' => Schema::hasTable('tenant_invoices')
+                        ? TenantInvoice::query()->where('status', 'waiting_verification')->count()
+                        : 0,
+                ];
+            });
+
+            $view->with($badges);
+        });
+
+        // Badge & banner pemberitahuan platform untuk Admin Sekolah (cache array skalar 60 detik).
+        View::composer(['admin.partials.sidebar', 'admin.partials.platform-notifications-banner'], function ($view): void {
+            $user = Auth::user();
+            $currTenantId = TenantContext::check()
+                ? (int) TenantContext::id()
+                : ($user?->getAttribute('tenant_id') !== null ? (int) $user->getAttribute('tenant_id') : null);
+
+            $cacheKey = 'sidebar-admin-platform-notifs-v1:'.($currTenantId ?? 'single');
+            $summary = Cache::remember($cacheKey, 60, static function () use ($currTenantId): array {
+                $default = [
+                    'unreadPlatformCount' => 0,
+                    'hasCriticalUnread' => false,
+                    'bannerPlatformNotifs' => [],
+                ];
+
+                try {
+                    if (! Schema::hasTable('platform_notifications')) {
+                        return $default;
+                    }
+
+                    $pendingItems = PlatformNotification::query()
+                        ->forSchool($currTenantId)
+                        ->with(['receipts' => fn ($q) => $q->where('tenant_id', $currTenantId)])
+                        ->latest()
+                        ->limit(15)
+                        ->get()
+                        ->filter(function (PlatformNotification $n): bool {
+                            $rc = $n->receipts->first();
+                            if (! $rc || ! $rc->getAttribute('acknowledged_at')) {
+                                return true;
+                            }
+
+                            return (bool) $n->wajib_tindak_lanjut && empty($rc->getAttribute('tanggapan_sekolah'));
+                        })
+                        ->values();
+
+                    $bannerItems = $pendingItems->take(5)->map(static fn (PlatformNotification $n): array => [
+                        'uuid' => (string) $n->uuid,
+                        'tingkat' => (string) $n->tingkat,
+                        'label_tingkat' => (string) $n->labelTingkat(),
+                        'created_human' => $n->created_at?->diffForHumans() ?? '',
+                        'batas_waktu_formatted' => $n->batas_waktu?->format('d M Y'),
+                        'judul' => (string) $n->judul,
+                        'pesan' => (string) $n->pesan,
+                        'tautan_aksi' => $n->tautan_aksi ? (string) $n->tautan_aksi : null,
+                        'label_aksi' => $n->label_aksi ? (string) $n->label_aksi : null,
+                        'wajib_tindak_lanjut' => (bool) $n->wajib_tindak_lanjut,
+                    ])->all();
+
+                    return [
+                        'unreadPlatformCount' => $pendingItems->count(),
+                        'hasCriticalUnread' => $pendingItems->contains(fn (PlatformNotification $n): bool => $n->tingkat === 'critical'),
+                        'bannerPlatformNotifs' => $bannerItems,
+                    ];
+                } catch (\Throwable) {
+                    return $default;
+                }
+            });
+
+            $view->with($summary);
         });
 
         // Auto-sync presensi dari database mesin fingerprint: pagi (scan masuk)

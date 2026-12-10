@@ -107,171 +107,289 @@ class UserBulkGeneratorService
         $tahunAjaranDefault = $semesterAktif?->tahun_ajaran ?? (date('Y').'/'.(date('Y') + 1));
         $kkmDefault = function_exists('getKKM') ? getKKM() : 75;
 
-        DB::transaction(function () use (
-            $tenantId,
-            $batasMassal,
-            $namaSemesterDefault,
-            $tahunAjaranDefault,
-            $kkmDefault,
-            &$guruDibuat,
-            &$siswaDibuat,
-            &$dipulihkan,
-            &$ditautkan,
-            &$terbatasBatas,
-            &$generatedCredentials
-        ) {
-            $allUsers = User::withTrashed()->get();
+        // 1. Muat hanya akun milik tenant ini dengan kolom minimal (bebas OOM lintas-tenant)
+        //    dan hitung seluruh bcrypt Hash::make() DI LUAR DB::transaction() agar tidak menahan lock DB.
+        $tenantUsers = User::withTrashed()
+            ->when(
+                $tenantId !== null,
+                fn ($q) => $q->where('tenant_id', $tenantId),
+                fn ($q) => $q->whereNull('tenant_id')
+            )
+            ->select([
+                'id', 'tenant_id', 'nama_lengkap', 'nama_pengguna', 'peran',
+                'dapodik_id', 'nip', 'terhubung_dengan', 'kelas_mata_pelajaran',
+                'aktif', 'archived_at', 'deleted_at',
+            ])
+            ->get();
 
-            $allUsernames = [];
-            $allEmails = [];
-            $schoolByUsername = [];
-            $schoolByDapodik = [];
-            $schoolByNip = [];
-            $schoolBySiswaId = [];
+        $usedUsernames = [];
+        $schoolByUsername = [];
+        $schoolByDapodik = [];
+        $schoolByNip = [];
+        $schoolBySiswaId = [];
 
-            foreach ($allUsers as $u) {
-                $uNameKey = strtolower(trim((string) $u->nama_pengguna));
-                if ($uNameKey !== '') {
-                    $allUsernames[$uNameKey] = $u;
+        foreach ($tenantUsers as $u) {
+            $uNameKey = strtolower(trim((string) $u->nama_pengguna));
+            if ($uNameKey !== '') {
+                $usedUsernames[$uNameKey] = true;
+                $schoolByUsername[$uNameKey] = $u;
+            }
+            if (! empty($u->dapodik_id)) {
+                $schoolByDapodik[(string) $u->dapodik_id] = $u;
+            }
+            if (! empty($u->nip)) {
+                $schoolByNip[strtolower(trim((string) $u->nip))] = $u;
+            }
+            if ($u->peran === 'siswa' && is_array($u->terhubung_dengan)) {
+                foreach ($u->terhubung_dengan as $sid) {
+                    $schoolBySiswaId[(int) $sid] = $u;
                 }
-                $uEmailKey = strtolower(trim((string) $u->email));
-                if ($uEmailKey !== '') {
-                    $allEmails[$uEmailKey] = $u;
+            }
+        }
+
+        $ptkUpdates = [];
+        $ptkCreations = [];
+        $claimedPtksUserIds = [];
+        $ptkRows = Ptk::orderBy('id')->get();
+
+        foreach ($ptkRows as $ptk) {
+            $rawCandidate = trim((string) ($ptk->nip ?: ($ptk->nuptk ?: Str::slug($ptk->nama, ''))));
+            if ($rawCandidate === '') {
+                $rawCandidate = 'guru'.$ptk->id;
+            }
+
+            $existing = null;
+            if (! empty($ptk->dapodik_id) && isset($schoolByDapodik[(string) $ptk->dapodik_id])) {
+                $cand = $schoolByDapodik[(string) $ptk->dapodik_id];
+                if (! isset($claimedPtksUserIds[$cand->id])) {
+                    $existing = $cand;
                 }
-
-                $sameTenant = ($tenantId === null && $u->tenant_id === null)
-                    || ($tenantId !== null && (int) $u->tenant_id === (int) $tenantId);
-
-                if ($sameTenant) {
-                    if ($uNameKey !== '') {
-                        $schoolByUsername[$uNameKey] = $u;
+            }
+            if (! $existing && ! empty($ptk->nip) && isset($schoolByNip[strtolower(trim((string) $ptk->nip))])) {
+                $cand = $schoolByNip[strtolower(trim((string) $ptk->nip))];
+                if (! isset($claimedPtksUserIds[$cand->id])) {
+                    $existing = $cand;
+                }
+            }
+            if (! $existing) {
+                $probe = strtolower($rawCandidate);
+                $probeIdx = 0;
+                while (isset($schoolByUsername[$probe])) {
+                    $cand = $schoolByUsername[$probe];
+                    if (! isset($claimedPtksUserIds[$cand->id])) {
+                        $existing = $cand;
+                        break;
                     }
-                    if (! empty($u->dapodik_id)) {
-                        $schoolByDapodik[(string) $u->dapodik_id] = $u;
-                    }
-                    if (! empty($u->nip)) {
-                        $schoolByNip[strtolower(trim((string) $u->nip))] = $u;
-                    }
-                    if ($u->peran === 'siswa' && is_array($u->terhubung_dengan)) {
-                        foreach ($u->terhubung_dengan as $sid) {
-                            $schoolBySiswaId[(int) $sid] = $u;
-                        }
-                    }
+                    $probeIdx++;
+                    $probe = strtolower($rawCandidate).'.'.$probeIdx;
                 }
             }
 
-            // 1. Generate akun Guru / Kepsek / Tendik dari tabel PTK
-            $claimedPtksUserIds = [];
-            $ptkRows = Ptk::orderBy('id')->get();
-            foreach ($ptkRows as $ptk) {
-                $rawCandidate = trim((string) ($ptk->nip ?: ($ptk->nuptk ?: Str::slug($ptk->nama, ''))));
-                if ($rawCandidate === '') {
-                    $rawCandidate = 'guru'.$ptk->id;
+            $namaLengkap = $this->formatPtkDisplayName($ptk);
+            $peran = $this->resolvePtkRole($ptk);
+
+            if ($existing) {
+                $claimedPtksUserIds[$existing->id] = true;
+                $syncPayload = [];
+                $needsRestore = $existing->trashed();
+                if ($needsRestore) {
+                    $syncPayload['aktif'] = true;
+                    $syncPayload['archived_at'] = null;
+                    $dipulihkan++;
+                    $guruDibuat++;
+                }
+                if ($existing->nama_lengkap !== $namaLengkap && $namaLengkap !== '') {
+                    $syncPayload['nama_lengkap'] = $namaLengkap;
+                }
+                if ($existing->peran !== $peran && in_array($existing->peran, ['guru', 'tendik', 'kepsek'], true)) {
+                    $syncPayload['peran'] = $peran;
+                }
+                if (! empty($ptk->nip) && $existing->nip !== $ptk->nip) {
+                    $syncPayload['nip'] = $ptk->nip;
+                }
+                if (! empty($ptk->dapodik_id) && $existing->dapodik_id !== $ptk->dapodik_id) {
+                    $syncPayload['dapodik_id'] = $ptk->dapodik_id;
                 }
 
-                $existing = null;
-                if (! empty($ptk->dapodik_id) && isset($schoolByDapodik[(string) $ptk->dapodik_id])) {
-                    $cand = $schoolByDapodik[(string) $ptk->dapodik_id];
-                    if (! isset($claimedPtksUserIds[$cand->id])) {
-                        $existing = $cand;
-                    }
-                }
-                if (! $existing && ! empty($ptk->nip) && isset($schoolByNip[strtolower(trim((string) $ptk->nip))])) {
-                    $cand = $schoolByNip[strtolower(trim((string) $ptk->nip))];
-                    if (! isset($claimedPtksUserIds[$cand->id])) {
-                        $existing = $cand;
-                    }
-                }
-                if (! $existing) {
-                    $probe = strtolower($rawCandidate);
-                    $probeIdx = 0;
-                    while (isset($schoolByUsername[$probe])) {
-                        $cand = $schoolByUsername[$probe];
-                        if (! isset($claimedPtksUserIds[$cand->id])) {
-                            $existing = $cand;
-                            break;
-                        }
-                        $probeIdx++;
-                        $probe = strtolower($rawCandidate).'.'.$probeIdx;
-                    }
-                }
+                $ptkUpdates[] = [
+                    'user' => $existing,
+                    'restore' => $needsRestore,
+                    'payload' => $syncPayload,
+                    'ensure_pengaturan' => ($syncPayload['peran'] ?? $existing->peran) === 'guru',
+                    'nama_guru' => $syncPayload['nama_lengkap'] ?? $existing->nama_lengkap,
+                ];
 
-                $namaLengkap = $this->formatPtkDisplayName($ptk);
-                $peran = $this->resolvePtkRole($ptk);
+                continue;
+            }
 
-                if ($existing) {
-                    $claimedPtksUserIds[$existing->id] = true;
-                    $syncPayload = [];
-                    if ($existing->trashed()) {
-                        $existing->restore();
-                        $syncPayload['aktif'] = true;
-                        $syncPayload['archived_at'] = null;
-                        $dipulihkan++;
-                        $guruDibuat++;
-                    }
-                    if ($existing->nama_lengkap !== $namaLengkap && $namaLengkap !== '') {
-                        $syncPayload['nama_lengkap'] = $namaLengkap;
-                    }
-                    if ($existing->peran !== $peran && in_array($existing->peran, ['guru', 'tendik', 'kepsek'], true)) {
-                        $syncPayload['peran'] = $peran;
-                    }
-                    if (! empty($ptk->nip) && $existing->nip !== $ptk->nip) {
-                        $syncPayload['nip'] = $ptk->nip;
-                    }
-                    if (! empty($ptk->dapodik_id) && $existing->dapodik_id !== $ptk->dapodik_id) {
-                        $syncPayload['dapodik_id'] = $ptk->dapodik_id;
-                    }
-                    if (! empty($syncPayload)) {
-                        $existing->update($syncPayload);
-                    }
-                    if ($existing->peran === 'guru') {
-                        PengaturanGuru::firstOrCreate(
-                            ['guru_id' => $existing->id],
-                            [
-                                'nama_guru' => $existing->nama_lengkap,
-                                'kkm' => $kkmDefault,
-                                'semester' => $namaSemesterDefault,
-                                'tahun_pelajaran' => $tahunAjaranDefault,
-                                'pembaruan' => now(),
-                            ]
-                        );
-                    }
+            if (count($generatedCredentials) >= $batasMassal) {
+                $terbatasBatas = true;
+                break;
+            }
 
-                    continue;
-                }
+            $username = $this->resolveUniqueUsername($rawCandidate, $usedUsernames);
+            $plainPassword = InitialPassword::generate();
+            $hashedPassword = Hash::make($plainPassword);
 
-                if (count($generatedCredentials) >= $batasMassal) {
-                    $terbatasBatas = true;
-                    break;
-                }
-
-                $username = $this->resolveUniqueUsername($rawCandidate, $allUsernames);
-                $email = $this->resolveUniqueEmail($username, $allEmails);
-                $plainPassword = InitialPassword::generate();
-
-                $user = User::create([
+            $ptkCreations[] = [
+                'payload' => [
                     'uuid' => (string) Str::uuid(),
                     'tenant_id' => $tenantId,
                     'nama_lengkap' => $namaLengkap,
                     'nama_pengguna' => $username,
-                    'email' => $email,
-                    'kata_sandi' => Hash::make($plainPassword),
+                    'email' => null,
+                    'kata_sandi' => $hashedPassword,
                     'peran' => $peran,
                     'aktif' => true,
                     'force_password_change' => true,
                     'sandi_awal_diterbitkan_at' => now(),
                     'dapodik_id' => $ptk->dapodik_id,
                     'nip' => $ptk->nip,
-                ]);
+                ],
+                'is_guru' => $peran === 'guru',
+            ];
 
-                $generatedCredentials[] = [
-                    'nama' => $namaLengkap,
-                    'kelas' => $ptk->jabatan ?? '-',
-                    'username' => $username,
-                    'password' => $plainPassword,
-                ];
+            $generatedCredentials[] = [
+                'nama' => $namaLengkap,
+                'kelas' => $ptk->jabatan ?? '-',
+                'username' => $username,
+                'password' => $plainPassword,
+            ];
 
-                if ($peran === 'guru') {
+            $usedUsernames[strtolower($username)] = true;
+            $guruDibuat++;
+        }
+
+        // 2. Rencanakan pembuatan & pemulihan akun Siswa (hash dihitung di luar transaksi)
+        $siswaUpdates = [];
+        $siswaCreations = [];
+        $siswaRows = Siswa::where(function ($q) {
+            $q->where('aktif', true)->orWhereNull('aktif');
+        })->orderBy('nama_peserta_didik')->get();
+
+        foreach ($siswaRows as $s) {
+            $rawNisn = trim((string) $s->nisn);
+            $rawNis = trim((string) $s->nis);
+            $rawCandidate = $rawNisn !== '' ? $rawNisn : ($rawNis !== '' ? $rawNis : 'siswa'.$s->id);
+
+            $existing = $schoolBySiswaId[(int) $s->id] ?? null;
+            if (! $existing && ! empty($s->dapodik_id) && isset($schoolByDapodik[(string) $s->dapodik_id])) {
+                $existing = $schoolByDapodik[(string) $s->dapodik_id];
+            }
+            if (! $existing && $rawNisn !== '' && isset($schoolByUsername[strtolower($rawNisn)])) {
+                $existing = $schoolByUsername[strtolower($rawNisn)];
+            }
+            if (! $existing && $rawNis !== '' && isset($schoolByUsername[strtolower($rawNis)])) {
+                $existing = $schoolByUsername[strtolower($rawNis)];
+            }
+            if (! $existing && $rawNis !== '' && isset($schoolByUsername[strtolower('siswa'.$rawNis)])) {
+                $existing = $schoolByUsername[strtolower('siswa'.$rawNis)];
+            }
+
+            if ($existing) {
+                $terhubung = array_values(array_unique(array_merge(
+                    array_map('intval', (array) ($existing->terhubung_dengan ?? [])),
+                    [(int) $s->id]
+                )));
+                $updatePayload = [];
+                $needsRestore = $existing->trashed();
+
+                if ($needsRestore) {
+                    $updatePayload['aktif'] = true;
+                    $updatePayload['archived_at'] = null;
+                    $dipulihkan++;
+                    $siswaDibuat++;
+                }
+                if (! in_array((int) $s->id, array_map('intval', (array) ($existing->terhubung_dengan ?? [])), true)) {
+                    $updatePayload['terhubung_dengan'] = $terhubung;
+                    $ditautkan++;
+                }
+                if (empty($existing->kelas_mata_pelajaran) && ! empty($s->kelas)) {
+                    $updatePayload['kelas_mata_pelajaran'] = $s->kelas;
+                }
+                if ($needsRestore || $updatePayload !== []) {
+                    $siswaUpdates[] = [
+                        'user' => $existing,
+                        'restore' => $needsRestore,
+                        'payload' => $updatePayload,
+                    ];
+                }
+                $schoolBySiswaId[(int) $s->id] = $existing;
+
+                continue;
+            }
+
+            if (count($generatedCredentials) >= $batasMassal) {
+                $terbatasBatas = true;
+                break;
+            }
+
+            $username = $this->resolveUniqueUsername($rawCandidate, $usedUsernames);
+            $plainPassword = InitialPassword::generate();
+            $hashedPassword = Hash::make($plainPassword);
+
+            $siswaCreations[] = [
+                'uuid' => (string) Str::uuid(),
+                'tenant_id' => $tenantId,
+                'nama_lengkap' => $s->nama_peserta_didik,
+                'nama_pengguna' => $username,
+                'email' => null,
+                'kata_sandi' => $hashedPassword,
+                'peran' => 'siswa',
+                'terhubung_dengan' => [(int) $s->id],
+                'kelas_mata_pelajaran' => $s->kelas,
+                'aktif' => true,
+                'force_password_change' => InitialPassword::shouldForceChangeSiswa(),
+                'sandi_awal_diterbitkan_at' => now(),
+                'dapodik_id' => $s->dapodik_id,
+            ];
+
+            $generatedCredentials[] = [
+                'nama' => $s->nama_peserta_didik,
+                'kelas' => $s->kelas ?? '-',
+                'username' => $username,
+                'password' => $plainPassword,
+            ];
+
+            $usedUsernames[strtolower($username)] = true;
+            $siswaDibuat++;
+        }
+
+        // 3. Eksekusi seluruh penulisan DB dalam transaksi singkat (tanpa bcrypt di dalam lock).
+        DB::transaction(function () use (
+            $ptkUpdates,
+            $ptkCreations,
+            $siswaUpdates,
+            $siswaCreations,
+            $kkmDefault,
+            $namaSemesterDefault,
+            $tahunAjaranDefault
+        ) {
+            foreach ($ptkUpdates as $item) {
+                $existing = $item['user'];
+                if ($item['restore']) {
+                    $existing->restore();
+                }
+                if ($item['payload'] !== []) {
+                    $existing->update($item['payload']);
+                }
+                if ($item['ensure_pengaturan']) {
+                    PengaturanGuru::firstOrCreate(
+                        ['guru_id' => $existing->id],
+                        [
+                            'nama_guru' => $item['nama_guru'],
+                            'kkm' => $kkmDefault,
+                            'semester' => $namaSemesterDefault,
+                            'tahun_pelajaran' => $tahunAjaranDefault,
+                            'pembaruan' => now(),
+                        ]
+                    );
+                }
+            }
+
+            foreach ($ptkCreations as $item) {
+                $user = User::create($item['payload']);
+                if ($item['is_guru']) {
                     PengaturanGuru::firstOrCreate(
                         ['guru_id' => $user->id],
                         [
@@ -283,117 +401,20 @@ class UserBulkGeneratorService
                         ]
                     );
                 }
-
-                $claimedPtksUserIds[$user->id] = true;
-                $allUsernames[strtolower($username)] = $user;
-                $allEmails[strtolower($email)] = $user;
-                $schoolByUsername[strtolower($username)] = $user;
-                if (! empty($ptk->dapodik_id)) {
-                    $schoolByDapodik[(string) $ptk->dapodik_id] = $user;
-                }
-                if (! empty($ptk->nip)) {
-                    $schoolByNip[strtolower(trim((string) $ptk->nip))] = $user;
-                }
-                $guruDibuat++;
             }
 
-            // 2. Generate akun Siswa dari tabel Siswa
-            $siswaRows = Siswa::where(function ($q) {
-                $q->where('aktif', true)->orWhereNull('aktif');
-            })->orderBy('nama_peserta_didik')->get();
-
-            foreach ($siswaRows as $s) {
-                $rawNisn = trim((string) $s->nisn);
-                $rawNis = trim((string) $s->nis);
-                $rawCandidate = $rawNisn !== '' ? $rawNisn : ($rawNis !== '' ? $rawNis : 'siswa'.$s->id);
-
-                $existing = $schoolBySiswaId[(int) $s->id] ?? null;
-                if (! $existing && ! empty($s->dapodik_id) && isset($schoolByDapodik[(string) $s->dapodik_id])) {
-                    $existing = $schoolByDapodik[(string) $s->dapodik_id];
+            foreach ($siswaUpdates as $item) {
+                $existing = $item['user'];
+                if ($item['restore']) {
+                    $existing->restore();
                 }
-                if (! $existing && $rawNisn !== '' && isset($schoolByUsername[strtolower($rawNisn)])) {
-                    $existing = $schoolByUsername[strtolower($rawNisn)];
+                if ($item['payload'] !== []) {
+                    $existing->update($item['payload']);
                 }
-                if (! $existing && $rawNis !== '' && isset($schoolByUsername[strtolower($rawNis)])) {
-                    $existing = $schoolByUsername[strtolower($rawNis)];
-                }
-                if (! $existing && $rawNis !== '' && isset($schoolByUsername[strtolower('siswa'.$rawNis)])) {
-                    $existing = $schoolByUsername[strtolower('siswa'.$rawNis)];
-                }
+            }
 
-                if ($existing) {
-                    $terhubung = array_values(array_unique(array_merge(
-                        array_map('intval', (array) ($existing->terhubung_dengan ?? [])),
-                        [(int) $s->id]
-                    )));
-                    $perluUpdate = false;
-                    $updatePayload = [];
-
-                    if ($existing->trashed()) {
-                        $existing->restore();
-                        $updatePayload['aktif'] = true;
-                        $updatePayload['archived_at'] = null;
-                        $perluUpdate = true;
-                        $dipulihkan++;
-                        $siswaDibuat++;
-                    }
-                    if (! in_array((int) $s->id, array_map('intval', (array) ($existing->terhubung_dengan ?? [])), true)) {
-                        $updatePayload['terhubung_dengan'] = $terhubung;
-                        $perluUpdate = true;
-                        $ditautkan++;
-                    }
-                    if (empty($existing->kelas_mata_pelajaran) && ! empty($s->kelas)) {
-                        $updatePayload['kelas_mata_pelajaran'] = $s->kelas;
-                        $perluUpdate = true;
-                    }
-                    if ($perluUpdate) {
-                        $existing->update($updatePayload);
-                    }
-                    $schoolBySiswaId[(int) $s->id] = $existing;
-
-                    continue;
-                }
-
-                if (count($generatedCredentials) >= $batasMassal) {
-                    $terbatasBatas = true;
-                    break;
-                }
-
-                $username = $this->resolveUniqueUsername($rawCandidate, $allUsernames);
-                $email = $this->resolveUniqueEmail($username, $allEmails);
-                $plainPassword = InitialPassword::generate();
-
-                $newSiswaUser = User::create([
-                    'uuid' => (string) Str::uuid(),
-                    'tenant_id' => $tenantId,
-                    'nama_lengkap' => $s->nama_peserta_didik,
-                    'nama_pengguna' => $username,
-                    'email' => $email,
-                    'kata_sandi' => Hash::make($plainPassword),
-                    'peran' => 'siswa',
-                    'terhubung_dengan' => [(int) $s->id],
-                    'kelas_mata_pelajaran' => $s->kelas,
-                    'aktif' => true,
-                    'force_password_change' => InitialPassword::shouldForceChangeSiswa(),
-                    'sandi_awal_diterbitkan_at' => now(),
-                    'dapodik_id' => $s->dapodik_id,
-                ]);
-
-                $generatedCredentials[] = [
-                    'nama' => $s->nama_peserta_didik,
-                    'kelas' => $s->kelas ?? '-',
-                    'username' => $username,
-                    'password' => $plainPassword,
-                ];
-
-                $allUsernames[strtolower($username)] = $newSiswaUser;
-                $allEmails[strtolower($email)] = $newSiswaUser;
-                $schoolByUsername[strtolower($username)] = $newSiswaUser;
-                $schoolBySiswaId[(int) $s->id] = $newSiswaUser;
-                if (! empty($s->dapodik_id)) {
-                    $schoolByDapodik[(string) $s->dapodik_id] = $newSiswaUser;
-                }
-                $siswaDibuat++;
+            foreach ($siswaCreations as $payload) {
+                User::create($payload);
             }
         });
 

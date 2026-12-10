@@ -1,14 +1,9 @@
 @php
-    $totalSekolah = \App\Modules\Tenant\Models\Tenant::count();
-    $jumlahBalasanSekolah = \Illuminate\Support\Facades\Schema::hasTable('platform_notification_receipts')
-        ? \App\Models\PlatformNotificationReceipt::query()->whereNotNull('tanggapan_sekolah')->count()
-        : 0;
-    $jumlahTiketMenunggu = \Illuminate\Support\Facades\Schema::hasTable('school_support_tickets')
-        ? \App\Models\SchoolSupportTicket::query()->where('status', 'menunggu')->count()
-        : 0;
-    $jumlahTagihanVerifikasi = \Illuminate\Support\Facades\Schema::hasTable('tenant_invoices')
-        ? \App\Models\TenantInvoice::query()->where('status', 'waiting_verification')->count()
-        : 0;
+    // Nilai badge disediakan oleh View::composer di AppServiceProvider (cache skalar 60 detik).
+    $totalSekolah = (int) ($totalSekolah ?? 0);
+    $jumlahBalasanSekolah = (int) ($jumlahBalasanSekolah ?? 0);
+    $jumlahTiketMenunggu = (int) ($jumlahTiketMenunggu ?? 0);
+    $jumlahTagihanVerifikasi = (int) ($jumlahTagihanVerifikasi ?? 0);
     $totalBadgeKomunikasi = $jumlahTiketMenunggu > 0 ? $jumlahTiketMenunggu : $jumlahBalasanSekolah;
 
     $menuSuperAdmin = [

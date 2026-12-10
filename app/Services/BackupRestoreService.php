@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Support\BackupTables;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
@@ -201,9 +202,47 @@ class BackupRestoreService
                     return false;
                 }
             } else {
-                // Tabel tanpa kolom kepemilikan sekolah dilewati agar data
-                // referensi global / sekolah lain tidak pernah berubah.
-                return false;
+                $relasi = BackupTables::relasiTenant();
+                $shared = BackupTables::referensiSharedTenant();
+
+                if (isset($relasi[$table])) {
+                    $rel = $relasi[$table];
+                    $parentId = $row[$rel['column']] ?? null;
+                    if ($parentId === null) {
+                        return false;
+                    }
+
+                    $parentOwner = BackupTables::resolveOwnerTenantId($rel['parent'], $parentId);
+                    if ($parentOwner !== null && $parentOwner !== $tenantId) {
+                        throw new \UnexpectedValueException("File backup ini berisi data '{$table}' milik sekolah lain.");
+                    }
+                    if ($parentOwner === null) {
+                        return false;
+                    }
+
+                    if ($id !== null) {
+                        $existingOwner = BackupTables::resolveOwnerTenantId($table, $id);
+                        if ($existingOwner !== null && $existingOwner !== $tenantId) {
+                            throw new \UnexpectedValueException("ID data pada tabel '{$table}' bentrok dengan data sekolah lain.");
+                        }
+                    }
+                } elseif (isset($shared[$table])) {
+                    // Tabel referensi global (tryout_categories, exam_engines):
+                    // pada restore per-tenant, jangan menimpa baris yang sudah ada.
+                    if ($id !== null && DB::table($table)->where('id', $id)->exists()) {
+                        return false;
+                    }
+                    if ($table === 'exam_engines' && ! empty($row['kode']) && DB::table($table)->where('kode', $row['kode'])->exists()) {
+                        return false;
+                    }
+                    if ($table === 'tryout_categories' && ! empty($row['uuid']) && DB::table($table)->where('uuid', $row['uuid'])->exists()) {
+                        return false;
+                    }
+                } else {
+                    // Tabel tanpa kolom kepemilikan sekolah dilewati agar data
+                    // referensi global / sekolah lain tidak pernah berubah.
+                    return false;
+                }
             }
         }
 
@@ -213,9 +252,10 @@ class BackupRestoreService
         }
 
         if ($modelClass) {
-            Model::unguarded(function () use ($modelClass, $id, $row): void {
-                $modelClass::withoutEvents(function () use ($modelClass, $id, $row): void {
-                    $query = method_exists($modelClass, 'withTrashed') ? $modelClass::withTrashed() : $modelClass::query();
+            $usesSoftDeletes = $this->usesSoftDeletes($modelClass);
+            Model::unguarded(function () use ($modelClass, $id, $row, $usesSoftDeletes): void {
+                $modelClass::withoutEvents(function () use ($modelClass, $id, $row, $usesSoftDeletes): void {
+                    $query = $usesSoftDeletes ? $modelClass::withTrashed() : $modelClass::query();
 
                     if ($id !== null) {
                         $query->updateOrCreate(['id' => $id], $row);
@@ -268,5 +308,10 @@ class BackupRestoreService
 
         $maxId = (int) $db->table($table)->max('id');
         $db->statement('SELECT setval(?, ?, ?)', [$seq, max($maxId, 1), $maxId > 0]);
+    }
+
+    private function usesSoftDeletes(string $modelClass): bool
+    {
+        return in_array(SoftDeletes::class, class_uses_recursive($modelClass), true);
     }
 }

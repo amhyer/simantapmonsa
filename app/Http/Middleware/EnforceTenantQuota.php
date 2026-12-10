@@ -35,8 +35,9 @@ class EnforceTenantQuota
         }
 
         // 2. Cek kuota siswa pada rute penambahan siswa / akun siswa baru
-        if ($this->isStudentCreationRequest($request)) {
-            $this->quota->assertCanAddStudents($tenantId, 1);
+        $additionalStudents = $this->requestedNewStudentCount($request);
+        if ($additionalStudents > 0) {
+            $this->quota->assertCanAddStudents($tenantId, $additionalStudents);
         }
 
         $response = $next($request);
@@ -48,16 +49,26 @@ class EnforceTenantQuota
         return $response;
     }
 
-    private function isStudentCreationRequest(Request $request): bool
+    private function requestedNewStudentCount(Request $request): int
     {
         if ($request->routeIs('guru.siswa.store', 'guru.siswa.impor')) {
-            return true;
+            return 1;
         }
 
-        if ($request->routeIs('admin.users.store', 'admin.users.proses-massal')) {
-            return strtolower((string) $request->input('peran', '')) === 'siswa';
+        if ($request->routeIs('admin.users.store')) {
+            return strtolower((string) $request->input('peran', '')) === 'siswa' ? 1 : 0;
         }
 
-        return false;
+        if ($request->routeIs('admin.users.proses-massal')) {
+            if (! $request->boolean('buat_siswa', true)) {
+                return 0;
+            }
+
+            $siswaIds = $request->input('siswa_ids', []);
+
+            return is_array($siswaIds) && count($siswaIds) > 0 ? count($siswaIds) : 1;
+        }
+
+        return 0;
     }
 }

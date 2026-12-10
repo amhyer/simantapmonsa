@@ -130,11 +130,14 @@ def parse_routes(path: pathlib.Path) -> dict[str, dict]:
 
 def load_routes() -> dict[str, dict]:
     routes: dict[str, dict] = {}
-    for path in (
+    web_dir = ROOT / "routes" / "web"
+    route_files = [
         ROOT / "routes" / "web.php",
+        *(sorted(web_dir.glob("*.php")) if web_dir.is_dir() else []),
         ROOT / "routes" / "api.php",
         ROOT / "routes" / "roles_and_assessments.php",
-    ):
+    ]
+    for path in route_files:
         if not path.exists():
             continue
         for name, info in parse_routes(path).items():

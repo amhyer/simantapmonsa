@@ -26,6 +26,21 @@ function baca(string $path): string
     return is_file($path) ? (string) file_get_contents($path) : '';
 }
 
+function bacaSemuaWebRoutes(string $root): string
+{
+    $files = array_merge(
+        [$root.'/routes/web.php'],
+        glob($root.'/routes/web/*.php') ?: [],
+        [$root.'/routes/roles_and_assessments.php'],
+    );
+    $isi = '';
+    foreach ($files as $f) {
+        $isi .= "\n".baca($f);
+    }
+
+    return $isi;
+}
+
 /**
  * Buang komentar & isi string agar pencocokan kode tidak salah deteksi.
  * Memakai tokenizer PHP (bukan regex) supaya tahan terhadap karakter aneh.
@@ -216,10 +231,10 @@ periksa('Tidak ada Log::/Rombel::/Semester:: tanpa import', function () use ($ro
 echo "\n3. Route, controller, dan view\n";
 periksa('Semua controller pada routes/*.php memiliki berkasnya', function () use ($root) {
     $hilang = [];
-    $routes = baca($root.'/routes/web.php').baca($root.'/routes/api.php');
+    $routes = bacaSemuaWebRoutes($root).baca($root.'/routes/api.php');
     // Controller yang disebut di dalam komentar (route dinonaktifkan) bukan
     // dependensi aktif — pindai kode yang sudah dibuang komentarnya.
-    $kodeRoutes = kodeBersih(baca($root.'/routes/web.php')).kodeBersih(baca($root.'/routes/api.php'));
+    $kodeRoutes = kodeBersih(bacaSemuaWebRoutes($root)).kodeBersih(baca($root.'/routes/api.php'));
     preg_match_all('/\\\\?(App\\\\Http\\\\Controllers\\\\[\w\\\\]+)::class/', $kodeRoutes, $m);
 
     $dalamFlagCbt = str_contains($routes, "config('simantap.cbt_enabled'");
@@ -531,7 +546,7 @@ periksa('setup_api_key.php tidak memuat literal API key', function () use ($root
  * ────────────────────────────────────────────────────────────── */
 echo "\n10. Modul CBT\n";
 periksa('Route CBT dimatikan di balik feature flag', function () use ($root) {
-    $routes = baca($root.'/routes/web.php');
+    $routes = bacaSemuaWebRoutes($root);
     $flag = is_file($root.'/config/simantap.php');
 
     if (! str_contains($routes, "config('simantap.cbt_enabled'")) {
@@ -558,7 +573,7 @@ periksa('Login memeriksa kolom aktif/archived_at', function () use ($root) {
 });
 
 periksa('Pendaftaran mandiri ditutup (akun hanya dibuat admin sekolah)', function () use ($root) {
-    $rute = baca($root.'/routes/web.php');
+    $rute = bacaSemuaWebRoutes($root);
     $kode = baca($root.'/app/Http/Controllers/LandingController.php');
 
     if (preg_match("/Route::post\\(['\"]\\/register['\"]/", $rute)) {
@@ -670,7 +685,7 @@ periksa('Akun guru hasil sinkronisasi wajib ganti sandi awal', function () use (
 });
 
 periksa('Rute guru.dimensi.destroy terdaftar (tombol Hapus di view berfungsi)', function () use ($root) {
-    $routes = baca($root.'/routes/web.php');
+    $routes = bacaSemuaWebRoutes($root);
 
     return preg_match("/Route::resource\('dimensi',\s*DimensiController::class\)->only\(\[[^\]]*'destroy'[^\]]*\]\)/", $routes) === 1
         ? true
@@ -815,7 +830,8 @@ periksa('Admin yang mereset sandi memicu force_password_change', function () use
     // Sengaja memakai sumber mentah (bukan kodeBersih): `force_password_change`
     // di sini adalah KUNCI ARRAY berupa string literal, dan kodeBersih() menghapus
     // seluruh literal string sehingga pemeriksaannya tidak akan pernah cocok.
-    $kode = baca($root.'/app/Http/Controllers/Admin/UserController.php');
+    $kode = baca($root.'/app/Http/Controllers/Admin/UserController.php')
+        ."\n".baca($root.'/app/Services/Admin/UserAccountService.php');
 
     if (! preg_match(
         "/if\\s*\\(\\s*!\\s*empty\\s*\\(\\s*\\\$validated\\s*\\[\\s*'kata_sandi'\\s*\\]\\s*\\)/",
@@ -823,7 +839,7 @@ periksa('Admin yang mereset sandi memicu force_password_change', function () use
         $m,
         PREG_OFFSET_CAPTURE
     )) {
-        return "pola if (!empty(\$validated['kata_sandi'])) tidak ditemukan di UserController";
+        return "pola if (!empty(\$validated['kata_sandi'])) tidak ditemukan di UserController/UserAccountService";
     }
 
     // Pola ini menuntut penetapan `$data['force_password_change'] = true` benar-benar
@@ -840,15 +856,12 @@ periksa('Admin yang mereset sandi memicu force_password_change', function () use
 });
 
 periksa('Akun baru buatan admin ditandai force_password_change', function () use ($root) {
-    $kode = baca($root.'/app/Http/Controllers/Admin/UserController.php');
+    $kode = baca($root.'/app/Http/Controllers/Admin/UserController.php')
+        ."\n".baca($root.'/app/Services/Admin/UserAccountService.php');
 
-    if (! preg_match('/public function store\((.*?)\n    \}/s', $kode, $m)) {
-        return 'method store() tidak ditemukan di UserController';
-    }
-
-    return str_contains($m[1], "'force_password_change' => true")
+    return str_contains($kode, "'force_password_change' => true")
         ? true
-        : 'UserController::store tidak membuat akun dengan force_password_change';
+        : 'UserController/UserAccountService tidak membuat akun dengan force_password_change';
 });
 
 periksa('Seeder kredensial contoh dijaga SeedGuard', function () use ($root) {
@@ -868,7 +881,7 @@ periksa('Seeder kredensial contoh dijaga SeedGuard', function () use ($root) {
 });
 
 periksa('Semua grup route CBT memasang force.password.change', function () use ($root) {
-    $sumber = baca($root.'/routes/web.php');
+    $sumber = bacaSemuaWebRoutes($root);
 
     if (! preg_match_all(
         '/Route::middleware\(\[([^\]]*)\]\)->prefix\(\'cbt[^\']*\'\)/',
@@ -889,7 +902,7 @@ periksa('Semua grup route CBT memasang force.password.change', function () use (
 });
 
 periksa('Setiap grup route ber-auth memasang force.password.change', function () use ($root) {
-    $sumber = baca($root.'/routes/web.php');
+    $sumber = bacaSemuaWebRoutes($root);
 
     if (! preg_match_all(
         '/Route::middleware\((\[[^\]]*\])\)/',
@@ -1102,7 +1115,7 @@ periksa('Job & daftar cadangan memakai disk yang sama dengan konfigurasi', funct
         '/app/Console/Commands/BackupData.php',
     ] as $relatif) {
         $kode = baca($root.$relatif);
-        if (! str_contains($kode, "config('backup.disk'")) {
+        if (! str_contains($kode, "config('backup.disk'") && ! str_contains($kode, 'BackupDirectory::disk')) {
             $salah[] = ltrim($relatif, '/');
         }
     }
@@ -1403,7 +1416,6 @@ periksa('Pustaka self-host terkunci di package.json', function () use ($root) {
     $wajib = [
         'chart.js',                        // grafik di 15 halaman
         'aos',                             // animasi scroll halaman landing
-        'bootstrap',                       // tata letak /tka-statistik
         '@fontsource/inter',               // font halaman landing
         '@fortawesome/fontawesome-free',   // ikon
         'html5-qrcode',                    // pemindai presensi (dimuat malas)

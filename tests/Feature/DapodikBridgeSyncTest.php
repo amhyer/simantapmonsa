@@ -532,6 +532,8 @@ class DapodikBridgeSyncTest extends TestCase
             'deskripsi_capaian' => 'Sangat menguasai konsep matematika dasar.',
         ]);
 
+        config(['dapodik.push_enabled' => true]);
+
         $response = $this->withHeaders([
             'X-API-Key' => $this->apiKeyPlaintext,
         ])->getJson('/api/dapodik/sync/export/nilai-rapor?semester_id=20261');
@@ -571,6 +573,8 @@ class DapodikBridgeSyncTest extends TestCase
             'keterangan' => 'Hadir tepat waktu',
         ]);
 
+        config(['dapodik.push_enabled' => true]);
+
         $response = $this->withHeaders([
             'X-API-Key' => $this->apiKeyPlaintext,
         ])->getJson('/api/dapodik/sync/export/kehadiran?semester_id=20261');
@@ -587,6 +591,8 @@ class DapodikBridgeSyncTest extends TestCase
 
     public function test_export_rejects_unknown_module(): void
     {
+        config(['dapodik.push_enabled' => true]);
+
         $response = $this->withHeaders([
             'X-API-Key' => $this->apiKeyPlaintext,
         ])->getJson('/api/dapodik/sync/export/modul-asing');
