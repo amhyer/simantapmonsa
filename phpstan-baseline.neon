@@ -2289,11 +2289,6 @@ parameters:
 			count: 1
 			path: app/Services/Admin/MassPasswordResetService.php
 
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Admin/UserBulkGeneratorService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>tahun_ajaran" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
