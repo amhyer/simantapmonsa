@@ -595,6 +595,9 @@ class EraporXspBackupService
                     }
                     $siswa->update($payload);
                 } else {
+                    if ($tenantId !== null) {
+                        app(\App\Services\Tenant\TenantQuotaService::class)->assertCanAddStudents($tenantId, 1, 'file');
+                    }
                     $siswa = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->create(array_merge($payload, [
                         'uuid' => (string) Str::uuid(),
                     ]));

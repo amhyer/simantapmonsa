@@ -101,11 +101,11 @@ Route::middleware(['auth', 'role:siswa', 'force.password.change', 'mfa.setup', '
 Route::middleware(['auth', 'role:ortu', 'force.password.change', 'mfa.setup', 'school.context', 'menu.telemetry'])->prefix('ortu')->name('ortu.')->group(function () {
     Route::get('/dashboard', [OrtuDashboard::class, 'index'])->name('dashboard');
     Route::get('/kebiasaan', [OrtuKebiasaanController::class, 'index'])->name('kebiasaan.index');
-    Route::post('/kebiasaan', [OrtuKebiasaanController::class, 'store'])->name('kebiasaan.store');
+    Route::post('/kebiasaan', [OrtuKebiasaanController::class, 'store'])->middleware('semester.open')->name('kebiasaan.store');
     Route::get('/nilai', [DashboardController::class, 'ortuNilai'])->name('nilai.index');
     Route::get('/rekap', [OrtuRekapController::class, 'index'])->name('rekap.index');
     Route::get('/kehadiran', [OrtuKehadiranController::class, 'index'])->name('kehadiran.index');
-    Route::post('/kehadiran/izin', [IzinPresensiController::class, 'store'])->middleware('throttle:10,1')->name('kehadiran.izin.store');
+    Route::post('/kehadiran/izin', [IzinPresensiController::class, 'store'])->middleware(['semester.open', 'throttle:10,1'])->name('kehadiran.izin.store');
     Route::get('/catatan', [OrtuCatatanController::class, 'index'])->name('catatan.index');
     Route::get('/laporan', [OrtuLaporanController::class, 'index'])->name('laporan.index');
     Route::get('/tka-riwayat', [TkaRiwayatController::class, 'index'])->name('tka-riwayat.index');
@@ -141,7 +141,7 @@ Route::middleware(['auth', 'role:kepsek', 'force.password.change', 'mfa.setup', 
         Route::get('/rekap-pdf', [SupervisiPmController::class, 'cetakRekapPdf'])->name('pdf');
         Route::get('/guru/{guru:uuid}', [SupervisiPmController::class, 'show'])->name('show');
         Route::post('/guru/{guru:uuid}/keputusan', [SupervisiPmController::class, 'simpanKeputusan'])
-            ->middleware('throttle:30,1')
+            ->middleware(['semester.open', 'throttle:30,1'])
             ->name('keputusan');
     });
 
@@ -161,15 +161,15 @@ Route::middleware(['auth', 'role:pengawas', 'force.password.change', 'mfa.setup'
         Route::get('/', [PengawasDashboardController::class, 'supervisiIndex'])->name('index');
         Route::get('/guru/{guru:uuid}', [PengawasDashboardController::class, 'supervisiShow'])->name('show');
         Route::post('/guru/{guru:uuid}/verifikasi', [PengawasDashboardController::class, 'simpanVerifikasi'])
-            ->middleware('throttle:30,1')
+            ->middleware(['semester.open', 'throttle:30,1'])
             ->name('verifikasi');
     });
 
     // E-Visitasi & Instrumen Observasi Kelas Pembelajaran Mendalam
     Route::prefix('visitasi')->name('visitasi.')->group(function () {
         Route::get('/', [PengawasDashboardController::class, 'visitasiIndex'])->name('index');
-        Route::post('/', [PengawasDashboardController::class, 'visitasiStore'])->middleware('throttle:20,1')->name('store');
-        Route::delete('/{visitasi:uuid}', [PengawasDashboardController::class, 'visitasiDestroy'])->middleware('throttle:20,1')->name('destroy');
+        Route::post('/', [PengawasDashboardController::class, 'visitasiStore'])->middleware(['semester.open', 'throttle:20,1'])->name('store');
+        Route::delete('/{visitasi:uuid}', [PengawasDashboardController::class, 'visitasiDestroy'])->middleware(['semester.open', 'throttle:20,1'])->name('destroy');
         Route::get('/{visitasi:uuid}/pdf', [PengawasDashboardController::class, 'visitasiPdf'])->name('pdf');
     });
 

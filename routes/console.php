@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\CbtExamService;
+use App\Services\Tryout\TryoutFinalizeService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -25,3 +26,11 @@ Artisan::command('cbt:finalize-expired', function () {
 Schedule::command('cbt:finalize-expired')
     ->everyMinute()->withoutOverlapping()
     ->when(fn () => config('simantap.cbt_enabled', false));
+
+Artisan::command('tryout:finalize-expired', function () {
+    $count = app(TryoutFinalizeService::class)->finalizeExpired();
+    $this->info("Tryout: {$count} percobaan kedaluwarsa difinalisasi.");
+})->purpose('Finalisasi Tryout yang melewati batas waktu server');
+
+Schedule::command('tryout:finalize-expired')
+    ->everyMinute()->withoutOverlapping();
