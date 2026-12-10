@@ -86,10 +86,10 @@
 </a>
 
 <!-- DARK MODE TOGGLE -->
-<button class="dark-toggle" id="darkToggle" aria-label="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
+<button type="button" class="dark-toggle" id="darkToggle" aria-label="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
 
 <!-- SCROLL TO TOP -->
-<button class="scroll-top" id="scrollTop" aria-label="Scroll to Top"><i class="fas fa-arrow-up"></i></button>
+<button type="button" class="scroll-top" id="scrollTop" aria-label="Scroll to Top"><i class="fas fa-arrow-up"></i></button>
 
 <!-- COOKIE CONSENT -->
 <div class="cookie-consent" id="cookieConsent" role="region" aria-label="Informasi penyimpanan browser">

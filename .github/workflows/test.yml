@@ -90,6 +90,9 @@ jobs:
       - name: PHPStan (Larastan level 5 + baseline)
         run: php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
+      - name: Verifikasi statis perbaikan (routes, backup, keamanan)
+        run: php tools/verifikasi-perbaikan.php
+
       - name: Generate app key
         run: php artisan key:generate
 

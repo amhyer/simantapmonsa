@@ -2,13 +2,8 @@
 
 use App\Services\CbtExamService;
 use App\Services\Tryout\TryoutFinalizeService;
-use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
-
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
 
 Schedule::command('simantap:backup')->dailyAt('02:00')->withoutOverlapping(60);
 Schedule::command('dapodik:auto-sync')->hourly()->withoutOverlapping();
@@ -34,3 +29,8 @@ Artisan::command('tryout:finalize-expired', function () {
 
 Schedule::command('tryout:finalize-expired')
     ->everyMinute()->withoutOverlapping();
+
+// Pembersihan rutin tabel sistem antrean & token reset sandi kedaluwarsa.
+Schedule::command('queue:prune-failed --hours=168')->daily()->withoutOverlapping();
+Schedule::command('queue:prune-batches --hours=48')->daily()->withoutOverlapping();
+Schedule::command('auth:clear-resets')->hourly()->withoutOverlapping();
