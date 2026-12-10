@@ -319,7 +319,7 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     });
 
     // Dapodik Push (Sync ke Dapodik Server)
-    Route::prefix('dapodik/push')->name('dapodik.push.')->middleware(['throttle:10,1'])->group(function () {
+    Route::prefix('dapodik/push')->name('dapodik.push.')->middleware(['dapodik.push', 'throttle:10,1'])->group(function () {
         Route::get('/', [DapodikPushController::class, 'index'])->name('index');
         Route::post('/sekolah', [ApiDapodikPushController::class, 'pushSekolah'])->name('sekolah');
         Route::post('/peserta-didik', [ApiDapodikPushController::class, 'pushPesertaDidik'])->name('peserta-didik');

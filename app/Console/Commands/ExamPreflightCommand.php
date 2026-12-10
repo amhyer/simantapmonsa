@@ -184,9 +184,9 @@ class ExamPreflightCommand extends Command
         }
 
         if (config('queue.default') === 'database') {
-            $retryAfter = (int) config('queue.connections.database.retry_after', 90);
+            $retryAfter = (int) config('queue.connections.database.retry_after', 1200);
             if ($retryAfter < 360) {
-                $issues[] = "DB_QUEUE_RETRY_AFTER ({$retryAfter}s) terlalu rendah untuk beban ujian/ekspor (minimal 360s, disarankan 600s)";
+                $issues[] = "DB_QUEUE_RETRY_AFTER ({$retryAfter}s) terlalu rendah untuk beban ujian/ekspor (minimal 360s, disarankan 1200s)";
             }
         }
 

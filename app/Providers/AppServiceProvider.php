@@ -38,6 +38,7 @@ use App\Policies\TryoutSessionPolicy;
 use App\Services\Navigation\RoleTaskSummaryService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -95,6 +96,32 @@ class AppServiceProvider extends ServiceProvider
         });
         RateLimiter::for('csp-report', function (Request $request): Limit {
             return Limit::perMinute(30)->by('csp-report:'.$request->ip());
+        });
+
+        // Limiter ujian terpisah per siswa + rute + sesi agar autosave tidak menghabiskan kuota submit.
+        // Klien ExamOutbox & TKA mengirim 0ms debounce + flush periodik 8 detik (~80-100 req/menit puncak).
+        $examLimiterKey = static function (string $bucket, Request $request): string {
+            $actor = $request->user()?->getAuthIdentifier() ?: $request->ip();
+            $route = $request->route();
+            $routeName = $route?->getName() ?: $request->path();
+            $sesi = $route?->parameter('result')
+                ?? $route?->parameter('simulation')
+                ?? $route?->parameter('id')
+                ?? 'global';
+            if ($sesi instanceof Model) {
+                $sesi = $sesi->getKey();
+            }
+
+            return "{$bucket}:{$actor}:{$routeName}:{$sesi}";
+        };
+        RateLimiter::for('exam-answer', function (Request $request) use ($examLimiterKey): Limit {
+            return Limit::perMinute(150)->by($examLimiterKey('exam-answer', $request));
+        });
+        RateLimiter::for('exam-submit', function (Request $request) use ($examLimiterKey): Limit {
+            return Limit::perMinute(20)->by($examLimiterKey('exam-submit', $request));
+        });
+        RateLimiter::for('exam-integrity', function (Request $request) use ($examLimiterKey): Limit {
+            return Limit::perMinute(30)->by($examLimiterKey('exam-integrity', $request));
         });
         // Policies modul asesmen (Fase 2). Didaftarkan eksplisit agar model
         // bernamespace (Tryout\*) tidak bergantung pada auto-discovery.

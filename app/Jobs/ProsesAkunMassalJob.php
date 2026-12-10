@@ -16,7 +16,7 @@ class ProsesAkunMassalJob implements ShouldQueue
 {
     use Queueable;
 
-    public int $tries = 3;
+    public int $tries = 1;
 
     public int $timeout = 300;
 

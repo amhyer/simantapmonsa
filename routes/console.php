@@ -9,10 +9,10 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('simantap:backup')->dailyAt('02:00');
+Schedule::command('simantap:backup')->dailyAt('02:00')->withoutOverlapping(60);
 Schedule::command('dapodik:auto-sync')->hourly()->withoutOverlapping();
 Schedule::command('exam:preflight')->dailyAt('05:00')->withoutOverlapping();
-Schedule::command('tka:refresh')->everySixHours();
+Schedule::command('tka:refresh')->everySixHours()->withoutOverlapping(15);
 Schedule::command('menu:usage-prune')->dailyAt('03:30')->withoutOverlapping();
 Schedule::command('tenants:send-expiry-reminders')->dailyAt('07:30')->withoutOverlapping();
 
