@@ -217,9 +217,21 @@ class AppServiceProvider extends ServiceProvider
                     'root-sekolah-nama',
                     300,
                     function () use ($defaultNamaSekolah) {
-                        $settings = SekolahSettings::query()->first(['nama_sekolah']);
+                        // Domain utama tanpa konteks tenant: pakai sekolah inti
+                        // (tenant aktif tertua) agar tidak bergantung urutan baris
+                        // yang bisa menampilkan sekolah lain (mis. Mongisidi 2).
+                        $primaryTenantId = Tenant::query()
+                            ->where('aktif', true)
+                            ->orderBy('id')
+                            ->value('id');
 
-                        return $settings->nama_sekolah ?? $defaultNamaSekolah;
+                        $settings = $primaryTenantId !== null
+                            ? SekolahSettings::withoutGlobalScope(TenantScope::class)
+                                ->where('tenant_id', $primaryTenantId)
+                                ->first(['nama_sekolah'])
+                            : SekolahSettings::query()->first(['nama_sekolah']);
+
+                        return $settings?->nama_sekolah ?: $defaultNamaSekolah;
                     }
                 );
             }
@@ -250,9 +262,21 @@ class AppServiceProvider extends ServiceProvider
                     'root-sekolah-nama',
                     300,
                     function () use ($defaultNamaSekolah) {
-                        $settings = SekolahSettings::query()->first(['nama_sekolah']);
+                        // Domain utama tanpa konteks tenant: pakai sekolah inti
+                        // (tenant aktif tertua) agar tidak bergantung urutan baris
+                        // yang bisa menampilkan sekolah lain (mis. Mongisidi 2).
+                        $primaryTenantId = Tenant::query()
+                            ->where('aktif', true)
+                            ->orderBy('id')
+                            ->value('id');
 
-                        return $settings->nama_sekolah ?? $defaultNamaSekolah;
+                        $settings = $primaryTenantId !== null
+                            ? SekolahSettings::withoutGlobalScope(TenantScope::class)
+                                ->where('tenant_id', $primaryTenantId)
+                                ->first(['nama_sekolah'])
+                            : SekolahSettings::query()->first(['nama_sekolah']);
+
+                        return $settings?->nama_sekolah ?: $defaultNamaSekolah;
                     }
                 );
             }
