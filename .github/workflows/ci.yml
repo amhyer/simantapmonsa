@@ -15,6 +15,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  # Dipakai untuk menempelkan output composer audit bila gagal (seperti test.yml).
+  pull-requests: write
+
 jobs:
   no-dev-smoke:
     name: PHP ${{ matrix.php }} / --no-dev Boot Check
@@ -89,7 +94,22 @@ jobs:
       # npm 0 advisory (ws 8.23.1, katex 0.18.10). Kerentanan baru wajib ditambal
       # sebelum merge — jangan kembalikan continue-on-error tanpa keputusan sadar.
       - name: Composer security audit (blocking)
-        run: composer audit --no-interaction
+        run: |
+          set +e
+          out=$(composer audit --no-interaction 2>&1)
+          st=$?
+          printf '```\n%s\n```\n' "$out" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$st" -ne 0 ] && [ -n "${{ github.event.pull_request.number }}" ]; then
+            {
+              echo "🔎 \`composer audit\` gagal (exit $st) pada commit \`${{ github.sha }}\`:"
+              echo
+              echo '```'
+              echo "$out"
+              echo '```'
+            } > /tmp/audit-report.md
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/audit-report.md || true
+          fi
+          exit $st
 
       - name: NPM production security audit (blocking)
         run: npm audit --omit=dev

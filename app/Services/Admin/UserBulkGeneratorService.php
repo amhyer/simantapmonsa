@@ -116,14 +116,13 @@ class UserBulkGeneratorService
                 fn ($q) => $q->whereNull('tenant_id')
             )
             ->select([
-                'id', 'tenant_id', 'nama_lengkap', 'nama_pengguna', 'peran', 'email',
+                'id', 'tenant_id', 'nama_lengkap', 'nama_pengguna', 'peran',
                 'dapodik_id', 'nip', 'terhubung_dengan', 'kelas_mata_pelajaran',
                 'aktif', 'archived_at', 'deleted_at',
             ])
             ->get();
 
         $usedUsernames = [];
-        $usedEmails = [];
         $schoolByUsername = [];
         $schoolByDapodik = [];
         $schoolByNip = [];
@@ -134,10 +133,6 @@ class UserBulkGeneratorService
             if ($uNameKey !== '') {
                 $usedUsernames[$uNameKey] = true;
                 $schoolByUsername[$uNameKey] = $u;
-            }
-            $uEmailKey = strtolower(trim((string) ($u->email ?? '')));
-            if ($uEmailKey !== '') {
-                $usedEmails[$uEmailKey] = true;
             }
             if (! empty($u->dapodik_id)) {
                 $schoolByDapodik[(string) $u->dapodik_id] = $u;
@@ -235,8 +230,6 @@ class UserBulkGeneratorService
             $username = $this->resolveUniqueUsername($rawCandidate, $usedUsernames);
             $plainPassword = InitialPassword::generate();
             $hashedPassword = Hash::make($plainPassword);
-            $email = $this->resolveUniqueEmail($username, $usedEmails);
-            $usedEmails[strtolower($email)] = true;
 
             $ptkCreations[] = [
                 'payload' => [
@@ -244,7 +237,7 @@ class UserBulkGeneratorService
                     'tenant_id' => $tenantId,
                     'nama_lengkap' => $namaLengkap,
                     'nama_pengguna' => $username,
-                    'email' => $email,
+                    'email' => null,
                     'kata_sandi' => $hashedPassword,
                     'peran' => $peran,
                     'aktif' => true,
@@ -334,15 +327,13 @@ class UserBulkGeneratorService
             $username = $this->resolveUniqueUsername($rawCandidate, $usedUsernames);
             $plainPassword = InitialPassword::generate();
             $hashedPassword = Hash::make($plainPassword);
-            $email = $this->resolveUniqueEmail($username, $usedEmails);
-            $usedEmails[strtolower($email)] = true;
 
             $siswaCreations[] = [
                 'uuid' => (string) Str::uuid(),
                 'tenant_id' => $tenantId,
                 'nama_lengkap' => $s->nama_peserta_didik,
                 'nama_pengguna' => $username,
-                'email' => $email,
+                'email' => null,
                 'kata_sandi' => $hashedPassword,
                 'peran' => 'siswa',
                 'terhubung_dengan' => [(int) $s->id],
