@@ -20,7 +20,7 @@ class StoreUpdateUserRequest extends FormRequest
         $isUpdate = $userId !== null;
 
         $usernameRule = Rule::unique('users', 'nama_pengguna')
-            ->where(fn($q) => TenantContext::check()
+            ->where(fn ($q) => TenantContext::check()
                 ? $q->where('tenant_id', TenantContext::id())
                 : $q->whereNull('tenant_id'));
 
@@ -31,7 +31,7 @@ class StoreUpdateUserRequest extends FormRequest
         return [
             'nama_lengkap' => 'required|string|max:255',
             'nama_pengguna' => ['required', 'string', 'max:100', $usernameRule],
-            'email' => 'nullable|email|max:255|unique:users,email' . ($isUpdate ? ',' . $userId : ''),
+            'email' => 'nullable|email|max:255|unique:users,email'.($isUpdate ? ','.$userId : ''),
             'kata_sandi' => [$isUpdate ? 'nullable' : 'required', 'string', Password::defaults()],
             'peran' => 'required|in:admin,guru,siswa,ortu,kepsek,tendik,pengawas',
             'terhubung_dengan' => 'nullable|array',
