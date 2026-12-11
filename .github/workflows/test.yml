@@ -93,7 +93,9 @@ jobs:
           php vendor/bin/phpstan analyse --no-progress --memory-limit=1G 2>&1 | tee /tmp/phpstan.log
 
       - name: Verifikasi statis perbaikan (routes, backup, keamanan)
-        run: php tools/verifikasi-perbaikan.php
+        run: |
+          set -o pipefail
+          php tools/verifikasi-perbaikan.php 2>&1 | tee /tmp/verifikasi.log
 
       - name: Generate app key
         run: php artisan key:generate
@@ -155,6 +157,9 @@ jobs:
             echo
             echo "--- pint.diff (formatter suggestion) ---"
             cat /tmp/pint.diff 2>/dev/null || echo "(diff tidak tersedia)"
+            echo
+            echo "--- verifikasi-perbaikan.log (ringkasan) ---"
+            grep -a -E 'FAIL|Ringkasan|Rincian kegagalan|^  - ' /tmp/verifikasi.log 2>/dev/null | tail -n 60 || echo "(log tidak tersedia)"
             echo
             echo "--- composer-install.log (40 baris terakhir) ---"
             tail -n 40 /tmp/composer-install.log 2>/dev/null || echo "(log tidak tersedia)"

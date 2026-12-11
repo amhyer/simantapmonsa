@@ -117,7 +117,7 @@ class TkaDayaSerapBenchmarkTest extends TestCase
             ->get(route('admin.tka.daya-serap.index'))
             ->assertOk()
             ->assertSee('Pemahaman Tekstual')
-            ->assertSee('60.89%');
+            ->assertSee('60,89%');
 
         $this->actingAs($adminSd)
             ->get(route('admin.tka.daya-serap.index', ['mapel' => 'matematika', 'tab' => 'statistik']))
