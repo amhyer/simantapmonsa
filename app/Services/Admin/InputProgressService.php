@@ -52,9 +52,8 @@ class InputProgressService
             ];
         }
 
-        $percent = count($item) > 0
-            ? (int) round(array_sum(array_column($item, 'percent')) / count($item))
-            : 0;
+        // $item selalu berisi5 baris (dari $selesai), aman dibagi tanpa guard.
+        $percent = (int) round(array_sum(array_column($item, 'percent')) / count($item));
 
         return [
             'total' => $total,

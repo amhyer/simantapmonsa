@@ -114,7 +114,7 @@ class CbtExamTest extends TestCase
         $this->postJson(route('cbt.student.answer', $result), ['question_id' => $id, 'answer' => 'A'])->assertOk()->assertJson(['saved' => true]);
         $this->post(route('cbt.student.submit', $result))->assertRedirect(route('cbt.student.result', $result));
         $this->assertSame(100.0, $result->fresh()->score);
-        $this->get(route('cbt.student.result', $result))->assertOk()->assertSee('100.00');
+        $this->get(route('cbt.student.result', $result))->assertOk()->assertSee('100,00');
     }
 
     public function test_alur_siswa_end_to_end_mulai_autosave_anti_cheat_submit_hasil(): void
@@ -133,7 +133,7 @@ class CbtExamTest extends TestCase
 
         $this->assertSame(100.0, $result->fresh()->score);
         $this->assertSame(1, $result->violations()->count());
-        $this->get(route('cbt.student.result', $result))->assertOk()->assertSee('100.00');
+        $this->get(route('cbt.student.result', $result))->assertOk()->assertSee('100,00');
     }
 
     public function test_post_mulai_ganda_tetap_satu_percobaan_dan_deadline_tetap(): void

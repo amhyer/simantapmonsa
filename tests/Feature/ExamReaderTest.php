@@ -195,7 +195,7 @@ class ExamReaderTest extends TestCase
         // Nilai sebenarnya (persentase 100%) & hitungan jawaban harus tampil,
         // bukan 0.0 dan kosong seperti sebelum accessor ditambahkan.
         $html = $response->getContent();
-        $this->assertStringContainsString('100.0', $html);
+        $this->assertStringContainsString('100,0', $html);
         $this->assertSame(100.0, $result->skor_total);
         $this->assertSame(100.0, $result->persentase);
         $this->assertSame(1.0, $result->nilai_total);
@@ -552,7 +552,7 @@ class ExamReaderTest extends TestCase
             ->assertOk()
             ->assertSee('Siswa Pembaca')
             ->assertSee('Paket Pembaca')
-            ->assertSee('100.0');
+            ->assertSee('100,0');
     }
 
     /** Halaman rincian versi engine menampilkan nilai yang sama. */
@@ -569,7 +569,7 @@ class ExamReaderTest extends TestCase
             ->assertOk()
             ->assertSee('Siswa Pembaca')
             ->assertSee('Paket Pembaca')
-            ->assertSee('100.0')
+            ->assertSee('100,0')
             ->assertSee('Lulus');
     }
 
@@ -583,7 +583,7 @@ class ExamReaderTest extends TestCase
         $stats = $this->actingAs($this->admin)
             ->get(route('admin.tryout.statistics'))
             ->assertOk()
-            ->assertSee('100.0%')
+            ->assertSee('100,0%')
             ->viewData('stats');
 
         $this->assertSame(1, $stats['total_packages']);

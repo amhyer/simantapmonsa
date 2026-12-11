@@ -159,8 +159,8 @@ jobs:
             echo "--- composer-install.log (40 baris terakhir) ---"
             tail -n 40 /tmp/composer-install.log 2>/dev/null || echo "(log tidak tersedia)"
             echo
-            echo "--- phpunit.log (150 baris terakhir) ---"
-            tail -n 150 /tmp/phpunit.log 2>/dev/null || echo "(log tidak tersedia)"
+            echo "--- phpunit.log (400 baris terakhir) ---"
+            tail -n 400 /tmp/phpunit.log 2>/dev/null || echo "(log tidak tersedia)"
             echo '```'
           } > /tmp/ci-report.md
           gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/ci-report.md
@@ -264,7 +264,7 @@ jobs:
             echo '```'
             # Sertakan awal daftar kegagalan agar penyebab pertama tidak
             # tertutup rentetan error transaksi PostgreSQL yang menyusul.
-            sed -r 's/\x1B\[[0-9;]*[[:alpha:]]//g' /tmp/phpunit-postgres.log 2>/dev/null | sed -n '/^[[:space:]]*FAILED /,$p' | head -n 220 || true
+            sed -r 's/\x1B\[[0-9;]*[[:alpha:]]//g' /tmp/phpunit-postgres.log 2>/dev/null | sed -n '/^[[:space:]]*FAILED /,$p' | head -n 400 || true
             echo "--- Diagnosis route sweep ---"
             grep -a -C 3 'Transaksi PostgreSQL aborted setelah' /tmp/phpunit-postgres.log | head -n 30 || true
             echo "--- SQLSTATE asal selain transaksi sudah gagal ---"

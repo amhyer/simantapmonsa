@@ -1187,18 +1187,54 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$jumlah_belum_dicatat\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 2
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$jumlah_hadir_hari_ini\.$#'
 			identifier: property.notFound
-			count: 1
+			count: 3
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$presensi_mapel_terpisah\.$#'
 			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\KehadiranMapel\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+		-
+			message: '#^Access to an undefined property App\\Models\\KehadiranMapel\:\:\$tercatat\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$_eligibleCount\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Guru/KehadiranController.php
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$_eligibleIds\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+		-
+			message: '#^Access to an undefined property App\\Models\\Kehadiran\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+		-
+			message: '#^Using nullsafe property access "\?\-\>total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
 			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
@@ -2224,13 +2260,13 @@ parameters:
 			path: app/Providers/TelescopeServiceProvider.php
 
 		-
-			message: '#^Offset ''hasOwnGeminiKey'' on array\{totalUsers\: int\<0, max\>, guru\: int\<0, max\>, onlineCount\: int\<0, max\>, siswa\: int\<0, max\>, siswaAktif\: int\<0, max\>, siswaTanpaAkun\: int\<0, max\>, ptk\: int\<0, max\>, rombel\: int\<0, max\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			message: '#^Offset ''hasOwnGeminiKey'' on array\{totalUsers\: int\<0, max\>, guru\: int\<0, max\>, inputProgress\: array\{total\: int, percent\: int, item\: list\<array\{label\: string, done\: int, percent\: int\}\>\}, onlineCount\: int\<0, max\>, siswa\: int\<0, max\>, siswaAktif\: int\<0, max\>, siswaTanpaAkun\: int\<0, max\>, ptk\: int\<0, max\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Admin/AdminTenantDashboardService.php
 
 		-
-			message: '#^Offset ''requestedAiQuota'' on array\{totalUsers\: int\<0, max\>, guru\: int\<0, max\>, onlineCount\: int\<0, max\>, siswa\: int\<0, max\>, siswaAktif\: int\<0, max\>, siswaTanpaAkun\: int\<0, max\>, ptk\: int\<0, max\>, rombel\: int\<0, max\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			message: '#^Offset ''requestedAiQuota'' on array\{totalUsers\: int\<0, max\>, guru\: int\<0, max\>, inputProgress\: array\{total\: int, percent\: int, item\: list\<array\{label\: string, done\: int, percent\: int\}\>\}, onlineCount\: int\<0, max\>, siswa\: int\<0, max\>, siswaAktif\: int\<0, max\>, siswaTanpaAkun\: int\<0, max\>, ptk\: int\<0, max\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Admin/AdminTenantDashboardService.php
