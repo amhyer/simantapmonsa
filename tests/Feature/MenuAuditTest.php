@@ -62,7 +62,7 @@ class MenuAuditTest extends TestCase
                 'admin.transkrip.input', 'admin.transkrip.import',
                 'admin.transkrip.import.template', 'admin.transkrip.cetak',
                 'admin.cetak.leger', 'admin.cetak.pelengkap', 'admin.cetak.nilai',
-                'admin.dapodik.push.index', 'admin.semester.index',
+                'admin.semester.index',
                 'admin.kode-akses.index', 'admin.modul.index', 'admin.bobot.index',
                 'admin.sheet.index', 'admin.backup.index', 'admin.api-keys.index',
                 'admin.log.index',
@@ -185,8 +185,9 @@ class MenuAuditTest extends TestCase
         $erapor->assertSee('TKA');
 
         // Menu setup yang dibutuhkan sekolah baru untuk onboarding harus tetap ada.
-        $setup = $this->actingAs($admin)->get(route('admin.dapodik.push.index'))->assertOk();
-        $setup->assertSee('Kirim Nilai Ke Dapodik');
+        // Menu Kirim Nilai Ke Dapodik disembunyikan default saat DAPODIK_PUSH_ENABLED=false.
+        $setup = $this->actingAs($admin)->get(route('admin.dapodik.index'))->assertOk();
+        $setup->assertDontSee('Kirim Nilai Ke Dapodik');
         $setup->assertSee('Data Semester &amp; Tahun Ajaran', false);
         $setup->assertSee('Data Siswa');
         $setup->assertSee('Data Guru &amp; PTK', false);

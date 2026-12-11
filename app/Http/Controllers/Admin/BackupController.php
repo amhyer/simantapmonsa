@@ -390,36 +390,50 @@ class BackupController extends Controller
         $driver = DB::getDriverName();
         try {
             DB::transaction(function () use ($tabelData, $isMultiTenant, $tenantId, $driver, &$dihapus): void {
-                $siswaIds = ($isMultiTenant && Schema::hasTable('siswa') && Schema::hasColumn('siswa', 'tenant_id'))
-                    ? DB::table('siswa')->where('tenant_id', $tenantId)->lockForUpdate()->pluck('id')
-                    : collect();
-                $userIds = ($isMultiTenant && Schema::hasTable('users') && Schema::hasColumn('users', 'tenant_id'))
-                    ? DB::table('users')->where('tenant_id', $tenantId)->lockForUpdate()->pluck('id')
-                    : collect();
+                // Kunci baris induk tenant terlebih dahulu agar baris baru tidak lolos di tengah wipe.
+                if ($isMultiTenant && $tenantId !== null) {
+                    if (Schema::hasTable('siswa') && Schema::hasColumn('siswa', 'tenant_id')) {
+                        DB::table('siswa')->where('tenant_id', $tenantId)->lockForUpdate()->pluck('id');
+                    }
+                    if (Schema::hasTable('users') && Schema::hasColumn('users', 'tenant_id')) {
+                        DB::table('users')->where('tenant_id', $tenantId)->lockForUpdate()->pluck('id');
+                    }
+                }
+
+                // Snapshot projek P5 yang terhubung lewat p5_siswa sebelum p5_siswa dihapus.
+                $p5ProjekViaSiswa = ($isMultiTenant && $tenantId !== null
+                    && Schema::hasTable('p5_siswa') && Schema::hasTable('siswa') && Schema::hasColumn('siswa', 'tenant_id'))
+                    ? DB::table('p5_siswa')
+                        ->whereIn('siswa_id', fn ($q) => $q->select('id')->from('siswa')->where('tenant_id', $tenantId))
+                        ->pluck('projek_id')
+                        ->unique()
+                        ->all()
+                    : [];
+
+                $sharedTables = array_keys(BackupTables::referensiSharedTenant());
 
                 if ($driver !== 'pgsql') {
                     Schema::disableForeignKeyConstraints();
                 }
                 try {
-                    foreach ($tabelData as $tabel) {
+                    // Hapus dalam urutan terbalik (anak -> induk) agar aman terhadap FK di PostgreSQL.
+                    foreach (array_reverse($tabelData) as $tabel) {
                         if (! Schema::hasTable($tabel)) {
                             continue;
                         }
                         if ($isMultiTenant) {
-                            // DILARANG mengeksekusi TRUNCATE global saat multi-sekolah aktif.
-                            if (Schema::hasColumn($tabel, 'tenant_id')) {
-                                DB::table($tabel)->where('tenant_id', $tenantId)->delete();
-                            } elseif (Schema::hasColumn($tabel, 'siswa_id')) {
-                                DB::table($tabel)->whereIn('siswa_id', $siswaIds)->delete();
-                            } elseif (Schema::hasColumn($tabel, 'guru_id')) {
-                                DB::table($tabel)->whereIn('guru_id', $userIds)->delete();
-                            } elseif (Schema::hasColumn($tabel, 'user_id')) {
-                                DB::table($tabel)->whereIn('user_id', $userIds)->delete();
-                            } else {
-                                // Tabel referensi/anak tanpa kolom kepemilikan langsung dilewati
-                                // agar data sekolah lain tetap 100% utuh.
+                            // DILARANG mengeksekusi TRUNCATE global atau menghapus tabel referensi shared saat multi-sekolah aktif.
+                            if (in_array($tabel, $sharedTables, true)) {
                                 continue;
                             }
+                            $query = DB::table($tabel);
+                            if (! BackupTables::applyTenantScope($query, $tabel, (int) $tenantId, null, false)) {
+                                continue;
+                            }
+                            if ($tabel === 'p5_projek' && $p5ProjekViaSiswa !== []) {
+                                $query->orWhereIn('id', $p5ProjekViaSiswa);
+                            }
+                            $query->delete();
                         } else {
                             DB::table($tabel)->delete();
                         }

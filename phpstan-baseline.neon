@@ -468,11 +468,6 @@ parameters:
 			count: 1
 			path: app/Http/Controllers/Admin/PetaKelasController.php
 
-		-
-			message: '#^Call to an undefined method App\\Models\\PresensiPegawai\:\:saveNoLog\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiController.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\PresensiPegawai\>\:\:load\(\)\.$#'
@@ -1032,11 +1027,6 @@ parameters:
 			count: 1
 			path: app/Http/Controllers/DashboardController.php
 
-		-
-			message: '#^Comparison operation "\>" between 15 and 0 is always true\.$#'
-			identifier: greater.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>kepala_sekolah" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
@@ -1656,11 +1646,6 @@ parameters:
 			count: 3
 			path: app/Http/Controllers/Pengawas/DashboardController.php
 
-		-
-			message: '#^Call to an undefined method App\\Services\\PembelajaranMendalam\\PembelajaranContextService\:\:semesterAktif\(\)\.$#'
-			identifier: method.notFound
-			count: 6
-			path: app/Http/Controllers/Pengawas/DashboardController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -2304,11 +2289,6 @@ parameters:
 			count: 1
 			path: app/Services/Admin/MassPasswordResetService.php
 
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Admin/UserBulkGeneratorService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>tahun_ajaran" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -3498,11 +3478,6 @@ parameters:
 			count: 2
 			path: app/Services/Navigation/RoleTaskSummaryService.php
 
-		-
-			message: '#^Call to an undefined method App\\Services\\Elearning\\SiswaMateriVisibilityService\:\:resolveSiswaForUser\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Navigation/RoleTaskSummaryService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>judul" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'

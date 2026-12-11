@@ -21,6 +21,7 @@ use App\Models\Tryout\Session as TryoutSession;
 use App\Models\Tryout\StudentAnswer;
 use App\Models\Tryout\Subject;
 use App\Models\Tryout\TryoutQuestion;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -599,16 +600,21 @@ class ExamReconciliationService
 
     private function cari(string $class, string $sumber, int $id): mixed
     {
-        $query = method_exists($class, 'withTrashed') ? $class::withTrashed() : $class::query();
+        $query = $this->usesSoftDeletes($class) ? $class::withTrashed() : $class::query();
 
         return $query->where('sumber_tabel', $sumber)->where('sumber_id', $id)->first();
     }
 
     private function hitungEngine(string $class, string $sumber): int
     {
-        $query = method_exists($class, 'withTrashed') ? $class::withTrashed() : $class::query();
+        $query = $this->usesSoftDeletes($class) ? $class::withTrashed() : $class::query();
 
         return $query->where('sumber_tabel', $sumber)->count();
+    }
+
+    private function usesSoftDeletes(string $class): bool
+    {
+        return in_array(SoftDeletes::class, class_uses_recursive($class), true);
     }
 
     private function kodeEngine(?int $engineId): ?string

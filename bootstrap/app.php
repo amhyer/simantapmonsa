@@ -4,9 +4,11 @@ use App\Http\Middleware\ApiKeyMiddleware;
 use App\Http\Middleware\CspReportOnlyHeaders;
 use App\Http\Middleware\EnforceTenantQuota;
 use App\Http\Middleware\EnsureCbtEnabled;
+use App\Http\Middleware\EnsureDapodikPushEnabled;
 use App\Http\Middleware\EnsureMfaSetup;
 use App\Http\Middleware\EnsureModuleEnabled;
 use App\Http\Middleware\EnsureSchoolContext;
+use App\Http\Middleware\EnsureSemesterOpen;
 use App\Http\Middleware\EnsureSingleSchoolDapodik;
 use App\Http\Middleware\EnsureSingleSchoolData;
 use App\Http\Middleware\EnsureTenantFeature;
@@ -68,7 +70,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant.quota' => EnforceTenantQuota::class,
             'tenant.feature' => EnsureTenantFeature::class,
             'dapodik.single-school' => EnsureSingleSchoolDapodik::class,
+            'dapodik.push' => EnsureDapodikPushEnabled::class,
             'school.context' => EnsureSchoolContext::class,
+            'semester.open' => EnsureSemesterOpen::class,
             'data.single-school' => EnsureSingleSchoolData::class,
             'menu.telemetry' => RecordMenuUsage::class,
         ]);

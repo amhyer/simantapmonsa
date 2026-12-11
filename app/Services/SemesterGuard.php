@@ -30,6 +30,11 @@ class SemesterGuard
 
         $ta = $tahunAjaran !== null ? trim($tahunAjaran) : '';
         $smt = $semester !== null ? mb_strtolower(trim($semester)) : '';
+        if ($smt === '1') {
+            $smt = 'ganjil';
+        } elseif ($smt === '2') {
+            $smt = 'genap';
+        }
 
         if ($ta !== '' && $smt !== '') {
             $found = Semester::query()

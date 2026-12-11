@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
-class ExportBackupJob implements ShouldBeUnique
+class ExportBackupJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
-    public int $tries = 3;
+    public int $tries = 1;
 
     /** @var array<int, int> */
     public array $backoff = [60, 300];

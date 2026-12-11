@@ -174,7 +174,7 @@ class GoogleSheetsService
         try {
             $existingRow = $this->findRowByColumnA($spreadsheetId, $tabName, $key);
         } catch (\Exception $e) {
-            Log::warning("Gagal mencari baris Sheets untuk upsert, fallback append: ".$e->getMessage());
+            Log::warning('Gagal mencari baris Sheets untuk upsert, fallback append: '.$e->getMessage());
             $existingRow = null;
         }
 
@@ -185,6 +185,70 @@ class GoogleSheetsService
         }
 
         $this->syncRow($spreadsheetId, $tabName, $row);
+    }
+
+    /**
+     * Upsert banyak baris sekaligus dengan 1x baca kolom A, 1x batchUpdate
+     * untuk baris yang sudah ada, dan 1x append untuk baris baru.
+     *
+     * @param  array<int, array<int, mixed>>  $rows
+     */
+    public function upsertRows(string $spreadsheetId, string $tabName, array $rows): void
+    {
+        if ($rows === []) {
+            return;
+        }
+
+        $existingIndex = [];
+        try {
+            $response = $this->service->spreadsheets_values->get(
+                $spreadsheetId,
+                "'{$tabName}'!A1:A10000"
+            );
+            $values = $response->getValues() ?? [];
+            foreach ($values as $index => $col) {
+                $k = (string) ($col[0] ?? '');
+                if ($k !== '' && $index > 0) {
+                    $existingIndex[$k] = $index + 1;
+                }
+            }
+        } catch (\Exception $e) {
+            Log::warning('Gagal membaca indeks kolom A Sheets untuk upsert batch, fallback append: '.$e->getMessage());
+        }
+
+        $updates = [];
+        $appends = [];
+
+        foreach ($rows as $row) {
+            $key = (string) ($row[0] ?? '');
+            if ($key !== '' && isset($existingIndex[$key])) {
+                $rowNumber = $existingIndex[$key];
+                $updates[] = [
+                    'range' => "'{$tabName}'!A{$rowNumber}",
+                    'values' => [$row],
+                ];
+            } else {
+                $appends[] = $row;
+            }
+        }
+
+        if ($updates !== []) {
+            $body = new BatchUpdateValuesRequest([
+                'valueInputOption' => 'RAW',
+                'data' => $updates,
+            ]);
+            $this->service->spreadsheets_values->batchUpdate($spreadsheetId, $body);
+        }
+
+        if ($appends !== []) {
+            $body = new ValueRange(['values' => $appends]);
+            $this->service->spreadsheets_values->append(
+                $spreadsheetId,
+                "'{$tabName}'!A:Z",
+                $body,
+                ['valueInputOption' => 'RAW']
+            );
+        }
     }
 
     /**

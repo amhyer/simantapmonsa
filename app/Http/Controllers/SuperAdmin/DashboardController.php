@@ -66,48 +66,74 @@ class DashboardController extends Controller
         // 5 Sekolah terbaru
         $recentTenants = Tenant::orderByDesc('created_at')->take(5)->get();
 
-        // Hitung statistik lengkap per tenant untuk tabel ringkasan eksekutif
-        $tenantsWithStats = Tenant::orderByDesc('created_at')
-            ->take(10)
-            ->get()
-            ->map(function ($t) {
-                $siswaCount = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->where('tenant_id', $t->id)->count();
-                if ($siswaCount === 0) {
-                    $siswaCount = User::withTrashed()
-                        ->whereNull('deleted_at')
-                        ->where('tenant_id', $t->id)
-                        ->where('peran', 'siswa')
-                        ->count();
-                }
+        // Hitung statistik lengkap per tenant untuk tabel ringkasan eksekutif (agregasi GROUP BY, bebas N+1)
+        $topTenants = Tenant::orderByDesc('created_at')->take(10)->get();
+        $topTenantIds = $topTenants->pluck('id')->all();
 
-                return [
-                    'tenant' => $t,
-                    'admin' => User::withTrashed()
-                        ->whereNull('deleted_at')
-                        ->where('tenant_id', $t->id)
-                        ->where('peran', 'admin')
-                        ->first(),
-                    'kepsek' => User::withTrashed()
-                        ->whereNull('deleted_at')
-                        ->where('tenant_id', $t->id)
-                        ->where('peran', 'kepsek')
-                        ->first(),
-                    'total_siswa' => $siswaCount,
-                    'total_guru' => User::withTrashed()
-                        ->whereNull('deleted_at')
-                        ->where('tenant_id', $t->id)
-                        ->where('peran', 'guru')
-                        ->count(),
-                    'total_tendik' => User::withTrashed()
-                        ->whereNull('deleted_at')
-                        ->where('tenant_id', $t->id)
-                        ->where('peran', 'tendik')
-                        ->count(),
-                    'total_rombel' => Rombel::withoutGlobalScope(TenantScope::class)
-                        ->where('tenant_id', $t->id)
-                        ->count(),
-                ];
-            });
+        $siswaCountsByTenant = $topTenantIds !== []
+            ? Siswa::withoutGlobalScope(TenantScope::class)
+                ->withTrashed()
+                ->whereIn('tenant_id', $topTenantIds)
+                ->selectRaw('tenant_id, COUNT(*) as total')
+                ->groupBy('tenant_id')
+                ->pluck('total', 'tenant_id')
+            : collect();
+
+        $userRoleCounts = [];
+        if ($topTenantIds !== []) {
+            $roleRows = User::withTrashed()
+                ->whereNull('deleted_at')
+                ->whereIn('tenant_id', $topTenantIds)
+                ->selectRaw('tenant_id, peran, COUNT(*) as total')
+                ->groupBy('tenant_id', 'peran')
+                ->get();
+            foreach ($roleRows as $row) {
+                $userRoleCounts[(int) $row->getAttribute('tenant_id')][(string) $row->peran] = (int) $row->getAttribute('total');
+            }
+        }
+
+        $leadersByTenantRole = [];
+        if ($topTenantIds !== []) {
+            $leaderRows = User::withTrashed()
+                ->whereNull('deleted_at')
+                ->whereIn('tenant_id', $topTenantIds)
+                ->whereIn('peran', ['admin', 'kepsek'])
+                ->orderBy('id')
+                ->get();
+            foreach ($leaderRows as $leader) {
+                $tid = (int) $leader->getAttribute('tenant_id');
+                $role = (string) $leader->peran;
+                if (! isset($leadersByTenantRole[$tid][$role])) {
+                    $leadersByTenantRole[$tid][$role] = $leader;
+                }
+            }
+        }
+
+        $rombelCountsByTenant = $topTenantIds !== []
+            ? Rombel::withoutGlobalScope(TenantScope::class)
+                ->whereIn('tenant_id', $topTenantIds)
+                ->selectRaw('tenant_id, COUNT(*) as total')
+                ->groupBy('tenant_id')
+                ->pluck('total', 'tenant_id')
+            : collect();
+
+        $tenantsWithStats = $topTenants->map(function ($t) use ($siswaCountsByTenant, $userRoleCounts, $leadersByTenantRole, $rombelCountsByTenant) {
+            $tid = (int) $t->id;
+            $siswaCount = (int) ($siswaCountsByTenant[$tid] ?? 0);
+            if ($siswaCount === 0) {
+                $siswaCount = (int) ($userRoleCounts[$tid]['siswa'] ?? 0);
+            }
+
+            return [
+                'tenant' => $t,
+                'admin' => $leadersByTenantRole[$tid]['admin'] ?? null,
+                'kepsek' => $leadersByTenantRole[$tid]['kepsek'] ?? null,
+                'total_siswa' => $siswaCount,
+                'total_guru' => (int) ($userRoleCounts[$tid]['guru'] ?? 0),
+                'total_tendik' => (int) ($userRoleCounts[$tid]['tendik'] ?? 0),
+                'total_rombel' => (int) ($rombelCountsByTenant[$tid] ?? 0),
+            ];
+        });
 
         // Aktivitas login terakhir lintas tenant
         $recentLogins = User::withTrashed()

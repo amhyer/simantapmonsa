@@ -118,11 +118,9 @@ class DashboardController extends Controller
                 ['label' => 'Update tanggal rapor', 'done' => TanggalRapor::exists()],
                 ['label' => 'Update tema kokurikuler', 'done' => TemaKokurikuler::exists()],
                 ['label' => 'Backup Data', 'done' => count($backupFiles) > 0],
-                ['label' => 'Kirim Nilai Ke Dapodik', 'done' => NilaiErapot::where('terkirim_erapor', true)->exists()],
             ];
-            $progresKerja = count($statusKerja) > 0
-                ? round(collect($statusKerja)->where('done', true)->count() / count($statusKerja) * 100, 2)
-                : 0;
+            $terkirimErapor = NilaiErapot::where('terkirim_erapor', true)->exists();
+            $progresKerja = round(collect($statusKerja)->where('done', true)->count() / count($statusKerja) * 100, 2);
 
             $aktivitasTerbaru = Aktivitas::orderByDesc('created_at')->take(6)->get();
 
@@ -192,11 +190,20 @@ class DashboardController extends Controller
                 'totalUsers', 'guru', 'siswa', 'siswaAktif', 'ptk', 'rombel',
                 'syncedSiswa', 'syncedGuru',
                 'totalMateri', 'totalKuis', 'totalKehadiran', 'totalHadir',
-                'onlineCount', 'totalJadwal', 'statusKerja', 'progresKerja',
+                'onlineCount', 'totalJadwal', 'statusKerja', 'terkirimErapor', 'progresKerja',
                 'peranBreakdown', 'backupInfo',
                 'trenPendaftaran', 'trenMaks', 'health', 'rekapGuru'
             );
         });
+
+        if ((bool) config('dapodik.push_enabled', false)) {
+            $data['statusKerja'][] = [
+                'label' => 'Kirim Nilai Ke Dapodik',
+                'done' => (bool) $data['terkirimErapor'],
+            ];
+        }
+        unset($data['terkirimErapor']);
+        $data['progresKerja'] = round(collect($data['statusKerja'])->where('done', true)->count() / count($data['statusKerja']) * 100, 2);
 
         // Model segar setiap request (di luar cache).
         $data['sekolahSettings'] = SekolahSettings::first();

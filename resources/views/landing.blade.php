@@ -408,7 +408,7 @@
                 @endif
                 <a href="{{ route('login') }}" class="btn-nav btn-nav-primary">Login</a>
             @endauth
-            <button class="hamburger" id="hamburger" aria-label="Menu">
+            <button type="button" class="hamburger" id="hamburger" aria-label="Menu">
                 <span></span><span></span><span></span>
             </button>
         </div>

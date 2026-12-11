@@ -78,6 +78,9 @@ use App\Models\Tryout\TryoutQuestionOption;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Satu sumber kebenaran untuk cakupan backup (export) dan restore (import).
@@ -353,5 +356,231 @@ class BackupTables
     public static function except(string $table): array
     {
         return self::semua()[$table]['except'] ?? [];
+    }
+
+    /**
+     * Rantai kepemilikan per-tenant untuk tabel anak yang tidak memiliki kolom
+     * `tenant_id`, `siswa_id`, `guru_id`, atau `user_id` secara langsung.
+     *
+     * @return array<string, array{column: string, parent: string}>
+     */
+    public static function relasiTenant(): array
+    {
+        return [
+            'cbt_questions' => ['column' => 'bank_id', 'parent' => 'cbt_question_banks'],
+            'cbt_violations' => ['column' => 'result_id', 'parent' => 'cbt_results'],
+            'tryout_subjects' => ['column' => 'package_id', 'parent' => 'tryout_packages'],
+            'tryout_questions' => ['column' => 'tryout_subject_id', 'parent' => 'tryout_subjects'],
+            'tryout_question_options' => ['column' => 'question_id', 'parent' => 'tryout_questions'],
+            'tka_assessment_responses' => ['column' => 'assessment_id', 'parent' => 'tka_student_assessments'],
+            'exam_sections' => ['column' => 'bank_id', 'parent' => 'exam_banks'],
+            'exam_questions' => ['column' => 'bank_id', 'parent' => 'exam_banks'],
+            'exam_question_options' => ['column' => 'question_id', 'parent' => 'exam_questions'],
+            'exam_answers' => ['column' => 'attempt_id', 'parent' => 'exam_attempts'],
+            'exam_results' => ['column' => 'attempt_id', 'parent' => 'exam_attempts'],
+            'exam_violations' => ['column' => 'attempt_id', 'parent' => 'exam_attempts'],
+            'p5_projek' => ['column' => 'koordinator_id', 'parent' => 'users'],
+        ];
+    }
+
+    /**
+     * Tabel referensi global/shared yang direferensikan oleh tabel milik tenant.
+     *
+     * - Backup per-tenant: hanya mengekspor baris yang direferensikan tenant tersebut.
+     * - Restore per-tenant: hanya insert-if-missing (tidak menimpa baris yang sudah ada).
+     * - Wipe per-tenant: TIDAK dihapus agar tidak merusak tenant lain.
+     *
+     * @return array<string, array{referenced_by: string, foreign_key: string}>
+     */
+    public static function referensiSharedTenant(): array
+    {
+        return [
+            'tryout_categories' => ['referenced_by' => 'tryout_packages', 'foreign_key' => 'category_id'],
+            'exam_engines' => ['referenced_by' => 'exam_banks', 'foreign_key' => 'engine_id'],
+        ];
+    }
+
+    /**
+     * Terapkan filter kepemilikan tenant (langsung maupun bertingkat) ke Query Builder.
+     * Mengembalikan false jika tabel tidak memiliki kepemilikan tenant yang sah.
+     *
+     * @param  array<int, string>|null  $columns
+     */
+    public static function applyTenantScope(
+        Builder $query,
+        string $table,
+        int $tenantId,
+        ?array $columns = null,
+        bool $includeSharedReferences = true,
+        int $depth = 0
+    ): bool {
+        if ($depth > 6 || ! Schema::hasTable($table)) {
+            return false;
+        }
+
+        $columns ??= Schema::getColumnListing($table);
+
+        if ($table === 'tenants') {
+            $query->where('id', $tenantId);
+
+            return true;
+        }
+
+        if (in_array('tenant_id', $columns, true)) {
+            $query->where('tenant_id', $tenantId);
+
+            return true;
+        }
+
+        if (in_array('siswa_id', $columns, true)) {
+            if (! Schema::hasTable('siswa') || ! Schema::hasColumn('siswa', 'tenant_id')) {
+                return false;
+            }
+            $query->whereIn('siswa_id', function (Builder $sub) use ($tenantId): void {
+                $sub->select('id')->from('siswa')->where('tenant_id', $tenantId);
+            });
+
+            return true;
+        }
+
+        if (in_array('guru_id', $columns, true)) {
+            if (! Schema::hasTable('users') || ! Schema::hasColumn('users', 'tenant_id')) {
+                return false;
+            }
+            $query->whereIn('guru_id', function (Builder $sub) use ($tenantId): void {
+                $sub->select('id')->from('users')->where('tenant_id', $tenantId);
+            });
+
+            return true;
+        }
+
+        if (in_array('user_id', $columns, true)) {
+            if (! Schema::hasTable('users') || ! Schema::hasColumn('users', 'tenant_id')) {
+                return false;
+            }
+            $query->whereIn('user_id', function (Builder $sub) use ($tenantId): void {
+                $sub->select('id')->from('users')->where('tenant_id', $tenantId);
+            });
+
+            return true;
+        }
+
+        if ($table === 'p5_projek') {
+            $hasUsers = Schema::hasTable('users') && Schema::hasColumn('users', 'tenant_id');
+            $hasP5Siswa = Schema::hasTable('p5_siswa') && Schema::hasTable('siswa') && Schema::hasColumn('siswa', 'tenant_id');
+            if (! $hasUsers && ! $hasP5Siswa) {
+                return false;
+            }
+            $query->where(function (Builder $q) use ($tenantId, $hasUsers, $hasP5Siswa): void {
+                if ($hasUsers) {
+                    $q->whereIn('koordinator_id', function (Builder $sub) use ($tenantId): void {
+                        $sub->select('id')->from('users')->where('tenant_id', $tenantId);
+                    });
+                }
+                if ($hasP5Siswa) {
+                    $method = $hasUsers ? 'orWhereIn' : 'whereIn';
+                    $q->{$method}('id', function (Builder $sub) use ($tenantId): void {
+                        $sub->select('projek_id')->from('p5_siswa')->whereIn('siswa_id', function (Builder $s) use ($tenantId): void {
+                            $s->select('id')->from('siswa')->where('tenant_id', $tenantId);
+                        });
+                    });
+                }
+            });
+
+            return true;
+        }
+
+        $relasi = self::relasiTenant();
+        if (isset($relasi[$table])) {
+            $rel = $relasi[$table];
+            if (! in_array($rel['column'], $columns, true) || ! Schema::hasTable($rel['parent'])) {
+                return false;
+            }
+
+            $parentScoped = false;
+            $query->whereIn($rel['column'], function (Builder $sub) use ($rel, $tenantId, $depth, &$parentScoped): void {
+                $sub->select('id')->from($rel['parent']);
+                $parentScoped = self::applyTenantScope($sub, $rel['parent'], $tenantId, null, false, $depth + 1);
+            });
+
+            return $parentScoped;
+        }
+
+        if ($includeSharedReferences) {
+            $shared = self::referensiSharedTenant();
+            if (isset($shared[$table])) {
+                $ref = $shared[$table];
+                if (! Schema::hasTable($ref['referenced_by']) || ! Schema::hasColumn($ref['referenced_by'], $ref['foreign_key'])) {
+                    return false;
+                }
+
+                $refScoped = false;
+                $query->whereIn('id', function (Builder $sub) use ($ref, $tenantId, $depth, &$refScoped): void {
+                    $sub->select($ref['foreign_key'])->from($ref['referenced_by'])->whereNotNull($ref['foreign_key']);
+                    $refScoped = self::applyTenantScope($sub, $ref['referenced_by'], $tenantId, null, false, $depth + 1);
+                });
+
+                return $refScoped;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Telusuri tenant_id pemilik dari satu baris yang sudah ada di database
+     * (mendukung relasi bertingkat via relasiTenant()).
+     */
+    public static function resolveOwnerTenantId(string $table, mixed $recordId, int $depth = 0): ?int
+    {
+        if ($recordId === null || $depth > 6 || ! Schema::hasTable($table)) {
+            return null;
+        }
+
+        if ($table === 'tenants') {
+            return (int) $recordId;
+        }
+
+        $columns = Schema::getColumnListing($table);
+        if (! in_array('id', $columns, true)) {
+            return null;
+        }
+
+        if (in_array('tenant_id', $columns, true)) {
+            $val = DB::table($table)->where('id', $recordId)->value('tenant_id');
+
+            return $val !== null ? (int) $val : null;
+        }
+
+        if (in_array('siswa_id', $columns, true)) {
+            $siswaId = DB::table($table)->where('id', $recordId)->value('siswa_id');
+
+            return self::resolveOwnerTenantId('siswa', $siswaId, $depth + 1);
+        }
+
+        if (in_array('guru_id', $columns, true)) {
+            $guruId = DB::table($table)->where('id', $recordId)->value('guru_id');
+
+            return self::resolveOwnerTenantId('users', $guruId, $depth + 1);
+        }
+
+        if (in_array('user_id', $columns, true)) {
+            $userId = DB::table($table)->where('id', $recordId)->value('user_id');
+
+            return self::resolveOwnerTenantId('users', $userId, $depth + 1);
+        }
+
+        $relasi = self::relasiTenant();
+        if (isset($relasi[$table])) {
+            $rel = $relasi[$table];
+            if (! in_array($rel['column'], $columns, true)) {
+                return null;
+            }
+            $parentId = DB::table($table)->where('id', $recordId)->value($rel['column']);
+
+            return self::resolveOwnerTenantId($rel['parent'], $parentId, $depth + 1);
+        }
+
+        return null;
     }
 }
