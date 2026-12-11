@@ -265,7 +265,7 @@
             text-align: center;
             margin-bottom: 28px;
         }
-        .brand {
+        .register-container .brand {
             display: inline-flex;
             align-items: center;
             gap: 10px;
@@ -275,7 +275,7 @@
             text-decoration: none;
             margin-bottom: 6px;
         }
-        .brand .dot {
+        .register-container .brand .dot {
             width: 12px;
             height: 12px;
             border-radius: 50%;
@@ -305,26 +305,26 @@
             .form-grid { grid-template-columns: 1fr; }
             .register-container { padding: 28px 20px; }
         }
-        .form-group {
+        .register-container .form-group {
             margin-bottom: 14px;
         }
-        .form-group.col-span-2 {
+        .register-container .form-group.col-span-2 {
             grid-column: span 2;
         }
         @media (max-width: 640px) {
-            .form-group.col-span-2 { grid-column: span 1; }
+            .register-container .form-group.col-span-2 { grid-column: span 1; }
         }
-        .form-group label {
+        .register-container .form-group label {
             display: block;
             font-size: 12.5px;
             font-weight: 600;
             color: #344054;
             margin-bottom: 6px;
         }
-        .form-group label span.req {
+        .register-container .form-group label span.req {
             color: var(--bad);
         }
-        .form-control {
+        .register-container .form-control {
             width: 100%;
             padding: 10px 14px;
             border: 1.5px solid var(--border);
@@ -334,7 +334,7 @@
             transition: .15s;
             font-family: inherit;
         }
-        .form-control:focus {
+        .register-container .form-control:focus {
             border-color: var(--navy);
             box-shadow: 0 0 0 3px rgba(31,56,100,.08);
         }
