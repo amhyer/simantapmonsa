@@ -454,6 +454,7 @@ class AuditRemediationNov2026Test extends TestCase
 
     public function test_p1_12_superadmin_membuat_tenant_sekaligus_baris_sekolah_settings(): void
     {
+        config(['simantap.multi_tenant_enabled' => true]);
         $superAdmin = User::factory()->superAdmin()->create();
 
         $this->actingAs($superAdmin)->post(route('superadmin.tenants.store'), [

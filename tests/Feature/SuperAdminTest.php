@@ -70,6 +70,7 @@ class SuperAdminTest extends TestCase
 
     public function test_superadmin_dapat_mendaftarkan_sekolah_baru(): void
     {
+        config(['simantap.multi_tenant_enabled' => true]);
         $superAdmin = User::factory()->superAdmin()->create();
 
         $postData = [
@@ -94,6 +95,24 @@ class SuperAdminTest extends TestCase
             'nama_pengguna' => 'admin_smpn99',
             'peran' => 'admin',
         ]);
+    }
+
+    public function test_mode_satu_sekolah_menonaktifkan_form_pendaftaran_di_antarmuka(): void
+    {
+        config(['simantap.multi_tenant_enabled' => false]);
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        $halaman = $this->actingAs($superAdmin)->get(route('superadmin.tenants.index'));
+        $halaman->assertOk();
+        $halaman->assertSee('Mode satu sekolah aktif.', false);
+        $this->assertMatchesRegularExpression(
+            '/<button[^>]*id="btn-daftarkan-sekolah"[^>]*\sdisabled(?:=|>|\s)/',
+            $halaman->getContent()
+        );
+        $this->assertMatchesRegularExpression(
+            '/<fieldset[^>]*\sdisabled(?:=|>|\s)/',
+            $halaman->getContent()
+        );
     }
 
     public function test_superadmin_dapat_melihat_detail_tenant_dan_daftar_pengguna(): void
