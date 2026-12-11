@@ -76,9 +76,9 @@
                                     <div style="font-size:11px;color:var(--muted)">NISN: {{ $s->nisn ?? $s->nis ?? '-' }}</div>
                                 </td>
                                 <td>{{ $n->mata_pelajaran ?? ($mapelFilter ?: '-') }}</td>
-                                <td style="text-align:center">{{ $n ? number_format((float) $n->nilai_formatif, 0) : '-' }}</td>
-                                <td style="text-align:center">{{ $n ? number_format((float) $n->nilai_sumatif, 0) : '-' }}</td>
-                                <td style="text-align:center;font-weight:700">{{ $n && $n->nilai_akhir !== null ? number_format((float) $n->nilai_akhir, 1) : '-' }}</td>
+                                <td style="text-align:center">{{ $n ? formatAngka((float) $n->nilai_formatif, 0) : '-' }}</td>
+                                <td style="text-align:center">{{ $n ? formatAngka((float) $n->nilai_sumatif, 0) : '-' }}</td>
+                                <td style="text-align:center;font-weight:700">{{ $n && $n->nilai_akhir !== null ? formatAngka((float) $n->nilai_akhir, 1) : '-' }}</td>
                                 <td style="text-align:center">
                                     @if($n && $n->predikat)
                                         <span class="tag {{ in_array($n->predikat, ['A', 'B']) ? 'tag-ok' : ($n->predikat === 'C' ? 'tag-gold' : 'tag-bad') }}">{{ $n->predikat }}</span>

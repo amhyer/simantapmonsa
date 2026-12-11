@@ -63,7 +63,7 @@
                                         @endif
                                     </td>
                                 @endforeach
-                                <td style="padding:8px 12px;text-align:center;font-weight:700">{{ number_format($rata, 1) }}</td>
+                                <td style="padding:8px 12px;text-align:center;font-weight:700">{{ formatAngka($rata, 1) }}</td>
                             </tr>
                         @endforeach
                     </tbody>

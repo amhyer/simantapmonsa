@@ -77,19 +77,19 @@
         <div class="stat-card primary">
             <i class="fas fa-user-graduate stat-icon"></i>
             <div class="stat-label">Total Siswa</div>
-            <div class="stat-value">{{ number_format($siswa) }}</div>
+            <div class="stat-value">{{ formatAngka($siswa) }}</div>
             <div class="stat-change">{{ $siswaAktif }} aktif</div>
         </div>
         <div class="stat-card gold">
             <i class="fas fa-chalkboard-teacher stat-icon"></i>
             <div class="stat-label">Guru & PTK</div>
-            <div class="stat-value">{{ number_format($ptk) }}</div>
+            <div class="stat-value">{{ formatAngka($ptk) }}</div>
             <div class="stat-change">{{ $guru }} akun guru aktif</div>
         </div>
         <div class="stat-card ok">
             <i class="fas fa-school stat-icon"></i>
             <div class="stat-label">Kelas / Rombel</div>
-            <div class="stat-value">{{ number_format($rombel) }}</div>
+            <div class="stat-value">{{ formatAngka($rombel) }}</div>
             <div class="stat-change">dari Dapodik</div>
         </div>
         <div class="stat-card" style="border-left:4px solid #667085">
@@ -101,13 +101,13 @@
         <div class="stat-card ok">
             <i class="fas fa-signal stat-icon"></i>
             <div class="stat-label">Login 15 mnt terakhir</div>
-            <div class="stat-value">{{ number_format($onlineCount) }}</div>
+            <div class="stat-value">{{ formatAngka($onlineCount) }}</div>
             <div class="stat-change">login 15 mnt terakhir</div>
         </div>
         <div class="stat-card gold">
             <i class="fas fa-calendar-days stat-icon"></i>
             <div class="stat-label">Pembelajaran</div>
-            <div class="stat-value">{{ number_format($totalJadwal) }}</div>
+            <div class="stat-value">{{ formatAngka($totalJadwal) }}</div>
             <div class="stat-change">jadwal dari Dapodik</div>
         </div>
     </div>
@@ -118,8 +118,8 @@
             <div class="stat-card {{ $r['peran'] === 'guru' ? 'gold' : ($r['peran'] === 'siswa' ? 'ok' : 'primary') }}">
                 <i class="fas fa-user stat-icon"></i>
                 <div class="stat-label">{{ $r['peran'] === 'ortu' ? 'Orang Tua' : ($r['peran'] === 'kepsek' ? 'Kepsek' : ucfirst($r['peran'])) }}</div>
-                <div class="stat-value">{{ number_format($r['total']) }}</div>
-                <div class="stat-change">{{ number_format($r['aktif']) }} aktif</div>
+                <div class="stat-value">{{ formatAngka($r['total']) }}</div>
+                <div class="stat-change">{{ formatAngka($r['aktif']) }} aktif</div>
             </div>
         @endforeach
     </div>
@@ -206,21 +206,21 @@
                 <div class="grid grid-4" style="margin-bottom:16px">
                     <div class="stat-card ok">
                         <div class="stat-label">Siswa dari Dapodik</div>
-                        <div class="stat-value" style="font-size:22px">{{ number_format($syncedSiswa) }}</div>
-                        <div class="stat-change" style="font-size:11px;color:var(--muted)">dari {{ number_format($siswa) }} total</div>
+                        <div class="stat-value" style="font-size:22px">{{ formatAngka($syncedSiswa) }}</div>
+                        <div class="stat-change" style="font-size:11px;color:var(--muted)">dari {{ formatAngka($siswa) }} total</div>
                     </div>
                     <div class="stat-card gold">
                         <div class="stat-label">Guru dari Dapodik</div>
-                        <div class="stat-value" style="font-size:22px">{{ number_format($ptk) }}</div>
+                        <div class="stat-value" style="font-size:22px">{{ formatAngka($ptk) }}</div>
                         <div class="stat-change" style="font-size:11px;color:var(--muted)">{{ $syncedGuru }} tersinkron Dapodik</div>
                     </div>
                     <div class="stat-card primary">
                         <div class="stat-label">Total PTK</div>
-                        <div class="stat-value" style="font-size:22px">{{ number_format($ptk) }}</div>
+                        <div class="stat-value" style="font-size:22px">{{ formatAngka($ptk) }}</div>
                     </div>
                     <div class="stat-card" style="border-left:4px solid var(--navy)">
                         <div class="stat-label">Total Rombel</div>
-                        <div class="stat-value" style="font-size:22px">{{ number_format($rombel) }}</div>
+                        <div class="stat-value" style="font-size:22px">{{ formatAngka($rombel) }}</div>
                     </div>
                 </div>
 
@@ -275,7 +275,7 @@
                                     <div style="font-size:11px;color:var(--muted)">Upload oleh guru</div>
                                 </div>
                             </td>
-                            <td style="padding:12px 16px;text-align:right;font-weight:700;font-size:18px;color:var(--navy)">{{ number_format($totalMateri) }}</td>
+                            <td style="padding:12px 16px;text-align:right;font-weight:700;font-size:18px;color:var(--navy)">{{ formatAngka($totalMateri) }}</td>
                         </tr>
                         <tr style="border-bottom:1px solid #F2F4F7">
                             <td style="padding:12px 16px;display:flex;align-items:center;gap:10px">
@@ -285,7 +285,7 @@
                                     <div style="font-size:11px;color:var(--muted)">Dibuat oleh guru</div>
                                 </div>
                             </td>
-                            <td style="padding:12px 16px;text-align:right;font-weight:700;font-size:18px;color:var(--gold)">{{ number_format($totalKuis) }}</td>
+                            <td style="padding:12px 16px;text-align:right;font-weight:700;font-size:18px;color:var(--gold)">{{ formatAngka($totalKuis) }}</td>
                         </tr>
                         <tr style="border-bottom:1px solid #F2F4F7">
                             <td style="padding:12px 16px;display:flex;align-items:center;gap:10px">
@@ -295,7 +295,7 @@
                                     <div style="font-size:11px;color:var(--muted)">{{ $totalKehadiran > 0 ? round($totalHadir / $totalKehadiran * 100, 1).'%' : '0%' }} hadir</div>
                                 </div>
                             </td>
-                            <td style="padding:12px 16px;text-align:right;font-weight:700;font-size:18px;color:var(--ok)">{{ number_format($totalKehadiran) }}</td>
+                            <td style="padding:12px 16px;text-align:right;font-weight:700;font-size:18px;color:var(--ok)">{{ formatAngka($totalKehadiran) }}</td>
                         </tr>
                         <tr>
                             <td style="padding:12px 16px;display:flex;align-items:center;gap:10px">
@@ -305,7 +305,7 @@
                                     <div style="font-size:11px;color:var(--muted)">{{ $guru }} guru · {{ $siswa }} siswa</div>
                                 </div>
                             </td>
-                            <td style="padding:12px 16px;text-align:right;font-weight:700;font-size:18px;color:#667085">{{ number_format($totalUsers) }}</td>
+                            <td style="padding:12px 16px;text-align:right;font-weight:700;font-size:18px;color:#667085">{{ formatAngka($totalUsers) }}</td>
                         </tr>
                     </tbody>
                 </table>

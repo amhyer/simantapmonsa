@@ -75,7 +75,7 @@
                         @if(!empty($c['privasi_terlindungi']))
                             <em>Disembunyikan (&lt; {{ $data['min_kelompok'] }} siswa)</em>
                         @elseif($c['skor_rata'] !== null)
-                            {{ number_format($c['skor_rata'], 1) }} <span style="font-size:.75rem;color:#64748b">(estimasi internal, {{ $c['jumlah_siswa'] }} siswa)</span>
+                            {{ formatAngka($c['skor_rata'], 1) }} <span style="font-size:.75rem;color:#64748b">(estimasi internal, {{ $c['jumlah_siswa'] }} siswa)</span>
                         @else
                             — <span style="font-size:.75rem;color:#64748b">({{ $c['jumlah_siswa'] }} siswa)</span>
                         @endif

@@ -79,10 +79,10 @@
                     <td style="text-align:center">{{ $i + 1 }}</td>
                     <td>{{ $n->mata_pelajaran }}</td>
                     @if($showFormatif)
-                        <td style="text-align:center">{{ $n->formatif !== null ? number_format((float) $n->formatif, 0) : '-' }}</td>
+                        <td style="text-align:center">{{ $n->formatif !== null ? formatAngka((float) $n->formatif, 0) : '-' }}</td>
                     @endif
-                    <td style="text-align:center">{{ $n->sumatif !== null ? number_format((float) $n->sumatif, 0) : '-' }}</td>
-                    <td style="text-align:center"><strong>{{ $avg !== null ? number_format((float) $avg, 0) : '-' }}</strong></td>
+                    <td style="text-align:center">{{ $n->sumatif !== null ? formatAngka((float) $n->sumatif, 0) : '-' }}</td>
+                    <td style="text-align:center"><strong>{{ $avg !== null ? formatAngka((float) $avg, 0) : '-' }}</strong></td>
                 </tr>
             @empty
                 <tr><td colspan="{{ $showFormatif ? 5 : 4 }}" style="text-align:center">Belum ada data nilai tengah semester.</td></tr>

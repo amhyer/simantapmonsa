@@ -470,7 +470,7 @@
                             <tr style="border-bottom:1px solid #F1F5F9">
                                 <td style="padding:12px 14px;font-weight:600;color:#1E293B">{{ $zone->nama }}</td>
                                 <td style="padding:12px 14px;font-family:monospace;font-size:12px;color:#475569">
-                                    {{ number_format($zone->latitude, 6) }}, {{ number_format($zone->longitude, 6) }}
+                                    {{ formatAngka($zone->latitude, 6) }}, {{ formatAngka($zone->longitude, 6) }}
                                 </td>
                                 <td style="padding:12px 14px;text-align:center">{{ $zone->radius_meter }} m</td>
                                 <td style="padding:12px 14px;text-align:center">{{ $zone->akurasi_maksimal_meter }} m</td>

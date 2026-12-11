@@ -148,7 +148,7 @@
                                 <td>
                                     @if(!is_null($res->score))
                                         <span style="font-size:14px;font-weight:800;color:var(--navy)">
-                                            {{ number_format($res->score, 1) }}
+                                            {{ formatAngka($res->score, 1) }}
                                         </span>
                                     @else
                                         <span style="color:var(--muted)">—</span>

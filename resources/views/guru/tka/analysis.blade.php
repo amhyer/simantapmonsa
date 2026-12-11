@@ -61,7 +61,7 @@
                             <tr style="border-bottom:1px solid #F2F4F7">
                                 <td style="padding:8px 12px;font-size:12px;color:#888">{{ $i + 1 }}</td>
                                 <td style="padding:8px 12px;font-weight:600;font-size:12px">{{ $a['siswa']->nama_peserta_didik }}</td>
-                                <td style="padding:8px 12px;text-align:center;font-weight:700">{{ number_format($a['rata_skor'], 1) }}</td>
+                                <td style="padding:8px 12px;text-align:center;font-weight:700">{{ formatAngka($a['rata_skor'], 1) }}</td>
                                 <td style="padding:8px 12px;text-align:center"><span style="background:{{ $bg }};color:{{ $fg }};padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ $a['level_kognitif'] }}</span></td>
                                 <td style="padding:8px 12px;text-align:center">{{ count($a['dimensi']) }}</td>
                                 <td style="padding:8px 12px;font-size:12px;color:#667085">{{ $a['kebiasaan'] ? \Carbon\Carbon::parse($a['kebiasaan']->tanggal)->format('d/m/Y') : '-' }}</td>

@@ -31,7 +31,7 @@
                 </div>
                 <div style="text-align:right">
                     <div style="font-size:11.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#667085">Rata-rata</div>
-                    <div style="font-size:34px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;color:{{ $rata >= 3.5 ? '#12805C' : ($rata >= 2.5 ? '#B8860B' : '#1F3864') }}">{{ number_format($rata, 1) }}</div>
+                    <div style="font-size:34px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;color:{{ $rata >= 3.5 ? '#12805C' : ($rata >= 2.5 ? '#B8860B' : '#1F3864') }}">{{ formatAngka($rata, 1) }}</div>
                     @if($predikat)
                         <span class="tag {{ $predikat['kelas'] }}">{{ $predikat['label'] }}</span>
                     @endif
@@ -48,7 +48,7 @@
                 @php $avg = $rataKebiasaan[$field] ?? 0; @endphp
                 <div class="stat-card {{ $avg >= 3.5 ? 'ok' : ($avg >= 2.5 ? 'primary' : ($avg >= 1.5 ? 'gold' : 'bad')) }}">
                     <div class="stat-label">{{ $labels[$i] }}</div>
-                    <div class="stat-value" style="font-size:24px">{{ $avg > 0 ? number_format($avg, 1) : '—' }}</div>
+                    <div class="stat-value" style="font-size:24px">{{ $avg > 0 ? formatAngka($avg, 1) : '—' }}</div>
                     <div class="stat-change">{{ $avg > 0 ? 'dari ' . $hari . ' hari' : 'belum ada data' }}</div>
                 </div>
             @endforeach
@@ -127,7 +127,7 @@
                                         @endforeach
                                         <td style="text-align:right">
                                             @if($avg !== null)
-                                                <b style="font-size:13px;{{ $avg >= 3.5 ? 'color:var(--ok)' : ($avg < 2.5 ? 'color:var(--bad)' : '') }}">{{ number_format($avg, 1) }}</b>
+                                                <b style="font-size:13px;{{ $avg >= 3.5 ? 'color:var(--ok)' : ($avg < 2.5 ? 'color:var(--bad)' : '') }}">{{ formatAngka($avg, 1) }}</b>
                                             @else
                                                 <span style="color:var(--muted)">—</span>
                                             @endif

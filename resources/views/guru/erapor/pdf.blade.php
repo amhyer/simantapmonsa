@@ -65,10 +65,10 @@
                     <tr>
                         <td class="ctr">{{ $i + 1 }}</td>
                         <td>{{ $n->mata_pelajaran }}</td>
-                        <td class="ctr">{{ number_format($n->nilai_formatif, 1) }}</td>
-                        <td class="ctr">{{ number_format($n->nilai_sumatif, 1) }}</td>
-                        <td class="ctr">{{ number_format($n->nilai_sumatif_akhir, 1) }}</td>
-                        <td class="ctr"><b>{{ number_format($n->nilai_akhir, 1) }}</b></td>
+                        <td class="ctr">{{ formatAngka($n->nilai_formatif, 1) }}</td>
+                        <td class="ctr">{{ formatAngka($n->nilai_sumatif, 1) }}</td>
+                        <td class="ctr">{{ formatAngka($n->nilai_sumatif_akhir, 1) }}</td>
+                        <td class="ctr"><b>{{ formatAngka($n->nilai_akhir, 1) }}</b></td>
                         <td class="ctr"><b>{{ $n->predikat }}</b></td>
                     </tr>
                 @empty

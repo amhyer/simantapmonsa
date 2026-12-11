@@ -26,15 +26,15 @@
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
             <div style="background:#EEF2FF;border-radius:8px;padding:12px;text-align:center">
                 <div style="font-size:11px;color:#667085;text-transform:uppercase;font-weight:600">Rata-rata</div>
-                <div style="font-size:24px;font-weight:700;color:#1F3864">{{ number_format($ringkasan->rata_rata ?? 0, 1) }}</div>
+                <div style="font-size:24px;font-weight:700;color:#1F3864">{{ formatAngka($ringkasan->rata_rata ?? 0, 1) }}</div>
             </div>
             <div style="background:#D1FAE5;border-radius:8px;padding:12px;text-align:center">
                 <div style="font-size:11px;color:#065F46;text-transform:uppercase;font-weight:600">Ketuntasan</div>
-                <div style="font-size:24px;font-weight:700;color:#065F46">{{ number_format($ringkasan->ketuntasan_persen ?? 0, 1) }}%</div>
+                <div style="font-size:24px;font-weight:700;color:#065F46">{{ formatAngka($ringkasan->ketuntasan_persen ?? 0, 1) }}%</div>
             </div>
             <div style="background:#FEF3C7;border-radius:8px;padding:12px;text-align:center">
                 <div style="font-size:11px;color:#92400E;text-transform:uppercase;font-weight:600">Kehadiran</div>
-                <div style="font-size:24px;font-weight:700;color:#92400E">{{ number_format($ringkasan->kehadiran_persen ?? 0, 1) }}%</div>
+                <div style="font-size:24px;font-weight:700;color:#92400E">{{ formatAngka($ringkasan->kehadiran_persen ?? 0, 1) }}%</div>
             </div>
             <div style="background:#DBEAFE;border-radius:8px;padding:12px;text-align:center">
                 <div style="font-size:11px;color:#1E40AF;text-transform:uppercase;font-weight:600">KKM</div>
@@ -71,7 +71,7 @@
                                 <td style="padding:8px 12px;font-size:12px;color:#667085">{{ $ds['siswa']->nis }}</td>
                                 <td style="padding:8px 12px;font-size:12px">{{ $ds['siswa']->kelas }}</td>
                                 <td style="padding:8px 12px;text-align:center">
-                                    <span style="background:{{ ($ds['nilai'] ?? 0) >= $kkm ? '#D1FAE5' : '#FEE2E2' }};color:{{ ($ds['nilai'] ?? 0) >= $kkm ? '#065F46' : 'var(--bad)' }};padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ number_format($ds['nilai'] ?? 0, 1) }}</span>
+                                    <span style="background:{{ ($ds['nilai'] ?? 0) >= $kkm ? '#D1FAE5' : '#FEE2E2' }};color:{{ ($ds['nilai'] ?? 0) >= $kkm ? '#065F46' : 'var(--bad)' }};padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ formatAngka($ds['nilai'] ?? 0, 1) }}</span>
                                 </td>
                                 <td style="padding:8px 12px;text-align:center">
                                     @if($ds['predikat'])

@@ -60,15 +60,15 @@
     <div class="grid grid-4" style="margin-bottom:16px">
         <div class="stat">
             <div class="label">Nilai Total</div>
-            <div class="value">{{ number_format($rincian['nilai_total'], 1) }}</div>
+            <div class="value">{{ formatAngka($rincian['nilai_total'], 1) }}</div>
         </div>
         <div class="stat gold">
             <div class="label">Nilai Maksimal</div>
-            <div class="value">{{ number_format($rincian['nilai_maksimal'], 1) }}</div>
+            <div class="value">{{ formatAngka($rincian['nilai_maksimal'], 1) }}</div>
         </div>
         <div class="stat ok">
             <div class="label">Persentase</div>
-            <div class="value">{{ number_format($rincian['persentase'], 1) }}%</div>
+            <div class="value">{{ formatAngka($rincian['persentase'], 1) }}%</div>
         </div>
         <div class="stat">
             <div class="label">Peringkat</div>
@@ -106,9 +106,9 @@
                                 <tr>
                                     <td>{{ $index + 1 }}</td>
                                     <td>{{ $mapel['nama_mapel'] ?? '-' }}</td>
-                                    <td>{{ number_format($mapel['skor'] ?? 0, 1) }}</td>
-                                    <td>{{ number_format($mapel['maksimal'] ?? 0, 1) }}</td>
-                                    <td>{{ number_format($mapel['persentase'] ?? 0, 1) }}%</td>
+                                    <td>{{ formatAngka($mapel['skor'] ?? 0, 1) }}</td>
+                                    <td>{{ formatAngka($mapel['maksimal'] ?? 0, 1) }}</td>
+                                    <td>{{ formatAngka($mapel['persentase'] ?? 0, 1) }}%</td>
                                     <td>
                                         <span class="tag {{ !empty($mapel['lulus']) ? 'tag-ok' : 'tag-warn' }}">
                                             {{ !empty($mapel['lulus']) ? 'Tuntas' : 'Belum Tuntas' }}
@@ -137,7 +137,7 @@
                         <div style="display:flex;flex-wrap:wrap;gap:6px">
                             @foreach($rincian['kelemahan'] as $lemah)
                                 <span class="tag tag-warn">
-                                    {{ $lemah['nama_mapel'] ?? '-' }} ({{ number_format($lemah['persentase'] ?? 0, 1) }}%)
+                                    {{ $lemah['nama_mapel'] ?? '-' }} ({{ formatAngka($lemah['persentase'] ?? 0, 1) }}%)
                                 </span>
                             @endforeach
                         </div>

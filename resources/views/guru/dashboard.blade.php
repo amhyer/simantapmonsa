@@ -44,8 +44,8 @@
         <div class="stat-card gold">
             <i class="fas fa-chart-line stat-icon"></i>
             <div class="stat-label">Rata-rata kelas</div>
-            <div class="stat-value">{{ number_format($ringkasan['rata_rata'], 1) }}</div>
-            <div class="stat-change">KKM {{ getKKM(auth()->id()) }} · tertinggi {{ number_format($ringkasan['tertinggi'], 1) }}</div>
+            <div class="stat-value">{{ formatAngka($ringkasan['rata_rata'], 1) }}</div>
+            <div class="stat-change">KKM {{ getKKM(auth()->id()) }} · tertinggi {{ formatAngka($ringkasan['tertinggi'], 1) }}</div>
         </div>
         <div class="stat-card {{ $ringkasan['belum'] ? 'bad' : 'ok' }}">
             <i class="fas fa-check-circle stat-icon"></i>
@@ -56,7 +56,7 @@
         <div class="stat-card ok">
             <i class="fas fa-calendar-check stat-icon"></i>
             <div class="stat-label">Kehadiran</div>
-            <div class="stat-value">{{ number_format($ringkasan['kehadiran'], 1) }}%</div>
+            <div class="stat-value">{{ formatAngka($ringkasan['kehadiran'], 1) }}%</div>
             <div class="stat-change">rata-rata seluruh siswa</div>
         </div>
     </div>
@@ -76,7 +76,7 @@
                         </small>
                     @endif
                 </div>
-                <span class="tag {{ ($progresKerjaGuru ?? 0) >= 80 ? 'tag-ok' : (($progresKerjaGuru ?? 0) >= 50 ? 'tag-gold' : 'tag-mut') }}">{{ number_format($progresKerjaGuru ?? 0, 2) }}%</span>
+                <span class="tag {{ ($progresKerjaGuru ?? 0) >= 80 ? 'tag-ok' : (($progresKerjaGuru ?? 0) >= 50 ? 'tag-gold' : 'tag-mut') }}">{{ formatAngka($progresKerjaGuru ?? 0, 2) }}%</span>
             </div>
             <div class="card-body tight">
                 <div class="table-wrapper">
@@ -115,7 +115,7 @@
                                             <div style="flex:1;background:#EEF2F6;border-radius:6px;height:14px;overflow:hidden">
                                                 <div style="width:{{ min(100, $pct) }}%;background:{{ $pct >= 80 ? 'var(--ok)' : ($pct > 0 ? 'var(--gold)' : 'transparent') }};height:14px;border-radius:6px"></div>
                                             </div>
-                                            <span style="font-size:11.5px;font-weight:700;min-width:48px;text-align:right">{{ number_format($pct, 0) }}%</span>
+                                            <span style="font-size:11.5px;font-weight:700;min-width:48px;text-align:right">{{ formatAngka($pct, 0) }}%</span>
                                         </div>
                                     </td>
                                 </tr>
@@ -226,7 +226,7 @@
                 @if(($tkaRingkasan['total'] ?? 0) > 0)
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
                         <div>
-                            <div style="font-size:26px;font-weight:800;color:#D97706">{{ number_format($tkaRingkasan['rata_rata'], 2) }} <span style="font-size:14px;color:var(--muted);font-weight:400">/ 4.00</span></div>
+                            <div style="font-size:26px;font-weight:800;color:#D97706">{{ formatAngka($tkaRingkasan['rata_rata'], 2) }} <span style="font-size:14px;color:var(--muted);font-weight:400">/ 4.00</span></div>
                             <div style="font-size:12px;color:var(--muted)">Rata-rata Skor Profil Lulusan</div>
                         </div>
                         <div style="text-align:right">
@@ -333,7 +333,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td style="text-align:right"><b style="color:var(--bad)">{{ number_format($item['nilai'], 1) }}</b></td>
+                                        <td style="text-align:right"><b style="color:var(--bad)">{{ formatAngka($item['nilai'], 1) }}</b></td>
                                         <td style="text-align:center"><a href="{{ route('guru.analisis.detail', $item['siswa']->id) }}" class="btn btn-ghost btn-sm">Telaah</a></td>
                                     </tr>
                                 @endforeach
@@ -370,7 +370,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td style="text-align:right"><b style="font-size:18px;color:var(--ok)">{{ number_format($item['nilai'], 1) }}</b></td>
+                                        <td style="text-align:right"><b style="font-size:18px;color:var(--ok)">{{ formatAngka($item['nilai'], 1) }}</b></td>
                                         <td style="width:120px">
                                             <div class="bar"><div class="fill fill-ok" style="width:{{ $item['nilai'] }}%"></div></div>
                                         </td>

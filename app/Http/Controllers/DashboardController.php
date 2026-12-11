@@ -264,12 +264,12 @@ class DashboardController extends Controller
         $nilai = (float) $bytes / 1024;
         foreach ($satuan as $s) {
             if ($nilai < 1024 || $s === 'GB') {
-                return number_format($nilai, 1).' '.$s;
+                return formatAngka($nilai, 1).' '.$s;
             }
             $nilai /= 1024;
         }
 
-        return number_format($bytes).' B';
+        return formatAngka($bytes).' B';
     }
 
     /**

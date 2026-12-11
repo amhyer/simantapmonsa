@@ -358,21 +358,21 @@
                         <i class="fas fa-user-graduate" style="color:#1F3864"></i>
                         <b style="font-size:13px">Siswa</b>
                     </div>
-                    <p style="font-size:11px;color:#667085;margin:0">{{ number_format($stats['total_siswa'] ?? 0) }} terdaftar, {{ $stats['dari_dapodik'] ?? 0 }} dari Dapodik</p>
+                    <p style="font-size:11px;color:#667085;margin:0">{{ formatAngka($stats['total_siswa'] ?? 0) }} terdaftar, {{ $stats['dari_dapodik'] ?? 0 }} dari Dapodik</p>
                 </div>
                 <div style="padding:16px;background:#FBF4E4;border-radius:10px;border-left:3px solid #B8860B">
                     <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
                         <i class="fas fa-chalkboard-teacher" style="color:#B8860B"></i>
                         <b style="font-size:13px">Guru / PTK</b>
                     </div>
-                    <p style="font-size:11px;color:#667085;margin:0">{{ ($stats['ptk'] === null ? '–' : number_format($stats['ptk'])) }} PTK, {{ $stats['guru_users'] ?? 0 }} akun aktif</p>
+                    <p style="font-size:11px;color:#667085;margin:0">{{ ($stats['ptk'] === null ? '–' : formatAngka($stats['ptk'])) }} PTK, {{ $stats['guru_users'] ?? 0 }} akun aktif</p>
                 </div>
                 <div style="padding:16px;background:#E6F5F0;border-radius:10px;border-left:3px solid #059669">
                     <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
                         <i class="fas fa-school" style="color:#059669"></i>
                         <b style="font-size:13px">Kelas / Rombel</b>
                     </div>
-                    <p style="font-size:11px;color:#667085;margin:0">{{ number_format($stats['rombel'] ?? 0) }} rombel terdaftar</p>
+                    <p style="font-size:11px;color:#667085;margin:0">{{ formatAngka($stats['rombel'] ?? 0) }} rombel terdaftar</p>
                 </div>
             </div>
         </div>
@@ -385,7 +385,7 @@
             </div>
             <div class="card-body tight">
                 <div style="padding:20px;text-align:center">
-                    <div style="font-size:32px;font-weight:800;color:var(--navy)">{{ number_format($stats['total_siswa'] ?? 0) }}</div>
+                    <div style="font-size:32px;font-weight:800;color:var(--navy)">{{ formatAngka($stats['total_siswa'] ?? 0) }}</div>
                     <div style="font-size:12px;color:#667085;margin-top:4px">siswa terdaftar</div>
                     <div style="font-size:11px;color:#667085;margin-top:2px">{{ $stats['dari_dapodik'] ?? 0 }} dari Dapodik</div>
                 </div>
@@ -397,7 +397,7 @@
             </div>
             <div class="card-body tight">
                 <div style="padding:20px;text-align:center">
-                    <div style="font-size:32px;font-weight:800;color:var(--gold)">{{ ($stats['ptk'] === null ? '–' : number_format($stats['ptk'])) }}</div>
+                    <div style="font-size:32px;font-weight:800;color:var(--gold)">{{ ($stats['ptk'] === null ? '–' : formatAngka($stats['ptk'])) }}</div>
                     <div style="font-size:12px;color:#667085;margin-top:4px">PTK terdaftar</div>
                     <div style="font-size:11px;color:#667085;margin-top:2px">{{ $stats['guru_users'] ?? 0 }} akun aktif</div>
                 </div>
@@ -409,7 +409,7 @@
             </div>
             <div class="card-body tight">
                 <div style="padding:20px;text-align:center">
-                    <div style="font-size:32px;font-weight:800;color:var(--ok)">{{ number_format($stats['rombel'] ?? 0) }}</div>
+                    <div style="font-size:32px;font-weight:800;color:var(--ok)">{{ formatAngka($stats['rombel'] ?? 0) }}</div>
                     <div style="font-size:12px;color:#667085;margin-top:4px">rombel terdaftar</div>
                 </div>
             </div>

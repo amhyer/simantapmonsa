@@ -112,7 +112,7 @@
             <div class="card bg-info text-white">
                 <div class="card-body py-2">
                     <small>Rata-rata Skor</small>
-                    <h4 class="mb-0">{{ number_format($ringkasan['rata'], 1) }}</h4>
+                    <h4 class="mb-0">{{ formatAngka($ringkasan['rata'], 1) }}</h4>
                 </div>
             </div>
         </div>
@@ -120,7 +120,7 @@
             <div class="card bg-warning">
                 <div class="card-body py-2">
                     <small>Skor Tertinggi</small>
-                    <h4 class="mb-0">{{ number_format($ringkasan['tertinggi'], 1) }}</h4>
+                    <h4 class="mb-0">{{ formatAngka($ringkasan['tertinggi'], 1) }}</h4>
                 </div>
             </div>
         </div>
@@ -128,7 +128,7 @@
             <div class="card bg-secondary text-white">
                 <div class="card-body py-2">
                     <small>Skor Terendah</small>
-                    <h4 class="mb-0">{{ number_format($ringkasan['terendah'], 1) }}</h4>
+                    <h4 class="mb-0">{{ formatAngka($ringkasan['terendah'], 1) }}</h4>
                 </div>
             </div>
         </div>
@@ -175,7 +175,7 @@
                             <td>{{ $baris['paket_nama'] }}</td>
                             <td>
                                 <span class="badge bg-{{ $baris['lulus'] ? 'success' : 'danger' }}">
-                                    {{ number_format($baris['skor_total'], 1) }}
+                                    {{ formatAngka($baris['skor_total'], 1) }}
                                 </span>
                             </td>
                             <td>

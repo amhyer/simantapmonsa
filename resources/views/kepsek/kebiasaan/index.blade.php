@@ -24,7 +24,7 @@
         <div class="stat-card ok">
             <i class="fas fa-percentage stat-icon"></i>
             <div class="stat-label">Partisipasi Rata-rata</div>
-            <div class="stat-value">{{ number_format($partisipasiRataRata ?? 0, 1) }}%</div>
+            <div class="stat-value">{{ formatAngka($partisipasiRataRata ?? 0, 1) }}%</div>
         </div>
         <div class="stat-card primary">
             <i class="fas fa-trophy stat-icon"></i>
@@ -89,11 +89,11 @@
                                             @php
                                                 $nilai = $t->kebiasaan[$key] ?? $t->kebiasaan[$kb] ?? 0;
                                             @endphp
-                                            <span class="tag {{ $nilai >= 80 ? 'tag-ok' : ($nilai >= 60 ? 'tag-warn' : 'tag-bad') }}">{{ number_format($nilai, 1) }}%</span>
+                                            <span class="tag {{ $nilai >= 80 ? 'tag-ok' : ($nilai >= 60 ? 'tag-warn' : 'tag-bad') }}">{{ formatAngka($nilai, 1) }}%</span>
                                         </td>
                                     @endforeach
                                     <td style="text-align:center">
-                                        <b>{{ number_format($t->rata_rata_kebiasaan ?? 0, 1) }}%</b>
+                                        <b>{{ formatAngka($t->rata_rata_kebiasaan ?? 0, 1) }}%</b>
                                     </td>
                                 </tr>
                             @endforeach
@@ -148,7 +148,7 @@
                                             <div class="bar" style="width:80px">
                                                 <div class="fill {{ ($kb->partisipasi ?? 0) >= 80 ? 'fill-ok' : (($kb->partisipasi ?? 0) >= 60 ? 'fill-warn' : 'fill-bad') }}" style="width:{{ min($kb->partisipasi ?? 0, 100) }}%"></div>
                                             </div>
-                                            <span style="font-size:12px;font-weight:600">{{ number_format($kb->partisipasi ?? 0, 1) }}%</span>
+                                            <span style="font-size:12px;font-weight:600">{{ formatAngka($kb->partisipasi ?? 0, 1) }}%</span>
                                         </div>
                                     </td>
                                     <td>

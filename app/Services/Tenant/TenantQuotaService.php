@@ -73,8 +73,8 @@ class TenantQuotaService
             throw ValidationException::withMessages([
                 $field => sprintf(
                     'Kuota siswa paket sekolah Anda telah mencapai batas (%s dari %s siswa). Hubungi Super Administrator untuk meningkatkan paket layanan.',
-                    number_format($status['used']),
-                    number_format($status['limit'])
+                    formatAngka($status['used']),
+                    formatAngka($status['limit'])
                 ),
             ]);
         }
@@ -127,9 +127,9 @@ class TenantQuotaService
             throw ValidationException::withMessages([
                 $field => sprintf(
                     'Kuota penyimpanan sekolah tidak mencukupi (terpakai %s MB dari %s MB, ukuran unggahan %s MB). Hapus berkas lama atau tingkatkan paket sekolah.',
-                    number_format($status['used_mb'], 2),
-                    number_format($status['limit_mb']),
-                    number_format($incomingMb, 2)
+                    formatAngka($status['used_mb'], 2),
+                    formatAngka($status['limit_mb']),
+                    formatAngka($incomingMb, 2)
                 ),
             ]);
         }

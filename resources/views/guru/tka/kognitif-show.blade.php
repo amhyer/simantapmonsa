@@ -101,7 +101,7 @@
                                 </td>
                                 <td style="text-align:center;font-weight:700">{{ $sim->durasiLabel() }}</td>
                                 <td style="text-align:center">
-                                    <strong style="font-size:14px">{{ number_format((float) $sim->skor_akhir, 1) }}</strong>
+                                    <strong style="font-size:14px">{{ formatAngka((float) $sim->skor_akhir, 1) }}</strong>
                                     <div><span class="tag tag-ok" style="font-size:10.5px">{{ $sim->level_capaian ?? '-' }}</span></div>
                                 </td>
                                 <td style="text-align:center">

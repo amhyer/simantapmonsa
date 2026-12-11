@@ -147,6 +147,7 @@ class AuditBatch2Nov2026Test extends TestCase
 
     public function test_p0_3_dan_p2_10_superadmin_email_default_unik_dan_hapus_user_tenant_aman_dari_fk(): void
     {
+        config(['simantap.multi_tenant_enabled' => true]);
         $superAdmin = User::factory()->superAdmin()->create();
         $otherSuperAdmin = User::factory()->superAdmin()->create();
 

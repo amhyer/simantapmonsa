@@ -52,7 +52,7 @@
                             <div class="bg-primary mx-auto mb-2" style="width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center">
                                 <i class="fas fa-building text-white"></i>
                             </div>
-                            <h4 class="fw-bold mb-0" style="color:var(--navy)">{{ number_format($fmtNum($total['jm_sek_daftar'] ?? 0)) }}</h4>
+                            <h4 class="fw-bold mb-0" style="color:var(--navy)">{{ formatAngka($fmtNum($total['jm_sek_daftar'] ?? 0)) }}</h4>
                             <small class="text-muted">Satuan Pendidikan</small>
                         </div>
                     </div>
@@ -63,7 +63,7 @@
                             <div class="bg-info mx-auto mb-2" style="width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center">
                                 <i class="fas fa-user text-white"></i>
                             </div>
-                            <h4 class="fw-bold mb-0" style="color:var(--navy)">{{ number_format($fmtNum($total['jm_pes_t'] ?? 0)) }}</h4>
+                            <h4 class="fw-bold mb-0" style="color:var(--navy)">{{ formatAngka($fmtNum($total['jm_pes_t'] ?? 0)) }}</h4>
                             <small class="text-muted">Calon Peserta</small>
                         </div>
                     </div>
@@ -74,7 +74,7 @@
                             <div class="bg-success mx-auto mb-2" style="width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center">
                                 <i class="fas fa-user-check text-white"></i>
                             </div>
-                            <h4 class="fw-bold mb-0" style="color:var(--navy)">{{ number_format($fmtNum($total['jm_daftar_t'] ?? 0)) }}</h4>
+                            <h4 class="fw-bold mb-0" style="color:var(--navy)">{{ formatAngka($fmtNum($total['jm_daftar_t'] ?? 0)) }}</h4>
                             <small class="text-muted">Pendaftar Lengkap</small>
                         </div>
                     </div>
@@ -85,7 +85,7 @@
                             <div class="bg-warning mx-auto mb-2" style="width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center">
                                 <i class="fas fa-user-times text-white"></i>
                             </div>
-                            <h4 class="fw-bold mb-0" style="color:var(--navy)">{{ number_format($fmtNum($total['jm_tidak'] ?? 0)) }}</h4>
+                            <h4 class="fw-bold mb-0" style="color:var(--navy)">{{ formatAngka($fmtNum($total['jm_tidak'] ?? 0)) }}</h4>
                             <small class="text-muted">Belum Lengkap</small>
                         </div>
                     </div>
@@ -140,14 +140,14 @@
                                     <tr>
                                         <td class="text-center">{{ $i + 1 }}</td>
                                         <td>{{ $row['nm_jenjang'] ?? '-' }}</td>
-                                        <td class="text-end">{{ number_format($fmtNum($row['jm_sek'] ?? 0)) }}</td>
-                                        <td class="text-end">{{ number_format($fmtNum($row['jm_sek_daftar'] ?? 0)) }}</td>
-                                        <td class="text-end">{{ number_format($fmtNum($row['jm_pes_l'] ?? 0)) }}</td>
-                                        <td class="text-end">{{ number_format($fmtNum($row['jm_pes_p'] ?? 0)) }}</td>
-                                        <td class="text-end">{{ number_format($fmtNum($row['jm_pes_t'] ?? 0)) }}</td>
-                                        <td class="text-end">{{ number_format($fmtNum($row['jm_daftar_l'] ?? 0)) }}</td>
-                                        <td class="text-end">{{ number_format($fmtNum($row['jm_daftar_p'] ?? 0)) }}</td>
-                                        <td class="text-end">{{ number_format($fmtNum($row['jm_daftar_t'] ?? 0)) }}</td>
+                                        <td class="text-end">{{ formatAngka($fmtNum($row['jm_sek'] ?? 0)) }}</td>
+                                        <td class="text-end">{{ formatAngka($fmtNum($row['jm_sek_daftar'] ?? 0)) }}</td>
+                                        <td class="text-end">{{ formatAngka($fmtNum($row['jm_pes_l'] ?? 0)) }}</td>
+                                        <td class="text-end">{{ formatAngka($fmtNum($row['jm_pes_p'] ?? 0)) }}</td>
+                                        <td class="text-end">{{ formatAngka($fmtNum($row['jm_pes_t'] ?? 0)) }}</td>
+                                        <td class="text-end">{{ formatAngka($fmtNum($row['jm_daftar_l'] ?? 0)) }}</td>
+                                        <td class="text-end">{{ formatAngka($fmtNum($row['jm_daftar_p'] ?? 0)) }}</td>
+                                        <td class="text-end">{{ formatAngka($fmtNum($row['jm_daftar_t'] ?? 0)) }}</td>
                                     </tr>
                                 @empty
                                     <tr>

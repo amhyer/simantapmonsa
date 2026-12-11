@@ -76,7 +76,7 @@
 <div class="card" style="margin-bottom:20px">
     <div class="card-header">
         <h3><i class="fas fa-list-ol" style="color:var(--navy);margin-right:8px"></i>Pratinjau Skor Kognitif Siswa Siap Integrasi</h3>
-        <span class="tag tag-secondary">Rata-rata Kelompok: {{ number_format((float) $rataKelompok, 1) }}</span>
+        <span class="tag tag-secondary">Rata-rata Kelompok: {{ formatAngka((float) $rataKelompok, 1) }}</span>
     </div>
     <div class="card-body" style="padding:0">
         @if(empty($profiles))
@@ -102,7 +102,7 @@
                                 <td>{{ $s->kelas }}</td>
                                 <td style="text-align:center">{{ $p['jumlah_pengujian'] }}x</td>
                                 <td style="text-align:center;font-weight:800">
-                                    {{ $p['jumlah_pengujian'] > 0 ? number_format((float) $p['skor_kognitif'], 1) : '—' }}
+                                    {{ $p['jumlah_pengujian'] > 0 ? formatAngka((float) $p['skor_kognitif'], 1) : '—' }}
                                 </td>
                                 <td style="text-align:center">
                                     <span class="tag {{ $p['zona_badge'] }}">{{ $p['zona_label'] }}</span>
@@ -164,8 +164,8 @@
                                 <td style="font-weight:700">{{ $log->siswa?->nama_peserta_didik ?? '-' }}</td>
                                 <td>{{ $log->mata_pelajaran }}</td>
                                 <td style="text-align:center"><span class="tag tag-primary">{{ strtoupper($log->komponen_target) }}</span></td>
-                                <td style="text-align:center;font-weight:700">{{ number_format((float) $log->skor_tka_konversi, 1) }}</td>
-                                <td style="text-align:center;font-weight:800;color:#166534">{{ number_format((float) $log->nilai_akhir_erapor, 1) }}</td>
+                                <td style="text-align:center;font-weight:700">{{ formatAngka((float) $log->skor_tka_konversi, 1) }}</td>
+                                <td style="text-align:center;font-weight:800;color:#166534">{{ formatAngka((float) $log->nilai_akhir_erapor, 1) }}</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -13,6 +13,8 @@ export default defineConfig({
                 'resources/css/tka-statistik.css',
                 'resources/css/katex.css',
                 'resources/js/katex.js',
+                'resources/css/cbt-exam.css',
+                'resources/css/auth-screens.css',
             ],
             refresh: true,
         }),

@@ -38,7 +38,7 @@
                     @endphp
                     <div style="font-size:34px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;color:{{ $terisi == 7 ? '#12805C' : '#1F3864' }}">{{ $terisi }}<span style="font-size:18px;color:#667085">/7</span></div>
                     @if($terisi > 0)
-                        <span class="tag {{ $predikat['kelas'] }}">{{ $predikat['label'] }} · {{ number_format($rata, 1) }}</span>
+                        <span class="tag {{ $predikat['kelas'] }}">{{ $predikat['label'] }} · {{ formatAngka($rata, 1) }}</span>
                     @else
                         <span class="tag tag-mut">belum diisi</span>
                     @endif

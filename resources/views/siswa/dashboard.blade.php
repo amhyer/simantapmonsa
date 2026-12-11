@@ -56,7 +56,7 @@
         <div class="stat-card gold" style="position:relative;overflow:hidden">
             <div style="position:absolute;top:10px;right:14px;opacity:.1;font-size:48px"><i class="fas fa-chart-line"></i></div>
             <div class="stat-label">Rata-rata Nilai</div>
-            <div class="stat-value" style="color:var(--gold)">{{ $rataRata > 0 ? number_format($rataRata, 1) : '-' }}</div>
+            <div class="stat-value" style="color:var(--gold)">{{ $rataRata > 0 ? formatAngka($rataRata, 1) : '-' }}</div>
             <div class="stat-change">{{ $jumlahNilai }} penilaian</div>
             @if($rataRata >= 85)
                 <div style="margin-top:4px"><span style="background:#FEF3C7;color:#92400E;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px"><i class="fas fa-award"></i> Berprestasi</span></div>
@@ -65,7 +65,7 @@
         <div class="stat-card ok" style="position:relative;overflow:hidden">
             <div style="position:absolute;top:10px;right:14px;opacity:.1;font-size:48px"><i class="fas fa-check-circle"></i></div>
             <div class="stat-label">Kehadiran</div>
-            <div class="stat-value" style="color:var(--violet)">{{ number_format($kehadiran, 1) }}%</div>
+            <div class="stat-value" style="color:var(--violet)">{{ formatAngka($kehadiran, 1) }}%</div>
             <div class="stat-change">{{ $totalHadir }} hari hadir</div>
             @if($kehadiran >= 90)
                 <div style="margin-top:4px"><span style="background:#ECFDF5;color:#065F46;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px"><i class="fas fa-check-double"></i> Sangat Rajin</span></div>
@@ -81,7 +81,7 @@
                 @endphp
                 <span style="color:{{ $predikatColor[$predikat] ?? '#667085' }}">{{ $predikat }}</span>
             </div>
-            <div class="stat-change">{{ $rataRata > 0 ? number_format($rataRata, 1) : '-' }} / 100</div>
+            <div class="stat-change">{{ $rataRata > 0 ? formatAngka($rataRata, 1) : '-' }} / 100</div>
         </div>
     </div>
 
@@ -132,15 +132,15 @@
                         </div>
                         <div style="padding:10px;border:1px solid #E4E7EC;border-radius:8px;text-align:center">
                             <div style="font-size:11px;color:var(--muted);font-weight:700">Rata-rata</div>
-                            <div style="font-size:20px;font-weight:800;color:var(--gold);margin-top:4px">{{ number_format($rekapRaporSemester['rata_rata'], 2) }}</div>
+                            <div style="font-size:20px;font-weight:800;color:var(--gold);margin-top:4px">{{ formatAngka($rekapRaporSemester['rata_rata'], 2) }}</div>
                         </div>
                         <div style="padding:10px;border:1px solid #E4E7EC;border-radius:8px;text-align:center">
                             <div style="font-size:11px;color:var(--muted);font-weight:700">Tertinggi</div>
-                            <div style="font-size:20px;font-weight:800;color:var(--ok);margin-top:4px">{{ number_format($rekapRaporSemester['tertinggi'], 2) }}</div>
+                            <div style="font-size:20px;font-weight:800;color:var(--ok);margin-top:4px">{{ formatAngka($rekapRaporSemester['tertinggi'], 2) }}</div>
                         </div>
                         <div style="padding:10px;border:1px solid #E4E7EC;border-radius:8px;text-align:center">
                             <div style="font-size:11px;color:var(--muted);font-weight:700">Terendah</div>
-                            <div style="font-size:20px;font-weight:800;color:var(--bad);margin-top:4px">{{ number_format($rekapRaporSemester['terendah'], 2) }}</div>
+                            <div style="font-size:20px;font-weight:800;color:var(--bad);margin-top:4px">{{ formatAngka($rekapRaporSemester['terendah'], 2) }}</div>
                         </div>
                     </div>
                     @if(\Illuminate\Support\Facades\Route::has('siswa.rapor.capaian'))
@@ -185,7 +185,7 @@
                                             <div style="background:#E4E7EC;border-radius:4px;height:8px;width:100px;margin:0 auto;position:relative">
                                                 <div style="background:{{ $barColor }};border-radius:4px;height:8px;width:{{ min($avg, 100) }}%"></div>
                                             </div>
-                                            <span style="font-size:11px;color:#667085">{{ number_format($avg, 1) }}</span>
+                                            <span style="font-size:11px;color:#667085">{{ formatAngka($avg, 1) }}</span>
                                         </td>
                                         <td style="padding:8px;text-align:center"><span class="tag {{ $p === 'A' ? 'tag-violet' : ($p === 'B' ? 'tag-mut' : ($p === 'C' ? 'tag-gold' : 'tag-bad')) }}">{{ $p }}</span></td>
                                         <td style="padding:8px">
@@ -408,7 +408,7 @@
                                     <tr>
                                         <td>{{ $hasil['judul'] }}</td>
                                         <td>{{ \Illuminate\Support\Carbon::parse($hasil['submitted_at'])->format('d M Y') }}</td>
-                                        <td><strong>{{ number_format($hasil['score'], 1) }}</strong></td>
+                                        <td><strong>{{ formatAngka($hasil['score'], 1) }}</strong></td>
                                         <td>
                                             @if($hasil['score'] >= 70)
                                                 <span class="tag tag-green">LULUS</span>

@@ -69,7 +69,7 @@
         </div>
         <div class="stat gold">
             <div class="label">Rata-rata Persentase</div>
-            <div class="value">{{ number_format($assessments->avg('persentase') ?? 0, 1) }}%</div>
+            <div class="value">{{ formatAngka($assessments->avg('persentase') ?? 0, 1) }}%</div>
         </div>
         <div class="stat ok">
             <div class="label">Dimensi Terpantau</div>
@@ -108,9 +108,9 @@
                                     <td>{{ $index + 1 }}</td>
                                     <td>{{ $assessment->tanggal_penilaian?->format('d/m/Y') ?? '-' }}</td>
                                     <td>{{ $assessment->semester->label ?? '-' }}</td>
-                                    <td>{{ number_format($assessment->total_score ?? 0, 1) }}</td>
-                                    <td>{{ number_format($assessment->max_score ?? 0, 1) }}</td>
-                                    <td>{{ number_format($assessment->persentase ?? 0, 1) }}%</td>
+                                    <td>{{ formatAngka($assessment->total_score ?? 0, 1) }}</td>
+                                    <td>{{ formatAngka($assessment->max_score ?? 0, 1) }}</td>
+                                    <td>{{ formatAngka($assessment->persentase ?? 0, 1) }}%</td>
                                     <td>
                                         <span class="tag {{ $statusTags[$assessment->status_kesiapan] ?? 'tag-mut' }}">
                                             {{ $statusLabels[$assessment->status_kesiapan] ?? ($assessment->status_kesiapan ?: '-') }}
@@ -158,12 +158,12 @@
                                     <tr>
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $tracking->semester->label ?? '-' }}</td>
-                                        <td>{{ number_format($tracking->skor ?? 0, 2) }}</td>
+                                        <td>{{ formatAngka($tracking->skor ?? 0, 2) }}</td>
                                         <td>
                                             @if($tracking->perubahan_skor === null)
                                                 -
                                             @else
-                                                {{ $tracking->perubahan_skor > 0 ? '+' : '' }}{{ number_format($tracking->perubahan_skor, 2) }}
+                                                {{ $tracking->perubahan_skor > 0 ? '+' : '' }}{{ formatAngka($tracking->perubahan_skor, 2) }}
                                             @endif
                                         </td>
                                         <td>

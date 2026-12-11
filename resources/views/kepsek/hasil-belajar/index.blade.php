@@ -14,18 +14,18 @@
         <div class="stat-card primary">
             <i class="fas fa-chart-line stat-icon"></i>
             <div class="stat-label">Rata-rata Sekolah</div>
-            <div class="stat-value">{{ number_format($rataRataSekolah ?? 0, 1) }}</div>
+            <div class="stat-value">{{ formatAngka($rataRataSekolah ?? 0, 1) }}</div>
         </div>
         <div class="stat-card gold">
             <i class="fas fa-trophy stat-icon"></i>
             <div class="stat-label">Kelas Tertinggi</div>
             <div class="stat-value">{{ $kelasTertinggi ?? '—' }}</div>
-            <div class="stat-change">{{ number_format($nilaiTertinggi ?? 0, 1) }}</div>
+            <div class="stat-change">{{ formatAngka($nilaiTertinggi ?? 0, 1) }}</div>
         </div>
         <div class="stat-card ok">
             <i class="fas fa-check-circle stat-icon"></i>
             <div class="stat-label">Ketuntasan Rata-rata</div>
-            <div class="stat-value">{{ number_format($ketuntasanRataRata ?? 0, 1) }}%</div>
+            <div class="stat-value">{{ formatAngka($ketuntasanRataRata ?? 0, 1) }}%</div>
         </div>
         <div class="stat-card {{ ($ketuntasanRataRata ?? 0) < 75 ? 'bad' : 'ok' }}">
             <i class="fas fa-exclamation-circle stat-icon"></i>
@@ -112,18 +112,18 @@
                                     </td>
                                     <td>{{ $t->nama_wali ?? $t->nama_guru ?? '—' }}</td>
                                     <td style="text-align:right"><b>{{ $t->jumlah_siswa ?? 0 }}</b></td>
-                                    <td style="text-align:right"><b>{{ number_format($t->rata_rata ?? 0, 1) }}</b></td>
-                                    <td style="text-align:right;color:var(--ok)">{{ number_format($t->tertinggi ?? 0, 1) }}</td>
-                                    <td style="text-align:right;color:var(--bad)">{{ number_format($t->terendah ?? 0, 1) }}</td>
+                                    <td style="text-align:right"><b>{{ formatAngka($t->rata_rata ?? 0, 1) }}</b></td>
+                                    <td style="text-align:right;color:var(--ok)">{{ formatAngka($t->tertinggi ?? 0, 1) }}</td>
+                                    <td style="text-align:right;color:var(--bad)">{{ formatAngka($t->terendah ?? 0, 1) }}</td>
                                     <td>
                                         <div style="display:flex;align-items:center;gap:8px">
                                             <div class="bar" style="flex:1">
                                                 <div class="fill {{ ($t->ketuntasan_persen ?? 0) >= 80 ? 'fill-ok' : (($t->ketuntasan_persen ?? 0) >= 60 ? 'fill-warn' : 'fill-bad') }}" style="width:{{ min($t->ketuntasan_persen ?? 0, 100) }}%"></div>
                                             </div>
-                                            <span style="font-size:12px;font-weight:600">{{ number_format($t->ketuntasan_persen ?? 0, 1) }}%</span>
+                                            <span style="font-size:12px;font-weight:600">{{ formatAngka($t->ketuntasan_persen ?? 0, 1) }}%</span>
                                         </div>
                                     </td>
-                                    <td style="text-align:right">{{ number_format($t->kehadiran_persen ?? 0, 1) }}%</td>
+                                    <td style="text-align:right">{{ formatAngka($t->kehadiran_persen ?? 0, 1) }}%</td>
                                 </tr>
                             @endforeach
                         </tbody>

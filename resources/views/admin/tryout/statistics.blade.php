@@ -71,7 +71,7 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <h6 class="text-muted mb-2">Pass Rate</h6>
-                            <h2 class="mb-0">{{ number_format($stats['average_pass_rate'], 1) }}%</h2>
+                            <h2 class="mb-0">{{ formatAngka($stats['average_pass_rate'], 1) }}%</h2>
                         </div>
                         <div class="align-self-center">
                             <i class="fas fa-percentage fa-3x text-warning opacity-25"></i>
