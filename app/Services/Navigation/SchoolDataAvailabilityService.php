@@ -98,12 +98,18 @@ class SchoolDataAvailabilityService
             $tid = (int) $tenantId;
             Cache::forget(self::cacheKey($tid));
             Cache::forget('dapodik-menu-sync:v2:tenant:'.$tid);
-            Cache::forget('admin-dashboard:tenant:v3:'.$tid);
+            // Hapus SEMUA versi key dashboard (v3 legacy, v4, v5) agar tidak
+            // ada cache basi bila versi key di service dinaikkan.
+            foreach (['v3', 'v4', 'v5'] as $dashVer) {
+                Cache::forget('admin-dashboard:tenant:'.$dashVer.':'.$tid);
+            }
             Cache::forget('tenant-nama-'.$tid);
         } else {
             Cache::forget(self::cacheKey(null));
             Cache::forget('dapodik-menu-sync:v2:single');
-            Cache::forget('admin-dashboard:single:v3');
+            foreach (['v3', 'v4'] as $dashVer) {
+                Cache::forget('admin-dashboard:single:'.$dashVer);
+            }
             Cache::forget('root-sekolah-nama');
         }
     }

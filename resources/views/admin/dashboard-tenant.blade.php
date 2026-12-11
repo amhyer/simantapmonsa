@@ -209,6 +209,43 @@
     </div>
 </div>
 
+{{-- Progres Input Data — berapa guru aktif yang sudah mengisi tiap jenis data --}}
+@php $ip = $inputProgress ?? ['total' => 0, 'percent' => 0, 'item' => []]; @endphp
+@if(($ip['total'] ?? 0) > 0)
+<div class="card" style="margin-bottom:20px">
+    <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <h3><i class="fas fa-clipboard-check" style="margin-right:8px;color:#059669"></i>Progres Input Data</h3>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            @php $ipPct = (int) ($ip['percent'] ?? 0); @endphp
+            <span class="tag {{ $ipPct >= 80 ? 'tag-ok' : ($ipPct >= 50 ? 'tag-gold' : 'tag-mut') }}">{{ $ipPct }}% rata-rata</span>
+            <span class="tag tag-primary">{{ number_format($ip['total']) }} guru aktif</span>
+        </div>
+    </div>
+    <div class="card-body" style="padding:16px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2px 28px">
+            @foreach($ip['item'] as $item)
+                @php $pct = (int) ($item['percent'] ?? 0); @endphp
+                <div style="display:flex;align-items:center;gap:10px;padding:7px 0">
+                    <span style="flex:1;font-size:13px;color:#334155">{{ $item['label'] }}</span>
+                    <div class="bar" style="flex:1;max-width:170px"><span class="fill" style="width:{{ $pct }}%"></span></div>
+                    <span style="width:64px;text-align:right;font-weight:700;font-size:13px">{{ number_format($item['done']) }}/{{ number_format($ip['total']) }}</span>
+                </div>
+            @endforeach
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid #F1F5F9;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-size:12px;color:#64748B">
+                <i class="fas fa-info-circle" style="margin-right:4px"></i>
+                Jumlah guru aktif yang sudah mengisi tiap jenis data &bull; Semester Aktif:
+                <b>{{ $semesterAktif ? $semesterAktif->tahun_ajaran.' '.ucfirst($semesterAktif->nama_semester) : (semesterAktifLabel() ?? 'Berjalan') }}</b>
+            </span>
+            <a href="{{ route('admin.penilaian.status') }}" class="btn btn-xs btn-ghost">
+                Rincian per Guru <i class="fas fa-arrow-right" style="font-size:10px"></i>
+            </a>
+        </div>
+    </div>
+</div>
+@endif
+
 {{-- Panel Kesehatan Kuota Layanan & Sinkronisasi Dapodik --}}
 <div class="grid grid-2" style="margin-bottom:20px;align-items:stretch">
     <div class="card">

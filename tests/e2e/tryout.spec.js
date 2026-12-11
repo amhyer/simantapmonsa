@@ -63,7 +63,7 @@ test('E2E-TRY-01..04: mulai, autosave/reload UI, hasil server nonzero, dan owner
         expect(completionStatus, `Complete endpoint returned HTTP ${completionStatus}: ${completionError}`).toBe(302);
         await expect(page).toHaveURL(/\/tryout\/student\/9411\/result$/);
         await expect(page.getByRole('heading', { name: 'Hasil Tryout', exact: true })).toBeVisible();
-        await expect(page.locator('.display-4')).toHaveText('100.0');
+        await expect(page.locator('.display-4')).toHaveText('100,0');
         await expect(page.getByText(/LULUS/)).toBeVisible();
         await expect(page.getByText('Paket Tryout E2E')).toBeVisible();
         const ownerCsrf = await page.locator('meta[name="csrf-token"]').getAttribute('content');

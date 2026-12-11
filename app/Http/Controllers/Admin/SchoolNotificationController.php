@@ -9,6 +9,7 @@ use App\Models\SchoolSupportTicket;
 use App\Modules\Tenant\Contexts\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
@@ -116,6 +117,10 @@ class SchoolNotificationController extends Controller
             ],
             $payload
         );
+
+        // Bust cache banner & badge pemberitahuan (composer AppServiceProvider,
+        // key sidebar-admin-platform-notifs-v1) agar pengakuan langsung terlihat.
+        Cache::forget('sidebar-admin-platform-notifs-v1:'.($tenantId ?? 'single'));
 
         // Daftar notifikasi topbar ter-cache singkat di RoleTaskSummaryService;
         // invalidate agar pemberitahuan yang baru diakui langsung hilang.

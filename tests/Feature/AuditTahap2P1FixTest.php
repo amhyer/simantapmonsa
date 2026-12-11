@@ -39,7 +39,7 @@ class AuditTahap2P1FixTest extends TestCase
         $semester = Semester::create([
             'semester_id' => '20261',
             'tahun_ajaran' => '2026/2027',
-            'nama_semester' => 'Ganjil',
+            'nama_semester' => 'ganjil',
         ]);
 
         $rombel = Rombel::create([
@@ -155,7 +155,7 @@ class AuditTahap2P1FixTest extends TestCase
         Semester::create([
             'semester_id' => '20261',
             'tahun_ajaran' => '2026/2027',
-            'nama_semester' => 'Ganjil',
+            'nama_semester' => 'ganjil',
             'dikunci_at' => now(),
         ]);
 

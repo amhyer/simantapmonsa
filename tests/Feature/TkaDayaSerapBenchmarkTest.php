@@ -117,19 +117,19 @@ class TkaDayaSerapBenchmarkTest extends TestCase
             ->get(route('admin.tka.daya-serap.index'))
             ->assertOk()
             ->assertSee('Pemahaman Tekstual')
-            ->assertSee('60.89%');
+            ->assertSee('60,89%');
 
         $this->actingAs($adminSd)
             ->get(route('admin.tka.daya-serap.index', ['mapel' => 'matematika', 'tab' => 'statistik']))
             ->assertOk()
-            ->assertSee('43.61')
+            ->assertSee('43,61')
             ->assertSee('Kategori Baik');
 
         $this->actingAs($kepsekSd)
             ->get(route('kepsek.tka-daya-serap.index', ['mapel' => 'matematika']))
             ->assertOk()
             ->assertSee('Geometri dan Pengukuran')
-            ->assertSee('42.22%');
+            ->assertSee('42,22%');
 
         $this->actingAs($guruSd)
             ->get(route('guru.tka.daya-serap.index'))
@@ -145,7 +145,7 @@ class TkaDayaSerapBenchmarkTest extends TestCase
         $this->actingAs($adminSmp)
             ->get(route('admin.tka.daya-serap.index'))
             ->assertOk()
-            ->assertSee('63.50%')
+            ->assertSee('63,50%')
             ->assertSee('Belum uji');
 
         // 3. Siswa & Orang Tua melihat 4 Kategori Resmi Kemendikdasmen (Istimewa >= 95 untuk B.Indo 96.0 & Baik untuk MTK 82.0)
