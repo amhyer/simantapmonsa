@@ -88,7 +88,9 @@ jobs:
           exit "$pint_status"
 
       - name: PHPStan (Larastan level 5 + baseline)
-        run: php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+        run: |
+          set -o pipefail
+          php vendor/bin/phpstan analyse --no-progress --memory-limit=1G 2>&1 | tee /tmp/phpstan.log
 
       - name: Verifikasi statis perbaikan (routes, backup, keamanan)
         run: php tools/verifikasi-perbaikan.php
@@ -144,6 +146,9 @@ jobs:
             php -v 2>&1 | head -2 || true
             echo
             composer --version 2>&1 | head -2 || true
+            echo
+            echo "--- phpstan.log (150 baris terakhir) ---"
+            tail -n 150 /tmp/phpstan.log 2>/dev/null || echo "(log tidak tersedia)"
             echo
             echo "--- pint.log (150 baris terakhir) ---"
             tail -n 150 /tmp/pint.log 2>/dev/null || echo "(log tidak tersedia)"

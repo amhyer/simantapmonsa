@@ -94,6 +94,8 @@ jobs:
       # npm 0 advisory (ws 8.23.1, katex 0.18.10). Kerentanan baru wajib ditambal
       # sebelum merge — jangan kembalikan continue-on-error tanpa keputusan sadar.
       - name: Composer security audit (blocking)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set +e
           out=$(composer audit --no-interaction 2>&1)

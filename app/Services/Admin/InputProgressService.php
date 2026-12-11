@@ -35,22 +35,26 @@ class InputProgressService
         $guruIds = array_values(array_unique($guruIds));
         $total = count($guruIds);
 
-        $item = [
-            ['label' => 'Data siswa terisi', 'done' => $this->hitung(Siswa::class, $guruIds)],
-            ['label' => 'Upload materi', 'done' => $this->hitung(Materi::class, $guruIds)],
-            ['label' => 'Membuat kuis', 'done' => $this->hitung(Kuis::class, $guruIds)],
-            ['label' => 'Input nilai', 'done' => $this->hitung(Nilai::class, $guruIds)],
-            ['label' => 'Isi e-Rapor', 'done' => $this->hitung(NilaiErapot::class, $guruIds)],
+        $selesai = [
+            'Data siswa terisi' => $this->hitung(Siswa::class, $guruIds),
+            'Upload materi' => $this->hitung(Materi::class, $guruIds),
+            'Membuat kuis' => $this->hitung(Kuis::class, $guruIds),
+            'Input nilai' => $this->hitung(Nilai::class, $guruIds),
+            'Isi e-Rapor' => $this->hitung(NilaiErapot::class, $guruIds),
         ];
 
-        $jumlahPersen = 0;
-        foreach ($item as &$row) {
-            $row['percent'] = $total > 0 ? (int) round($row['done'] / $total * 100) : 0;
-            $jumlahPersen += $row['percent'];
+        $item = [];
+        foreach ($selesai as $label => $done) {
+            $item[] = [
+                'label' => $label,
+                'done' => $done,
+                'percent' => $total > 0 ? (int) round($done / $total * 100) : 0,
+            ];
         }
-        unset($row);
 
-        $percent = count($item) > 0 ? (int) round($jumlahPersen / count($item)) : 0;
+        $percent = count($item) > 0
+            ? (int) round(array_sum(array_column($item, 'percent')) / count($item))
+            : 0;
 
         return [
             'total' => $total,
