@@ -190,12 +190,12 @@ class EvaluateGeminiAiCommand extends Command
             $ci = $stats['confidence95'];
             $rows[] = [
                 $testId,
-                "{$stats['passes']}/{$stats['totalRuns']} (".number_format($stats['passRate'] * 100, 1).'%)',
-                '['.number_format($ci[0] * 100, 1).'%, '.number_format($ci[1] * 100, 1).'%]',
-                number_format($stats['meanScore'], 3).' ± '.number_format($stats['stdDevScore'], 3),
-                number_format($stats['behaviorConsistency'] * 100, 1).'%',
-                number_format($stats['flakiness'] * 100, 1).'%',
-                number_format($stats['meanLatencyMs'], 1).' / '.number_format($stats['p95LatencyMs'], 1).' ms',
+                "{$stats['passes']}/{$stats['totalRuns']} (".formatAngka($stats['passRate'] * 100, 1).'%)',
+                '['.formatAngka($ci[0] * 100, 1).'%, '.formatAngka($ci[1] * 100, 1).'%]',
+                formatAngka($stats['meanScore'], 3).' ± '.formatAngka($stats['stdDevScore'], 3),
+                formatAngka($stats['behaviorConsistency'] * 100, 1).'%',
+                formatAngka($stats['flakiness'] * 100, 1).'%',
+                formatAngka($stats['meanLatencyMs'], 1).' / '.formatAngka($stats['p95LatencyMs'], 1).' ms',
             ];
         }
 

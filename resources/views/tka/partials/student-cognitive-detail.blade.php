@@ -1,8 +1,8 @@
 @php
     $trenLabel = match ($profile['tren_status'] ?? 'belum_ada_tren') {
-        'meningkat' => 'Meningkat (+' . number_format((float) $profile['tren_delta'], 1) . ')',
-        'menurun' => 'Menurun (' . number_format((float) $profile['tren_delta'], 1) . ')',
-        'stabil' => 'Stabil (' . ($profile['tren_delta'] >= 0 ? '+' : '') . number_format((float) $profile['tren_delta'], 1) . ')',
+        'meningkat' => 'Meningkat (+' . formatAngka((float) $profile['tren_delta'], 1) . ')',
+        'menurun' => 'Menurun (' . formatAngka((float) $profile['tren_delta'], 1) . ')',
+        'stabil' => 'Stabil (' . ($profile['tren_delta'] >= 0 ? '+' : '') . formatAngka((float) $profile['tren_delta'], 1) . ')',
         'awal' => 'Pengujian Pertama',
         default => 'Belum Ada Data Tren',
     };
@@ -19,14 +19,14 @@
     <div class="stat-card primary">
         <i class="fas fa-brain stat-icon"></i>
         <div class="stat-label">Skor Kognitif TKA</div>
-        <div class="stat-value">{{ number_format((float) $profile['skor_kognitif'], 1) }}</div>
+        <div class="stat-value">{{ formatAngka((float) $profile['skor_kognitif'], 1) }}</div>
         <div class="stat-change">{{ $profile['jumlah_pengujian'] }} kali rekam uji</div>
     </div>
     <div class="stat-card {{ $profile['zona_kemampuan'] === 'di_atas_rata_rata' ? 'ok' : ($profile['zona_kemampuan'] === 'di_bawah_rata_rata' ? 'bad' : 'gold') }}">
         <i class="fas fa-compass stat-icon"></i>
         <div class="stat-label">Zona Kemampuan</div>
         <div class="stat-value" style="font-size:18px">{{ $profile['zona_label'] }}</div>
-        <div class="stat-change">Rata-rata kelompok: {{ number_format((float) $profile['rata_rata_pembanding'], 1) }} ({{ $profile['selisih_rata_rata'] >= 0 ? '+' : '' }}{{ number_format((float) $profile['selisih_rata_rata'], 1) }})</div>
+        <div class="stat-change">Rata-rata kelompok: {{ formatAngka((float) $profile['rata_rata_pembanding'], 1) }} ({{ $profile['selisih_rata_rata'] >= 0 ? '+' : '' }}{{ formatAngka((float) $profile['selisih_rata_rata'], 1) }})</div>
     </div>
     <div class="stat-card {{ ($profile['tren_status'] ?? '') === 'meningkat' ? 'ok' : (($profile['tren_status'] ?? '') === 'menurun' ? 'bad' : 'primary') }}">
         <i class="fas fa-chart-line stat-icon"></i>
@@ -69,7 +69,7 @@
                             </div>
                             @if($oc['terukur'] && $oc['predikat'])
                                 <span style="padding:4px 12px;border-radius:999px;background:{{ $oc['predikat']['badge_bg'] }};color:{{ $oc['predikat']['badge_text'] }};font-weight:800;font-size:12px">
-                                    Kategori {{ $oc['predikat']['label'] }} ({{ number_format((float) $oc['skor'], 1) }})
+                                    Kategori {{ $oc['predikat']['label'] }} ({{ formatAngka((float) $oc['skor'], 1) }})
                                 </span>
                             @else
                                 <span class="tag tag-secondary">Belum Terukur</span>
@@ -81,9 +81,9 @@
                         </div>
 
                         <div style="display:flex;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #CBD5E1;font-size:11.5px;color:#475569">
-                            <span>Acuan Kota Makassar: <b>{{ number_format((float) $oc['rerata_makassar'], 2) }}</b></span>
-                            <span>&bull; Sulsel: <b>{{ number_format((float) $oc['rerata_sulsel'], 2) }}</b></span>
-                            <span>&bull; Nasional: <b>{{ number_format((float) $oc['rerata_nasional'], 2) }}</b></span>
+                            <span>Acuan Kota Makassar: <b>{{ formatAngka((float) $oc['rerata_makassar'], 2) }}</b></span>
+                            <span>&bull; Sulsel: <b>{{ formatAngka((float) $oc['rerata_sulsel'], 2) }}</b></span>
+                            <span>&bull; Nasional: <b>{{ formatAngka((float) $oc['rerata_nasional'], 2) }}</b></span>
                         </div>
                     </div>
                 @endforeach
@@ -113,7 +113,7 @@
                             <div style="display:flex;align-items:center;gap:8px">
                                 <span class="tag {{ $badgeCls }}">{{ $indData['kategori_capaian'] }}</span>
                                 <span style="font-weight:800;font-size:13.5px;min-width:44px;text-align:right">
-                                    {{ $indData['terukur'] ? number_format($skorInd, 1) : '—' }}
+                                    {{ $indData['terukur'] ? formatAngka($skorInd, 1) : '—' }}
                                 </span>
                             </div>
                         </div>
@@ -158,14 +158,14 @@
                                         <div style="font-weight:700;font-size:13px">{{ $tItem['judul'] }}</div>
                                         <small style="color:var(--muted)">{{ $tItem['tipe'] }} • {{ $tItem['badge'] }}</small>
                                     </td>
-                                    <td style="text-align:center;font-weight:800">{{ number_format((float) $tItem['skor'], 1) }}</td>
+                                    <td style="text-align:center;font-weight:800">{{ formatAngka((float) $tItem['skor'], 1) }}</td>
                                     <td style="text-align:center">
                                         @if($tItem['perubahan'] === null)
                                             <span class="tag tag-secondary">Awal</span>
                                         @elseif($tItem['perubahan'] > 0)
-                                            <span class="tag tag-ok">+{{ number_format((float) $tItem['perubahan'], 1) }}</span>
+                                            <span class="tag tag-ok">+{{ formatAngka((float) $tItem['perubahan'], 1) }}</span>
                                         @elseif($tItem['perubahan'] < 0)
-                                            <span class="tag tag-bad">{{ number_format((float) $tItem['perubahan'], 1) }}</span>
+                                            <span class="tag tag-bad">{{ formatAngka((float) $tItem['perubahan'], 1) }}</span>
                                         @else
                                             <span class="tag tag-primary">0.0</span>
                                         @endif
@@ -212,7 +212,7 @@
                                 {{ $isRemedial ? 'Paket Penguatan / Remedial' : (($pkt['tipe'] ?? '') === 'pengayaan' ? 'Paket Pengayaan HOTS' : 'Pemetaan Awal') }}
                             </span>
                             <span style="font-size:12px;font-weight:700;color:var(--muted)">
-                                Indikator: {{ $pkt['indikator'] ?? '-' }} ({{ number_format((float) ($pkt['skor_saat_ini'] ?? 0), 1) }})
+                                Indikator: {{ $pkt['indikator'] ?? '-' }} ({{ formatAngka((float) ($pkt['skor_saat_ini'] ?? 0), 1) }})
                             </span>
                         </div>
                         <h4 style="margin:0 0 10px;font-size:14.5px;font-weight:800;color:var(--navy)">

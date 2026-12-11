@@ -77,7 +77,7 @@
                                 <td><strong>{{ $s->nama_peserta_didik }}</strong></td>
                                 <td>{{ $s->nisn ?? $s->nis ?? '-' }}</td>
                                 @foreach($mapel as $m)
-                                    <td style="text-align:center">{{ isset($matriks[$s->id][$m]) ? number_format((float) $matriks[$s->id][$m], 0) : '-' }}</td>
+                                    <td style="text-align:center">{{ isset($matriks[$s->id][$m]) ? formatAngka((float) $matriks[$s->id][$m], 0) : '-' }}</td>
                                 @endforeach
                                 <td style="text-align:center;font-weight:800;color:var(--navy)">{{ $rataSiswa !== null ? $rataSiswa : '-' }}</td>
                                 <td style="text-align:center;white-space:nowrap">

@@ -65,6 +65,9 @@ class AdminMenuTest extends TestCase
 
     public function test_admin_dapat_membuka_halaman_kirim_nilai(): void
     {
+        // Rute push sengaja 404 saat DAPODIK_PUSH_ENABLED=false; tes ini
+        // menguji halamannya, jadi flag dinyalakan dulu.
+        config(['dapodik.push_enabled' => true]);
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)->get('/admin/dapodik/push')

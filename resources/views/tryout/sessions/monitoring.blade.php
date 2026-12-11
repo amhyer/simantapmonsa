@@ -56,7 +56,7 @@
         </div>
         <div class="stat violet">
             <div class="label">Progres</div>
-            <div class="value">{{ number_format($persenSelesai, 1) }}%</div>
+            <div class="value">{{ formatAngka($persenSelesai, 1) }}%</div>
         </div>
     </div>
 
@@ -145,8 +145,8 @@
                                             -
                                         @endif
                                     </td>
-                                    <td>{{ number_format($result->nilai_total ?? 0, 1) }}</td>
-                                    <td>{{ number_format($result->persentase ?? 0, 1) }}%</td>
+                                    <td>{{ formatAngka($result->nilai_total ?? 0, 1) }}</td>
+                                    <td>{{ formatAngka($result->persentase ?? 0, 1) }}%</td>
                                     <td>
                                         <span class="tag {{ $result->lulus ? 'tag-ok' : 'tag-bad' }}">
                                             {{ $result->lulus ? 'Lulus' : 'Tidak Lulus' }}

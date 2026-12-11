@@ -16,6 +16,7 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Services\NilaiErapotAuditService;
+use App\Services\Tenant\TenantQuotaService;
 use App\Support\InitialPassword;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
@@ -595,6 +596,9 @@ class EraporXspBackupService
                     }
                     $siswa->update($payload);
                 } else {
+                    if ($tenantId !== null) {
+                        app(TenantQuotaService::class)->assertCanAddStudents($tenantId, 1, 'file');
+                    }
                     $siswa = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->create(array_merge($payload, [
                         'uuid' => (string) Str::uuid(),
                     ]));

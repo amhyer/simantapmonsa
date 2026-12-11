@@ -339,6 +339,12 @@
         .cookie-consent .btn-cookie-decline { background: var(--line); color: var(--text-muted); }
 
         /* RESPONSIVE */
+        @media (max-width: 1200px) {
+            .hero .container { gap: 40px; }
+            .hero-content h1 { font-size: 42px; }
+            .features-grid { gap: 20px; }
+            .feature-card { padding: 24px 20px; }
+        }
         @media (max-width: 1024px) {
             .features-grid, .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
             .blog-grid { grid-template-columns: repeat(2, 1fr); }
@@ -348,28 +354,45 @@
             .hero-image .mockup { max-width: 480px; margin: 0 auto; }
             .hero-image .floating-badge { display: none; }
             .footer-grid { grid-template-columns: 1fr 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            section { padding: 70px 30px; }
         }
         @media (max-width: 768px) {
             .navbar { padding: 12px 20px; }
+            .navbar.scrolled { padding: 10px 20px; }
             .navbar .nav-links { display: none; }
-            .navbar .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: #fff; padding: 20px; box-shadow: var(--shadow-lg); gap: 16px; }
+            .navbar .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: #fff; padding: 20px; box-shadow: var(--shadow-lg); gap: 16px; border-bottom: 2px solid var(--gold); }
             .hamburger { display: flex; }
-            section { padding: 60px 20px; }
-            .hero { padding: 80px 20px 40px; }
-            .hero-content h1 { font-size: 34px; }
-            .section-title { font-size: 30px; }
+            section { padding: 50px 20px; }
+            .hero { padding: 90px 20px 40px; min-height: auto; }
+            .hero-content h1 { font-size: 30px; }
+            .hero-content p { font-size: 15px; }
+            .section-title { font-size: 26px; }
+            .section-subtitle { font-size: 15px; }
             .features-grid, .stats-grid, .steps-grid, .modules-grid, .testimonials-grid, .footer-grid, .blog-grid { grid-template-columns: 1fr; }
-            .cta-section h2 { font-size: 30px; }
+            .cta-section h2 { font-size: 26px; }
+            .cta-section p { font-size: 15px; }
             .help-text { display: none; }
-            .help-float { padding: 12px; }
-            .dark-toggle { bottom: 90px; right: 16px; width: 40px; height: 40px; font-size: 16px; }
-            .cookie-consent { flex-direction: column; text-align: center; }
+            .help-float { padding: 10px 14px; bottom: 20px; right: 16px; border-radius: 50%; width: 48px; height: 48px; justify-content: center; }
+            .dark-toggle { bottom: 80px; right: 16px; width: 40px; height: 40px; font-size: 16px; }
+            .scroll-top { bottom: 20px; left: 16px; }
+            .cookie-consent { flex-direction: column; text-align: center; padding: 14px 16px; }
+            .navbar .nav-actions { gap: 8px; }
+            .btn-nav { font-size: 12px; padding: 6px 14px; }
         }
         @media (max-width: 480px) {
-            .hero-content h1 { font-size: 28px; }
+            .hero-content h1 { font-size: 26px; }
             .stat-item .number { font-size: 32px; }
-            .btn-hero { padding: 12px 24px; font-size: 14px; }
+            .btn-hero { padding: 12px 20px; font-size: 13px; width: 100%; justify-content: center; }
+            .btn-hero .fa, .btn-hero .fas { font-size: 14px; }
             .quiz-container { padding: 16px; }
+            .hero-content .cta-group { flex-direction: column; width: 100%; }
+            .cta-buttons { flex-direction: column; align-items: center; }
+            .btn-cta { width: 100%; justify-content: center; text-align: center; }
+            .project-updates { padding: 40px 20px; }
+            .dedikasi-section { padding: 50px 16px; }
+            .dedikasi-hero-card { padding: 24px 16px; }
+            .dedikasi-quote { font-size: 15px; }
         }
     </style>
     <!-- Chart.js for TKA statistics -->
@@ -408,7 +431,7 @@
                 @endif
                 <a href="{{ route('login') }}" class="btn-nav btn-nav-primary">Login</a>
             @endauth
-            <button class="hamburger" id="hamburger" aria-label="Menu">
+            <button type="button" class="hamburger" id="hamburger" aria-label="Menu">
                 <span></span><span></span><span></span>
             </button>
         </div>

@@ -79,7 +79,7 @@
                 {{ $st['desc'] }}
             </div>
             <div style="font-size:12px;color:var(--muted)">
-                Pencapaian Asesmen: <strong>{{ number_format($report->assessment->persentase, 1) }}%</strong>
+                Pencapaian Asesmen: <strong>{{ formatAngka($report->assessment->persentase, 1) }}%</strong>
             </div>
         </div>
     </div>
@@ -113,7 +113,7 @@
                     </div>
 
                     <div style="font-size:11.5px;color:var(--muted)">
-                        Skor: <strong>{{ number_format($dimensi['total_skor'], 1) }}</strong> dari {{ number_format($dimensi['maksimal'], 1) }}
+                        Skor: <strong>{{ formatAngka($dimensi['total_skor'], 1) }}</strong> dari {{ formatAngka($dimensi['maksimal'], 1) }}
                     </div>
                 </div>
             @endforeach

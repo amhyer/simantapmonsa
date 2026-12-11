@@ -80,7 +80,7 @@
                             <div>
                                 <strong style="font-size:.9rem;color:#0f172a">{{ $item->file_nama_asli }}</strong>
                                 @if($item->file_ukuran)
-                                    <div style="font-size:.76rem;color:#64748b">{{ number_format($item->file_ukuran / 1024, 1) }} KB</div>
+                                    <div style="font-size:.76rem;color:#64748b">{{ formatAngka($item->file_ukuran / 1024, 1) }} KB</div>
                                 @endif
                             </div>
                             <a href="{{ route('siswa.kelas-digital.item.download', [$kelasDigital, $item]) }}" class="btn btn-primary btn-sm">Unduh Berkas</a>
@@ -136,7 +136,7 @@
                 @if($sub)
                     <span class="badge {{ $sub->status === 'dinilai' ? 'badge-green' : ($sub->status === 'revisi' ? 'badge-red' : ($sub->status === 'terlambat' ? 'badge-amber' : 'badge-blue')) }}">
                         @if($sub->status === 'dinilai')
-                            Dinilai: {{ number_format((float) $sub->nilai, 1) }}
+                            Dinilai: {{ formatAngka((float) $sub->nilai, 1) }}
                         @elseif($sub->status === 'revisi')
                             Perlu Revisi
                         @elseif($sub->status === 'terlambat')
@@ -164,7 +164,7 @@
                 @if($sub && ($sub->nilai !== null || $sub->catatan_guru))
                     <div style="padding:.75rem 1rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;margin-bottom:.85rem;font-size:.85rem">
                         @if($sub->nilai !== null)
-                            <div><strong>Nilai Kamu:</strong> {{ number_format((float) $sub->nilai, 1) }} / {{ $tugas->nilai_maksimal }}</div>
+                            <div><strong>Nilai Kamu:</strong> {{ formatAngka((float) $sub->nilai, 1) }} / {{ $tugas->nilai_maksimal }}</div>
                         @endif
                         @if($sub->catatan_guru)
                             <div style="margin-top:.25rem"><strong>Catatan Guru:</strong> {{ $sub->catatan_guru }}</div>

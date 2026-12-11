@@ -66,7 +66,7 @@
         <div class="stat-card {{ $stats['rata_nilai'] >= 70 ? 'ok' : ($stats['rata_nilai'] > 0 ? 'bad' : 'primary') }}">
             <i class="fas fa-chart-line stat-icon"></i>
             <div class="stat-label">Rata-rata Nilai</div>
-            <div class="stat-value">{{ $stats['rata_nilai'] > 0 ? number_format($stats['rata_nilai'], 1) : '—' }}</div>
+            <div class="stat-value">{{ $stats['rata_nilai'] > 0 ? formatAngka($stats['rata_nilai'], 1) : '—' }}</div>
             <div class="stat-change">KKM: 70</div>
         </div>
         <div class="stat-card ok">
@@ -142,7 +142,7 @@
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $data['siswa']->kelas }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
                                         <b style="font-size:15px;{{ ($data['nilai_akhir'] ?? 0) >= 70 ? 'color:var(--ok)' : (($data['nilai_akhir'] ?? 0) > 0 ? 'color:var(--bad)' : '') }}">
-                                            {{ ($data['nilai_akhir'] ?? 0) > 0 ? number_format($data['nilai_akhir'], 1) : '—' }}
+                                            {{ ($data['nilai_akhir'] ?? 0) > 0 ? formatAngka($data['nilai_akhir'], 1) : '—' }}
                                         </b>
                                     </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
@@ -222,7 +222,7 @@
                                                 </td>
                                             @endforeach
                                             <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
-                                                <b style="font-size:14px">{{ number_format($data['nilai_akhir'], 1) }}</b>
+                                                <b style="font-size:14px">{{ formatAngka($data['nilai_akhir'], 1) }}</b>
                                             </td>
                                         </tr>
                                     @endforeach

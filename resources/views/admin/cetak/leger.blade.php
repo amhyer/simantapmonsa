@@ -77,9 +77,9 @@
                                         <td>{{ $i + 1 }}</td>
                                         <td>{{ $row->nama_peserta_didik }}</td>
                                         @foreach($mapel as $m)
-                                            <td style="text-align:center">{{ isset($matriks[$row->id][$m]) ? number_format((float) $matriks[$row->id][$m], 2, ',', '.') : '-' }}</td>
+                                            <td style="text-align:center">{{ isset($matriks[$row->id][$m]) ? formatAngka((float) $matriks[$row->id][$m], 2, ',', '.') : '-' }}</td>
                                         @endforeach
-                                        <td style="text-align:center"><strong>{{ $rata !== null ? number_format($rata, 2, ',', '.') : '-' }}</strong></td>
+                                        <td style="text-align:center"><strong>{{ $rata !== null ? formatAngka($rata, 2, ',', '.') : '-' }}</strong></td>
                                     </tr>
                                 @endforeach
                             </tbody>

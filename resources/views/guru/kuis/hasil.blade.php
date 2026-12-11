@@ -21,7 +21,7 @@
         </div>
         <div class="stat gold">
             <div class="label">Rata-rata</div>
-            <div class="value">{{ $hasil->count() ? number_format($hasil->avg('skor'), 1) : '—' }}</div>
+            <div class="value">{{ $hasil->count() ? formatAngka($hasil->avg('skor'), 1) : '—' }}</div>
         </div>
         <div class="stat {{ $hasil->where('tuntas', true)->count() / max($hasil->count(), 1) >= 0.75 ? 'ok' : 'bad' }}">
             <div class="label">Tuntas</div>

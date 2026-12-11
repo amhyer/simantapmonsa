@@ -20,7 +20,7 @@
     <div class="stat-card primary">
         <i class="fas fa-brain stat-icon"></i>
         <div class="stat-label">Rata-rata Kognitif</div>
-        <div class="stat-value">{{ number_format((float) $rataKelompok, 1) }}</div>
+        <div class="stat-value">{{ formatAngka((float) $rataKelompok, 1) }}</div>
         <div class="stat-change">{{ $totalSiswa }} siswa aktif</div>
     </div>
     <div class="stat-card ok">
@@ -103,13 +103,13 @@
                                     <div style="font-size:11px;color:var(--muted);font-weight:400">NIS: {{ $s->nis ?? '-' }}</div>
                                 </td>
                                 <td><span class="tag tag-secondary">{{ $s->kelas }}</span></td>
-                                <td style="text-align:center;font-weight:800">{{ $p['jumlah_pengujian'] > 0 ? number_format((float) $p['skor_kognitif'], 1) : '—' }}</td>
+                                <td style="text-align:center;font-weight:800">{{ $p['jumlah_pengujian'] > 0 ? formatAngka((float) $p['skor_kognitif'], 1) : '—' }}</td>
                                 <td style="text-align:center"><span class="tag {{ $p['zona_badge'] }}">{{ $p['zona_label'] }}</span></td>
                                 <td style="text-align:center">
                                     @if($p['tren_status'] === 'meningkat')
-                                        <span class="tag tag-ok">↑ +{{ number_format((float) $p['tren_delta'], 1) }}</span>
+                                        <span class="tag tag-ok">↑ +{{ formatAngka((float) $p['tren_delta'], 1) }}</span>
                                     @elseif($p['tren_status'] === 'menurun')
-                                        <span class="tag tag-bad">↓ {{ number_format((float) $p['tren_delta'], 1) }}</span>
+                                        <span class="tag tag-bad">↓ {{ formatAngka((float) $p['tren_delta'], 1) }}</span>
                                     @elseif($p['tren_status'] === 'stabil')
                                         <span class="tag tag-primary">→ Stabil</span>
                                     @else

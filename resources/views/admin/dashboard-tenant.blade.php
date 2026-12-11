@@ -180,34 +180,71 @@
     <div class="stat-card ok">
         <i class="fas fa-user-graduate stat-icon"></i>
         <div class="stat-label">Total Peserta Didik</div>
-        <div class="stat-value">{{ number_format($siswa) }}</div>
-        <div class="stat-change">{{ number_format($siswaAktif) }} siswa aktif</div>
+        <div class="stat-value">{{ formatAngka($siswa) }}</div>
+        <div class="stat-change">{{ formatAngka($siswaAktif) }} siswa aktif</div>
     </div>
     <div class="stat-card gold">
         <i class="fas fa-chalkboard-teacher stat-icon"></i>
         <div class="stat-label">Guru &amp; PTK</div>
-        <div class="stat-value">{{ number_format($ptk ?? $guru) }}</div>
-        <div class="stat-change">{{ number_format($guru) }} akun guru aktif</div>
+        <div class="stat-value">{{ formatAngka($ptk ?? $guru) }}</div>
+        <div class="stat-change">{{ formatAngka($guru) }} akun guru aktif</div>
     </div>
     <div class="stat-card primary">
         <i class="fas fa-school stat-icon"></i>
         <div class="stat-label">Rombongan Belajar</div>
-        <div class="stat-value">{{ number_format($rombel) }}</div>
-        <div class="stat-change">{{ number_format($totalJadwal ?? 0) }} jadwal mapel</div>
+        <div class="stat-value">{{ formatAngka($rombel) }}</div>
+        <div class="stat-change">{{ formatAngka($totalJadwal ?? 0) }} jadwal mapel</div>
     </div>
     <div class="stat-card" style="border-left:4px solid #0EA5E9">
         <i class="fas fa-file-signature stat-icon" style="color:#0EA5E9"></i>
         <div class="stat-label">Rekaman Nilai Rapor</div>
-        <div class="stat-value" style="color:#0284C7">{{ number_format($nilaiEraporCount ?? 0) }}</div>
-        <div class="stat-change">{{ number_format($onlineCount ?? 0) }} pengguna online</div>
+        <div class="stat-value" style="color:#0284C7">{{ formatAngka($nilaiEraporCount ?? 0) }}</div>
+        <div class="stat-change">{{ formatAngka($onlineCount ?? 0) }} pengguna online</div>
     </div>
     <div class="stat-card" style="border-left:4px solid #64748B">
         <i class="fas fa-users stat-icon"></i>
         <div class="stat-label">Total Akun Sekolah</div>
-        <div class="stat-value" style="color:#334155">{{ number_format($totalUsers) }}</div>
+        <div class="stat-value" style="color:#334155">{{ formatAngka($totalUsers) }}</div>
         <div class="stat-change">Backup: {{ $backupSummary['last_human'] ?? 'Belum pernah' }}</div>
     </div>
 </div>
+
+{{-- Progres Input Data — berapa guru aktif yang sudah mengisi tiap jenis data --}}
+@php $ip = $inputProgress ?? ['total' => 0, 'percent' => 0, 'item' => []]; @endphp
+@if(($ip['total'] ?? 0) > 0)
+<div class="card" style="margin-bottom:20px">
+    <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <h3><i class="fas fa-clipboard-check" style="margin-right:8px;color:#059669"></i>Progres Input Data</h3>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            @php $ipPct = (int) ($ip['percent'] ?? 0); @endphp
+            <span class="tag {{ $ipPct >= 80 ? 'tag-ok' : ($ipPct >= 50 ? 'tag-gold' : 'tag-mut') }}">{{ $ipPct }}% rata-rata</span>
+            <span class="tag tag-primary">{{ number_format($ip['total']) }} guru aktif</span>
+        </div>
+    </div>
+    <div class="card-body" style="padding:16px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2px 28px">
+            @foreach($ip['item'] as $item)
+                @php $pct = (int) ($item['percent'] ?? 0); @endphp
+                <div style="display:flex;align-items:center;gap:10px;padding:7px 0">
+                    <span style="flex:1;font-size:13px;color:#334155">{{ $item['label'] }}</span>
+                    <div class="bar" style="flex:1;max-width:170px"><span class="fill" style="width:{{ $pct }}%"></span></div>
+                    <span style="width:64px;text-align:right;font-weight:700;font-size:13px">{{ number_format($item['done']) }}/{{ number_format($ip['total']) }}</span>
+                </div>
+            @endforeach
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid #F1F5F9;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-size:12px;color:#64748B">
+                <i class="fas fa-info-circle" style="margin-right:4px"></i>
+                Jumlah guru aktif yang sudah mengisi tiap jenis data &bull; Semester Aktif:
+                <b>{{ $semesterAktif ? $semesterAktif->tahun_ajaran.' '.ucfirst($semesterAktif->nama_semester) : (semesterAktifLabel() ?? 'Berjalan') }}</b>
+            </span>
+            <a href="{{ route('admin.penilaian.status') }}" class="btn btn-xs btn-ghost">
+                Rincian per Guru <i class="fas fa-arrow-right" style="font-size:10px"></i>
+            </a>
+        </div>
+    </div>
+</div>
+@endif
 
 {{-- Panel Kesehatan Kuota Layanan & Sinkronisasi Dapodik --}}
 <div class="grid grid-2" style="margin-bottom:20px;align-items:stretch">
@@ -220,7 +257,7 @@
             <div>
                 <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
                     <span style="font-weight:600;color:#334155">Kuota Peserta Didik</span>
-                    <span><b>{{ number_format($qStudent['used']) }}</b> / {{ number_format($qStudent['limit']) }} ({{ $qStudent['percent'] }}%)</span>
+                    <span><b>{{ formatAngka($qStudent['used']) }}</b> / {{ formatAngka($qStudent['limit']) }} ({{ $qStudent['percent'] }}%)</span>
                 </div>
                 <div class="bar"><span class="fill {{ $qStudent['percent'] > 90 ? 'fill-bad' : ($qStudent['percent'] > 75 ? 'fill-warn' : 'fill-ok') }}" style="width:{{ min(100, $qStudent['percent']) }}%"></span></div>
             </div>
@@ -228,7 +265,7 @@
             <div>
                 <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
                     <span style="font-weight:600;color:#334155">Penyimpanan Berkas (Storage)</span>
-                    <span><b>{{ number_format($qStorage['used_mb'], 2) }} MB</b> / {{ number_format($qStorage['limit_mb']) }} MB ({{ $qStorage['percent'] }}%)</span>
+                    <span><b>{{ formatAngka($qStorage['used_mb'], 2) }} MB</b> / {{ formatAngka($qStorage['limit_mb']) }} MB ({{ $qStorage['percent'] }}%)</span>
                 </div>
                 <div class="bar"><span class="fill {{ $qStorage['percent'] > 90 ? 'fill-bad' : ($qStorage['percent'] > 75 ? 'fill-warn' : 'fill-ok') }}" style="width:{{ min(100, $qStorage['percent']) }}%"></span></div>
             </div>
@@ -237,7 +274,7 @@
                 <div style="padding:10px;border-radius:8px;background:#F8FAFC;border:1px solid #E2E8F0">
                     <div style="color:#64748B;font-size:11.5px">Kuota AI Harian</div>
                     <div style="font-weight:700;color:#0F172A;margin-top:2px">
-                        {{ number_format($qAi['used_today']) }} / {{ number_format($qAi['limit']) }} req
+                        {{ formatAngka($qAi['used_today']) }} / {{ formatAngka($qAi['limit']) }} req
                         @if(!empty($qAi['is_byok'])) <span class="tag tag-ok" style="font-size:10px;padding:1px 6px">API Sendiri</span> @endif
                     </div>
                 </div>

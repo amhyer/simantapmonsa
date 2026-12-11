@@ -6,6 +6,7 @@ use App\Models\JadwalPelajaran;
 use App\Models\Materi;
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -17,6 +18,70 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class SiswaMateriVisibilityService
 {
+    /**
+     * Tentukan entitas Siswa aktif yang berkorespondensi dengan akun pengguna.
+     *
+     * Mengikuti konvensi HasSiswaLookup: tautan eksplisit `terhubung_dengan`
+     * diprioritaskan, lalu fallback pencocokan `nis`/`nisn` terhadap `nama_pengguna`
+     * (termasuk format akun massal `siswa{NIS}`), tetap terisolasi `tenant_id`.
+     */
+    public function resolveSiswaForUser(User $user, ?int $tenantId = null): ?Siswa
+    {
+        $userTenantId = $user->getAttribute('tenant_id');
+        if ($tenantId !== null && $userTenantId !== null && (int) $userTenantId !== $tenantId) {
+            return null;
+        }
+
+        $effectiveTenantId = $tenantId ?? ($userTenantId !== null ? (int) $userTenantId : null);
+        $scopeTenant = static function (Builder $q) use ($effectiveTenantId): void {
+            if ($effectiveTenantId !== null) {
+                $q->where('tenant_id', $effectiveTenantId);
+            } else {
+                $q->whereNull('tenant_id');
+            }
+        };
+
+        $ids = array_values(array_filter(
+            array_map('intval', (array) ($user->terhubung_dengan ?? [])),
+            fn (int $id): bool => $id > 0
+        ));
+
+        if ($ids !== []) {
+            $siswa = Siswa::query()
+                ->tap($scopeTenant)
+                ->whereIn('id', $ids)
+                ->where('aktif', true)
+                ->whereNull('archived_at')
+                ->orderBy('id')
+                ->first();
+
+            if ($siswa) {
+                return $siswa;
+            }
+        }
+
+        $namaPengguna = trim((string) $user->nama_pengguna);
+        $kandidatNis = array_values(array_unique(array_filter([
+            $namaPengguna,
+            preg_replace('/^siswa/i', '', $namaPengguna),
+        ], fn ($nis): bool => $nis !== '' && $nis !== null)));
+
+        if ($kandidatNis === []) {
+            return null;
+        }
+
+        return Siswa::query()
+            ->tap($scopeTenant)
+            ->where('aktif', true)
+            ->whereNull('archived_at')
+            ->where(function (Builder $q) use ($kandidatNis): void {
+                $q->whereIn('nis', $kandidatNis)
+                    ->orWhereIn('nisn', $kandidatNis);
+            })
+            ->orderBy('id')
+            ->first();
+    }
+
     /**
      * Kumpulkan label kelas ter-normalisasi (huruf kecil & trim) milik siswa.
      *

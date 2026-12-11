@@ -9,6 +9,7 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\NilaiService;
+use App\Services\Tenant\TenantQuotaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -98,17 +99,34 @@ class SiswaController extends Controller
 
     public function edit(Siswa $siswa)
     {
-        if (empty($siswa->dapodik_id) && $siswa->guru_id !== auth()->id()) {
-            abort(403);
-        }
+        $this->authorizeGuruAccess($siswa);
 
         return view('guru.siswa.edit', compact('siswa'));
     }
 
     public function update(Request $request, Siswa $siswa)
     {
-        if (empty($siswa->dapodik_id) && $siswa->guru_id !== auth()->id()) {
-            abort(403);
+        $this->authorizeGuruAccess($siswa);
+
+        $isDapodik = ! empty($siswa->dapodik_id);
+
+        if ($isDapodik) {
+            // Data master Dapodik (nis, kelas, aktif) tidak boleh diubah oleh peran guru.
+            // Wali kelas hanya diperkenankan melengkapi data pelengkap (nama_orang_tua).
+            $validated = $request->validate([
+                'nama_orang_tua' => 'nullable|string|max:255',
+            ]);
+
+            $siswa->update([
+                'nama_orang_tua' => isset($validated['nama_orang_tua']) && trim((string) $validated['nama_orang_tua']) !== ''
+                    ? trim((string) $validated['nama_orang_tua'])
+                    : null,
+            ]);
+
+            $this->updateRingkasan(auth()->id());
+
+            return redirect()->route('guru.siswa.index')
+                ->with('success', 'Data pelengkap siswa berhasil diperbarui.');
         }
 
         $nisRule = Rule::unique('siswa', 'nis')
@@ -139,6 +157,40 @@ class SiswaController extends Controller
 
         return redirect()->route('guru.siswa.index')
             ->with('success', 'Data siswa berhasil diperbarui.');
+    }
+
+    /**
+     * Pastikan guru hanya boleh mengedit siswa manual miliknya sendiri,
+     * atau (untuk siswa master Dapodik) hanya Wali Kelas rombel siswa tersebut.
+     */
+    private function authorizeGuruAccess(Siswa $siswa): void
+    {
+        $guruId = auth()->id();
+
+        if (empty($siswa->dapodik_id)) {
+            if ((int) $siswa->guru_id !== (int) $guruId) {
+                abort(403);
+            }
+
+            return;
+        }
+
+        $isWaliRombel = false;
+        if ($siswa->rombel_id) {
+            $isWaliRombel = Rombel::query()
+                ->where('id', $siswa->rombel_id)
+                ->where('guru_id', $guruId)
+                ->exists();
+        } elseif (! empty($siswa->kelas)) {
+            $isWaliRombel = Rombel::query()
+                ->where('guru_id', $guruId)
+                ->where('nama_rombel', $siswa->kelas)
+                ->exists();
+        }
+
+        if (! $isWaliRombel) {
+            abort(403, 'Hanya Wali Kelas rombel siswa atau Admin sekolah yang dapat mengubah data siswa Dapodik.');
+        }
     }
 
     public function destroy(Siswa $siswa)
@@ -206,7 +258,8 @@ class SiswaController extends Controller
         ]);
 
         $rows = explode("\n", trim($request->csv));
-        $count = 0;
+        $toCreate = [];
+        $seenNis = [];
         $errors = [];
 
         foreach ($rows as $row) {
@@ -215,32 +268,70 @@ class SiswaController extends Controller
                 continue;
             }
 
-            if (strtolower($data[0]) === 'nama') {
+            $nama = trim((string) ($data[0] ?? ''));
+            $nis = trim((string) ($data[1] ?? ''));
+
+            if (strtolower($nama) === 'nama') {
                 continue;
             }
 
-            if (Siswa::where('nis', $data[1])->exists()) {
-                $errors[] = "NIS {$data[1]} sudah ada.";
+            if ($nama === '' || $nis === '') {
+                $errors[] = 'Baris dilewati karena nama atau NIS kosong.';
 
                 continue;
             }
 
+            if (mb_strlen($nama) > 255 || mb_strlen($nis) > 50) {
+                $errors[] = "Baris NIS {$nis} melebihi panjang maksimum.";
+
+                continue;
+            }
+
+            $jk = strtoupper(trim((string) ($data[2] ?? 'L')));
+            if (! in_array($jk, ['L', 'P'], true)) {
+                $errors[] = "NIS {$nis}: jenis kelamin harus L atau P.";
+
+                continue;
+            }
+
+            $kelas = trim((string) ($data[3] ?? auth()->user()->kelas_mata_pelajaran ?? ''));
+            if (mb_strlen($kelas) > 50) {
+                $errors[] = "NIS {$nis}: nama kelas melebihi 50 karakter.";
+
+                continue;
+            }
+
+            if (isset($seenNis[$nis]) || Siswa::withTrashed()->where('nis', $nis)->exists()) {
+                $errors[] = "NIS {$nis} sudah ada.";
+
+                continue;
+            }
+
+            $seenNis[$nis] = true;
             $namaOrtu = isset($data[4]) && trim((string) $data[4]) !== ''
-                ? trim((string) $data[4])
+                ? mb_substr(trim((string) $data[4]), 0, 255)
                 : null;
 
-            Siswa::create([
+            $toCreate[] = [
                 'uuid' => Str::uuid(),
                 'guru_id' => auth()->id(),
                 'nama_guru' => auth()->user()->nama_lengkap,
-                'nama_peserta_didik' => $data[0],
-                'nis' => $data[1],
-                'jenis_kelamin' => $data[2] ?? 'L',
-                'kelas' => $data[3] ?? auth()->user()->kelas_mata_pelajaran,
+                'nama_peserta_didik' => $nama,
+                'nis' => $nis,
+                'jenis_kelamin' => $jk,
+                'kelas' => $kelas,
                 'nama_orang_tua' => $namaOrtu,
                 'aktif' => true,
-            ]);
+            ];
+        }
 
+        if ($toCreate !== [] && TenantContext::check()) {
+            app(TenantQuotaService::class)->assertCanAddStudents(TenantContext::id(), count($toCreate), 'csv');
+        }
+
+        $count = 0;
+        foreach ($toCreate as $payload) {
+            Siswa::create($payload);
             $count++;
         }
 

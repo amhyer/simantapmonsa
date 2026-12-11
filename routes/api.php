@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 // Legacy Dapodik sync (multi-module, for Bridge)
 Route::middleware(['apikey:dapodik:import', 'tenant', 'throttle:120,1'])->prefix('dapodik/sync')->group(function () {
     Route::post('/{modul}', [DapodikSyncController::class, 'store']);
-    Route::get('/export/{modul}', [DapodikSyncController::class, 'export']);
+    Route::get('/export/{modul}', [DapodikSyncController::class, 'export'])->middleware('dapodik.push');
     Route::get('/status', [DapodikSyncController::class, 'status']);
 });
 

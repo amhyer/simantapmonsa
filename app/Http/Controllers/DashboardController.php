@@ -11,7 +11,6 @@ use App\Models\Kehadiran;
 use App\Models\Kuis;
 use App\Models\MataPelajaran;
 use App\Models\Materi;
-use App\Models\Nilai;
 use App\Models\NilaiErapot;
 use App\Models\Ptk;
 use App\Models\Rombel;
@@ -24,6 +23,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Admin\AdminTenantDashboardService;
+use App\Services\Admin\InputProgressService;
 use App\Services\Backup\BackupDirectory;
 use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
@@ -50,7 +50,8 @@ class DashboardController extends Controller
         // filesystem diringkas menjadi 0 query saat cache hit.
         // Model Eloquent TIDAK ikut di-cache (pernah menjadi objek korup
         // saat unserialize); diambil segar di bawah setiap request.
-        $data = Cache::remember('admin-dashboard:single:v3', 120, function () {
+        // v4: 'rekapGuru' kini berasal dari InputProgressService (memuat 'percent').
+        $data = Cache::remember('admin-dashboard:single:v4', 120, function () {
             $totalUsers = User::count();
             $siswa = Siswa::count();
             $siswaAktif = Siswa::where('aktif', true)->count();
@@ -117,11 +118,9 @@ class DashboardController extends Controller
                 ['label' => 'Update tanggal rapor', 'done' => TanggalRapor::exists()],
                 ['label' => 'Update tema kokurikuler', 'done' => TemaKokurikuler::exists()],
                 ['label' => 'Backup Data', 'done' => count($backupFiles) > 0],
-                ['label' => 'Kirim Nilai Ke Dapodik', 'done' => NilaiErapot::where('terkirim_erapor', true)->exists()],
             ];
-            $progresKerja = count($statusKerja) > 0
-                ? round(collect($statusKerja)->where('done', true)->count() / count($statusKerja) * 100, 2)
-                : 0;
+            $terkirimErapor = NilaiErapot::where('terkirim_erapor', true)->exists();
+            $progresKerja = round(collect($statusKerja)->where('done', true)->count() / count($statusKerja) * 100, 2);
 
             $aktivitasTerbaru = Aktivitas::orderByDesc('created_at')->take(6)->get();
 
@@ -182,29 +181,29 @@ class DashboardController extends Controller
                 ['label' => 'Kartu QR Siswa', 'nilai' => Siswa::whereNotNull('qr_token_hash')->count().' / '.$siswaAktif.' aktif', 'ok' => Siswa::whereNotNull('qr_token_hash')->count() > 0],
             ];
 
-            // Rekap kelengkapan guru aktif (distinct guru_id per tabel konten).
+            // Rekap kelengkapan guru aktif → kartu "Progres Input Data".
+            // Satu sumber kebenaran: InputProgressService (dipakai juga mode multi-sekolah).
             $guruIds = User::where('peran', 'guru')->where('aktif', true)->pluck('id');
-            $totalGuru = $guruIds->count();
-            $rekapGuru = [
-                'total' => $totalGuru,
-                'item' => [
-                    ['label' => 'Data siswa terisi', 'done' => $this->hitungGuruUnik(Siswa::class, $guruIds)],
-                    ['label' => 'Upload materi', 'done' => $this->hitungGuruUnik(Materi::class, $guruIds)],
-                    ['label' => 'Membuat kuis', 'done' => $this->hitungGuruUnik(Kuis::class, $guruIds)],
-                    ['label' => 'Input nilai', 'done' => $this->hitungGuruUnik(Nilai::class, $guruIds)],
-                    ['label' => 'Isi e-Rapor', 'done' => $this->hitungGuruUnik(NilaiErapot::class, $guruIds)],
-                ],
-            ];
+            $rekapGuru = app(InputProgressService::class)->build($guruIds->all());
 
             return compact(
                 'totalUsers', 'guru', 'siswa', 'siswaAktif', 'ptk', 'rombel',
                 'syncedSiswa', 'syncedGuru',
                 'totalMateri', 'totalKuis', 'totalKehadiran', 'totalHadir',
-                'onlineCount', 'totalJadwal', 'statusKerja', 'progresKerja',
+                'onlineCount', 'totalJadwal', 'statusKerja', 'terkirimErapor', 'progresKerja',
                 'peranBreakdown', 'backupInfo',
                 'trenPendaftaran', 'trenMaks', 'health', 'rekapGuru'
             );
         });
+
+        if ((bool) config('dapodik.push_enabled', false)) {
+            $data['statusKerja'][] = [
+                'label' => 'Kirim Nilai Ke Dapodik',
+                'done' => (bool) $data['terkirimErapor'],
+            ];
+        }
+        unset($data['terkirimErapor']);
+        $data['progresKerja'] = round(collect($data['statusKerja'])->where('done', true)->count() / count($data['statusKerja']) * 100, 2);
 
         // Model segar setiap request (di luar cache).
         $data['sekolahSettings'] = SekolahSettings::first();
@@ -218,18 +217,6 @@ class DashboardController extends Controller
         $data['kunciRaporGlobal'] = Rombel::apakahTerkunciGlobal();
 
         return view('admin.dashboard', $data);
-    }
-
-    /**
-     * Hitung berapa guru unik (dari daftar id) yang punya baris di tabel konten.
-     */
-    protected function hitungGuruUnik(string $model, $guruIds): int
-    {
-        if ($guruIds->isEmpty()) {
-            return 0;
-        }
-
-        return $model::whereIn('guru_id', $guruIds)->distinct()->count('guru_id');
     }
 
     /**
@@ -277,12 +264,12 @@ class DashboardController extends Controller
         $nilai = (float) $bytes / 1024;
         foreach ($satuan as $s) {
             if ($nilai < 1024 || $s === 'GB') {
-                return number_format($nilai, 1).' '.$s;
+                return formatAngka($nilai, 1).' '.$s;
             }
             $nilai /= 1024;
         }
 
-        return number_format($bytes).' B';
+        return formatAngka($bytes).' B';
     }
 
     /**

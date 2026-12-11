@@ -60,7 +60,7 @@
                 <tr>
                     <td style="text-align:center">{{ $i + 1 }}</td>
                     <td>{{ $n->nama_mapel }}</td>
-                    <td style="text-align:center">{{ number_format((float) $n->nilai_akhir, 2, ',', '.') }}</td>
+                    <td style="text-align:center">{{ formatAngka((float) $n->nilai_akhir, 2, ',', '.') }}</td>
                     <td style="text-align:center">{{ $n->predikat ?? '-' }}</td>
                 </tr>
             @empty
@@ -71,7 +71,7 @@
             @if($nilai->count())
                 <tr>
                     <td colspan="2" style="text-align:right"><strong>Rata-rata</strong></td>
-                    <td style="text-align:center"><strong>{{ number_format((float) $rata, 2, ',', '.') }}</strong></td>
+                    <td style="text-align:center"><strong>{{ formatAngka((float) $rata, 2, ',', '.') }}</strong></td>
                     <td></td>
                 </tr>
             @endif

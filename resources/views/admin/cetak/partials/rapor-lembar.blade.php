@@ -27,9 +27,9 @@
         $val = (float) $nilaiAkhir;
 
         return match ($cfg['format_desimal'] ?? '0') {
-            '2' => number_format($val, 2, ',', '.'),
-            'auto' => rtrim(rtrim(number_format($val, 2, ',', '.'), '0'), ','),
-            default => number_format($val, 0, ',', '.'),
+            '2' => formatAngka($val, 2, ',', '.'),
+            'auto' => rtrim(rtrim(formatAngka($val, 2, ',', '.'), '0'), ','),
+            default => formatAngka($val, 0, ',', '.'),
         };
     };
 

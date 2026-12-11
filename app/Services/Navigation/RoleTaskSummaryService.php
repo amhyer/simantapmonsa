@@ -18,8 +18,10 @@ use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Dapodik\SidebarSyncStatus;
 use App\Services\Elearning\SiswaMateriVisibilityService;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
@@ -314,8 +316,14 @@ class RoleTaskSummaryService
                     ];
                 }
             }
-        } catch (\Throwable) {
-            // Aman saat migrasi berjalan.
+        } catch (\Throwable $e) {
+            Log::warning('Gagal memuat ringkasan tugas guru.', [
+                'exception' => $e::class,
+                'file' => basename($e->getFile()),
+                'line' => $e->getLine(),
+                'sqlstate' => $e instanceof QueryException ? ($e->errorInfo[0] ?? null) : null,
+                'tenant_id' => $tenantId,
+            ]);
         }
 
         return $notifs;
@@ -333,8 +341,8 @@ class RoleTaskSummaryService
                 return [];
             }
 
-            $siswa = $this->siswaVisibility->resolveSiswaForUser($user);
-            if (! $siswa) {
+            $siswa = $this->siswaVisibility->resolveSiswaForUser($user, $tenantId);
+            if (! $siswa || (! $siswa->rombel_id && empty($siswa->kelas))) {
                 return [];
             }
 
@@ -365,8 +373,14 @@ class RoleTaskSummaryService
                     'url' => Route::has('siswa.kelas-digital.index') ? route('siswa.kelas-digital.index') : null,
                 ];
             }
-        } catch (\Throwable) {
-            // Aman saat migrasi berjalan.
+        } catch (\Throwable $e) {
+            Log::warning('Gagal memuat ringkasan tugas siswa.', [
+                'exception' => $e::class,
+                'file' => basename($e->getFile()),
+                'line' => $e->getLine(),
+                'sqlstate' => $e instanceof QueryException ? ($e->errorInfo[0] ?? null) : null,
+                'tenant_id' => $tenantId,
+            ]);
         }
 
         return $notifs;
@@ -395,8 +409,14 @@ class RoleTaskSummaryService
                     ];
                 }
             }
-        } catch (\Throwable) {
-            // Aman saat migrasi berjalan.
+        } catch (\Throwable $e) {
+            Log::warning('Gagal memuat ringkasan tugas kepala sekolah.', [
+                'exception' => $e::class,
+                'file' => basename($e->getFile()),
+                'line' => $e->getLine(),
+                'sqlstate' => $e instanceof QueryException ? ($e->errorInfo[0] ?? null) : null,
+                'tenant_id' => $tenantId,
+            ]);
         }
 
         return $notifs;

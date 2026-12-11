@@ -16,7 +16,7 @@
     <div class="stat-card primary">
         <i class="fas fa-users stat-icon"></i>
         <div class="stat-label">Rata-rata Kognitif Kelas</div>
-        <div class="stat-value">{{ number_format((float) $rataKelompok, 1) }}</div>
+        <div class="stat-value">{{ formatAngka((float) $rataKelompok, 1) }}</div>
         <div class="stat-change">{{ $totalSiswa }} siswa aktif dipantau</div>
     </div>
     <div class="stat-card ok">
@@ -124,16 +124,16 @@
                                 </td>
                                 <td><span class="tag tag-secondary">{{ $s->kelas }}</span></td>
                                 <td style="text-align:center;font-weight:800;font-size:14.5px">
-                                    {{ $p['jumlah_pengujian'] > 0 ? number_format((float) $p['skor_kognitif'], 1) : '—' }}
+                                    {{ $p['jumlah_pengujian'] > 0 ? formatAngka((float) $p['skor_kognitif'], 1) : '—' }}
                                 </td>
                                 <td style="text-align:center">
                                     <span class="tag {{ $p['zona_badge'] }}">{{ $p['zona_label'] }}</span>
                                 </td>
                                 <td style="text-align:center">
                                     @if($p['tren_status'] === 'meningkat')
-                                        <span class="tag tag-ok">↑ +{{ number_format((float) $p['tren_delta'], 1) }}</span>
+                                        <span class="tag tag-ok">↑ +{{ formatAngka((float) $p['tren_delta'], 1) }}</span>
                                     @elseif($p['tren_status'] === 'menurun')
-                                        <span class="tag tag-bad">↓ {{ number_format((float) $p['tren_delta'], 1) }}</span>
+                                        <span class="tag tag-bad">↓ {{ formatAngka((float) $p['tren_delta'], 1) }}</span>
                                     @elseif($p['tren_status'] === 'stabil')
                                         <span class="tag tag-primary">→ Stabil</span>
                                     @elseif($p['tren_status'] === 'awal')
@@ -148,7 +148,7 @@
                                             @php $d = $p['indikator_scores'][$indName] ?? null; @endphp
                                             @if($d && $d['terukur'])
                                                 <span class="tag {{ $d['skor'] >= 80 ? 'tag-ok' : ($d['skor'] >= 70 ? 'tag-primary' : 'tag-bad') }}" style="font-size:10.5px">
-                                                    {{ \Illuminate\Support\Str::words($indName, 1, '') }}: {{ number_format($d['skor'], 0) }}
+                                                    {{ \Illuminate\Support\Str::words($indName, 1, '') }}: {{ formatAngka($d['skor'], 0) }}
                                                 </span>
                                             @endif
                                         @endforeach

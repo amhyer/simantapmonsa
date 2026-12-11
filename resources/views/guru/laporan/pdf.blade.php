@@ -65,7 +65,7 @@
                         <td><b>{{ $data['siswa']->nama_peserta_didik }}</b></td>
                         <td class="ctr">{{ $data['siswa']->nis }}</td>
                         <td class="ctr">{{ $data['siswa']->kelas }}</td>
-                        <td class="ctr"><b>{{ ($data['nilai_akhir'] ?? 0) > 0 ? number_format($data['nilai_akhir'], 1) : '—' }}</b></td>
+                        <td class="ctr"><b>{{ ($data['nilai_akhir'] ?? 0) > 0 ? formatAngka($data['nilai_akhir'], 1) : '—' }}</b></td>
                         <td class="ctr"><b>{{ $data['predikat']['huruf'] ?? '—' }}</b></td>
                         <td class="ctr">{{ $data['kehadiran_persen'] }}%</td>
                         <td class="ctr">
@@ -123,7 +123,7 @@
                                     @endif
                                 </td>
                             @endforeach
-                            <td class="ctr"><b>{{ number_format($data['nilai_akhir'], 1) }}</b></td>
+                            <td class="ctr"><b>{{ formatAngka($data['nilai_akhir'], 1) }}</b></td>
                         </tr>
                     @endforeach
                 </tbody>

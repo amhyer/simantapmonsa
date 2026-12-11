@@ -13,8 +13,8 @@
     <div class="stat-card primary">
         <i class="fas fa-brain stat-icon"></i>
         <div class="stat-label">Rata-rata Kognitif</div>
-        <div class="stat-value">{{ number_format((float) $heatmap['rata_rata_sekolah'], 1) }}</div>
-        <div class="stat-change">Target kesiapan: {{ number_format((float) $heatmap['target_skor'], 0) }} ({{ $heatmap['total_siswa'] }} siswa)</div>
+        <div class="stat-value">{{ formatAngka((float) $heatmap['rata_rata_sekolah'], 1) }}</div>
+        <div class="stat-change">Target kesiapan: {{ formatAngka((float) $heatmap['target_skor'], 0) }} ({{ $heatmap['total_siswa'] }} siswa)</div>
     </div>
     <div class="stat-card ok">
         <i class="fas fa-arrow-trend-up stat-icon"></i>
@@ -77,7 +77,7 @@
         <div>
             <h3><i class="fas fa-th" style="color:var(--navy);margin-right:8px"></i>Heatmap Distribusi Indikator TKA & Kesenjangan per Kelas</h3>
             <div style="font-size:12px;color:var(--muted);margin-top:2px">
-                Angka utama menunjukkan rata-rata indikator (0–100); angka dalam tanda kurung menunjukkan selisih terhadap target ({{ number_format((float) $heatmap['target_skor'], 0) }}).
+                Angka utama menunjukkan rata-rata indikator (0–100); angka dalam tanda kurung menunjukkan selisih terhadap target ({{ formatAngka((float) $heatmap['target_skor'], 0) }}).
             </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;font-weight:700">
@@ -117,9 +117,9 @@
                                 </td>
                                 <td style="text-align:center">
                                     @if($row['rata_skor'] !== null)
-                                        <div style="font-weight:800;font-size:14px">{{ number_format($row['rata_skor'], 1) }}</div>
+                                        <div style="font-weight:800;font-size:14px">{{ formatAngka($row['rata_skor'], 1) }}</div>
                                         <small style="color:{{ $row['kesenjangan_umum'] >= 0 ? '#166534' : 'var(--bad)' }};font-weight:700">
-                                            {{ $row['kesenjangan_umum'] >= 0 ? '+' : '' }}{{ number_format($row['kesenjangan_umum'], 1) }}
+                                            {{ $row['kesenjangan_umum'] >= 0 ? '+' : '' }}{{ formatAngka($row['kesenjangan_umum'], 1) }}
                                         </small>
                                     @else
                                         <span style="color:var(--muted)">—</span>
@@ -133,9 +133,9 @@
                                     <td style="text-align:center;padding:8px">
                                         @if(!empty($cell['terukur']))
                                             <div style="background:{{ $st['bg'] }};border:1px solid {{ $st['border'] }};color:{{ $st['text'] }};border-radius:8px;padding:7px 8px">
-                                                <div style="font-weight:800;font-size:13.5px">{{ number_format((float) $cell['rata_skor'], 1) }}</div>
+                                                <div style="font-weight:800;font-size:13.5px">{{ formatAngka((float) $cell['rata_skor'], 1) }}</div>
                                                 <div style="font-size:11px;font-weight:700">
-                                                    ({{ $cell['kesenjangan'] >= 0 ? '+' : '' }}{{ number_format((float) $cell['kesenjangan'], 1) }})
+                                                    ({{ $cell['kesenjangan'] >= 0 ? '+' : '' }}{{ formatAngka((float) $cell['kesenjangan'], 1) }})
                                                 </div>
                                             </div>
                                         @else
@@ -181,11 +181,11 @@
                                     <td style="font-weight:700">{{ $jRow['tingkat'] }}</td>
                                     <td style="text-align:center">{{ $jRow['jumlah_kelas'] }}</td>
                                     <td style="text-align:center">{{ $jRow['siswa_terukur'] }} / {{ $jRow['jumlah_siswa'] }}</td>
-                                    <td style="text-align:center;font-weight:700">{{ $jRow['rata_skor'] !== null ? number_format($jRow['rata_skor'], 1) : '—' }}</td>
+                                    <td style="text-align:center;font-weight:700">{{ $jRow['rata_skor'] !== null ? formatAngka($jRow['rata_skor'], 1) : '—' }}</td>
                                     <td style="text-align:center">
                                         @if($jRow['kesenjangan'] !== null)
                                             <span class="tag {{ $jRow['kesenjangan'] >= 0 ? 'tag-ok' : 'tag-bad' }}">
-                                                {{ $jRow['kesenjangan'] >= 0 ? '+' : '' }}{{ number_format($jRow['kesenjangan'], 1) }}
+                                                {{ $jRow['kesenjangan'] >= 0 ? '+' : '' }}{{ formatAngka($jRow['kesenjangan'], 1) }}
                                             </span>
                                         @else
                                             —
@@ -207,7 +207,7 @@
         <div class="card-body" style="padding:0">
             @if(empty($heatmap['priority_gaps']))
                 <div style="padding:22px;color:#166534;font-size:13px;font-weight:600">
-                    <i class="fas fa-check-circle"></i> Seluruh indikator yang telah terukur sudah memenuhi atau melampaui target skor kesiapan ({{ number_format((float) $heatmap['target_skor'], 0) }}).
+                    <i class="fas fa-check-circle"></i> Seluruh indikator yang telah terukur sudah memenuhi atau melampaui target skor kesiapan ({{ formatAngka((float) $heatmap['target_skor'], 0) }}).
                 </div>
             @else
                 <div class="table-wrapper">
@@ -225,10 +225,10 @@
                                 <tr>
                                     <td style="font-weight:700">{{ $gap['kelas'] }}</td>
                                     <td>{{ $gap['indikator'] }}</td>
-                                    <td style="text-align:center;font-weight:700">{{ number_format($gap['rata_skor'], 1) }}</td>
+                                    <td style="text-align:center;font-weight:700">{{ formatAngka($gap['rata_skor'], 1) }}</td>
                                     <td style="text-align:center">
                                         <span class="tag {{ $gap['level_heatmap'] === 'kritis' ? 'tag-bad' : 'tag-gold' }}">
-                                            {{ number_format($gap['kesenjangan'], 1) }} poin
+                                            {{ formatAngka($gap['kesenjangan'], 1) }} poin
                                         </span>
                                     </td>
                                 </tr>

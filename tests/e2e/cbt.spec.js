@@ -107,7 +107,7 @@ test('E2E-CBT-01..09: mulai, autosave/reload, anti-cheat, submit-lock, ownership
         page.once('dialog', dialog => dialog.accept());
         await page.locator('#exam-form .anbk-btn-finish:visible').click();
         await expect(page).toHaveURL(new RegExp(`/cbt/student/${resultId}/result$`));
-        await expect(page.getByText('Nilai 100.00')).toBeVisible();
+        await expect(page.getByText('Nilai 100,00')).toBeVisible();
         await expect(page.getByText('Benar 5 dari 5 soal.')).toBeVisible();
 
         // E2E-CBT-06/07: jawaban terkunci setelah submit; mulai ganda kembali

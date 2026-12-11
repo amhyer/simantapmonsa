@@ -37,7 +37,7 @@
                 <div style="text-align:right">
                     <div style="font-size:11.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#667085">Nilai Akhir</div>
                     <div style="font-size:38px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;color:{{ $laporan['nilai_akhir'] >= 70 ? '#12805C' : ($laporan['nilai_akhir'] > 0 ? 'var(--bad)' : '#667085') }}">
-                        {{ $laporan['nilai_akhir'] > 0 ? number_format($laporan['nilai_akhir'], 1) : '—' }}
+                        {{ $laporan['nilai_akhir'] > 0 ? formatAngka($laporan['nilai_akhir'], 1) : '—' }}
                     </div>
                     @if(isset($laporan['predikat']) && $laporan['predikat'])
                         <span class="tag {{ $laporan['predikat']['kelas'] }}">{{ $laporan['predikat']['huruf'] }} · {{ $laporan['predikat']['label'] }}</span>
@@ -56,7 +56,7 @@
             <div class="stat-card primary">
                 <i class="fas fa-heart stat-icon"></i>
                 <div class="stat-label">7 Kebiasaan</div>
-                <div class="stat-value">{{ $laporan['kebiasaan_rata_val'] > 0 ? number_format($laporan['kebiasaan_rata_val'], 1) : '—' }}</div>
+                <div class="stat-value">{{ $laporan['kebiasaan_rata_val'] > 0 ? formatAngka($laporan['kebiasaan_rata_val'], 1) : '—' }}</div>
                 @if(isset($laporan['predikat_kebiasaan']) && $laporan['predikat_kebiasaan'])
                     <div class="stat-change"><span class="tag {{ $laporan['predikat_kebiasaan']['kelas'] }}">{{ $laporan['predikat_kebiasaan']['label'] }}</span></div>
                 @endif
@@ -157,7 +157,7 @@
                                 <div class="fill {{ $avg >= 3.5 ? 'fill-ok' : ($avg >= 2.5 ? '' : 'fill-bad') }}" style="width:{{ $avg > 0 ? ($avg / 4 * 100) : 0 }}%"></div>
                             </div>
                             <div style="min-width:50px;text-align:right">
-                                <b style="font-size:14px;{{ $avg >= 3.5 ? 'color:var(--ok)' : ($avg >= 2.5 ? 'color:var(--navy)' : ($avg > 0 ? 'color:var(--bad)' : 'color:var(--muted)')) }}">{{ $avg > 0 ? number_format($avg, 1) : '—' }}</b>
+                                <b style="font-size:14px;{{ $avg >= 3.5 ? 'color:var(--ok)' : ($avg >= 2.5 ? 'color:var(--navy)' : ($avg > 0 ? 'color:var(--bad)' : 'color:var(--muted)')) }}">{{ $avg > 0 ? formatAngka($avg, 1) : '—' }}</b>
                             </div>
                         </div>
                     @endforeach

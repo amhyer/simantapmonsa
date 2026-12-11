@@ -14,7 +14,7 @@
     <div class="stat-card primary">
         <i class="fas fa-award stat-icon"></i>
         <div class="stat-label">Skor Akhir Berbobot</div>
-        <div class="stat-value">{{ number_format((float) $simulation->skor_akhir, 1) }}</div>
+        <div class="stat-value">{{ formatAngka((float) $simulation->skor_akhir, 1) }}</div>
         <div class="stat-change">{{ $simulation->level_capaian ?? 'Selesai' }}</div>
     </div>
     <div class="stat-card ok">

@@ -119,7 +119,7 @@
                                 </td>
                                 <td>
                                     <span style="font-size:16px;font-weight:800;color:{{ $result['lulus'] ? 'var(--ok)' : 'var(--bad)' }}">
-                                        {{ number_format($result['persentase'], 1) }}
+                                        {{ formatAngka($result['persentase'], 1) }}
                                     </span>
                                 </td>
                                 <td>

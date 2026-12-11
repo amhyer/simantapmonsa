@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\PengaturanGuru;
+use App\Models\SekolahSettings;
 use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\SemesterAktifService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -38,15 +40,31 @@ if (! function_exists('setting')) {
             return $key === null ? [] : $default;
         }
 
-        $scope = tenantCacheScope();
+        $tenantId = $hasTenantContext ? (int) TenantContext::id() : null;
+        $scope = tenantCacheScope($tenantId);
         $settingsBase = config('simantap.settings_storage_path') ?: storage_path('app');
         $path = $scope === 'single'
             ? $settingsBase.'/settings.json'
             : $settingsBase.'/settings-'.preg_replace('/[^a-zA-Z0-9_-]/', '_', $scope).'.json';
         $cacheKey = 'app_settings:'.$scope;
 
-        $settings = Cache::remember($cacheKey, 300, function () use ($path) {
-            return file_exists($path) ? json_decode((string) file_get_contents($path), true) ?? [] : [];
+        $settings = Cache::remember($cacheKey, 300, function () use ($tenantId, $path): array {
+            if (Schema::hasTable('sekolah_settings')) {
+                $row = SekolahSettings::withoutGlobalScope(TenantScope::class)
+                    ->when(
+                        $tenantId !== null,
+                        fn ($q) => $q->where('tenant_id', $tenantId),
+                        fn ($q) => $q->whereNull('tenant_id')
+                    )
+                    ->first(['pengaturan']);
+
+                $dbSettings = is_array($row?->pengaturan) ? ($row->pengaturan['app_settings'] ?? null) : null;
+                if (is_array($dbSettings)) {
+                    return $dbSettings;
+                }
+            }
+
+            return file_exists($path) ? (json_decode((string) file_get_contents($path), true) ?? []) : [];
         });
 
         if (is_array($key)) {
@@ -54,11 +72,36 @@ if (! function_exists('setting')) {
                 return false;
             }
             $settings = array_merge($settings, $key);
-            $dir = dirname($path);
-            if (! is_dir($dir)) {
-                mkdir($dir, 0750, true);
+
+            if (Schema::hasTable('sekolah_settings')) {
+                $row = SekolahSettings::withoutGlobalScope(TenantScope::class)
+                    ->when(
+                        $tenantId !== null,
+                        fn ($q) => $q->where('tenant_id', $tenantId),
+                        fn ($q) => $q->whereNull('tenant_id')
+                    )
+                    ->first();
+
+                $pengaturan = is_array($row?->pengaturan) ? $row->pengaturan : [];
+                $pengaturan['app_settings'] = $settings;
+
+                if ($row) {
+                    $row->update(['pengaturan' => $pengaturan]);
+                } else {
+                    SekolahSettings::withoutGlobalScope(TenantScope::class)->create([
+                        'tenant_id' => $tenantId,
+                        'nama_sekolah' => config('app.name', 'SIMANTAP'),
+                        'pengaturan' => $pengaturan,
+                    ]);
+                }
+            } else {
+                $dir = dirname($path);
+                if (! is_dir($dir)) {
+                    mkdir($dir, 0750, true);
+                }
+                file_put_contents($path, json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
             }
-            file_put_contents($path, json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+
             Cache::forget($cacheKey);
 
             return true;
@@ -423,5 +466,22 @@ if (! function_exists('labelPeran')) {
             'ortu' => 'Orang Tua / Wali',
             default => $peran ? ucwords(str_replace('_', ' ', $peran)) : '',
         };
+    }
+}
+
+if (! function_exists('formatAngka')) {
+    /**
+     * Format angka dengan pemisah ribuan titik (.) dan desimal koma (,).
+     * Gaya Indonesia: 1.234,5  bukan 1,234.5
+     */
+    function formatAngka(float|int|null $num, int $decimals = 0): string
+    {
+        // avg()/sum() koleksi kosong bisa null — samakan dgn perilaku lama
+        // number_format(null) yang menulis "0" (tanpa TypeError).
+        $num ??= 0;
+        if ($decimals > 0) {
+            return number_format($num, $decimals, ',', '.');
+        }
+        return number_format($num, 0, ',', '.');
     }
 }

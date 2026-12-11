@@ -64,15 +64,15 @@
     <div class="grid grid-3" style="margin-bottom:16px">
         <div class="stat">
             <div class="label">Total Skor</div>
-            <div class="value">{{ number_format($assessment->total_score ?? 0, 1) }}</div>
+            <div class="value">{{ formatAngka($assessment->total_score ?? 0, 1) }}</div>
         </div>
         <div class="stat gold">
             <div class="label">Skor Maksimal</div>
-            <div class="value">{{ number_format($assessment->max_score ?? 0, 1) }}</div>
+            <div class="value">{{ formatAngka($assessment->max_score ?? 0, 1) }}</div>
         </div>
         <div class="stat ok">
             <div class="label">Persentase</div>
-            <div class="value">{{ number_format($assessment->persentase ?? 0, 1) }}%</div>
+            <div class="value">{{ formatAngka($assessment->persentase ?? 0, 1) }}%</div>
         </div>
     </div>
 
@@ -111,9 +111,9 @@
                                     <td>{{ $index + 1 }}</td>
                                     <td>{{ $dimensi['nama_dimensi'] ?? '-' }}</td>
                                     <td>{{ ucfirst(str_replace('_', ' ', $dimensi['kategori'] ?? '-')) }}</td>
-                                    <td>{{ number_format($dimensi['total_skor'] ?? 0, 1) }}</td>
-                                    <td>{{ number_format($maksimal, 1) }}</td>
-                                    <td>{{ number_format($persen, 1) }}%</td>
+                                    <td>{{ formatAngka($dimensi['total_skor'] ?? 0, 1) }}</td>
+                                    <td>{{ formatAngka($maksimal, 1) }}</td>
+                                    <td>{{ formatAngka($persen, 1) }}%</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -152,7 +152,7 @@
                                     <td>{{ $index + 1 }}</td>
                                     <td>{{ $response->assessmentItem->dimension->nama_dimensi ?? '-' }}</td>
                                     <td>{{ $response->assessmentItem->indikator ?? '-' }}</td>
-                                    <td>{{ number_format($response->skor ?? 0, 1) }}</td>
+                                    <td>{{ formatAngka($response->skor ?? 0, 1) }}</td>
                                     <td>{{ $response->catatan_guru ?: '-' }}</td>
                                 </tr>
                             @endforeach

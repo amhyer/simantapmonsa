@@ -199,7 +199,7 @@ class DashboardController extends Controller
             $items[] = [
                 'icon' => 'fa-calendar-xmark',
                 'title' => 'Kehadiran Kurang',
-                'text' => 'Tingkat kehadiran Anda '.number_format($kehadiran, 1).'%. Usahakan hadir setiap hari agar tidak ketinggalan pelajaran.',
+                'text' => 'Tingkat kehadiran Anda '.formatAngka($kehadiran, 1).'%. Usahakan hadir setiap hari agar tidak ketinggalan pelajaran.',
                 'color' => '#B42318',
             ];
             $warna = '#B42318';
@@ -207,7 +207,7 @@ class DashboardController extends Controller
             $items[] = [
                 'icon' => 'fa-calendar-check',
                 'title' => 'Kehadiran Sangat Baik',
-                'text' => 'Tingkat kehadiran Anda '.number_format($kehadiran, 1).'%. Luar biasa! Konsistensi hadir adalah kunci sukses.',
+                'text' => 'Tingkat kehadiran Anda '.formatAngka($kehadiran, 1).'%. Luar biasa! Konsistensi hadir adalah kunci sukses.',
                 'color' => '#7c3aed',
             ];
         }
@@ -220,7 +220,7 @@ class DashboardController extends Controller
             $items[] = [
                 'icon' => 'fa-exclamation-triangle',
                 'title' => 'Perhatikan: '.$terlemah['nama'],
-                'text' => 'Nilai rata-rata '.$terlemah['nama'].' baru '.number_format($terlemah['rata_rata'], 1).' (predikat '.$hurufLemah.'). Perlu perhatian lebih untuk mata pelajaran ini.',
+                'text' => 'Nilai rata-rata '.$terlemah['nama'].' baru '.formatAngka($terlemah['rata_rata'], 1).' (predikat '.$hurufLemah.'). Perlu perhatian lebih untuk mata pelajaran ini.',
                 'color' => '#B8860B',
             ];
             if ($warna !== '#B42318') {
@@ -236,7 +236,7 @@ class DashboardController extends Controller
             $items[] = [
                 'icon' => 'fa-trophy',
                 'title' => 'Terbaik: '.$terbaik['nama'],
-                'text' => 'Anda sangat unggul di '.$terbaik['nama'].' dengan rata-rata '.number_format($terbaik['rata_rata'], 1).'. Teruskan!',
+                'text' => 'Anda sangat unggul di '.$terbaik['nama'].' dengan rata-rata '.formatAngka($terbaik['rata_rata'], 1).'. Teruskan!',
                 'color' => '#7c3aed',
             ];
         }

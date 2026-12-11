@@ -206,7 +206,7 @@
                                     : 0;
                                 @endphp
                                 <span class="badge bg-{{ $passRate >= 70 ? 'success' : ($passRate >= 50 ? 'warning' : 'danger') }}">
-                                    {{ number_format($passRate, 1) }}%
+                                    {{ formatAngka($passRate, 1) }}%
                                 </span>
                             </td>
                             <td>

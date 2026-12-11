@@ -35,18 +35,18 @@
         <div class="stat-card gold">
             <i class="fas fa-chart-line stat-icon"></i>
             <div class="stat-label">Rata-rata Nilai</div>
-            <div class="stat-value">{{ number_format($kelas->rata_rata ?? 0, 1) }}</div>
+            <div class="stat-value">{{ formatAngka($kelas->rata_rata ?? 0, 1) }}</div>
         </div>
         <div class="stat-card {{ ($kelas->ketuntasan_persen ?? 0) >= 75 ? 'ok' : 'bad' }}">
             <i class="fas fa-check-circle stat-icon"></i>
             <div class="stat-label">Ketuntasan</div>
-            <div class="stat-value">{{ number_format($kelas->ketuntasan_persen ?? 0, 1) }}%</div>
+            <div class="stat-value">{{ formatAngka($kelas->ketuntasan_persen ?? 0, 1) }}%</div>
             <div class="stat-change">{{ $kelas->tuntas ?? 0 }} tuntas · {{ $kelas->belum ?? 0 }} belum</div>
         </div>
         <div class="stat-card ok">
             <i class="fas fa-calendar-check stat-icon"></i>
             <div class="stat-label">Kehadiran</div>
-            <div class="stat-value">{{ number_format($kelas->kehadiran_persen ?? 0, 1) }}%</div>
+            <div class="stat-value">{{ formatAngka($kelas->kehadiran_persen ?? 0, 1) }}%</div>
         </div>
     </div>
 
@@ -118,7 +118,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td style="text-align:right"><b style="color:var(--bad)">{{ number_format($s->nilai ?? 0, 1) }}</b></td>
+                                        <td style="text-align:right"><b style="color:var(--bad)">{{ formatAngka($s->nilai ?? 0, 1) }}</b></td>
                                         <td><span class="tag tag-bad">{{ $s->keterangan ?? 'Di bawah KKM' }}</span></td>
                                     </tr>
                                 @endforeach
@@ -162,7 +162,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td style="text-align:right"><b style="color:var(--ok)">{{ number_format($s->nilai ?? 0, 1) }}</b></td>
+                                        <td style="text-align:right"><b style="color:var(--ok)">{{ formatAngka($s->nilai ?? 0, 1) }}</b></td>
                                         <td><span class="tag tag-ok">{{ $s->predikat ?? 'A' }}</span></td>
                                     </tr>
                                 @endforeach
@@ -210,16 +210,16 @@
                                         </div>
                                     </td>
                                     <td>{{ $s->nis ?? '—' }}</td>
-                                    <td style="text-align:right"><b>{{ number_format($s->rata_rata ?? 0, 1) }}</b></td>
+                                    <td style="text-align:right"><b>{{ formatAngka($s->rata_rata ?? 0, 1) }}</b></td>
                                     <td>
                                         <div style="display:flex;align-items:center;gap:8px">
                                             <div class="bar" style="flex:1">
                                                 <div class="fill {{ ($s->ketuntasan_persen ?? 0) >= 80 ? 'fill-ok' : (($s->ketuntasan_persen ?? 0) >= 60 ? 'fill-warn' : 'fill-bad') }}" style="width:{{ min($s->ketuntasan_persen ?? 0, 100) }}%"></div>
                                             </div>
-                                            <span style="font-size:12px;font-weight:600">{{ number_format($s->ketuntasan_persen ?? 0, 1) }}%</span>
+                                            <span style="font-size:12px;font-weight:600">{{ formatAngka($s->ketuntasan_persen ?? 0, 1) }}%</span>
                                         </div>
                                     </td>
-                                    <td style="text-align:right">{{ number_format($s->kehadiran_persen ?? 0, 1) }}%</td>
+                                    <td style="text-align:right">{{ formatAngka($s->kehadiran_persen ?? 0, 1) }}%</td>
                                 </tr>
                             @endforeach
                         </tbody>

@@ -49,7 +49,7 @@
         <i class="fas fa-gauge-high stat-icon"></i>
         <div class="stat-label">Rata-rata Kesukaran (P)</div>
         <div class="stat-value">
-            {{ $hasil['rata_p'] !== null ? number_format($hasil['rata_p'] * 100, 1) . '%' : '-' }}
+            {{ $hasil['rata_p'] !== null ? formatAngka($hasil['rata_p'] * 100, 1) . '%' : '-' }}
         </div>
         <div class="stat-change up">Tingkat kemudahan</div>
     </div>
@@ -58,7 +58,7 @@
         <i class="fas fa-chart-line stat-icon"></i>
         <div class="stat-label">Rata-rata Pembeda (D)</div>
         <div class="stat-value">
-            {{ $hasil['rata_d'] !== null ? number_format($hasil['rata_d'], 2) : '-' }}
+            {{ $hasil['rata_d'] !== null ? formatAngka($hasil['rata_d'], 2) : '-' }}
         </div>
         <div class="stat-change">Kualitas diskriminasi</div>
     </div>
@@ -110,7 +110,7 @@
                                 <td style="font-weight:700;color:var(--navy)">#{{ $b['nomor'] }} — {{ Str::limit($b['teks'] ?? '', 60) }}</td>
                                 <td>
                                     <div style="font-weight:700;font-size:13.5px">
-                                        {{ number_format($pPercent, 1) }}%
+                                        {{ formatAngka($pPercent, 1) }}%
                                     </div>
                                     <div style="font-size:11px;color:var(--muted)">
                                         Kategori: <strong>{{ ucfirst($b['kategori_p'] ?? '-') }}</strong>
@@ -118,7 +118,7 @@
                                 </td>
                                 <td>
                                     <div style="font-weight:700;font-size:13.5px;color:{{ $dVal >= 0.3 ? 'var(--ok)' : ($dVal >= 0.2 ? 'var(--warn)' : 'var(--bad)') }}">
-                                        {{ number_format($dVal, 2) }}
+                                        {{ formatAngka($dVal, 2) }}
                                     </div>
                                     <div style="font-size:11px;color:var(--muted)">
                                         Kategori: <strong>{{ ucfirst($b['kategori_d'] ?? '-') }}</strong>

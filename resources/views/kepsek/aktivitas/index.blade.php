@@ -205,7 +205,7 @@
                                             <div class="bar" style="flex:1">
                                                 <div class="fill" style="width:{{ $sa->persentase ?? 0 }}%"></div>
                                             </div>
-                                            <span style="font-size:12px;font-weight:600">{{ number_format($sa->persentase ?? 0, 1) }}%</span>
+                                            <span style="font-size:12px;font-weight:600">{{ formatAngka($sa->persentase ?? 0, 1) }}%</span>
                                         </div>
                                     </td>
                                     <td>

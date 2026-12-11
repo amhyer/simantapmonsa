@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "simantap/simantapmonsa",
     "type": "project",
     "description": "SIMANTAP - Situs Mandiri Terintegrasi Aplikasi Pembelajaran (TKA, Pembelajaran Mendalam, Manajemen Kelas)",
     "keywords": ["laravel", "framework"],

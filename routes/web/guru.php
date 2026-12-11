@@ -85,10 +85,16 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
 
     // Pembelajaran Mendalam (Fase 1: Alokasi Waktu, CP, TP, ATP, Buku Paket SIBI, KKTP)
     Route::prefix('pembelajaran-mendalam')->name('pm.')->group(function () {
-        // Konteks Aktif Persisten (Tahun Ajaran · Semester · Kelas)
+        // Konteks Aktif Persisten (Tahun Ajaran · Semester · Kelas) — tetap terbuka agar guru dapat meninjau arsip.
         Route::post('/konteks', [AlokasiWaktuController::class, 'simpanKonteks'])->middleware('throttle:60,1')->name('konteks.simpan');
 
-        // Alokasi Waktu
+        // Tanda Tangan Digital Guru (untuk cetakan PDF perangkat ajar)
+        Route::get('/tanda-tangan', [TandaTanganController::class, 'index'])->name('ttd.index');
+        Route::post('/tanda-tangan', [TandaTanganController::class, 'store'])->middleware('throttle:20,1')->name('ttd.store');
+        Route::delete('/tanda-tangan', [TandaTanganController::class, 'hapus'])->middleware('throttle:20,1')->name('ttd.hapus');
+
+        Route::middleware('semester.open')->group(function () {
+            // Alokasi Waktu
         Route::get('/alokasi', [AlokasiWaktuController::class, 'index'])->name('alokasi.index');
         Route::post('/alokasi', [AlokasiWaktuController::class, 'store'])->middleware('throttle:30,1')->name('alokasi.store');
         Route::post('/alokasi/standar', [AlokasiWaktuController::class, 'isiStandar'])->middleware('throttle:15,1')->name('alokasi.standar');
@@ -171,15 +177,11 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
         Route::post('/kokurikuler/ai', [KokurikulerPmController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('kokurikuler.ai');
         Route::get('/kokurikuler/export-excel', [KokurikulerPmController::class, 'exportExcel'])->name('kokurikuler.excel');
         Route::get('/kokurikuler/cetak-pdf', [KokurikulerPmController::class, 'cetakPdf'])->name('kokurikuler.pdf');
-
-        // Tanda Tangan Digital Guru (untuk cetakan PDF perangkat ajar)
-        Route::get('/tanda-tangan', [TandaTanganController::class, 'index'])->name('ttd.index');
-        Route::post('/tanda-tangan', [TandaTanganController::class, 'store'])->middleware('throttle:20,1')->name('ttd.store');
-        Route::delete('/tanda-tangan', [TandaTanganController::class, 'hapus'])->middleware('throttle:20,1')->name('ttd.hapus');
+        });
     });
 
     // Perangkat Ajar (CP, TP, ATP, Prota, Promes, Modul Ajar/RPP, KKM/KKTP) & Jurnal Mengajar — Gelombang 6
-    Route::prefix('perangkat')->name('perangkat.')->group(function () {
+    Route::prefix('perangkat')->name('perangkat.')->middleware('semester.open')->group(function () {
         Route::get('/jurnal', [PerangkatController::class, 'jurnalIndex'])->name('jurnal.index');
         Route::post('/jurnal', [PerangkatController::class, 'jurnalStore'])->middleware('throttle:30,1')->name('jurnal.store');
         Route::delete('/jurnal/{jurnal}', [PerangkatController::class, 'jurnalDestroy'])->middleware('throttle:30,1')->name('jurnal.destroy');
@@ -225,22 +227,22 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
     });
 
     // Profil Lulusan
-    Route::resource('dimensi', DimensiController::class)->only(['index', 'store', 'destroy']);
+    Route::resource('dimensi', DimensiController::class)->only(['index', 'store', 'destroy'])->middleware('semester.open');
 
     // Daftar Nilai
     Route::resource('nilai', NilaiController::class)->except(['show']);
 
     // Pengajuan orang tua diverifikasi wali kelas, tidak otomatis mengubah presensi.
     Route::get('/kehadiran/izin', [IzinPresensiController::class, 'index'])->name('kehadiran.izin.index');
-    Route::post('/kehadiran/izin/{izin}/review', [IzinPresensiController::class, 'review'])->middleware('throttle:30,1')->name('kehadiran.izin.review');
+    Route::post('/kehadiran/izin/{izin}/review', [IzinPresensiController::class, 'review'])->middleware(['semester.open', 'throttle:30,1'])->name('kehadiran.izin.review');
 
     // Kehadiran harian dan catatan tambahan mapel melalui QR.
     Route::get('/kehadiran/jadwal/{jadwal}', [KehadiranController::class, 'jadwal'])->name('kehadiran.jadwal');
     Route::get('/kehadiran/jadwal/{jadwal}/kartu-kelas', [KehadiranController::class, 'cetakKartuKelas'])->name('kehadiran.kartu-kelas');
-    Route::post('/kehadiran/jadwal/{jadwal}/scan', [KehadiranController::class, 'scan'])->middleware('throttle:120,1')->name('kehadiran.scan');
-    Route::post('/kehadiran/jadwal/{jadwal}/tandai-semua', [KehadiranController::class, 'tandaiSemuaHadir'])->name('kehadiran.tandai-semua');
-    Route::post('/kehadiran/jadwal/{jadwal}/siswa/{siswa}/status', [KehadiranController::class, 'setStatus'])->middleware('throttle:120,1')->name('kehadiran.status');
-    Route::resource('kehadiran', KehadiranController::class)->only(['index', 'store', 'destroy']);
+    Route::post('/kehadiran/jadwal/{jadwal}/scan', [KehadiranController::class, 'scan'])->middleware(['semester.open', 'throttle:120,1'])->name('kehadiran.scan');
+    Route::post('/kehadiran/jadwal/{jadwal}/tandai-semua', [KehadiranController::class, 'tandaiSemuaHadir'])->middleware('semester.open')->name('kehadiran.tandai-semua');
+    Route::post('/kehadiran/jadwal/{jadwal}/siswa/{siswa}/status', [KehadiranController::class, 'setStatus'])->middleware(['semester.open', 'throttle:120,1'])->name('kehadiran.status');
+    Route::resource('kehadiran', KehadiranController::class)->only(['index', 'store', 'destroy'])->middleware('semester.open');
 
     // Catatan Siswa
     Route::resource('catatan', CatatanController::class)->only(['index', 'store', 'destroy']);
@@ -294,15 +296,15 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
 
     // Tujuan Pembelajaran (TP), Projek P5, Cek Penilaian & Menu Wali Kelas (e-Rapor SD 2025.1)
     Route::get('/tujuan-pembelajaran', [WaliKelasController::class, 'tujuanPembelajaran'])->name('tp.index');
-    Route::post('/tujuan-pembelajaran', [WaliKelasController::class, 'simpanTujuanPembelajaran'])->middleware('throttle:30,1')->name('tp.store');
-    Route::delete('/tujuan-pembelajaran/{id}', [WaliKelasController::class, 'hapusTujuanPembelajaran'])->middleware('throttle:30,1')->name('tp.destroy');
+    Route::post('/tujuan-pembelajaran', [WaliKelasController::class, 'simpanTujuanPembelajaran'])->middleware(['semester.open', 'throttle:30,1'])->name('tp.store');
+    Route::delete('/tujuan-pembelajaran/{id}', [WaliKelasController::class, 'hapusTujuanPembelajaran'])->middleware(['semester.open', 'throttle:30,1'])->name('tp.destroy');
 
     Route::get('/p5', [WaliKelasController::class, 'p5Index'])->name('p5.index');
-    Route::post('/p5', [WaliKelasController::class, 'p5Simpan'])->middleware('throttle:30,1')->name('p5.simpan');
+    Route::post('/p5', [WaliKelasController::class, 'p5Simpan'])->middleware(['semester.open', 'throttle:30,1'])->name('p5.simpan');
 
     Route::get('/cek-penilaian', [WaliKelasController::class, 'cekPenilaian'])->name('cek-penilaian.index');
 
-    Route::prefix('walas')->name('walas.')->middleware('tenant.feature:erapor')->group(function () {
+    Route::prefix('walas')->name('walas.')->middleware(['tenant.feature:erapor', 'semester.open'])->group(function () {
         Route::get('/ekskul', [WaliKelasController::class, 'ekskul'])->name('ekskul');
         Route::post('/ekskul', [WaliKelasController::class, 'simpanEkskul'])->middleware('throttle:30,1')->name('ekskul.simpan');
         Route::get('/naik-kelas', [WaliKelasController::class, 'naikKelas'])->name('naik-kelas');

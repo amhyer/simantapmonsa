@@ -168,7 +168,7 @@
                                 </td>
                                 <td>
                                     <span style="font-weight:800;font-size:14px;color:var(--navy)">
-                                        {{ number_format($assessment->total_score ?? $assessment->skor_akhir ?? 0, 1) }}
+                                        {{ formatAngka($assessment->total_score ?? $assessment->skor_akhir ?? 0, 1) }}
                                     </span>
                                 </td>
                                 <td>

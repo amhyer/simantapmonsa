@@ -40,7 +40,11 @@ class AdminTenantDashboardService
     {
         $tenant = Tenant::findOrFail($tenantId);
 
-        $scalars = Cache::remember('admin-dashboard:tenant:v4:'.$tenantId, 60, function () use ($tenantId): array {
+        // v5: menambahkan 'inputProgress' (kartu Progres Input Data).
+        // Versi cache wajib dinaikkan bila bentuk array berubah, dan seluruh
+        // situs invalidasi (SchoolDataAvailabilityService, PetaKelasController)
+        // menghapus v3+v4+v5 agar tidak ada cache basi.
+        $scalars = Cache::remember('admin-dashboard:tenant:v5:'.$tenantId, 60, function () use ($tenantId): array {
             $usersHasSoftDelete = Schema::hasColumn('users', 'deleted_at');
             $siswaHasSoftDelete = Schema::hasColumn('siswa', 'deleted_at');
             $ptkHasSoftDelete = Schema::hasColumn('ptk', 'deleted_at');
@@ -55,7 +59,9 @@ class AdminTenantDashboardService
                 ->where('tenant_id', $tenantId);
 
             $totalUsers = $baseUsers()->count();
-            $guru = $baseUsers()->where('peran', 'guru')->where('aktif', true)->count();
+            // ID guru aktif dipakai dua kali: jumlah akun & kartu Progres Input Data.
+            $guruAktifIds = $baseUsers()->where('peran', 'guru')->where('aktif', true)->pluck('id')->all();
+            $guru = count($guruAktifIds);
             $onlineCount = $baseUsers()->where('terakhir_masuk', '>=', now()->subMinutes(15))->count();
 
             $siswa = $baseSiswa()->count();
@@ -166,7 +172,7 @@ class AdminTenantDashboardService
                     'no' => 2,
                     'judul' => 'Tarik Dapodik / Restore .xsp',
                     'desc' => ($siswa > 0 || $ptk > 0)
-                        ? number_format($siswa).' siswa & '.number_format($ptk).' PTK masuk'
+                        ? formatAngka($siswa).' siswa & '.formatAngka($ptk).' PTK masuk'
                         : 'Impor data sekolah dari Dapodik atau file .xsp',
                     'done' => ($siswa > 0 || $ptk > 0),
                     'route' => 'admin.dapodik.index',
@@ -256,9 +262,14 @@ class AdminTenantDashboardService
                 ];
             }
 
+            // Progres Input Data (kartu di Dasbor Sekolah): berapa guru aktif
+            // yang sudah mengisi tiap jenis data. Skalar murni → aman di cache.
+            $inputProgress = app(InputProgressService::class)->build($guruAktifIds);
+
             return [
                 'totalUsers' => $totalUsers,
                 'guru' => $guru,
+                'inputProgress' => $inputProgress,
                 'onlineCount' => $onlineCount,
                 'siswa' => $siswa,
                 'siswaAktif' => $siswaAktif,

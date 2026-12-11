@@ -22,17 +22,17 @@
             <div class="card border-{{ $result->lulus ? 'success' : 'danger' }} h-100">
                 <div class="card-body text-center">
                     <h3 class="display-4 {{ $result->lulus ? 'text-success' : 'text-danger' }}">
-                        {{ number_format($result->persentase, 1) }}
+                        {{ formatAngka($result->persentase, 1) }}
                     </h3>
                     <h5>Nilai Total</h5>
                     <hr>
                     <div class="row">
                         <div class="col-6">
-                            <h6 class="mb-0">{{ number_format($result->nilai_total, 1) }}</h6>
+                            <h6 class="mb-0">{{ formatAngka($result->nilai_total, 1) }}</h6>
                             <small class="text-muted">Skor</small>
                         </div>
                         <div class="col-6">
-                            <h6 class="mb-0">{{ number_format($result->nilai_maksimal, 1) }}</h6>
+                            <h6 class="mb-0">{{ formatAngka($result->nilai_maksimal, 1) }}</h6>
                             <small class="text-muted">Maksimal</small>
                         </div>
                     </div>
@@ -134,11 +134,11 @@
                                 <tr>
                                     <td>{{ $index + 1 }}</td>
                                     <td><strong>{{ $mapel['nama_mapel'] }}</strong></td>
-                                    <td>{{ number_format($mapel['skor'], 1) }}</td>
-                                    <td>{{ number_format($mapel['maksimal'], 1) }}</td>
+                                    <td>{{ formatAngka($mapel['skor'], 1) }}</td>
+                                    <td>{{ formatAngka($mapel['maksimal'], 1) }}</td>
                                     <td>
                                         <strong class="{{ $mapel['lulus'] ? 'text-success' : 'text-danger' }}">
-                                            {{ number_format($mapel['persentase'], 1) }}%
+                                            {{ formatAngka($mapel['persentase'], 1) }}%
                                         </strong>
                                     </td>
                                     <td>{{ $mapel['passing_grade_mapel'] ?? ($result->session->package->subjects[$index]->passing_grade_mapel ?? 60) }}%</td>
@@ -177,7 +177,7 @@
                         <li class="list-group-item">
                             <strong>{{ $weak['nama_mapel'] }}</strong>
                             <span class="badge bg-warning text-dark float-end">
-                                {{ number_format($weak['persentase'], 1) }}%
+                                {{ formatAngka($weak['persentase'], 1) }}%
                             </span>
                         </li>
                         @endforeach

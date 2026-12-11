@@ -105,7 +105,7 @@ class BackupRestoreDrill extends Command
             return $berhasil ? self::SUCCESS : self::FAILURE;
         }
 
-        $this->info("Drill backup: {$file} (disk: {$diskName}, ".number_format($ukuran / 1024, 1).' KB)');
+        $this->info("Drill backup: {$file} (disk: {$diskName}, ".formatAngka($ukuran / 1024, 1).' KB)');
         $this->newLine();
 
         $this->table(

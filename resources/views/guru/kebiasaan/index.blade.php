@@ -26,7 +26,7 @@
         <div class="stat-card ok">
             <i class="fas fa-star stat-icon"></i>
             <div class="stat-label">Rata-rata Nilai</div>
-            <div class="stat-value">{{ number_format($rataRataSkor, 1) }}</div>
+            <div class="stat-value">{{ formatAngka($rataRataSkor, 1) }}</div>
             <div class="stat-change">skor kebiasaan</div>
         </div>
         <div class="stat-card bad">
@@ -121,7 +121,7 @@
                                     @endforeach
                                     <td style="text-align:right">
                                         @if($avg)
-                                            <b style="font-size:15px;{{ $avg >= 3.5 ? 'color:var(--ok)' : ($avg < 2.5 ? 'color:var(--bad)' : '') }}">{{ number_format($avg, 1) }}</b>
+                                            <b style="font-size:15px;{{ $avg >= 3.5 ? 'color:var(--ok)' : ($avg < 2.5 ? 'color:var(--bad)' : '') }}">{{ formatAngka($avg, 1) }}</b>
                                         @else
                                             <span style="color:var(--muted)">—</span>
                                         @endif

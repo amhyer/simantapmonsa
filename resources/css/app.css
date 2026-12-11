@@ -453,10 +453,11 @@ table.filtering tbody tr:not(.table-empty) { animation: rowIn .18s ease; }
         font-family: inherit;
         cursor: pointer;
         color: #64748B;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 500;
-        padding: 6px 0;
+        padding: 6px 2px;
         transition: color .15s ease;
+        max-width: 80px;
     }
     .mbn-item.active {
         color: var(--navy, #1F3864);
@@ -469,6 +470,12 @@ table.filtering tbody tr:not(.table-empty) { animation: rowIn .18s ease; }
     .mbn-item.active .mbn-icon {
         transform: translateY(-1px);
     }
+    .mbn-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 100%;
+    }
     .main-content {
         padding-bottom: 70px !important;
     }
@@ -478,6 +485,42 @@ table.filtering tbody tr:not(.table-empty) { animation: rowIn .18s ease; }
     #toTop {
         bottom: 76px;
         right: 16px;
+    }
+}
+
+/* --- Touch-friendly improvements for mobile --- */
+@media (max-width: 768px) {
+    .btn {
+        min-height: 40px;
+        padding: 8px 14px;
+    }
+    .form-control {
+        min-height: 40px;
+        font-size: 14px;
+    }
+    select.form-control {
+        min-height: 40px;
+    }
+    .admin-tabs {
+        padding: 6px 10px;
+        gap: 4px;
+    }
+    .admin-tab-button {
+        padding: 6px 10px;
+        font-size: 11.5px;
+    }
+    .topbar {
+        padding: 8px 12px;
+        min-height: 56px;
+    }
+    .topbar-title h1 {
+        font-size: 14px;
+    }
+    .stat-card {
+        padding: 14px 16px;
+    }
+    .stat-card .stat-value {
+        font-size: 22px;
     }
 }
 

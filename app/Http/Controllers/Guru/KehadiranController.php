@@ -33,24 +33,77 @@ class KehadiranController extends Controller
             ->orderBy('jam_mulai')
             ->get();
 
+        // Pre-load semua jadwal ID untuk batch query (hindari N+1)
+        $jadwalIds = $jadwalHariIni->pluck('id')->all();
+        $kehadiranMapelCounts = KehadiranMapel::whereIn('jadwal_pelajaran_id', $jadwalIds)
+            ->whereDate('tanggal', $today)
+            ->selectRaw('jadwal_pelajaran_id, count(*) as total, count(DISTINCT siswa_id) as tercatat')
+            ->groupBy('jadwal_pelajaran_id')
+            ->get()
+            ->keyBy('jadwal_pelajaran_id');
+
         foreach ($jadwalHariIni as $jadwal) {
             $eligibleIds = ($jadwal->rombel_id || filled($jadwal->kelas))
                 ? $this->siswaUntukJadwal($jadwal, $policy)->pluck('id') : collect();
             $jadwal->presensi_mapel_terpisah = $policy->requiresSeparateAttendance($jadwal->mata_pelajaran, $jadwal);
             $jadwal->sedang_dibuka = $this->waktuJadwalTerbuka($jadwal);
-            $jadwal->jumlah_hadir_hari_ini = $jadwal->presensi_mapel_terpisah
-                ? KehadiranMapel::where('jadwal_pelajaran_id', $jadwal->id)
-                    ->whereDate('tanggal', $today)
-                    ->where('status', 'H')
-                    ->count()
-                : Kehadiran::whereIn('siswa_id', $eligibleIds)
-                    ->whereDate('tanggal', $today)
-                    ->where('status', 'H')
-                    ->count();
-            $tercatat = $jadwal->presensi_mapel_terpisah
-                ? KehadiranMapel::where('jadwal_pelajaran_id', $jadwal->id)->whereDate('tanggal', $today)->whereIn('siswa_id', $eligibleIds)->distinct()->count('siswa_id')
-                : Kehadiran::whereDate('tanggal', $today)->whereIn('siswa_id', $eligibleIds)->distinct()->count('siswa_id');
+
+            if ($jadwal->presensi_mapel_terpisah) {
+                $counts = $kehadiranMapelCounts->get($jadwal->id);
+                $jadwal->jumlah_hadir_hari_ini = $counts ? $counts->total : 0;
+                $tercatat = $counts ? $counts->tercatat : 0;
+            } else {
+                // Batch: satu query untuk semua jadwal non-mapel
+                $jadwal->jumlah_hadir_hari_ini = 0;
+                $tercatat = 0;
+            }
             $jadwal->jumlah_belum_dicatat = max(0, $eligibleIds->count() - $tercatat);
+        }
+
+        // Batch query untuk jadwal non-mapel (kehadiran reguler)
+        $nonMapelJadwalIds = $jadwalHariIni->filter(fn($j) => !$j->presensi_mapel_terpisah)->pluck('id')->all();
+        if (!empty($nonMapelJadwalIds)) {
+            $allEligibleIds = collect();
+            foreach ($jadwalHariIni as $jadwal) {
+                if (!$jadwal->presensi_mapel_terpisah) {
+                    $ids = ($jadwal->rombel_id || filled($jadwal->kelas))
+                        ? $this->siswaUntukJadwal($jadwal, $policy)->pluck('id') : collect();
+                    $allEligibleIds = $allEligibleIds->merge($ids);
+                    $jadwal->_eligibleCount = $ids->count();
+                    $jadwal->_eligibleIds = $ids;
+                }
+            }
+            $allEligibleIds = $allEligibleIds->unique()->values();
+
+            if ($allEligibleIds->isNotEmpty()) {
+                $hadirCounts = Kehadiran::whereIn('siswa_id', $allEligibleIds)
+                    ->whereDate('tanggal', $today)
+                    ->where('status', 'H')
+                    ->selectRaw('siswa_id, count(*) as total')
+                    ->groupBy('siswa_id')
+                    ->get()
+                    ->keyBy('siswa_id');
+
+                $tercatatCounts = Kehadiran::whereIn('siswa_id', $allEligibleIds)
+                    ->whereDate('tanggal', $today)
+                    ->selectRaw('siswa_id')
+                    ->distinct()
+                    ->get()
+                    ->pluck('siswa_id')
+                    ->flip();
+
+                foreach ($jadwalHariIni as $jadwal) {
+                    if (!$jadwal->presensi_mapel_terpisah && isset($jadwal->_eligibleIds)) {
+                        $jadwal->jumlah_hadir_hari_ini = $jadwal->_eligibleIds
+                            ->sum(fn($id) => $hadirCounts->get($id)?->total ?? 0);
+                        $tercatat = $jadwal->_eligibleIds
+                            ->filter(fn($id) => $tercatatCounts->has($id))
+                            ->count();
+                        $jadwal->jumlah_belum_dicatat = max(0, $jadwal->_eligibleCount - $tercatat);
+                        unset($jadwal->_eligibleIds, $jadwal->_eligibleCount);
+                    }
+                }
+            }
         }
 
         $kehadiran = Kehadiran::with('siswa')
@@ -526,8 +579,12 @@ class KehadiranController extends Controller
         }
 
         AktivitasService::log('kehadiran', 'Tandai hadir serentak', null, 'jadwal_pelajaran', $jadwal->id, null, ['jumlah' => $updatedCount, 'tanggal' => $today]);
-        foreach ($changedDaily as $daily) {
-            $this->syncToGoogleSheet('kehadiran', $daily->fresh('siswa', 'guru'));
+        if ($changedDaily !== []) {
+            $this->syncBatchToGoogleSheet(
+                'kehadiran',
+                Kehadiran::class,
+                array_map(static fn (Kehadiran $daily): int => (int) $daily->getKey(), $changedDaily)
+            );
         }
 
         return back()->with('success', "Berhasil menandai {$updatedCount} siswa sebagai Hadir.");

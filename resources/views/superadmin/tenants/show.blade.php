@@ -58,7 +58,7 @@
     <div class="stat-card {{ $persenSiswa > 90 ? 'bad' : ($persenSiswa > 75 ? 'gold' : 'ok') }}">
         <i class="fas fa-user-graduate stat-icon"></i>
         <div class="stat-label">Penggunaan Kuota Siswa</div>
-        <div class="stat-value">{{ number_format($totalSiswa) }} <span style="font-size:14px;color:var(--muted)">/ {{ number_format($kuotaSiswa) }}</span></div>
+        <div class="stat-value">{{ formatAngka($totalSiswa) }} <span style="font-size:14px;color:var(--muted)">/ {{ formatAngka($kuotaSiswa) }}</span></div>
         <div class="stat-change">{{ $persenSiswa }}% kapasitas terpakai</div>
     </div>
     <div class="stat-card {{ $sisaHari === null ? 'ok' : ($sisaHari < 0 ? 'bad' : ($sisaHari <= 30 ? 'gold' : 'ok')) }}">
@@ -265,20 +265,20 @@
                         </tr>
                         <tr>
                             <td style="color:var(--muted)">Bank Soal CBT</td>
-                            <td><b>{{ number_format($cbtBankCount) }}</b> paket soal</td>
+                            <td><b>{{ formatAngka($cbtBankCount) }}</b> paket soal</td>
                         </tr>
                         <tr>
                             <td style="color:var(--muted)">Sesi Ujian Aktif &amp; Riwayat</td>
-                            <td><b>{{ number_format($cbtSessionCount) }}</b> sesi ujian</td>
+                            <td><b>{{ formatAngka($cbtSessionCount) }}</b> sesi ujian</td>
                         </tr>
                         <tr>
                             <td style="color:var(--muted)">Hasil Ujian Tersimpan</td>
-                            <td><b>{{ number_format($cbtResultCount) }}</b> riwayat nilai siswa</td>
+                            <td><b>{{ formatAngka($cbtResultCount) }}</b> riwayat nilai siswa</td>
                         </tr>
                         <tr>
                             <td style="color:var(--muted)">Total Akun Guru &amp; Pegawai</td>
                             <td>
-                                <b>{{ number_format($totalGuru + $totalKepsek + $totalTendik) }}</b> pengguna
+                                <b>{{ formatAngka($totalGuru + $totalKepsek + $totalTendik) }}</b> pengguna
                                 <span style="font-size:11.5px;color:var(--muted)">({{ $totalGuru }} Guru, {{ $totalKepsek }} Kepsek, {{ $totalTendik }} Tendik)</span>
                             </td>
                         </tr>
@@ -289,15 +289,15 @@
                         <tr>
                             <td style="color:var(--muted)">Pemakaian Storage Aktual</td>
                             <td>
-                                <b>{{ number_format($storageStatus['used_mb'] ?? 0, 2) }} MB</b>
-                                <span style="font-size:11.5px;color:var(--muted)">/ {{ number_format($storageStatus['limit_mb'] ?? ($tenant->kuota_storage_mb ?: 2048)) }} MB ({{ $storageStatus['percent'] ?? 0 }}%)</span>
+                                <b>{{ formatAngka($storageStatus['used_mb'] ?? 0, 2) }} MB</b>
+                                <span style="font-size:11.5px;color:var(--muted)">/ {{ formatAngka($storageStatus['limit_mb'] ?? ($tenant->kuota_storage_mb ?: 2048)) }} MB ({{ $storageStatus['percent'] ?? 0 }}%)</span>
                             </td>
                         </tr>
                         <tr>
                             <td style="color:var(--muted)">Pemakaian AI Hari Ini</td>
                             <td>
-                                <b>{{ number_format($aiQuotaStatus['used_today'] ?? 0) }}</b>
-                                <span style="font-size:11.5px;color:var(--muted)">/ {{ number_format($aiQuotaStatus['cap'] ?? 60) }} permintaan harian</span>
+                                <b>{{ formatAngka($aiQuotaStatus['used_today'] ?? 0) }}</b>
+                                <span style="font-size:11.5px;color:var(--muted)">/ {{ formatAngka($aiQuotaStatus['cap'] ?? 60) }} permintaan harian</span>
                             </td>
                         </tr>
                     </table>

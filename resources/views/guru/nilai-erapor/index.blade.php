@@ -115,7 +115,7 @@
                             </td>
                             <td style="padding:8px 12px;text-align:center" data-siswa="{{ $s->id }}" class="col-akhir">
                                 @if($n && $n->nilai_akhir > 0)
-                                    <span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;{{ $n->nilai_akhir >= ($pengaturan->kkm ?? 70) ? 'background:#D1FAE5;color:#065F46' : 'background:#FEE2E2;color:var(--bad)' }}">{{ number_format($n->nilai_akhir, 1) }}</span>
+                                    <span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;{{ $n->nilai_akhir >= ($pengaturan->kkm ?? 70) ? 'background:#D1FAE5;color:#065F46' : 'background:#FEE2E2;color:var(--bad)' }}">{{ formatAngka($n->nilai_akhir, 1) }}</span>
                                 @else
                                     <span style="color:#888">—</span>
                                 @endif

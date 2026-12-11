@@ -85,26 +85,26 @@
     <div class="stat-card" style="border-left:4px solid #059669">
         <i class="fas fa-user-check stat-icon" style="color:#059669"></i>
         <div class="stat-label">Peserta Terukur Sekolah</div>
-        <div class="stat-value">{{ number_format($report['siswa_terukur']) }} <span style="font-size:13px;color:var(--muted)">/ {{ number_format($report['total_siswa_populasi']) }}</span></div>
+        <div class="stat-value">{{ formatAngka($report['siswa_terukur']) }} <span style="font-size:13px;color:var(--muted)">/ {{ formatAngka($report['total_siswa_populasi']) }}</span></div>
         <div class="stat-change">{{ $report['kelas_filter'] !== '' ? 'Kelas '.$report['kelas_filter'] : 'Seluruh kelas aktif' }}</div>
     </div>
     <div class="stat-card" style="border-left:4px solid #EA580C">
         <i class="fas fa-city stat-icon" style="color:#EA580C"></i>
         <div class="stat-label">Benchmark Kota Makassar</div>
-        <div class="stat-value" style="color:#EA580C">{{ number_format((float) $benchStat['rerata_kab'], 2) }}</div>
-        <div class="stat-change">{{ number_format($report['peserta_benchmark']['kab']) }} peserta ({{ $report['peserta_benchmark']['sekolah_kab'] }} sekolah)</div>
+        <div class="stat-value" style="color:#EA580C">{{ formatAngka((float) $benchStat['rerata_kab'], 2) }}</div>
+        <div class="stat-change">{{ formatAngka($report['peserta_benchmark']['kab']) }} peserta ({{ $report['peserta_benchmark']['sekolah_kab'] }} sekolah)</div>
     </div>
     <div class="stat-card" style="border-left:4px solid #16A34A">
         <i class="fas fa-map-location-dot stat-icon" style="color:#16A34A"></i>
         <div class="stat-label">Rerata Sulawesi Selatan</div>
-        <div class="stat-value" style="color:#16A34A">{{ number_format((float) $benchStat['rerata_prov'], 2) }}</div>
-        <div class="stat-change">{{ number_format($report['peserta_benchmark']['prov']) }} peserta provinsi</div>
+        <div class="stat-value" style="color:#16A34A">{{ formatAngka((float) $benchStat['rerata_prov'], 2) }}</div>
+        <div class="stat-change">{{ formatAngka($report['peserta_benchmark']['prov']) }} peserta provinsi</div>
     </div>
     <div class="stat-card" style="border-left:4px solid #2563EB">
         <i class="fas fa-flag stat-icon" style="color:#2563EB"></i>
         <div class="stat-label">Rerata Nasional</div>
-        <div class="stat-value" style="color:#2563EB">{{ number_format((float) $benchStat['rerata_nas'], 2) }}</div>
-        <div class="stat-change">{{ number_format($report['peserta_benchmark']['nas']) }} peserta nasional</div>
+        <div class="stat-value" style="color:#2563EB">{{ formatAngka((float) $benchStat['rerata_nas'], 2) }}</div>
+        <div class="stat-change">{{ formatAngka($report['peserta_benchmark']['nas']) }} peserta nasional</div>
     </div>
 </div>
 
@@ -140,12 +140,12 @@
                             <tr style="background:#F0FDF4;font-weight:700">
                                 <td rowspan="2" style="vertical-align:middle;font-weight:800;color:var(--navy)">{{ $st['nama_mapel'] }}</td>
                                 <td><span class="tag tag-ok">Sekolah / Kelas Kami</span></td>
-                                <td style="text-align:right">{{ number_format($st['jumlah_siswa']) }}</td>
-                                <td style="text-align:right">{{ $st['jumlah_siswa'] > 0 ? number_format($st['rerata'], 2) : '—' }}</td>
-                                <td style="text-align:right">{{ $st['jumlah_siswa'] > 0 ? number_format($st['persentil_10'], 2) : '—' }}</td>
-                                <td style="text-align:right">{{ $st['jumlah_siswa'] > 0 ? number_format($st['median'], 2) : '—' }}</td>
-                                <td style="text-align:right">{{ $st['jumlah_siswa'] > 0 ? number_format($st['persentil_90'], 2) : '—' }}</td>
-                                <td style="text-align:right">{{ $st['jumlah_siswa'] > 0 ? number_format($st['standar_deviasi'], 2) : '—' }}</td>
+                                <td style="text-align:right">{{ formatAngka($st['jumlah_siswa']) }}</td>
+                                <td style="text-align:right">{{ $st['jumlah_siswa'] > 0 ? formatAngka($st['rerata'], 2) : '—' }}</td>
+                                <td style="text-align:right">{{ $st['jumlah_siswa'] > 0 ? formatAngka($st['persentil_10'], 2) : '—' }}</td>
+                                <td style="text-align:right">{{ $st['jumlah_siswa'] > 0 ? formatAngka($st['median'], 2) : '—' }}</td>
+                                <td style="text-align:right">{{ $st['jumlah_siswa'] > 0 ? formatAngka($st['persentil_90'], 2) : '—' }}</td>
+                                <td style="text-align:right">{{ $st['jumlah_siswa'] > 0 ? formatAngka($st['standar_deviasi'], 2) : '—' }}</td>
                                 <td style="text-align:center">{{ $st['jumlah_siswa'] > 0 ? $st['kategori_persen']['istimewa'].'%' : '—' }}</td>
                                 <td style="text-align:center">{{ $st['jumlah_siswa'] > 0 ? $st['kategori_persen']['baik'].'%' : '—' }}</td>
                                 <td style="text-align:center">{{ $st['jumlah_siswa'] > 0 ? $st['kategori_persen']['memadai'].'%' : '—' }}</td>
@@ -153,12 +153,12 @@
                             </tr>
                             <tr>
                                 <td><span class="tag" style="background:#FFF7ED;color:#C2410C">Kota Makassar (Acuan Resmi)</span></td>
-                                <td style="text-align:right">{{ number_format($b['peserta_kab']) }}</td>
-                                <td style="text-align:right;font-weight:700">{{ number_format($b['rerata_kab'], 2) }}</td>
-                                <td style="text-align:right">{{ number_format($b['persentil_10'], 2) }}</td>
-                                <td style="text-align:right">{{ number_format($b['median'], 2) }}</td>
-                                <td style="text-align:right">{{ number_format($b['persentil_90'], 2) }}</td>
-                                <td style="text-align:right">{{ number_format($b['standar_deviasi'], 2) }}</td>
+                                <td style="text-align:right">{{ formatAngka($b['peserta_kab']) }}</td>
+                                <td style="text-align:right;font-weight:700">{{ formatAngka($b['rerata_kab'], 2) }}</td>
+                                <td style="text-align:right">{{ formatAngka($b['persentil_10'], 2) }}</td>
+                                <td style="text-align:right">{{ formatAngka($b['median'], 2) }}</td>
+                                <td style="text-align:right">{{ formatAngka($b['persentil_90'], 2) }}</td>
+                                <td style="text-align:right">{{ formatAngka($b['standar_deviasi'], 2) }}</td>
                                 <td style="text-align:center">{{ $b['kategori_kab']['istimewa'] }}%</td>
                                 <td style="text-align:center">{{ $b['kategori_kab']['baik'] }}%</td>
                                 <td style="text-align:center">{{ $b['kategori_kab']['memadai'] }}%</td>
@@ -218,17 +218,17 @@
                                     <td style="font-weight:700">{{ $g['nama'] }}</td>
                                     <td style="text-align:right;font-weight:800;color:#059669">
                                         @if($g['sekolah'] !== null)
-                                            {{ number_format((float) $g['sekolah'], 2) }}%
+                                            {{ formatAngka((float) $g['sekolah'], 2) }}%
                                             <div style="font-size:10.5px;color:{{ $g['selisih_kab'] >= 0 ? '#059669' : 'var(--bad)' }}">
-                                                {{ $g['selisih_kab'] >= 0 ? '+' : '' }}{{ number_format((float) $g['selisih_kab'], 2) }}% vs Mks
+                                                {{ $g['selisih_kab'] >= 0 ? '+' : '' }}{{ formatAngka((float) $g['selisih_kab'], 2) }}% vs Mks
                                             </div>
                                         @else
                                             <span style="color:var(--muted);font-weight:500">Belum uji</span>
                                         @endif
                                     </td>
-                                    <td style="text-align:right;font-weight:700">{{ number_format((float) $g['kab'], 2) }}%</td>
-                                    <td style="text-align:right">{{ number_format((float) $g['prov'], 2) }}%</td>
-                                    <td style="text-align:right">{{ number_format((float) $g['nas'], 2) }}%</td>
+                                    <td style="text-align:right;font-weight:700">{{ formatAngka((float) $g['kab'], 2) }}%</td>
+                                    <td style="text-align:right">{{ formatAngka((float) $g['prov'], 2) }}%</td>
+                                    <td style="text-align:right">{{ formatAngka((float) $g['nas'], 2) }}%</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -269,8 +269,8 @@
                                 @foreach($bars as $bar)
                                     @if($bar['val'] !== null)
                                         <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:22%">
-                                            <span style="font-size:10px;font-weight:800;color:{{ $bar['color'] }};margin-bottom:3px">{{ number_format((float) $bar['val'], 1) }}%</span>
-                                            <div title="{{ $bar['label'] }}: {{ number_format((float) $bar['val'], 2) }}%"
+                                            <span style="font-size:10px;font-weight:800;color:{{ $bar['color'] }};margin-bottom:3px">{{ formatAngka((float) $bar['val'], 1) }}%</span>
+                                            <div title="{{ $bar['label'] }}: {{ formatAngka((float) $bar['val'], 2) }}%"
                                                  style="width:100%;max-width:26px;height:{{ max(6, min(100, round((float) $bar['val']))) }}%;background:{{ $bar['color'] }};border-radius:4px 4px 0 0"></div>
                                         </div>
                                     @endif
@@ -302,8 +302,8 @@
                             <div style="font-weight:800;color:#92400E;margin-bottom:3px">Butir ({{ $weak['butir'] }}) • {{ $weak['nama_group'] }}</div>
                             <div style="color:#334155;line-height:1.4;margin-bottom:6px">{{ $weak['teks'] }}</div>
                             <div style="font-weight:700;font-size:11.5px">
-                                Sekolah: <b>{{ $weak['sekolah'] !== null ? number_format((float) $weak['sekolah'], 2).'%' : '—' }}</b> &bull;
-                                Makassar: <b>{{ number_format((float) $weak['kab'], 2) }}%</b>
+                                Sekolah: <b>{{ $weak['sekolah'] !== null ? formatAngka((float) $weak['sekolah'], 2).'%' : '—' }}</b> &bull;
+                                Makassar: <b>{{ formatAngka((float) $weak['kab'], 2) }}%</b>
                             </div>
                         </div>
                     @endforeach
@@ -335,19 +335,19 @@
                         @foreach($report['groups'] as $grp)
                             <tr style="background:#EEF2FF;font-weight:800;color:#1E1B4B">
                                 <td>{{ $grp['no'] }}. {{ $grp['nama'] }}</td>
-                                <td style="text-align:right">{{ $grp['sekolah'] !== null ? number_format((float) $grp['sekolah'], 2).'%' : '—' }}</td>
-                                <td style="text-align:right">{{ number_format((float) $grp['kab'], 2) }}%</td>
-                                <td style="text-align:right">{{ number_format((float) $grp['prov'], 2) }}%</td>
-                                <td style="text-align:right">{{ number_format((float) $grp['nas'], 2) }}%</td>
+                                <td style="text-align:right">{{ $grp['sekolah'] !== null ? formatAngka((float) $grp['sekolah'], 2).'%' : '—' }}</td>
+                                <td style="text-align:right">{{ formatAngka((float) $grp['kab'], 2) }}%</td>
+                                <td style="text-align:right">{{ formatAngka((float) $grp['prov'], 2) }}%</td>
+                                <td style="text-align:right">{{ formatAngka((float) $grp['nas'], 2) }}%</td>
                                 <td></td>
                             </tr>
                             @foreach($grp['subgroups'] as $sub)
                                 <tr style="background:#F8FAFC;font-weight:700;color:#334155">
                                     <td style="padding-left:20px">{{ $sub['nama'] }}</td>
-                                    <td style="text-align:right">{{ $sub['sekolah'] !== null ? number_format((float) $sub['sekolah'], 2).'%' : '—' }}</td>
-                                    <td style="text-align:right">{{ number_format((float) $sub['kab'], 2) }}%</td>
-                                    <td style="text-align:right">{{ number_format((float) $sub['prov'], 2) }}%</td>
-                                    <td style="text-align:right">{{ number_format((float) $sub['nas'], 2) }}%</td>
+                                    <td style="text-align:right">{{ $sub['sekolah'] !== null ? formatAngka((float) $sub['sekolah'], 2).'%' : '—' }}</td>
+                                    <td style="text-align:right">{{ formatAngka((float) $sub['kab'], 2) }}%</td>
+                                    <td style="text-align:right">{{ formatAngka((float) $sub['prov'], 2) }}%</td>
+                                    <td style="text-align:right">{{ formatAngka((float) $sub['nas'], 2) }}%</td>
                                     <td></td>
                                 </tr>
                                 @foreach($sub['items'] as $it)
@@ -368,11 +368,11 @@
                                             @endif
                                         </td>
                                         <td style="text-align:right;font-weight:700;color:{{ ($it['selisih_kab'] ?? 0) < 0 ? 'var(--bad)' : '#059669' }}">
-                                            {{ $it['sekolah'] !== null ? number_format((float) $it['sekolah'], 2).'%' : '—' }}
+                                            {{ $it['sekolah'] !== null ? formatAngka((float) $it['sekolah'], 2).'%' : '—' }}
                                         </td>
-                                        <td style="text-align:right;font-weight:600">{{ number_format((float) $it['kab'], 2) }}%</td>
-                                        <td style="text-align:right">{{ number_format((float) $it['prov'], 2) }}%</td>
-                                        <td style="text-align:right">{{ number_format((float) $it['nas'], 2) }}%</td>
+                                        <td style="text-align:right;font-weight:600">{{ formatAngka((float) $it['kab'], 2) }}%</td>
+                                        <td style="text-align:right">{{ formatAngka((float) $it['prov'], 2) }}%</td>
+                                        <td style="text-align:right">{{ formatAngka((float) $it['nas'], 2) }}%</td>
                                         <td style="text-align:center">
                                             <button type="button"
                                                     class="btn btn-xs"

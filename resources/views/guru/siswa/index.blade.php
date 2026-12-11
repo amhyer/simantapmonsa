@@ -114,7 +114,7 @@
                                     </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
                                         @if($na['nilai_akhir'] > 0)
-                                            <b>{{ number_format($na['nilai_akhir'], 1) }}</b>
+                                            <b>{{ formatAngka($na['nilai_akhir'], 1) }}</b>
                                         @else
                                             <span style="color:#667085">—</span>
                                         @endif

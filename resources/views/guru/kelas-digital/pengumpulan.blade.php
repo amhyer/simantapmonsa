@@ -68,7 +68,7 @@
                                     @if(!$sub)
                                         <span class="badge badge-gray">Belum Mengumpulkan</span>
                                     @elseif($sub->status === 'dinilai')
-                                        <span class="badge badge-green">Dinilai ({{ number_format((float) $sub->nilai, 1) }})</span>
+                                        <span class="badge badge-green">Dinilai ({{ formatAngka((float) $sub->nilai, 1) }})</span>
                                     @elseif($sub->status === 'terlambat')
                                         <span class="badge badge-amber">Terlambat</span>
                                     @elseif($sub->status === 'revisi')

@@ -60,12 +60,12 @@
                 <strong>Ringkasan per jenis sumber</strong> (skala berbeda tidak disetarakan otomatis):
                 <ul style="margin:4px 0 0 18px">
                     @foreach($i['ringkasan_sumber'] as $rs)
-                        <li>{{ $rs['label'] }}: {{ $rs['jumlah'] }} bukti · rata-rata {{ number_format($rs['skor_rata'], 1) }} (skala asal: {{ $rs['skala'] }}, terbaru {{ $rs['tanggal_terakhir'] }})</li>
+                        <li>{{ $rs['label'] }}: {{ $rs['jumlah'] }} bukti · rata-rata {{ formatAngka($rs['skor_rata'], 1) }} (skala asal: {{ $rs['skala'] }}, terbaru {{ $rs['tanggal_terakhir'] }})</li>
                     @endforeach
                 </ul>
                 @if($i['estimasi_indeks_internal'] !== null)
                     <div style="margin-top:6px;color:#334155">
-                        <strong>Estimasi indeks internal SIMANTAP: {{ number_format($i['estimasi_indeks_internal'], 1) }} / 100</strong>
+                        <strong>Estimasi indeks internal SIMANTAP: {{ formatAngka($i['estimasi_indeks_internal'], 1) }} / 100</strong>
                         <span style="color:#64748b">(rata-rata antar-jenis sumber sesuai bobot aturan sekolah; bukan skor setara TKA).</span>
                     </div>
                 @endif
@@ -87,7 +87,7 @@
                         <td>Kelas {{ $l['tingkat'] }}</td>
                         <td>{{ $l['tahun_ajaran'] }} {{ $l['semester'] }}</td>
                         <td>{{ $l['jumlah_bukti'] }}</td>
-                        <td>{{ $l['skor'] !== null ? number_format($l['skor'], 1) : 'belum cukup' }}</td>
+                        <td>{{ $l['skor'] !== null ? formatAngka($l['skor'], 1) : 'belum cukup' }}</td>
                     </tr>
                 @endforeach
                 </tbody>
@@ -171,7 +171,7 @@
                 <td>{{ $b['indikator'] ? $indikator[$b['indikator']]['nama'] : 'Belum terpetakan' }}</td>
                 <td>{{ $b['nilai_asli'] }}</td>
                 <td>{{ $b['skala'] }}</td>
-                <td>{{ number_format($b['skor'], 1) }}</td>
+                <td>{{ formatAngka($b['skor'], 1) }}</td>
                 <td>{{ $b['tahun_ajaran'] }} {{ $b['semester'] }} · {{ KesiapanLabel::tingkatBukti($b['tingkat'], $b['tingkat_sumber'] ?? null) }}</td>
                 <td>{{ $b['catatan'] ?? 'Sah (skala jelas, tanpa duplikat)' }}</td>
             </tr>

@@ -101,7 +101,7 @@ class TkaAssessmentFlowTest extends TestCase
             ->get(route('tka.assessments.show', $assessment))
             ->assertOk()
             ->assertSee('Siswa Guru A')
-            ->assertSee('81.3%');
+            ->assertSee('81,3%');
 
         $this->post(route('tka.assessments.generate-report', $assessment))
             ->assertRedirect(route('tka.assessments.show', $assessment));

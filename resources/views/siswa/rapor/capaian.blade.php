@@ -68,7 +68,7 @@
                                         <div style="font-size:11px;color:var(--muted)">{{ $n->semester }} {{ $n->tahun_ajaran }}</div>
                                     </td>
                                     <td style="text-align:center;font-weight:800;font-size:15px;color:var(--violet)">
-                                        {{ $n->nilai_akhir !== null ? number_format((float) $n->nilai_akhir, 0) : '-' }}
+                                        {{ $n->nilai_akhir !== null ? formatAngka((float) $n->nilai_akhir, 0) : '-' }}
                                     </td>
                                     <td style="text-align:center">
                                         <span class="tag {{ in_array($n->predikat, ['A', 'B']) ? 'tag-violet' : ($n->predikat === 'C' ? 'tag-gold' : 'tag-bad') }}">
