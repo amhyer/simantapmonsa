@@ -383,6 +383,13 @@ class TenantController extends Controller
 
     public function store(Request $request)
     {
+        if (! config('simantap.multi_tenant_enabled', false)) {
+            return back()->with(
+                'error',
+                'Dibatalkan. Mode satu sekolah aktif (SIMANTAP_MULTI_TENANT=false). Membuat sekolah baru akan menyebabkan akun tanpa tenant_id ditolak (403) oleh EnsureSchoolContext. Aktifkan SIMANTAP_MULTI_TENANT=true terlebih dahulu.'
+            );
+        }
+
         $request->merge([
             'subdomain' => strtolower(trim((string) $request->input('subdomain', ''))),
             'admin_email' => $request->filled('admin_email') ? strtolower(trim((string) $request->input('admin_email'))) : null,

@@ -70,6 +70,7 @@ class SuperAdminTest extends TestCase
 
     public function test_superadmin_dapat_mendaftarkan_sekolah_baru(): void
     {
+        config(['simantap.multi_tenant_enabled' => true]);
         $superAdmin = User::factory()->superAdmin()->create();
 
         $postData = [
@@ -94,6 +95,43 @@ class SuperAdminTest extends TestCase
             'nama_pengguna' => 'admin_smpn99',
             'peran' => 'admin',
         ]);
+    }
+
+    public function test_mode_satu_sekolah_menolak_pendaftaran_sekolah_dari_antarmuka(): void
+    {
+        config(['simantap.multi_tenant_enabled' => false]);
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        $halaman = $this->actingAs($superAdmin)->get(route('superadmin.tenants.index'));
+        $halaman->assertOk();
+        $halaman->assertSee('Mode satu sekolah aktif.', false);
+        $this->assertMatchesRegularExpression(
+            '/<button[^>]*id="btn-daftarkan-sekolah"[^>]*\sdisabled(?:=|>|\s)/',
+            $halaman->getContent()
+        );
+        $this->assertMatchesRegularExpression(
+            '/<fieldset[^>]*\sdisabled(?:=|>|\s)/',
+            $halaman->getContent()
+        );
+
+        $postData = [
+            'npsn' => '40301111',
+            'nama_sekolah' => 'SMP Negeri 99 Makassar',
+            'subdomain' => 'smpn99',
+            'admin_nama' => 'Admin Sembilan Sembilan',
+            'admin_user' => 'admin_smpn99',
+            'admin_email' => 'admin@smpn99.sch.id',
+            'admin_password' => 'Password123!',
+        ];
+
+        $this->actingAs($superAdmin)
+            ->from(route('superadmin.tenants.index'))
+            ->post(route('superadmin.tenants.store'), $postData)
+            ->assertRedirect(route('superadmin.tenants.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('tenants', 0);
+        $this->assertDatabaseMissing('users', ['nama_pengguna' => 'admin_smpn99']);
     }
 
     public function test_superadmin_dapat_melihat_detail_tenant_dan_daftar_pengguna(): void

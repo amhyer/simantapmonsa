@@ -40,8 +40,17 @@
         <span class="btn btn-sm btn-ghost" style="pointer-events:none">Buka / Tutup Form</span>
     </summary>
     <div class="card-body">
+        @unless(config('simantap.multi_tenant_enabled', false))
+            <div class="alert alert-warning" role="alert" style="margin-bottom:16px;background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;padding:14px 18px;border-radius:10px">
+                <b>Mode satu sekolah aktif.</b>
+                Pendaftaran sekolah baru dinonaktifkan karena <code>SIMANTAP_MULTI_TENANT=false</code>.
+                Satu baris sekolah baru membuat akun tanpa <code>tenant_id</code> ditolak (403).
+                Aktifkan mode multi-sekolah sebelum mendaftarkan sekolah.
+            </div>
+        @endunless
         <form method="POST" action="{{ route('superadmin.tenants.store') }}">
             @csrf
+            <fieldset @disabled(! config('simantap.multi_tenant_enabled', false)) style="border:0;padding:0;margin:0;min-width:0">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
                 <div style="font-weight:700;font-size:14px;color:#4338CA">
                     <i class="fas fa-school"></i> 1. Identitas &amp; Domain Sekolah (Auto-Lookup Kemendikdasmen)
@@ -139,10 +148,11 @@
             </div>
 
             <div style="display:flex;justify-content:flex-end;gap:10px">
-                <button type="submit" class="btn btn-sm" style="background:#4338CA;color:#fff">
+                <button type="submit" id="btn-daftarkan-sekolah" class="btn btn-sm" style="background:#4338CA;color:#fff" @disabled(! config('simantap.multi_tenant_enabled', false))>
                     <i class="fas fa-save"></i> Daftarkan Sekolah &amp; Buat Akun
                 </button>
             </div>
+            </fieldset>
         </form>
     </div>
 </details>
