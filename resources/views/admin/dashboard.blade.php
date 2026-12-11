@@ -413,11 +413,15 @@
     </div>
 
     <div class="grid grid-2" style="margin-bottom:20px">
-        {{-- Rekap Kelengkapan Guru --}}
+        {{-- Progres Input Data (rekap kelengkapan guru aktif) --}}
         <div class="card">
             <div class="card-header">
-                <h3><i class="fas fa-chalkboard-teacher" style="color:var(--navy)"></i> Kelengkapan Guru</h3>
-                <span class="tag tag-primary">{{ $rekapGuru['total'] }} guru aktif</span>
+                <h3><i class="fas fa-clipboard-check" style="color:var(--navy)"></i> Progres Input Data</h3>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    @php $ipPct = $rekapGuru['percent'] ?? 0; @endphp
+                    <span class="tag {{ $ipPct >= 80 ? 'tag-ok' : ($ipPct >= 50 ? 'tag-gold' : 'tag-mut') }}">{{ $ipPct }}% rata-rata</span>
+                    <span class="tag tag-primary">{{ $rekapGuru['total'] }} guru aktif</span>
+                </div>
             </div>
             <div class="card-body tight" style="padding:16px">
                 @foreach($rekapGuru['item'] as $item)

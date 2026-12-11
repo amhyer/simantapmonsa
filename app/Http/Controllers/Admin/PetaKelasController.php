@@ -216,7 +216,17 @@ class PetaKelasController extends Controller
         $sekolah->update(['pengaturan' => $pengaturan]);
 
         Rombel::query()->update(['kunci_input_rapor' => $targetKunci]);
-        Cache::forget($tenantId !== null ? 'admin-dashboard:tenant:v3:'.$tenantId : 'admin-dashboard:single:v3');
+        // Hapus semua versi key dashboard (v3 legacy, v4, v5) agar kartu
+        // "Progres Input Data" & banner kunci tidak menyajikan cache basi.
+        if ($tenantId !== null) {
+            foreach (['v3', 'v4', 'v5'] as $dashVer) {
+                Cache::forget('admin-dashboard:tenant:'.$dashVer.':'.$tenantId);
+            }
+        } else {
+            foreach (['v3', 'v4'] as $dashVer) {
+                Cache::forget('admin-dashboard:single:'.$dashVer);
+            }
+        }
 
         $status = $targetKunci ? 'dikunci (ditutup)' : 'dibuka kembali';
 
