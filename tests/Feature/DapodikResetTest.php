@@ -231,6 +231,8 @@ class DapodikResetTest extends TestCase
     public function test_menu_admin_tetap_tampil_saat_kosong_dan_data_dapodik_tersinkron_hingga_reset(): void
     {
         config(['simantap.multi_tenant_enabled' => true]);
+        // Entri "Kirim Nilai Ke Dapodik" di sidebar mengikuti flag push (default 404/false).
+        config(['dapodik.push_enabled' => true]);
 
         $tenant = Tenant::create([
             'uuid' => (string) Str::uuid(),

@@ -75,7 +75,7 @@ class AuditTahap1P0FixTest extends TestCase
         Semester::create([
             'semester_id' => '20262',
             'tahun_ajaran' => '2026/2027',
-            'nama_semester' => 'Genap',
+            'nama_semester' => 'genap',
             'aktif' => true,
         ]);
 
