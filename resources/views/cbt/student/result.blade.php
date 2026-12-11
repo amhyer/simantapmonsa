@@ -16,11 +16,11 @@
         <h2 style="font-size:22px;font-weight:800;letter-spacing:-0.4px;margin:8px 0 20px">{{ $session->title }}</h2>
 
         <div class="score-circle">
-            <span class="score-num">{{ number_format($result->score ?? 0, 2) }}</span>
+            <span class="score-num">{{ formatAngka($result->score ?? 0, 2) }}</span>
             <span class="score-max">SKOR AKHIR</span>
         </div>
 
-        <h3 style="font-size:18px;font-weight:700;margin:10px 0 6px;color:#fff">Nilai {{ number_format($result->score ?? 0, 2) }}</h3>
+        <h3 style="font-size:18px;font-weight:700;margin:10px 0 6px;color:#fff">Nilai {{ formatAngka($result->score ?? 0, 2) }}</h3>
         <p style="font-size:14px;color:rgba(255,255,255,0.9);margin:0 0 16px">Benar {{ $result->correct_count ?? 0 }} dari {{ count($session->question_snapshot ?? []) }} soal.</p>
 
         @if($result->submitted_at)

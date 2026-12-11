@@ -80,8 +80,8 @@
                                     <td>{{ $assessment->tanggal_penilaian?->format('d/m/Y') ?? '-' }}</td>
                                     <td>{{ $assessment->semester->label ?? '-' }}</td>
                                     <td>{{ $assessment->guru->nama_lengkap ?? '-' }}</td>
-                                    <td>{{ number_format($assessment->total_score ?? 0, 1) }}</td>
-                                    <td>{{ number_format($assessment->persentase ?? 0, 1) }}%</td>
+                                    <td>{{ formatAngka($assessment->total_score ?? 0, 1) }}</td>
+                                    <td>{{ formatAngka($assessment->persentase ?? 0, 1) }}%</td>
                                     <td>
                                         <span class="tag {{ $statusTags[$assessment->status_kesiapan] ?? 'tag-mut' }}">
                                             {{ $statusLabels[$assessment->status_kesiapan] ?? ($assessment->status_kesiapan ?: '-') }}

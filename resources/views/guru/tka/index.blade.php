@@ -39,7 +39,7 @@
         <div class="stat-card gold">
             <i class="fas fa-chart-bar stat-icon"></i>
             <div class="stat-label">Rata-rata Skor</div>
-            <div class="stat-value">{{ number_format($rataRata, 1) }}</div>
+            <div class="stat-value">{{ formatAngka($rataRata, 1) }}</div>
             <div class="stat-change">seluruh siswa</div>
         </div>
     </div>
@@ -158,7 +158,7 @@
                                         <td style="text-align:center">
                                             @if($scores[$d] !== null)
                                                 <span class="tag {{ $scores[$d] >= $skorSiap ? 'tag-ok' : ($scores[$d] >= $skorPerluBimbingan ? 'tag-warn' : 'tag-bad') }}">
-                                                    {{ number_format($scores[$d], 1) }}
+                                                    {{ formatAngka($scores[$d], 1) }}
                                                 </span>
                                             @else
                                                 <span class="tag tag-mut">—</span>
@@ -167,7 +167,7 @@
                                     @endfor
                                     <td style="text-align:right">
                                         @if($avg)
-                                            <b style="font-size:15px;{{ $avg >= $skorSiap ? 'color:var(--ok)' : ($avg < $skorPerluBimbingan ? 'color:var(--bad)' : '') }}">{{ number_format($avg, 1) }}</b>
+                                            <b style="font-size:15px;{{ $avg >= $skorSiap ? 'color:var(--ok)' : ($avg < $skorPerluBimbingan ? 'color:var(--bad)' : '') }}">{{ formatAngka($avg, 1) }}</b>
                                         @else
                                             <span style="color:var(--muted)">—</span>
                                         @endif

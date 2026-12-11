@@ -111,7 +111,7 @@
             <div class="card-body">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
                     <div>
-                        <div style="font-size:24px;font-weight:800;color:#D97706">{{ number_format($ringkasan['tka_rata'], 2) }} <span style="font-size:13px;color:var(--muted);font-weight:400">/ 4.00</span></div>
+                        <div style="font-size:24px;font-weight:800;color:#D97706">{{ formatAngka($ringkasan['tka_rata'], 2) }} <span style="font-size:13px;color:var(--muted);font-weight:400">/ 4.00</span></div>
                         <div style="font-size:12px;color:var(--muted)">Skor Observasi Guru Kelas</div>
                     </div>
                     <div>
@@ -136,11 +136,11 @@
                 <div class="grid grid-3" style="margin-bottom:12px">
                     <div class="stat">
                         <div class="label">Nilai Akhir</div>
-                        <div class="value" style="font-size:22px">{{ $ringkasan['nilai_akhir'] > 0 ? number_format($ringkasan['nilai_akhir'], 1) : '-' }}{{ $ringkasan['predikat'] ? ' (' . $ringkasan['predikat']['huruf'] . ')' : '' }}</div>
+                        <div class="value" style="font-size:22px">{{ $ringkasan['nilai_akhir'] > 0 ? formatAngka($ringkasan['nilai_akhir'], 1) : '-' }}{{ $ringkasan['predikat'] ? ' (' . $ringkasan['predikat']['huruf'] . ')' : '' }}</div>
                     </div>
                     <div class="stat gold">
                         <div class="label">Kehadiran</div>
-                        <div class="value" style="font-size:22px">{{ $ringkasan['hadir_persen'] !== null ? number_format($ringkasan['hadir_persen'], 1) . '%' : '-' }}</div>
+                        <div class="value" style="font-size:22px">{{ $ringkasan['hadir_persen'] !== null ? formatAngka($ringkasan['hadir_persen'], 1) . '%' : '-' }}</div>
                     </div>
                     <div class="stat {{ $ringkasan['kebiasaan_minggu'] > 0 ? 'ok' : '' }}">
                         <div class="label">Kebiasaan pekan ini</div>
@@ -188,7 +188,7 @@
                             <td>{{ $hasil['judul'] }}</td>
                             <td>{{ $hasil['mapel'] }}</td>
                             <td>{{ \Illuminate\Support\Carbon::parse($hasil['submitted_at'])->format('d M Y H:i') }}</td>
-                            <td><strong>{{ number_format($hasil['score'], 1) }}</strong></td>
+                            <td><strong>{{ formatAngka($hasil['score'], 1) }}</strong></td>
                             <td>
                                 @php
                                     $skor = $hasil['score'];

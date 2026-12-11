@@ -120,12 +120,12 @@
                                     @endif
                                 </td>
                                 <td style="padding:11px 14px;text-align:center;font-weight:700;font-size:14px;color:#4338CA">
-                                    {{ number_format($s->total_akun) }}
+                                    {{ formatAngka($s->total_akun) }}
                                 </td>
-                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ number_format($s->siswa_count) }}</td>
-                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ number_format($s->guru_count) }}</td>
-                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ number_format($s->admin_count) }}</td>
-                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ number_format($s->tendik_count) }}</td>
+                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ formatAngka($s->siswa_count) }}</td>
+                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ formatAngka($s->guru_count) }}</td>
+                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ formatAngka($s->admin_count) }}</td>
+                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ formatAngka($s->tendik_count) }}</td>
                                 <td style="padding:11px 14px;text-align:center">
                                     <div style="display:flex;gap:6px;justify-content:center">
                                         <a href="{{ route('superadmin.users.index', ['tenant_id' => $s->id, 'tab' => 'semua']) }}" class="btn btn-xs" style="background:#EEF2FF;color:#4338CA;font-weight:600" title="Buka daftar akun sekolah ini">
@@ -182,13 +182,13 @@
                                         <i class="fas fa-map-marker-alt" style="margin-right:6px"></i>{{ $w->wilayah }}
                                     </span>
                                 </td>
-                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ number_format($w->total_sekolah) }} sekolah</td>
+                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ formatAngka($w->total_sekolah) }} sekolah</td>
                                 <td style="padding:11px 14px;text-align:center;font-weight:700;font-size:14px;color:#4338CA">
-                                    {{ number_format($w->total_akun) }}
+                                    {{ formatAngka($w->total_akun) }}
                                 </td>
-                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ number_format($w->total_siswa) }}</td>
-                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ number_format($w->total_guru) }}</td>
-                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ number_format($w->total_admin) }}</td>
+                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ formatAngka($w->total_siswa) }}</td>
+                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ formatAngka($w->total_guru) }}</td>
+                                <td style="padding:11px 14px;text-align:center;font-weight:600">{{ formatAngka($w->total_admin) }}</td>
                                 <td style="padding:11px 14px;text-align:center">
                                     <a href="{{ route('superadmin.users.index', ['wilayah' => $w->wilayah, 'tab' => 'semua']) }}" class="btn btn-xs" style="background:#4338CA;color:#fff;font-weight:600">
                                         <i class="fas fa-search"></i> Buka Akun Wilayah Ini

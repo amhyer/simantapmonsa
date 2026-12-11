@@ -60,7 +60,7 @@
                                         <div style="font-size:11px;color:var(--muted)">{{ ucfirst($sim->tingkat_awal) }} → {{ ucfirst($sim->tingkat_akhir) }}</div>
                                     </td>
                                     <td style="text-align:center">{{ $sim->durasiLabel() }}</td>
-                                    <td style="text-align:center;font-weight:800">{{ number_format((float) $sim->skor_akhir, 1) }} ({{ $sim->level_capaian }})</td>
+                                    <td style="text-align:center;font-weight:800">{{ formatAngka((float) $sim->skor_akhir, 1) }} ({{ $sim->level_capaian }})</td>
                                     <td style="text-align:right">
                                         <a href="{{ route('siswa.tka-simulasi.adaptif.result', $sim) }}" class="btn btn-outline btn-sm">Pembahasan</a>
                                     </td>

@@ -54,7 +54,7 @@
                                 </div>
                             </td>
                             <td style="padding:8px 12px;text-align:center;font-size:12px">{{ $s->kelas }}</td>
-                            <td style="padding:8px 12px;text-align:center;font-weight:600;font-size:12px">{{ $nilai ? number_format($nilai->nilai_akhir, 1) : '-' }}</td>
+                            <td style="padding:8px 12px;text-align:center;font-weight:600;font-size:12px">{{ $nilai ? formatAngka($nilai->nilai_akhir, 1) : '-' }}</td>
                             <td style="padding:8px 12px;text-align:center">
                                 @if($nilai && $nilai->predikat)
                                     @php $pc = match($nilai->predikat){'A'=>'#D1FAE5,#065F46','B'=>'#DBEAFE,#1E40AF','C'=>'#FEF3C7,#92400E','D'=>'#FEE2E2,var(--bad)',default=>'#F3F4F6,#6B7280'}; @endphp

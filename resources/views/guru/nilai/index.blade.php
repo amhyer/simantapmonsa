@@ -15,7 +15,7 @@
 <div class="grid grid-3" style="margin-bottom:16px">
     <div class="stat-card primary"><div class="stat-value">{{ $siswa->count() }}</div><div class="stat-label">Total Siswa</div></div>
     <div class="stat-card gold"><div class="stat-value">{{ $nilai->count() }}</div><div class="stat-label">Total Penilaian</div></div>
-    <div class="stat-card ok"><div class="stat-value">{{ $nilai->count() > 0 ? number_format($nilai->avg('nilai'), 1) : '0' }}</div><div class="stat-label">Rata-rata Nilai</div></div>
+    <div class="stat-card ok"><div class="stat-value">{{ $nilai->count() > 0 ? formatAngka($nilai->avg('nilai'), 1) : '0' }}</div><div class="stat-label">Rata-rata Nilai</div></div>
 </div>
 
 <div class="card" style="margin-bottom:16px">

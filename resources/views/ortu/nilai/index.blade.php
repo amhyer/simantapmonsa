@@ -13,7 +13,7 @@
         <div class="card">
             <div class="card-header"><h3>Nilai {{ $siswa->nama_peserta_didik }}</h3></div>
             <div class="card-body">
-                <div class="stat" style="max-width:300px"><div class="label">Nilai Akhir</div><div class="value">{{ $na['nilai_akhir'] > 0 ? number_format($na['nilai_akhir'], 1) : '—' }}</div></div>
+                <div class="stat" style="max-width:300px"><div class="label">Nilai Akhir</div><div class="value">{{ $na['nilai_akhir'] > 0 ? formatAngka($na['nilai_akhir'], 1) : '—' }}</div></div>
             </div>
         </div>
     @endif

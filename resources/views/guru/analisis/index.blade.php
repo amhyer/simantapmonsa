@@ -20,19 +20,19 @@
         <div class="stat-card gold">
             <i class="fas fa-chart-line stat-icon"></i>
             <div class="stat-label">Rata-rata Kelas</div>
-            <div class="stat-value">{{ number_format($rataRataKelas, 1) }}</div>
+            <div class="stat-value">{{ formatAngka($rataRataKelas, 1) }}</div>
             <div class="stat-change">seluruh kuis</div>
         </div>
         <div class="stat-card {{ $ketuntasan >= 70 ? 'ok' : 'bad' }}">
             <i class="fas fa-check-double stat-icon"></i>
             <div class="stat-label">Ketuntasan</div>
-            <div class="stat-value">{{ number_format($ketuntasan, 1) }}%</div>
+            <div class="stat-value">{{ formatAngka($ketuntasan, 1) }}%</div>
             <div class="stat-change">KKM {{ $kkm }}</div>
         </div>
         <div class="stat-card ok">
             <i class="fas fa-trophy stat-icon"></i>
             <div class="stat-label">Tertinggi</div>
-            <div class="stat-value">{{ number_format($skorTertinggi, 1) }}</div>
+            <div class="stat-value">{{ formatAngka($skorTertinggi, 1) }}</div>
             <div class="stat-change">skor maksimal</div>
         </div>
     </div>
@@ -91,7 +91,7 @@
                                     </td>
                                     <td style="text-align:center">{{ $soal['total_jawaban'] ?? '-' }}</td>
                                     <td style="text-align:right">
-                                        <b style="color:var(--bad)">{{ number_format($soal['rata_rata_benar'], 1) }}%</b>
+                                        <b style="color:var(--bad)">{{ formatAngka($soal['rata_rata_benar'], 1) }}%</b>
                                     </td>
                                     <td style="text-align:center">
                                         @php $persenSalah = 100 - $soal['rata_rata_benar']; @endphp
@@ -160,7 +160,7 @@
                                         <td style="padding:10px 8px;border-bottom:1px solid var(--line);text-align:center">
                                             @if($skor !== null)
                                                 <span style="display:inline-block;min-width:36px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:700;background:{{ $skor >= 70 ? '#E6F5F0' : ($skor >= 50 ? '#FEF3E2' : '#FEE9E7') }};color:{{ $skor >= 70 ? 'var(--ok)' : ($skor >= 50 ? 'var(--warn)' : 'var(--bad)') }}">
-                                                    {{ number_format($skor, 0) }}
+                                                    {{ formatAngka($skor, 0) }}
                                                 </span>
                                             @else
                                                 <span style="color:var(--muted);font-size:11px">—</span>
@@ -169,7 +169,7 @@
                                     @endforeach
                                     <td style="padding:10px 8px;border-bottom:1px solid var(--line);text-align:center">
                                         @if($siswa['rata_rata'] > 0)
-                                            <b style="font-size:13px;{{ $siswa['rata_rata'] >= 70 ? 'color:var(--ok)' : 'color:var(--bad)' }}">{{ number_format($siswa['rata_rata'], 1) }}</b>
+                                            <b style="font-size:13px;{{ $siswa['rata_rata'] >= 70 ? 'color:var(--ok)' : 'color:var(--bad)' }}">{{ formatAngka($siswa['rata_rata'], 1) }}</b>
                                         @else
                                             <span style="color:var(--muted)">—</span>
                                         @endif

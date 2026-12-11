@@ -23,25 +23,25 @@
     <div class="stat-card {{ $summary['waiting'] > 0 ? 'gold' : 'ok' }}">
         <i class="fas fa-hourglass-half stat-icon"></i>
         <div class="stat-label">Menunggu Verifikasi</div>
-        <div class="stat-value">{{ number_format($summary['waiting']) }}</div>
+        <div class="stat-value">{{ formatAngka($summary['waiting']) }}</div>
         <div class="stat-change">bukti transfer perlu dicek</div>
     </div>
     <div class="stat-card {{ $summary['unpaid'] > 0 ? 'bad' : 'ok' }}">
         <i class="fas fa-file-invoice stat-icon"></i>
         <div class="stat-label">Tagihan Belum Dibayar</div>
-        <div class="stat-value">{{ number_format($summary['unpaid']) }}</div>
+        <div class="stat-value">{{ formatAngka($summary['unpaid']) }}</div>
         <div class="stat-change">menunggu pembayaran sekolah</div>
     </div>
     <div class="stat-card ok">
         <i class="fas fa-check-double stat-icon"></i>
         <div class="stat-label">Tagihan Lunas (SPJ)</div>
-        <div class="stat-value">{{ number_format($summary['paid']) }}</div>
+        <div class="stat-value">{{ formatAngka($summary['paid']) }}</div>
         <div class="stat-change">masa aktif otomatis diperpanjang</div>
     </div>
     <div class="stat-card" style="border-left:4px solid #4338CA">
         <i class="fas fa-coins stat-icon" style="color:#4338CA"></i>
         <div class="stat-label">Total Pembayaran Lunas</div>
-        <div class="stat-value" style="font-size:19px;color:#4338CA">Rp {{ number_format($summary['total_revenue'], 0, ',', '.') }}</div>
+        <div class="stat-value" style="font-size:19px;color:#4338CA">Rp {{ formatAngka($summary['total_revenue'], 0, ',', '.') }}</div>
         <div class="stat-change">Rek: {{ $billingInfo['bank_nama'] }}</div>
     </div>
 </div>

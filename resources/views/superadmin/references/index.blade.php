@@ -14,25 +14,25 @@
     <div class="stat-card" style="border-left:4px solid #4338CA">
         <i class="fas fa-school stat-icon" style="color:#4338CA"></i>
         <div class="stat-label">Sekolah Aktif Sasaran</div>
-        <div class="stat-value">{{ number_format($stats['active_schools']) }}</div>
+        <div class="stat-value">{{ formatAngka($stats['active_schools']) }}</div>
         <div class="stat-change">siap menerima sinkronisasi pusat</div>
     </div>
     <div class="stat-card ok">
         <i class="fas fa-calendar-day stat-icon"></i>
         <div class="stat-label">Baris Kalender &amp; Libur</div>
-        <div class="stat-value">{{ number_format($stats['total_libur_rows']) }}</div>
+        <div class="stat-value">{{ formatAngka($stats['total_libur_rows']) }}</div>
         <div class="stat-change">agenda lintas sekolah</div>
     </div>
     <div class="stat-card ok">
         <i class="fas fa-book stat-icon"></i>
         <div class="stat-label">Master Mata Pelajaran</div>
-        <div class="stat-value">{{ number_format($stats['total_mapel_rows']) }}</div>
+        <div class="stat-value">{{ formatAngka($stats['total_mapel_rows']) }}</div>
         <div class="stat-change">terdaftar di seluruh sekolah</div>
     </div>
     <div class="stat-card gold">
         <i class="fas fa-calendar-check stat-icon"></i>
         <div class="stat-label">Titimangsa Tanggal Rapor</div>
-        <div class="stat-value">{{ number_format($stats['total_tgl_rapor_rows']) }}</div>
+        <div class="stat-value">{{ formatAngka($stats['total_tgl_rapor_rows']) }}</div>
         <div class="stat-change">konfigurasi cetak rapor</div>
     </div>
 </div>

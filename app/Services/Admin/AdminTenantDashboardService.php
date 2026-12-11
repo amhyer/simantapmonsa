@@ -166,7 +166,7 @@ class AdminTenantDashboardService
                     'no' => 2,
                     'judul' => 'Tarik Dapodik / Restore .xsp',
                     'desc' => ($siswa > 0 || $ptk > 0)
-                        ? number_format($siswa).' siswa & '.number_format($ptk).' PTK masuk'
+                        ? formatAngka($siswa).' siswa & '.formatAngka($ptk).' PTK masuk'
                         : 'Impor data sekolah dari Dapodik atau file .xsp',
                     'done' => ($siswa > 0 || $ptk > 0),
                     'route' => 'admin.dapodik.index',

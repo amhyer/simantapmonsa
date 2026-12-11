@@ -28,25 +28,25 @@
     <div class="stat-card" style="border-left:4px solid #4338CA">
         <i class="fas fa-school stat-icon" style="color:#4338CA"></i>
         <div class="stat-label">Total Sekolah Dipantau</div>
-        <div class="stat-value" style="color:#4338CA">{{ number_format($summary['total']) }}</div>
-        <div class="stat-change">{{ number_format($summary['sudah_sinkron']) }} sekolah sudah berisi data</div>
+        <div class="stat-value" style="color:#4338CA">{{ formatAngka($summary['total']) }}</div>
+        <div class="stat-change">{{ formatAngka($summary['sudah_sinkron']) }} sekolah sudah berisi data</div>
     </div>
     <div class="stat-card ok">
         <i class="fas fa-shield-check stat-icon"></i>
         <div class="stat-label">Sudah Punya Backup</div>
-        <div class="stat-value">{{ number_format($summary['sudah_backup']) }}</div>
+        <div class="stat-value">{{ formatAngka($summary['sudah_backup']) }}</div>
         <div class="stat-change">tersimpan terisolasi per sekolah</div>
     </div>
     <div class="stat-card {{ $summary['belum_backup'] > 0 ? 'warn' : 'ok' }}">
         <i class="fas fa-database stat-icon"></i>
         <div class="stat-label">Belum Pernah Backup</div>
-        <div class="stat-value">{{ number_format($summary['belum_backup']) }}</div>
+        <div class="stat-value">{{ formatAngka($summary['belum_backup']) }}</div>
         <div class="stat-change">bisa dibantu backup 1-klik di bawah</div>
     </div>
     <div class="stat-card gold">
         <i class="fas fa-file-signature stat-icon"></i>
         <div class="stat-label">Total Nilai e-Rapor Masuk</div>
-        <div class="stat-value">{{ number_format($summary['total_nilai_rapor']) }}</div>
+        <div class="stat-value">{{ formatAngka($summary['total_nilai_rapor']) }}</div>
         <div class="stat-change">akumulasi lintas sekolah</div>
     </div>
 </div>
@@ -88,12 +88,12 @@
                                     </div>
                                 </td>
                                 <td style="padding:10px 12px;text-align:center;white-space:nowrap">
-                                    <b>{{ number_format($r['siswa']) }}</b> Siswa &bull; <b>{{ number_format($r['ptk']) }}</b> PTK
-                                    <div style="font-size:11px;color:var(--muted)">{{ number_format($r['rombel']) }} Rombel</div>
+                                    <b>{{ formatAngka($r['siswa']) }}</b> Siswa &bull; <b>{{ formatAngka($r['ptk']) }}</b> PTK
+                                    <div style="font-size:11px;color:var(--muted)">{{ formatAngka($r['rombel']) }} Rombel</div>
                                 </td>
                                 <td style="padding:10px 12px;text-align:center;white-space:nowrap">
                                     @if($r['nilai'] > 0)
-                                        <span class="tag tag-ok">{{ number_format($r['nilai']) }} nilai</span>
+                                        <span class="tag tag-ok">{{ formatAngka($r['nilai']) }} nilai</span>
                                     @else
                                         <span class="tag tag-mut">Belum ada</span>
                                     @endif

@@ -84,7 +84,7 @@ class BackupController extends Controller
         $serverLimitCandidates = array_filter([$uploadMaxBytes, $postMaxBytes], fn (int $v) => $v > 0);
         $serverMaxBytes = $serverLimitCandidates !== [] ? min($serverLimitCandidates) : $appMaxBytes;
         $maxUploadBytes = min($appMaxBytes, $serverMaxBytes);
-        $maxUploadLabel = number_format($maxUploadBytes / (1024 * 1024), $maxUploadBytes % (1024 * 1024) === 0 ? 0 : 1).' MB';
+        $maxUploadLabel = formatAngka($maxUploadBytes / (1024 * 1024), $maxUploadBytes % (1024 * 1024) === 0 ? 0 : 1).' MB';
 
         return view('admin.backup.index', compact(
             'backupList',

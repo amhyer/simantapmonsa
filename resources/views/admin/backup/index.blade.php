@@ -96,7 +96,7 @@
                                         <code style="font-size:13px">{{ $backup['name'] }}</code>
                                     </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
-                                        {{ number_format($backup['size'] / 1024, 1) }} KB
+                                        {{ formatAngka($backup['size'] / 1024, 1) }} KB
                                     </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
                                         {{ \Carbon\Carbon::parse($backup['date'])->format('d M Y, H:i') }}

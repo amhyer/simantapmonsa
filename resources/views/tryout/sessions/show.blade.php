@@ -154,7 +154,7 @@
                                     <td>{{ $result->siswa->kelas ?? '-' }}</td>
                                     <td>{{ $result->waktu_mulai?->format('d/m/Y H:i') ?? '-' }}</td>
                                     <td>{{ $result->waktu_selesai?->format('d/m/Y H:i') ?? 'Sedang mengerjakan' }}</td>
-                                    <td>{{ number_format($result->nilai_total ?? 0, 1) }}</td>
+                                    <td>{{ formatAngka($result->nilai_total ?? 0, 1) }}</td>
                                     <td>
                                         @if($result->waktu_selesai)
                                             <span class="tag {{ $result->lulus ? 'tag-ok' : 'tag-bad' }}">

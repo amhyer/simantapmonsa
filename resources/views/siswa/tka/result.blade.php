@@ -22,7 +22,7 @@
         <h2 style="font-size:22px;font-weight:800;letter-spacing:-0.4px;margin:8px 0 16px">{{ $result['paket_judul'] }}</h2>
 
         <div class="score-circle">
-            <span class="score-num">{{ number_format($result['skor'], 1) }}</span>
+            <span class="score-num">{{ formatAngka($result['skor'], 1) }}</span>
             <span class="score-max">SKOR AKHIR</span>
         </div>
 

@@ -272,7 +272,7 @@ class GeminiStatisticalEvaluator
 
         foreach ($byTest as $testId => $analysis) {
             if ($analysis['passRate'] < self::PASS_RATE_THRESHOLD) {
-                $pct = number_format($analysis['passRate'] * 100, 1);
+                $pct = formatAngka($analysis['passRate'] * 100, 1);
                 $concerns[] = [
                     'testId' => $testId,
                     'type' => 'low_pass_rate',
@@ -282,7 +282,7 @@ class GeminiStatisticalEvaluator
             }
 
             if ($analysis['behaviorConsistency'] < self::CONSISTENCY_THRESHOLD) {
-                $pct = number_format($analysis['behaviorConsistency'] * 100, 1);
+                $pct = formatAngka($analysis['behaviorConsistency'] * 100, 1);
                 $concerns[] = [
                     'testId' => $testId,
                     'type' => 'inconsistent_behavior',
@@ -301,7 +301,7 @@ class GeminiStatisticalEvaluator
             }
 
             if ($analysis['flakiness'] > self::FLAKINESS_THRESHOLD) {
-                $pct = number_format($analysis['flakiness'] * 100, 1);
+                $pct = formatAngka($analysis['flakiness'] * 100, 1);
                 $concerns[] = [
                     'testId' => $testId,
                     'type' => 'high_flakiness',

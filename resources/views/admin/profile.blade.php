@@ -36,7 +36,7 @@
                             <tr><td style="font-weight:600;width:40%">Nama Lengkap</td><td>: {{ $user->nama_lengkap }}</td></tr>
                             <tr><td style="font-weight:600">Username</td><td>: {{ $user->nama_pengguna }}</td></tr>
                             <tr><td style="font-weight:600">Level</td><td>: {{ labelPeran($user->peran) }}</td></tr>
-                            <tr><td style="font-weight:600">Status</td><td>: {!! $user->aktif ? '<span class="tag tag-ok">Aktif</span>' : '<span class="tag tag-bad">Nonaktif</span>' !!}</td></tr>
+                            <tr><td style="font-weight:600">Status</td><td>: @if($user->aktif)<span class="tag tag-ok">Aktif</span>@else<span class="tag tag-bad">Nonaktif</span>@endif</td></tr>
                             <tr><td style="font-weight:600">Terdaftar Sejak</td><td>: {{ $user->created_at?->translatedFormat('d F Y H:i') ?? '-' }}</td></tr>
                             @if($user->kelas_mata_pelajaran)
                                 <tr><td style="font-weight:600">Kelas / Mapel</td><td>: {{ $user->kelas_mata_pelajaran }}</td></tr>

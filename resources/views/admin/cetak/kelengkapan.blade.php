@@ -14,7 +14,7 @@
                         @foreach($kelasList as $k)
                             @php $st = $kelasStats[$k] ?? ['persen' => 0, 'terkunci' => false]; @endphp
                             <option value="{{ $k }}" @selected($kelas === $k)>
-                                {{ $k }} — [{{ number_format($st['persen'], 1) }}%] {{ $st['terkunci'] ? '🔒 Terkunci' : '' }}
+                                {{ $k }} — [{{ formatAngka($st['persen'], 1) }}%] {{ $st['terkunci'] ? '🔒 Terkunci' : '' }}
                             </option>
                         @endforeach
                     </select>
@@ -57,7 +57,7 @@
                 <div class="stat-label">Mapel Terdata</div>
             </div>
             <div class="stat-card ok">
-                <div class="stat-value">{{ number_format($activeStat['persen'], 1) }}%</div>
+                <div class="stat-value">{{ formatAngka($activeStat['persen'], 1) }}%</div>
                 <div class="stat-label">Kelengkapan ({{ $activeStat['filled'] }}/{{ $activeStat['expected'] }})</div>
             </div>
             <div class="stat-card {{ $activeStat['terkunci'] ? 'gold' : '' }}">

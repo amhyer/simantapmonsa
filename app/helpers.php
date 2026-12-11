@@ -468,3 +468,17 @@ if (! function_exists('labelPeran')) {
         };
     }
 }
+
+if (! function_exists('formatAngka')) {
+    /**
+     * Format angka dengan pemisah ribuan titik (.) dan desimal koma (,).
+     * Gaya Indonesia: 1.234,5  bukan 1,234.5
+     */
+    function formatAngka(float|int $num, int $decimals = 0): string
+    {
+        if ($decimals > 0) {
+            return number_format($num, $decimals, ',', '.');
+        }
+        return number_format($num, 0, ',', '.');
+    }
+}

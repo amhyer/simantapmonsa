@@ -95,32 +95,32 @@
     <div class="stat-card indigo">
         <i class="fas fa-school stat-icon"></i>
         <div class="stat-label">Total Sekolah (Tenant)</div>
-        <div class="stat-value" style="color:#4338CA">{{ number_format($totalTenants) }}</div>
+        <div class="stat-value" style="color:#4338CA">{{ formatAngka($totalTenants) }}</div>
         <div class="stat-change">
             <span style="color:#027A48;font-weight:600">{{ $activeTenants }} aktif</span>
             @if(($inactiveTenants ?? 0) > 0)
                 &bull; <span style="color:var(--bad)">{{ $inactiveTenants }} nonaktif</span>
             @endif
-            &bull; {{ number_format($totalRombel ?? 0) }} rombel
+            &bull; {{ formatAngka($totalRombel ?? 0) }} rombel
         </div>
     </div>
     <div class="stat-card ok">
         <i class="fas fa-user-graduate stat-icon"></i>
         <div class="stat-label">Peserta Didik Terdaftar</div>
-        <div class="stat-value">{{ number_format($totalSiswa) }}</div>
-        <div class="stat-change">dari kapasitas {{ number_format($totalKuotaSiswa ?? 500) }} kuota siswa</div>
+        <div class="stat-value">{{ formatAngka($totalSiswa) }}</div>
+        <div class="stat-change">dari kapasitas {{ formatAngka($totalKuotaSiswa ?? 500) }} kuota siswa</div>
     </div>
     <div class="stat-card gold">
         <i class="fas fa-chalkboard-teacher stat-icon"></i>
         <div class="stat-label">Pendidik &amp; Tendik (PTK)</div>
-        <div class="stat-value">{{ number_format(($totalGuru ?? 0) + ($totalTendik ?? 0)) }}</div>
-        <div class="stat-change">{{ number_format($totalGuru ?? 0) }} Guru/Kepsek &bull; {{ number_format($totalTendik ?? 0) }} Tendik</div>
+        <div class="stat-value">{{ formatAngka(($totalGuru ?? 0) + ($totalTendik ?? 0)) }}</div>
+        <div class="stat-change">{{ formatAngka($totalGuru ?? 0) }} Guru/Kepsek &bull; {{ formatAngka($totalTendik ?? 0) }} Tendik</div>
     </div>
     <div class="stat-card primary">
         <i class="fas fa-users-cog stat-icon"></i>
         <div class="stat-label">Total Akun &amp; Ujian CBT</div>
-        <div class="stat-value">{{ number_format($totalUsers) }}</div>
-        <div class="stat-change">{{ number_format($totalCbtBanks ?? 0) }} bank soal &bull; {{ number_format($totalCbtSessions ?? 0) }} sesi ujian</div>
+        <div class="stat-value">{{ formatAngka($totalUsers) }}</div>
+        <div class="stat-change">{{ formatAngka($totalCbtBanks ?? 0) }} bank soal &bull; {{ formatAngka($totalCbtSessions ?? 0) }} sesi ujian</div>
     </div>
 </div>
 
@@ -144,7 +144,7 @@
                 <div style="padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0">
                     <div style="font-size:11.5px;color:#64748B;margin-bottom:4px">Akun Tanpa Sekolah (Orphan)</div>
                     <div style="font-weight:700;font-size:13.5px;color:{{ ($unassignedUsersCount ?? 0) > 0 ? '#B45309' : '#027A48' }}">
-                        {{ number_format($unassignedUsersCount ?? 0) }} Akun
+                        {{ formatAngka($unassignedUsersCount ?? 0) }} Akun
                         @if(($unassignedUsersCount ?? 0) > 0)
                             <a href="{{ route('superadmin.users.index', ['tenant_id' => 'unassigned']) }}" style="font-size:11px;margin-left:6px;color:#4338CA">Periksa &rarr;</a>
                         @endif
@@ -153,7 +153,7 @@
                 <div style="padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0">
                     <div style="font-size:11.5px;color:#64748B;margin-bottom:4px">Sinkronisasi PTK &amp; Siswa</div>
                     <div style="font-weight:700;font-size:13.5px;color:#1E293B">
-                        {{ number_format($totalPtk ?? 0) }} PTK &bull; {{ number_format($totalSiswa) }} Siswa
+                        {{ formatAngka($totalPtk ?? 0) }} PTK &bull; {{ formatAngka($totalSiswa) }} Siswa
                     </div>
                 </div>
                 <div style="padding:12px 14px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0">

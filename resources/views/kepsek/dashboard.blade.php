@@ -14,9 +14,9 @@
     <div class="alert alert-warning">Predikat pada dashboard menggunakan KKM sementara 70. Peta Kelas dan Hasil Belajar sementara dinonaktifkan karena pengaturan guru lama belum dapat dipastikan milik sekolah ini.</div>
 @endif
 <div class="grid grid-4" style="margin-bottom:16px">
-    <div class="stat-card primary"><div class="stat-value">{{ number_format($stats['total_siswa']) }}</div><div class="stat-label">Total Siswa</div></div>
+    <div class="stat-card primary"><div class="stat-value">{{ formatAngka($stats['total_siswa']) }}</div><div class="stat-label">Total Siswa</div></div>
     <div class="stat-card gold"><div class="stat-value">{{ $stats['total_guru'] }}</div><div class="stat-label">Total Guru</div></div>
-    <div class="stat-card {{ $predikatSekolah['kelas'] }}"><div class="stat-value">{{ number_format($rataNilai, 1) }}</div><div class="stat-label">Rata-rata Nilai</div></div>
+    <div class="stat-card {{ $predikatSekolah['kelas'] }}"><div class="stat-value">{{ formatAngka($rataNilai, 1) }}</div><div class="stat-label">Rata-rata Nilai</div></div>
     <div class="stat-card ok"><div class="stat-value">{{ $persenHadir }}%</div><div class="stat-label">Kehadiran Rata-rata</div></div>
 </div>
 
@@ -53,7 +53,7 @@
         <div class="card-body">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
                 <div>
-                    <div style="font-size:24px;font-weight:800;color:#D97706">{{ number_format($tkaSekolah['rata_rata'] ?? 0, 2) }} <span style="font-size:13px;color:var(--muted);font-weight:400">/ 4.00</span></div>
+                    <div style="font-size:24px;font-weight:800;color:#D97706">{{ formatAngka($tkaSekolah['rata_rata'] ?? 0, 2) }} <span style="font-size:13px;color:var(--muted);font-weight:400">/ 4.00</span></div>
                     <div style="font-size:12px;color:var(--muted)">Rata-rata Skor Dimensi Sekolah</div>
                 </div>
                 <div style="text-align:right">
@@ -79,7 +79,7 @@
                     <div style="font-size:12px;color:var(--muted)">Total Percobaan Ujian</div>
                 </div>
                 <div>
-                    <div style="font-size:24px;font-weight:800;color:#059669">{{ number_format($cbtRingkasan['rata_rata'] ?? 0, 1) }}</div>
+                    <div style="font-size:24px;font-weight:800;color:#059669">{{ formatAngka($cbtRingkasan['rata_rata'] ?? 0, 1) }}</div>
                     <div style="font-size:12px;color:var(--muted)">Rata-rata Skor Ujian</div>
                 </div>
                 <div>
@@ -237,14 +237,14 @@
                 <div class="label" style="font-size:11px">Peserta</div>
             </div>
             <div class="stat" style="text-align:center;padding:12px;background:#EEF2FF;border-radius:8px">
-                <div class="value" style="font-size:24px;color:#4338CA">{{ number_format($cbtAvgScore, 1) }}</div>
+                <div class="value" style="font-size:24px;color:#4338CA">{{ formatAngka($cbtAvgScore, 1) }}</div>
                 <div class="label" style="font-size:11px">Rata-rata Nilai</div>
             </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center">
             <div>
                 <span style="font-size:12px;color:var(--muted)">Tingkat Kelulusan:</span>
-                <span class="tag tag-{{ $cbtPassRate >= 80 ? 'ok' : ($cbtPassRate >= 60 ? 'warn' : 'bad') }}">{{ number_format($cbtPassRate, 1) }}%</span>
+                <span class="tag tag-{{ $cbtPassRate >= 80 ? 'ok' : ($cbtPassRate >= 60 ? 'warn' : 'bad') }}">{{ formatAngka($cbtPassRate, 1) }}%</span>
             </div>
             <div style="display:flex;gap:8px">
                 {{-- Sebelumnya menaut ke admin.cbt.sessions.index (khusus admin) sehingga

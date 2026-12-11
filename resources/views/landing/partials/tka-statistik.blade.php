@@ -135,23 +135,23 @@
                                     @endphp
                                     <tr>
                                         <td>{{ $r['nm_jenjang'] ?? '-' }}</td>
-                                        <td>{{ number_format($sek) }}</td>
-                                        <td>{{ number_format($daf) }}</td>
+                                        <td>{{ formatAngka($sek) }}</td>
+                                        <td>{{ formatAngka($daf) }}</td>
                                         <td>{{ $pctSek }}%</td>
-                                        <td>{{ number_format($pl) }}</td>
-                                        <td>{{ number_format($pp) }}</td>
-                                        <td>{{ number_format($pt) }}</td>
+                                        <td>{{ formatAngka($pl) }}</td>
+                                        <td>{{ formatAngka($pp) }}</td>
+                                        <td>{{ formatAngka($pt) }}</td>
                                         <td>{{ $pt > 0 ? round($daf / $pt * 100, 1) : 0 }}%</td>
                                     </tr>
                                 @endforeach
                                 <tr class="tka-total-row">
                                     <td>TOTAL</td>
-                                    <td>{{ number_format($totSek) }}</td>
-                                    <td>{{ number_format($totDaftar) }}</td>
+                                    <td>{{ formatAngka($totSek) }}</td>
+                                    <td>{{ formatAngka($totDaftar) }}</td>
                                     <td>{{ $totSek > 0 ? round($totDaftar / $totSek * 100, 1) : 0 }}%</td>
-                                    <td>{{ number_format($totPL) }}</td>
-                                    <td>{{ number_format($totPP) }}</td>
-                                    <td>{{ number_format($totPT) }}</td>
+                                    <td>{{ formatAngka($totPL) }}</td>
+                                    <td>{{ formatAngka($totPP) }}</td>
+                                    <td>{{ formatAngka($totPT) }}</td>
                                     <td>{{ $totPT > 0 ? round($totDaftar / $totPT * 100, 1) : 0 }}%</td>
                                 </tr>
                             </tbody>
@@ -193,20 +193,20 @@
                                     @endphp
                                     <tr>
                                         <td>{{ $r['nm_jenjang'] ?? '-' }}</td>
-                                        <td>{{ number_format($dl) }}</td>
-                                        <td>{{ number_format($dp) }}</td>
-                                        <td>{{ number_format($dt) }}</td>
-                                        <td>{{ number_format($mandiri) }}</td>
-                                        <td>{{ number_format($menumpang) }}</td>
+                                        <td>{{ formatAngka($dl) }}</td>
+                                        <td>{{ formatAngka($dp) }}</td>
+                                        <td>{{ formatAngka($dt) }}</td>
+                                        <td>{{ formatAngka($mandiri) }}</td>
+                                        <td>{{ formatAngka($menumpang) }}</td>
                                     </tr>
                                 @endforeach
                                 <tr class="tka-total-row">
                                     <td>TOTAL</td>
-                                    <td>{{ number_format($totDL) }}</td>
-                                    <td>{{ number_format($totDP) }}</td>
-                                    <td>{{ number_format($totDT) }}</td>
-                                    <td>{{ number_format($totMandiri) }}</td>
-                                    <td>{{ number_format($totMenumpang) }}</td>
+                                    <td>{{ formatAngka($totDL) }}</td>
+                                    <td>{{ formatAngka($totDP) }}</td>
+                                    <td>{{ formatAngka($totDT) }}</td>
+                                    <td>{{ formatAngka($totMandiri) }}</td>
+                                    <td>{{ formatAngka($totMenumpang) }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -298,13 +298,13 @@
                                 <tr>
                                     <td>{{ $i + 1 }}</td>
                                     <td style="text-align:left !important;font-weight:600;color:var(--navy)">{{ $w['nm_prop'] ?? '-' }}</td>
-                                    <td>{{ number_format($sek) }}</td>
-                                    <td>{{ number_format($daf) }}</td>
-                                    <td>{{ number_format($pes) }}</td>
-                                    <td>{{ number_format($daftar) }}</td>
+                                    <td>{{ formatAngka($sek) }}</td>
+                                    <td>{{ formatAngka($daf) }}</td>
+                                    <td>{{ formatAngka($pes) }}</td>
+                                    <td>{{ formatAngka($daftar) }}</td>
                                     <td>{{ $pct }}%</td>
-                                    <td>{{ number_format($mandiri) }}</td>
-                                    <td>{{ number_format($online) }}</td>
+                                    <td>{{ formatAngka($mandiri) }}</td>
+                                    <td>{{ formatAngka($online) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

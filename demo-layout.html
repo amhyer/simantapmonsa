@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMANTAP Layout Demo — Perbaikan Responsif</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --navy: #1F3864;
+            --navy-light: #2B4A80;
+            --navy-dark: #152A4A;
+            --gold: #B8860B;
+            --gold-light: #D4A017;
+            --sidebar-width: 260px;
+            --header-height: 64px;
+            --bg: #F0F2F5;
+            --card: #FFFFFF;
+            --line: #E4E7EC;
+            --muted: #667085;
+            --text: #101828;
+            --ok: #12805C;
+            --bad: #B42318;
+            --warn: #B54708;
+            --violet: #7C3AED;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08);
+            --radius: 12px;
+            --radius-md: 8px;
+            --radius-sm: 6px;
+            --radius-pill: 999px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --field-height: 36px;
+            --field-font: 13px;
+            --surface-subtle: #FAFBFD;
+            --ok-soft: #E6F5F0;
+            --warn-soft: #FEF3E2;
+            --bad-soft: #FEE9E7;
+            --info-soft: #EEF2F9;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ========================== SIDEBAR ========================== */
+        .sidebar {
+            position: fixed; top: 0; left: 0;
+            width: var(--sidebar-width); height: 100vh;
+            background: var(--navy); color: #fff;
+            z-index: 1000; display: flex; flex-direction: column;
+            transition: transform 0.3s ease;
+            overflow-y: auto; overflow-x: hidden;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        .sidebar-brand {
+            padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+            flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+            text-decoration: none; color: #fff;
+        }
+        .sidebar-brand .brand-text { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+        .sidebar-brand .brand-sub { font-size: 9px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--gold); font-weight: 700; }
+        .sidebar-user {
+            padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .sidebar-user .avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255,255,255,0.15); display: flex;
+            align-items: center; justify-content: center;
+            font-weight: 700; font-size: 16px; color: #fff; flex-shrink: 0;
+        }
+        .sidebar-user .userinfo { flex: 1; min-width: 0; }
+        .sidebar-user .user-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sidebar-user .user-role { font-size: 11px; color: rgba(255,255,255,0.6); text-transform: capitalize; }
+        .sidebar-nav { flex: 1; padding: 12px 10px; }
+        .sidebar-nav .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255,255,255,0.35); padding: 10px 12px 6px; font-weight: 700; }
+        .sidebar-nav .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 9px 14px; border-radius: 8px;
+            color: rgba(255,255,255,0.75); text-decoration: none;
+            font-size: 13px; font-weight: 500;
+            transition: all 0.15s ease; margin-bottom: 2px;
+            cursor: pointer; border: none; background: none; width: 100%; text-align: left;
+        }
+        .sidebar-nav .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .sidebar-nav .nav-item.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--gold); }
+        .sidebar-nav .nav-item.icon { width: 20px; text-align: center; font-size: 15px; flex-shrink: 0; }
+
+        /* ========================== MAIN ========================== */
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
+
+        .topbar {
+            position: sticky; top: 0; z-index: 100;
+            background: #fff; border-bottom: 1px solid var(--line);
+            padding: 10px 24px; min-height: var(--header-height);
+            display: flex; flex-wrap: wrap; align-items: center;
+            justify-content: space-between; gap: 12px 16px;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 220px; flex: 1 1 260px; }
+        .topbar-toggle { display: none; background: none; border: none; font-size: 20px; color: var(--text); cursor: pointer; padding: 4px; flex-shrink: 0; }
+        .topbar-title h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
+        .topbar-title .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .topbar-academic-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(31, 56, 100, 0.08); color: var(--navy);
+            font-size: 11px; font-weight: 700; padding: 3px 10px;
+            border-radius: 999px; border: 1px solid rgba(31, 56, 100, 0.15);
+        }
+
+        /* ========================== PAGE =========================== */
+        .page-content { padding: 24px 28px 60px; flex: 1; }
+
+        /* ========================== GRID =========================== */
+        .grid { display: grid; gap: 16px; }
+        .grid-2 { grid-template-columns: 1fr 1fr; }
+        .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+        .grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+        /* ========================== CARDS ========================== */
+        .card {
+            background: var(--card); border-radius: var(--radius);
+            box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden;
+        }
+        .card-header {
+            padding: 16px 20px; border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; flex-wrap: wrap;
+        }
+        .card-header h3 { font-size: 15px; font-weight: 700; margin: 0; }
+        .card-body { padding: 20px; }
+
+        /* ========================== STATS ========================== */
+        .stat-card {
+            background: #fff; border: 1px solid var(--line);
+            border-radius: var(--radius); padding: 18px 20px;
+            position: relative; overflow: hidden;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(31,56,100,0.12); }
+        .stat-card .stat-icon { position: absolute; right: 16px; top: 16px; font-size: 28px; opacity: 0.15; }
+        .stat-card .stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 600; }
+        .stat-card .stat-value { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-top: 4px; }
+        .stat-card .stat-change { font-size: 12px; margin-top: 4px; color: #475569; font-weight: 500; }
+        .stat-card.primary .stat-value { color: var(--navy); }
+        .stat-card.primary::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--navy); }
+        .stat-card.gold .stat-value { color: #9A6F04; }
+        .stat-card.gold::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--gold); }
+        .stat-card.ok .stat-value { color: var(--ok); }
+        .stat-card.ok::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ok); }
+
+        /* ========================== TABLES ========================== */
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
+        .table-wrapper table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        .table-wrapper th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 600; padding: 10px 14px; background: var(--surface-subtle); border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0; z-index: 1; }
+        .table-wrapper td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+        .table-wrapper tbody tr:hover td { background: var(--surface-subtle); }
+
+        /* ========================== BUTTONS ========================== */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: var(--space-2); min-height: var(--field-height);
+            padding: 8px 16px; border-radius: var(--radius-md);
+            font-weight: 600; font-size: var(--field-font);
+            border: 1px solid transparent; cursor: pointer;
+            transition: all 0.15s ease; text-decoration: none; white-space: nowrap;
+        }
+        .btn { background: var(--navy); color: #fff; border-color: var(--navy); }
+        .btn:hover { background: var(--navy-light); border-color: var(--navy-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(31,56,100,0.18); }
+        .btn-ghost { background: #fff; color: var(--navy); border-color: var(--line); }
+        .btn-ghost:hover { background: var(--bg); border-color: var(--navy); }
+        .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 6px; min-height: 32px; }
+        .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); }
+
+        /* ========================== BADGES / TAGS ========================== */
+        .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; }
+        .tag-ok { background: var(--ok-soft); color: var(--ok); }
+        .tag-warn { background: var(--warn-soft); color: var(--warn); }
+        .tag-bad { background: var(--bad-soft); color: var(--bad); }
+
+        /* ========================== MOBILE BOTTOM NAV ========================== */
+        .mobile-bottom-nav { display: none !important; }
+
+        /* ========================== RESPONSIVE ========================== */
+        @media (max-width: 1200px) {
+            .grid-4 { grid-template-columns: 1fr 1fr 1fr; }
+        }
+        @media (max-width: 1024px) {
+            .grid-4 { grid-template-columns: 1fr 1fr; }
+            .grid-3 { grid-template-columns: 1fr 1fr; }
+            .page-content { padding: 20px 20px 60px; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); width: 280px; box-shadow: 4px 0 20px rgba(0,0,0,0.15); }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
+            .sidebar-overlay.active { display: block; }
+            .main-content { margin-left: 0; }
+            .topbar { padding: 8px 14px; gap: 8px 10px; }
+            .topbar-toggle { display: block; }
+            .topbar-left { min-width: 0; flex: 1 1 150px; gap: 10px; }
+            .topbar-title h1 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .topbar-academic-pill { display: none !important; }
+            .topbar-right { gap: 6px; }
+            .page-content { padding: 16px; padding-bottom: 84px !important; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .stat-card { padding: 14px 16px; }
+            .stat-card .stat-value { font-size: 22px; }
+            .card-header { padding: 12px 14px; }
+            .card-header h3 { font-size: 14px; }
+            .card-body { padding: 14px; }
+            .table-wrapper { border-radius: var(--radius-sm); font-size: 13px; }
+            .table-wrapper th, .table-wrapper td { padding: 8px 10px; }
+            .btn { min-height: 40px; padding: 8px 14px; }
+
+            .mobile-bottom-nav {
+                display: flex !important;
+                position: fixed; bottom: 0; left: 0; right: 0;
+                height: 64px; background: #FFFFFF;
+                border-top: 1px solid var(--line);
+                box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+                z-index: 8000; justify-content: space-around;
+                align-items: center;
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            .mbn-item {
+                flex: 1; display: flex; flex-direction: column;
+                align-items: center; justify-content: center;
+                text-decoration: none; background: transparent; border: 0;
+                font-family: inherit; cursor: pointer;
+                color: #64748B; font-size: 11px; font-weight: 500;
+                padding: 6px 2px; transition: color .15s ease; max-width: 80px;
+            }
+            .mbn-item.active { color: var(--navy); font-weight: 700; }
+            .mbn-icon { font-size: 17px; margin-bottom: 2px; }
+            .mbn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+        }
+        @media (max-width: 480px) {
+            .topbar { padding: 8px 12px; }
+            .topbar-title .subtitle { display: none; }
+            .stat-card { padding: 12px 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div style="width:38px;height:38px;border-radius:10px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.15)">SM</div>
+            <div>
+                <div class="brand-text">SIMANTAP</div>
+                <div class="brand-sub">SDN Unggulan Mongisidi 1</div>
+            </div>
+        </div>
+        <div class="sidebar-user">
+            <div class="avatar" style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;flex-shrink:0">AD</div>
+            <div class="user-info">
+                <div class="user-name">Admin Sekolah</div>
+                <div class="user-role">Administrator</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Menu Utama</div>
+            <a href="#" class="nav-item active"><span class="icon">📊</span> Dashboard</a>
+            <a href="#" class="nav-item"><span class="icon">👥</span> Pengguna</a>
+            <a href="#" class="nav-item"><span class="icon">📚</span> Akademik</a>
+            <a href="#" class="nav-item"><span class="icon">📋</span> Penilaian</a>
+            <div class="nav-label">Lainnya</div>
+            <a href="#" class="nav-item"><span class="icon">⚙️</span> Pengaturan</a>
+            <a href="#" class="nav-item"><span class="icon">📄</span> Laporan</a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="topbar-toggle" id="sidebarToggleBtn" onclick="toggleSidebar()" aria-label="Buka Menu">☰</button>
+                <div class="topbar-title">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                        <h1>Dasbor Admin Sekolah</h1>
+                        <span class="topbar-academic-pill">📅 2025/2026 · Semester Ganjil</span>
+                    </div>
+                    <div class="subtitle">SDN Unggulan Mongisidi 1 — Kelola seluruh sistem</div>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <a href="#" class="btn btn-sm btn-gold">➕ Aksi Cepat</a>
+                <a href="#" class="btn btn-sm btn-ghost">📥 Export</a>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <!-- Info Banner -->
+            <div style="background:linear-gradient(135deg,#065F46,#059669);color:#fff;padding:14px 20px;border-radius:12px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08)">
+                <div style="display:flex;align-items:center;gap:12px">
+                    <span style="font-size:24px">🔓</span>
+                    <div>
+                        <div style="font-weight:800;font-size:15px">Status Input Nilai: DIBUKA (AKTIF)</div>
+                        <div style="font-size:12.5px;opacity:.9">Guru dan Wali Kelas dapat mengisi serta memperbarui nilai rapor.</div>
+                    </div>
+                </div>
+                <button class="btn btn-sm" style="background:#fff;color:#065F46;font-weight:700;border:none">🔒 Tutup Input Nilai</button>
+            </div>
+
+            <!-- Stats Grid -->
+            <h2 style="font-size:16px;font-weight:700;margin-bottom:14px;color:var(--text)">📊 Ringkasan Data</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:20px">
+                <div class="stat-card primary">
+                    <span class="stat-icon">👨‍🎓</span>
+                    <div class="stat-label">Total Siswa</div>
+                    <div class="stat-value">1.234</div>
+                    <div class="stat-change">1.180 aktif</div>
+                </div>
+                <div class="stat-card gold">
+                    <span class="stat-icon">👩‍🏫</span>
+                    <div class="stat-label">Guru & PTK</div>
+                    <div class="stat-value">89</div>
+                    <div class="stat-change">72 guru aktif</div>
+                </div>
+                <div class="stat-card ok">
+                    <span class="stat-icon">🏫</span>
+                    <div class="stat-label">Kelas / Rombel</div>
+                    <div class="stat-value">42</div>
+                    <div class="stat-change">dari Dapodik</div>
+                </div>
+                <div class="stat-card primary">
+                    <span class="stat-icon">👥</span>
+                    <div class="stat-label">Akun Pengguna</div>
+                    <div class="stat-value">1.892</div>
+                    <div class="stat-change">Termasuk admin</div>
+                </div>
+            </div>
+
+            <!-- 2-Column Grid -->
+            <div class="grid grid-2" style="margin-bottom:20px">
+                <!-- Card: Ringkasan Konten -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📖 Ringkasan Konten</h3>
+                    </div>
+                    <div class="card-body" style="padding:0">
+                        <div class="table-wrapper" style="border:none;border-radius:0">
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #F2F4F7">
+                                            <span style="width:32px;height:32px;background:#EEF2F9;color:var(--navy);border-radius:8px;display:flex;align-items:center;justify-content:center">📚</span>
+                                            <div><div style="font-weight:600;font-size:13px">Materi Pembelajaran</div><div style="font-size:11px;color:var(--muted)">Upload oleh guru</div></div>
+                                        </td>
+                                        <td style="text-align:right;font-weight:700;font-size:18px;color:var(--navy);padding:12px 16px">245</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #F2F4F7">
+                                            <span style="width:32px;height:32px;background:#FBF4E4;color:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center">📝</span>
+                                            <div><div style="font-weight:600;font-size:13px">Kuis Online</div><div style="font-size:11px;color:var(--muted)">Dibuat oleh guru</div></div>
+                                        </td>
+                                        <td style="text-align:right;font-weight:700;font-size:18px;color:var(--gold);padding:12px 16px">128</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="display:flex;align-items:center;gap:10px;padding:12px 16px">
+                                            <span style="width:32px;height:32px;background:#E6F5F0;color:var(--ok);border-radius:8px;display:flex;align-items:center;justify-content:center">✅</span>
+                                            <div><div style="font-weight:600;font-size:13px">Kehadiran</div><div style="font-size:11px;color:var(--muted)">94.2% hadir</div></div>
+                                        </td>
+                                        <td style="text-align:right;font-weight:700;font-size:18px;color:var(--ok);padding:12px 16px">8.450</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Aktivitas Terbaru -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🕐 Aktivitas Terbaru</h3>
+                        <a href="#" class="btn btn-sm btn-ghost">Lihat Semua</a>
+                    </div>
+                    <div class="card-body" style="padding:0">
+                        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #F2F4F7">
+                            <span style="width:32px;height:32px;border-radius:50%;background:#EEF2F9;color:#4338CA;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">BG</span>
+                            <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">Input nilai Matematika Kelas 6A</div><div style="font-size:11px;color:var(--muted)">Penilaian · Budi Gunawan</div></div>
+                            <div style="font-size:12px;color:var(--muted);flex-shrink:0">5 mnt lalu</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #F2F4F7">
+                            <span style="width:32px;height:32px;border-radius:50%;background:#FBF4E4;color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">AS</span>
+                            <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">Sinkronisasi Dapodik selesai</div><div style="font-size:11px;color:var(--muted)">Sistem · Admin Sekolah</div></div>
+                            <div style="font-size:12px;color:var(--muted);flex-shrink:0">12 mnt lalu</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px">
+                            <span style="width:32px;height:32px;border-radius:50%;background:#E6F5F0;color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">RH</span>
+                            <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">Membuat kuis Bab 4 IPA</div><div style="font-size:11px;color:var(--muted)">Kuis · Rina Hartati</div></div>
+                            <div style="font-size:12px;color:var(--muted);flex-shrink:0">25 mnt lalu</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Table Card -->
+            <div class="card" style="margin-bottom:20px">
+                <div class="card-header">
+                    <h3>📋 Daftar Guru & Status Penilaian</h3>
+                    <span class="tag tag-ok">12/15 selesai</span>
+                </div>
+                <div class="card-body" style="padding:0">
+                    <div class="table-wrapper" style="border:none;border-radius:0">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama Guru</th>
+                                    <th>Mata Pelajaran</th>
+                                    <th>Kelas</th>
+                                    <th>Status Input</th>
+                                    <th>Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td style="font-weight:600">Budi Gunawan, S.Pd.</td>
+                                    <td>Matematika</td>
+                                    <td>6A, 6B, 6C</td>
+                                    <td><span class="tag tag-ok">✅ Selesai</span></td>
+                                    <td><div style="background:#EEF2F6;border-radius:6px;height:16px;overflow:hidden;width:120px"><div style="width:100%;background:var(--ok);height:16px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">100%</div></div></td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td style="font-weight:600">Rina Hartati, M.Pd.</td>
+                                    <td>IPA</td>
+                                    <td>5A, 5B</td>
+                                    <td><span class="tag tag-warn">⚠️ Proses</span></td>
+                                    <td><div style="background:#EEF2F6;border-radius:6px;height:16px;overflow:hidden;width:120px"><div style="width:65%;background:var(--gold);height:16px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">65%</div></div></td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td style="font-weight:600">Ahmad Syahputra</td>
+                                    <td>Bahasa Indonesia</td>
+                                    <td>4A, 4B, 4C</td>
+                                    <td><span class="tag tag-bad">❌ Belum</span></td>
+                                    <td><div style="background:#EEF2F6;border-radius:6px;height:16px;overflow:hidden;width:120px"><div style="width:0%;background:var(--bad);height:16px;border-radius:6px"></div></div></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>⚡ Aksi Cepat</h3>
+                </div>
+                <div class="card-body">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+                        <a href="#" class="btn btn-ghost" style="flex-direction:column;gap:6px;padding:16px;text-align:center;min-height:80px">
+                            <span style="font-size:22px">👥</span>
+                            <span style="font-size:12px;font-weight:600">Kelola Pengguna</span>
+                        </a>
+                        <a href="#" class="btn btn-ghost" style="flex-direction:column;gap:6px;padding:16px;text-align:center;min-height:80px">
+                            <span style="font-size:22px">🏫</span>
+                            <span style="font-size:12px;font-weight:600">Peta Kelas</span>
+                        </a>
+                        <a href="#" class="btn btn-ghost" style="flex-direction:column;gap:6px;padding:16px;text-align:center;min-height:80px">
+                            <span style="font-size:22px">🔄</span>
+                            <span style="font-size:12px;font-weight:600">Import Dapodik</span>
+                        </a>
+                        <a href="#" class="btn btn-ghost" style="flex-direction:column;gap:6px;padding:16px;text-align:center;min-height:80px">
+                            <span style="font-size:22px">🏛️</span>
+                            <span style="font-size:12px;font-weight:600">Identitas Sekolah</span>
+                        </a>
+                        <a href="#" class="btn btn-ghost" style="flex-direction:column;gap:6px;padding:16px;text-align:center;min-height:80px">
+                            <span style="font-size:22px">💾</span>
+                            <span style="font-size:12px;font-weight:600">Backup & Restore</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Navigasi Bawah Seluler">
+        <a href="#" class="mbn-item active">
+            <div class="mbn-icon">📊</div>
+            <div class="mbn-label">Dasbor</div>
+        </a>
+        <a href="#" class="mbn-item">
+            <div class="mbn-icon">👥</div>
+            <div class="mbn-label">Siswa</div>
+        </a>
+        <a href="#" class="mbn-item">
+            <div class="mbn-icon">📋</div>
+            <div class="mbn-label">CBT</div>
+        </a>
+        <a href="#" class="mbn-item">
+            <div class="mbn-icon">⚙️</div>
+            <div class="mbn-label">Menu</div>
+        </a>
+    </nav>
+
+    <script>
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('sidebarOverlay');
+            const isOpen = sb.classList.toggle('open');
+            ov.classList.toggle('active', isOpen);
+        }
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('sidebarOverlay').classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

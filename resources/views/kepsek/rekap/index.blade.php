@@ -31,12 +31,12 @@
         <div class="stat-card {{ $ketuntasan >= 75 ? 'ok' : 'bad' }}">
             <i class="fas fa-check-circle stat-icon"></i>
             <div class="stat-label">Ketuntasan</div>
-            <div class="stat-value">{{ number_format($ketuntasan, 1) }}%</div>
+            <div class="stat-value">{{ formatAngka($ketuntasan, 1) }}%</div>
         </div>
         <div class="stat-card ok">
             <i class="fas fa-calendar-check stat-icon"></i>
             <div class="stat-label">Kehadiran</div>
-            <div class="stat-value">{{ number_format($kehadiran, 1) }}%</div>
+            <div class="stat-value">{{ formatAngka($kehadiran, 1) }}%</div>
         </div>
     </div>
 
@@ -49,7 +49,7 @@
     <div class="card">
         <div class="card-header">
             <h3><i class="fas fa-table" style="margin-right:8px;color:var(--navy)"></i>Rekap Per Guru</h3>
-            <span class="tag tag-primary">rata-rata sekolah {{ number_format($ringkasan->avg('rata_rata'), 1) }}</span>
+            <span class="tag tag-primary">rata-rata sekolah {{ formatAngka($ringkasan->avg('rata_rata'), 1) }}</span>
         </div>
         <div class="card-body tight">
             @if($ringkasan->count())
@@ -81,14 +81,14 @@
                                     <td>{{ $r->mata_pelajaran ?? '—' }}</td>
                                     <td>{{ $r->kelas ?? '—' }}</td>
                                     <td style="text-align:right"><b>{{ $r->jumlah_siswa }}</b></td>
-                                    <td style="text-align:right"><b>{{ number_format($r->rata_rata, 1) }}</b></td>
+                                    <td style="text-align:right"><b>{{ formatAngka($r->rata_rata, 1) }}</b></td>
                                     <td>
                                         <div style="display:flex;align-items:center;gap:8px">
                                             <div class="bar" style="flex:1"><div class="fill {{ $r->ketuntasan_persen >= 80 ? 'fill-ok' : ($r->ketuntasan_persen >= 60 ? 'fill-warn' : 'fill-bad') }}" style="width:{{ min($r->ketuntasan_persen, 100) }}%"></div></div>
-                                            <span style="font-size:12px;font-weight:600">{{ number_format($r->ketuntasan_persen, 1) }}%</span>
+                                            <span style="font-size:12px;font-weight:600">{{ formatAngka($r->ketuntasan_persen, 1) }}%</span>
                                         </div>
                                     </td>
-                                    <td style="text-align:right">{{ number_format($r->kehadiran_persen, 1) }}%</td>
+                                    <td style="text-align:right">{{ formatAngka($r->kehadiran_persen, 1) }}%</td>
                                 </tr>
                             @endforeach
                         </tbody>
