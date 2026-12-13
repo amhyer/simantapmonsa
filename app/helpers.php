@@ -297,7 +297,6 @@ if (! function_exists('activeAdminTab')) {
             'admin.semester.*',
             'admin.kode-akses.*',
             'admin.presensi.*',
-            'admin.kokurikuler.*',
             'admin.rapor.teknik-penilaian*',
             'admin.rapor.siswa-belajar*',
             'admin.modul.*',
@@ -313,6 +312,7 @@ if (! function_exists('activeAdminTab')) {
         if (request()->routeIs(
             'admin.penilaian.*',
             'admin.perkembangan.*',
+            'admin.kokurikuler.*',
             'admin.transkrip.*',
             'admin.cetak.*',
             'admin.bobot.*',
