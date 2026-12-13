@@ -36,13 +36,15 @@
                 ['route' => 'guru.nilai-erapor.index', 'icon' => 'lucide-file-text', 'label' => 'Input Nilai e-Rapor'],
                 ['route' => 'guru.p5.index', 'icon' => 'lucide-sparkles', 'label' => 'Input Projek P5'],
                 ['route' => 'guru.cek-penilaian.index', 'icon' => 'lucide-check-circle-2', 'label' => 'Cek Penilaian & Deskripsi'],
+                ['route' => 'guru.status-nilai.index', 'icon' => 'lucide-send', 'label' => 'Kirim Nilai ke Wali Kelas'],
                 ['route' => 'guru.kuis.index', 'icon' => 'lucide-clipboard-list', 'label' => 'Kuis & Soal'],
                 ['route' => 'guru.nilai.index', 'icon' => 'lucide-calculator', 'label' => 'Daftar Nilai'],
                 ['route' => 'guru.analisis.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Analisis Belajar'],
             ]],
         ]],
         ['label' => 'MENU WALI KELAS', 'walas' => true, 'items' => [
-            ['label' => 'Input Kelengkapan Walas', 'icon' => 'lucide-user-check', 'open' => request()->routeIs('guru.walas.ekskul', 'guru.walas.naik-kelas'), 'children' => [
+            ['label' => 'Input Kelengkapan Walas', 'icon' => 'lucide-user-check', 'open' => request()->routeIs('guru.walas.ekskul', 'guru.walas.naik-kelas', 'guru.walas.catatan-sikap'), 'children' => [
+                ['route' => 'guru.walas.catatan-sikap', 'icon' => 'lucide-message-square', 'label' => 'Catatan Wali & Sikap'],
                 ['route' => 'guru.walas.ekskul', 'icon' => 'lucide-activity', 'label' => 'Input Nilai Ekskul'],
                 ['route' => 'guru.walas.naik-kelas', 'icon' => 'lucide-arrow-up-circle', 'label' => 'Input Kenaikan Kelas'],
             ]],

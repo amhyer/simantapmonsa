@@ -14,9 +14,21 @@ class JadwalPelajaran extends Model
     protected $table = 'jadwal_pelajaran';
 
     protected $fillable = [
-        'tenant_id', 'guru_id', 'dapodik_id', 'semester_id', 'rombel_id',
+        'tenant_id', 'guru_id', 'dapodik_id', 'semester_id', 'rombel_id', 'parent_id',
         'kelas', 'mata_pelajaran', 'hari', 'jam_mulai', 'jam_selesai', 'ruangan',
     ];
+
+    /** Pembelajaran induk untuk sub-pembelajaran / mapel gabungan. */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /** @return HasMany<JadwalPelajaran, $this> */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
 
     /** @return BelongsTo<User, $this> */
     public function guru(): BelongsTo

@@ -31,8 +31,22 @@
                     <input id="fld-kokurikuler-kegiatan-kelas" type="text" name="kelas" value="{{ old('kelas') }}" maxlength="50" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px">
                 </div>
                 <div>
-                    <label for="fld-kokurikuler-kegiatan-koordinator" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Koordinator</label>
-                    <input id="fld-kokurikuler-kegiatan-koordinator" type="text" name="koordinator" value="{{ old('koordinator') }}" maxlength="255" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label for="fld-kokurikuler-kegiatan-koordinator-id" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Koordinator</label>
+                    <select id="fld-kokurikuler-kegiatan-koordinator-id" name="koordinator_id" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px">
+                        <option value="">— Pilih koordinator —</option>
+                        @foreach($guruList as $guru)
+                            <option value="{{ $guru->id }}" @selected((string) old('koordinator_id') === (string) $guru->id)>{{ $guru->nama_lengkap }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div style="grid-column:1/-1">
+                    <label for="fld-kokurikuler-kegiatan-dimensi" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Dimensi Profil Lulusan yang Dikembangkan</label>
+                    <select id="fld-kokurikuler-kegiatan-dimensi" name="dimensi[]" multiple size="4" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px">
+                        @foreach($dimensiList as $dimensi)
+                            <option value="{{ $dimensi }}" @selected(in_array($dimensi, old('dimensi', [])))>{{ $dimensi }}</option>
+                        @endforeach
+                    </select>
+                    <small style="color:var(--muted)">Tahan Ctrl/Cmd untuk memilih lebih dari satu dimensi.</small>
                 </div>
                 <div>
                     <label for="fld-kokurikuler-kegiatan-tanggal-mulai" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Tanggal Mulai</label>
@@ -63,7 +77,9 @@
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kegiatan</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Tema</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Koordinator</th>
+                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Dimensi</th>
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kelompok</th>
+                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Nilai</th>
                                 <th style="padding:11px 14px;text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Aksi</th>
                             </tr>
                         </thead>
@@ -72,8 +88,18 @@
                                 <tr>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC"><b>{{ $k->nama }}</b><div style="font-size:12px;color:#667085">{{ $k->kelas ?? '-' }}</div></td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $k->tema?->nama ?? '-' }}</td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $k->koordinator ?? '-' }}</td>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $k->koordinatorUser?->nama_lengkap ?? $k->koordinator ?? '-' }}</td>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
+                                        @forelse($k->dimensi as $d)
+                                            <span class="tag tag-primary" style="margin:1px 2px">{{ $d->dimensi }}</span>
+                                        @empty
+                                            <span style="color:var(--muted)">-</span>
+                                        @endforelse
+                                    </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $k->kelompok->count() }}</td>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
+                                        <a href="{{ route('admin.kokurikuler.nilai', ['kegiatan_id' => $k->id]) }}" class="btn btn-sm btn-ghost">{{ $k->nilai_count }} nilai</a>
+                                    </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
                                         <form action="{{ route('admin.kokurikuler.kegiatan.destroy', $k) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus kegiatan beserta kelompoknya?')">
                                             @csrf

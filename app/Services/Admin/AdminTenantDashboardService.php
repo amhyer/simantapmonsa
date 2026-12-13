@@ -299,6 +299,7 @@ class AdminTenantDashboardService
         $scalars['syncLogs'] = DapodikSyncLog::orderByDesc('created_at')->orderByDesc('id')->take(5)->get();
         $scalars['aktivitasTerbaru'] = Aktivitas::orderByDesc('created_at')->take(5)->get();
         $scalars['kunciRaporGlobal'] = Rombel::apakahTerkunciGlobal();
+        $scalars['checklistRapor'] = app(\App\Services\RaporChecklistService::class)->build();
 
         return $scalars;
     }

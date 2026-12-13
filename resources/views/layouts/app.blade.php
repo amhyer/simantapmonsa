@@ -1,5 +1,20 @@
 <!DOCTYPE html>
-<html lang="id">
+@php
+    $temaPengguna = 'terang';
+    $warnaHeaderPengguna = null;
+    $warnaMenuPengguna = null;
+    if (auth()->check()) {
+        $temaUser = (string) (auth()->user()->tema ?? 'terang');
+        $temaPengguna = in_array($temaUser, ['terang', 'gelap', 'semi', 'minim'], true) ? $temaUser : 'terang';
+        $warnaHeaderPengguna = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) (auth()->user()->warna_header ?? ''))
+            ? auth()->user()->warna_header
+            : null;
+        $warnaMenuPengguna = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) (auth()->user()->warna_menu ?? ''))
+            ? auth()->user()->warna_menu
+            : null;
+    }
+@endphp
+<html lang="id" data-tema="{{ $temaPengguna }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,6 +46,41 @@
             --navy-dark: #312E81;
         }
     </style>
+    @endif
+    @if($temaPengguna === 'gelap')
+    <style>
+        :root {
+            --bg: #0B1220; --card: #111827; --line: #243044; --muted: #94A3B8; --text: #F1F5F9;
+            --surface-subtle: #0F172A; --surface-muted: #1E293B;
+            --ok-soft: #052E22; --warn-soft: #3B2A0A; --bad-soft: #3B0D0D;
+            --info-soft: #1E293B; --gold-soft: #332708; --violet-soft: #1E1B4B;
+            --shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+        .topbar, .stat, .btn-ghost, .btn-secondary, .btn-ghost-violet, .dropdown-menu { background: #111827 !important; color: var(--text); }
+        .table-wrapper table { background: #111827; color: var(--text); }
+        .table-wrapper th { background: #0F172A; }
+        .form-control { background: #0F172A; color: var(--text); }
+    </style>
+    @elseif($temaPengguna === 'semi')
+    <style>
+        :root {
+            --bg: #DDE3EA; --card: #FFFFFF; --surface-subtle: #F4F6F9;
+            --surface-muted: #E5E9F0; --line: #CBD3DF;
+        }
+    </style>
+    @elseif($temaPengguna === 'minim')
+    <style>
+        :root {
+            --bg: #FFFFFF; --card: #FFFFFF; --surface-subtle: #FFFFFF; --surface-muted: #F5F5F5;
+            --line: #D1D5DB; --shadow: none; --radius: 8px; --radius-lg: 8px;
+        }
+    </style>
+    @endif
+    @if($warnaMenuPengguna)
+    <style>.sidebar { background: {{ $warnaMenuPengguna }} !important; }</style>
+    @endif
+    @if($warnaHeaderPengguna)
+    <style>.topbar { background: {{ $warnaHeaderPengguna }} !important; }</style>
     @endif
     <style>
         .badge { white-space: nowrap; }
@@ -273,6 +323,20 @@
                                 <a href="{{ route('account.profile.show') }}" role="menuitem" class="dropdown-item"><i class="fas fa-user-cog" aria-hidden="true"></i> Profil &amp; Ubah Sandi</a>
                             @endif
                         @endif
+                        <div class="dropdown-divider" role="separator"></div>
+                        <div class="dropdown-label">Tema Tampilan</div>
+                        <form method="POST" action="{{ route('account.profile.theme') }}" style="padding:2px 14px 10px">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="warna_header" value="{{ $warnaHeaderPengguna }}">
+                            <input type="hidden" name="warna_menu" value="{{ $warnaMenuPengguna }}">
+                            <select name="tema" class="form-control" onchange="this.form.submit()" aria-label="Pilih tema tampilan">
+                                <option value="terang" @selected($temaPengguna === 'terang')>Terang</option>
+                                <option value="gelap" @selected($temaPengguna === 'gelap')>Gelap</option>
+                                <option value="semi" @selected($temaPengguna === 'semi')>Semi</option>
+                                <option value="minim" @selected($temaPengguna === 'minim')>Minim</option>
+                            </select>
+                        </form>
                         <div class="dropdown-divider" role="separator"></div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

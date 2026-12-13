@@ -98,7 +98,26 @@
             </table>
         @endif
 
-        <div class="section-title">E. REKAPITULASI KEHADIRAN</div>
+        @if($sikap)
+            <div class="section-title">E. SIKAP SPIRITUAL &amp; SOSIAL</div>
+            <table>
+                <thead><tr><th style="width:120px">Aspek</th><th style="width:120px">Predikat</th><th>Deskripsi</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td><b>Spiritual</b></td>
+                        <td class="ctr">{{ $sikap->spiritual_predikat ?? '-' }}</td>
+                        <td>{{ $sikap->spiritual_deskripsi ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Sosial</b></td>
+                        <td class="ctr">{{ $sikap->sosial_predikat ?? '-' }}</td>
+                        <td>{{ $sikap->sosial_deskripsi ?? '-' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        @endif
+
+        <div class="section-title">F. REKAPITULASI KEHADIRAN</div>
         <table>
             <thead><tr><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Total</th><th>% Hadir</th></tr></thead>
             <tbody>
@@ -113,8 +132,13 @@
             </tbody>
         </table>
 
+        @if($catatanWali && trim((string) $catatanWali->catatan) !== '')
+            <div class="section-title">G. CATATAN WALI KELAS</div>
+            <div class="deskripsi-box">{{ $catatanWali->catatan }}</div>
+        @endif
+
         @if($catatan->count() > 0)
-            <div class="section-title">F. CATATAN GURU</div>
+            <div class="section-title">H. CATATAN GURU</div>
             <ul style="font-size:10.5px;padding-left:20px">
                 @foreach($catatan as $c)
                     <li style="margin-bottom:3px">{{ $c->catatan }} <i style="color:#666">({{ \Carbon\Carbon::parse($c->tanggal)->format('d/m/Y') }})</i></li>
@@ -133,7 +157,11 @@
             <div class="ttd-col">
                 {{ $pengaturan->pengaturan['kota'] ?? 'Makassar' }}, {{ date('d F Y') }}<br>
                 Guru Kelas
-                <div class="spacer"></div>
+                <div class="spacer">
+                    @if(! empty($ttdWaliUri))
+                        <img src="{{ $ttdWaliUri }}" alt="TTD Wali Kelas" style="max-height:50px;max-width:140px">
+                    @endif
+                </div>
                 <b><u>{{ $guru->nama_lengkap }}</u></b><br>
                 <small>NIP. {{ $guru->rekaman['nip'] ?? '-' }}</small>
             </div>

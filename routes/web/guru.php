@@ -32,9 +32,11 @@ use App\Http\Controllers\Guru\PembelajaranMendalam\TpController as PmTpControlle
 use App\Http\Controllers\Guru\PengaturanController;
 use App\Http\Controllers\Guru\PerangkatController;
 use App\Http\Controllers\Guru\SiswaController;
+use App\Http\Controllers\Guru\StatusNilaiController;
 use App\Http\Controllers\Guru\TKAController;
 use App\Http\Controllers\Guru\TkaInovasiController;
 use App\Http\Controllers\Guru\WaliKelasController;
+use App\Http\Controllers\Guru\WaliKelasParityController;
 use App\Http\Controllers\Tka\KesiapanController;
 use App\Http\Controllers\Tka\TkaDayaSerapController;
 use Illuminate\Support\Facades\Route;
@@ -303,6 +305,16 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
     Route::post('/p5', [WaliKelasController::class, 'p5Simpan'])->middleware(['semester.open', 'throttle:30,1'])->name('p5.simpan');
 
     Route::get('/cek-penilaian', [WaliKelasController::class, 'cekPenilaian'])->name('cek-penilaian.index');
+
+    // Parity e-Rapor SD 2025.1: kirim nilai guru mapel ke wali kelas
+    Route::middleware('tenant.feature:erapor')->group(function () {
+        Route::get('/status-nilai', [StatusNilaiController::class, 'index'])->name('status-nilai.index');
+        Route::post('/status-nilai/kirim', [StatusNilaiController::class, 'kirim'])->middleware(['semester.open', 'throttle:30,1'])->name('status-nilai.kirim');
+        Route::post('/status-nilai/batal', [StatusNilaiController::class, 'batal'])->middleware(['semester.open', 'throttle:30,1'])->name('status-nilai.batal');
+
+        Route::get('/walas/catatan-sikap', [WaliKelasParityController::class, 'catatanSikap'])->name('walas.catatan-sikap');
+        Route::post('/walas/catatan-sikap', [WaliKelasParityController::class, 'simpanCatatanSikap'])->middleware(['semester.open', 'throttle:30,1'])->name('walas.catatan-sikap.simpan');
+    });
 
     Route::prefix('walas')->name('walas.')->middleware(['tenant.feature:erapor', 'semester.open'])->group(function () {
         Route::get('/ekskul', [WaliKelasController::class, 'ekskul'])->name('ekskul');

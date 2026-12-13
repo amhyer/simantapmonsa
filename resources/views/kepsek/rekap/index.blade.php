@@ -49,7 +49,7 @@
     <div class="card">
         <div class="card-header">
             <h3><i class="fas fa-table" style="margin-right:8px;color:var(--navy)"></i>Rekap Per Guru</h3>
-            <span class="tag tag-primary">rata-rata sekolah {{ formatAngka($ringkasan->avg('rata_rata'), 1) }}</span>
+            <span class="tag tag-primary">rata-rata sekolah {{ formatAngka($ringkasan->avg('rata_rata') ?? 0, 1) }}</span>
         </div>
         <div class="card-body tight">
             @if($ringkasan->count())

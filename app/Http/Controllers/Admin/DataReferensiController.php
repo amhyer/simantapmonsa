@@ -172,15 +172,16 @@ class DataReferensiController extends Controller
 
     public function pembelajaran()
     {
-        $jadwal = JadwalPelajaran::with(['guru' => fn ($q) => $q->forSchool(), 'rombel', 'semester'])
+        $jadwal = JadwalPelajaran::with(['guru' => fn ($q) => $q->forSchool(), 'rombel', 'semester', 'parent'])
             ->withCount('nilaiErapot')
             ->orderBy('hari')
             ->orderBy('jam_mulai')
             ->get();
         $daftarMapel = MataPelajaran::where('aktif', true)->orderBy('nama')->get();
         $daftarGuru = User::forSchool()->where('peran', 'guru')->where('aktif', true)->orderBy('nama_lengkap')->get();
+        $daftarInduk = $jadwal->whereNull('parent_id')->values();
 
-        return view('admin.referensi.pembelajaran', compact('jadwal', 'daftarMapel', 'daftarGuru'));
+        return view('admin.referensi.pembelajaran', compact('jadwal', 'daftarMapel', 'daftarGuru', 'daftarInduk'));
     }
 
     /**
@@ -197,7 +198,28 @@ class DataReferensiController extends Controller
             'jam_mulai' => 'required|string|max:10',
             'jam_selesai' => 'required|string|max:10',
             'ruangan' => 'nullable|string|max:50',
+            'parent_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('jadwal_pelajaran', 'id')->where(function ($query): void {
+                    TenantContext::check()
+                        ? $query->where('tenant_id', TenantContext::id())
+                        : $query->whereNull('tenant_id');
+                }),
+            ],
+        ], [
+            'parent_id.exists' => 'Pembelajaran induk tidak ditemukan pada sekolah ini.',
         ]);
+
+        if (! empty($validated['parent_id'])) {
+            $induk = JadwalPelajaran::find($validated['parent_id']);
+            if (! $induk || $induk->parent_id !== null) {
+                return back()->withErrors(['parent_id' => 'Pembelajaran induk tidak valid atau sudah menjadi sub-pembelajaran.'])->withInput();
+            }
+            if ($induk->kelas !== $validated['kelas']) {
+                return back()->withErrors(['parent_id' => 'Sub-pembelajaran harus berada pada kelas yang sama dengan induknya.'])->withInput();
+            }
+        }
 
         JadwalPelajaran::create($validated);
 
@@ -502,8 +524,13 @@ class DataReferensiController extends Controller
     {
         $sekolah = SekolahSettings::first();
         $pengaturan = $sekolah?->pengaturan ?? [];
+        $waliKelas = User::query()
+            ->where('peran', 'guru')
+            ->where('aktif', true)
+            ->orderBy('nama_lengkap')
+            ->get(['id', 'nama_lengkap', 'ttd_wali']);
 
-        return view('admin.referensi.logo-ttd', compact('sekolah', 'pengaturan'));
+        return view('admin.referensi.logo-ttd', compact('sekolah', 'pengaturan', 'waliKelas'));
     }
 
     public function storeLogoTtd(Request $request)
@@ -557,6 +584,46 @@ class DataReferensiController extends Controller
 
         return redirect()->route('admin.referensi.logo-ttd')
             ->with('success', 'Logo dan TTD berhasil disimpan.');
+    }
+
+    /**
+     * Unggah tanda tangan wali kelas per akun guru (tampil di cetak rapor).
+     */
+    public function storeTtdWali(Request $request)
+    {
+        $validated = $request->validate([
+            'guru_id' => ['required', 'integer', $this->schoolGuruRule()],
+            'ttd_wali' => ['required', 'image', 'mimes:jpeg,jpg,png', 'max:2048'],
+        ], [
+            'ttd_wali.image' => 'File tanda tangan harus berupa gambar.',
+            'ttd_wali.mimes' => 'Format tanda tangan harus jpeg, jpg, atau png.',
+            'ttd_wali.max' => 'Ukuran tanda tangan maksimal 2MB.',
+        ]);
+
+        $guru = User::query()->where('peran', 'guru')->findOrFail((int) $validated['guru_id']);
+
+        if (! empty($guru->ttd_wali)) {
+            Storage::disk('local')->delete($guru->ttd_wali);
+        }
+
+        $path = $request->file('ttd_wali')->store('private/ttd-wali', 'local');
+        $guru->update(['ttd_wali' => $path]);
+
+        return redirect()->route('admin.referensi.logo-ttd')
+            ->with('success', "Tanda tangan wali kelas {$guru->nama_lengkap} berhasil diunggah.");
+    }
+
+    public function destroyTtdWali(User $guru)
+    {
+        abort_unless($guru->peran === 'guru', 404);
+
+        if (! empty($guru->ttd_wali)) {
+            Storage::disk('local')->delete($guru->ttd_wali);
+            $guru->update(['ttd_wali' => null]);
+        }
+
+        return redirect()->route('admin.referensi.logo-ttd')
+            ->with('success', "Tanda tangan wali kelas {$guru->nama_lengkap} berhasil dihapus.");
     }
 
     public function fotoSiswa(Request $request)

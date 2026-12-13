@@ -63,5 +63,75 @@
         <button type="submit" class="btn btn-sm">Simpan Semua</button>
         <span style="font-size:12px;color:#667085;margin-left:8px">File lama otomatis terhapus saat diganti.</span>
     </form>
+
+    <div class="card" style="margin-top:16px">
+        <div class="card-header">
+            <h3>Tanda Tangan Wali Kelas</h3>
+            <span class="tag tag-mut">{{ $waliKelas->count() }} guru</span>
+        </div>
+        <div class="card-body">
+            <form action="{{ route('admin.referensi.ttd-wali.store') }}" method="POST" enctype="multipart/form-data"
+                  style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px">
+                @csrf
+                <div style="flex:1;min-width:240px">
+                    <label for="fld-ttd-wali-guru" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Pilih Guru / Wali Kelas</label>
+                    <select id="fld-ttd-wali-guru" name="guru_id" class="form-control" required>
+                        <option value="">-- Pilih guru --</option>
+                        @foreach($waliKelas as $g)
+                            <option value="{{ $g->id }}" @selected((int) old('guru_id') === (int) $g->id)>{{ $g->nama_lengkap }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div style="flex:1;min-width:240px">
+                    <label for="fld-ttd-wali-file" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">File Tanda Tangan (PNG Transparan)</label>
+                    <input id="fld-ttd-wali-file" type="file" name="ttd_wali" accept=".jpeg,.jpg,.png" required
+                           style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px;font-size:13px">
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">Unggah Tanda Tangan</button>
+            </form>
+
+            @if($waliKelas->isNotEmpty())
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:44px">No</th>
+                                <th>Nama Guru</th>
+                                <th style="width:200px">Preview</th>
+                                <th style="width:110px">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($waliKelas as $i => $g)
+                                <tr>
+                                    <td>{{ $i + 1 }}</td>
+                                    <td><strong>{{ $g->nama_lengkap }}</strong></td>
+                                    <td style="text-align:center">
+                                        @if($g->ttd_wali)
+                                            <img src="{{ app(\App\Services\PembelajaranMendalam\TandaTanganPdfService::class)->toDataUri($g->ttd_wali) }}"
+                                                 alt="TTD {{ $g->nama_lengkap }}" style="max-width:140px;max-height:70px;background:#fff">
+                                        @else
+                                            <span style="font-size:12px;color:var(--muted)">Belum ada</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if($g->ttd_wali)
+                                            <form method="POST" action="{{ route('admin.referensi.ttd-wali.destroy', $g) }}" onsubmit="return confirm('Hapus tanda tangan {{ $g->nama_lengkap }}?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm">Hapus</button>
+                                            </form>
+                                        @else
+                                            <span style="font-size:12px;color:var(--muted)">-</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </div>
 @endsection
 

@@ -3,7 +3,7 @@
 @section('title', 'Data Pembelajaran - SIMANTAP')
 
 @section('page_title', 'Data Pembelajaran')
-@section('page_subtitle', 'Jadwal pembelajaran (rombongan belajar × mapel × guru); baris DAPODIK berasal dari hasil sinkronisasi')
+@section('page_subtitle', 'Jadwal pembelajaran (rombongan belajar × mapel × guru) termasuk sub-pembelajaran/mapel gabungan; baris DAPODIK berasal dari hasil sinkronisasi')
 
 @section('header_actions')
     <a href="{{ route('admin.dapodik.index') }}" class="btn btn-sm btn-ghost">Impor Dapodik</a>
@@ -39,6 +39,16 @@
                             <option value="{{ $m->nama }}">{{ $m->nama }}</option>
                         @endforeach
                     </select>
+                </div>
+                <div>
+                    <label for="fld-referensi-pembelajaran-parent-id" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px">Sub dari Pembelajaran</label>
+                    <select id="fld-referensi-pembelajaran-parent-id" name="parent_id" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px">
+                        <option value="">— Pembelajaran utama —</option>
+                        @foreach($daftarInduk as $induk)
+                            <option value="{{ $induk->id }}">{{ $induk->mata_pelajaran }} · {{ $induk->kelas }} · {{ $induk->hari }} {{ $induk->jam_mulai }}</option>
+                        @endforeach
+                    </select>
+                    <small style="color:var(--muted)">Pilih induk untuk mapel gabungan / sub-pembelajaran.</small>
                 </div>
                 <div>
                     <label for="fld-referensi-pembelajaran-kelas" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px">Kelas</label>
@@ -100,7 +110,13 @@
                                         <div style="font-size:12px;color:#667085">{{ $j->jam_mulai ?? '-' }} – {{ $j->jam_selesai ?? '-' }}</div>
                                     </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
+                                        @if($j->parent_id)
+                                            <span style="display:inline-block;background:#FBF4E4;color:#7A5A00;font-size:9px;padding:1px 5px;border-radius:4px;margin-right:4px;font-weight:700;vertical-align:middle" title="Sub-pembelajaran">SUB</span>
+                                        @endif
                                         {{ $j->mata_pelajaran ?? '-' }}
+                                        @if($j->parent_id)
+                                            <div style="font-size:11px;color:#667085;margin-top:2px">Induk: {{ $j->parent?->mata_pelajaran ?? '-' }}</div>
+                                        @endif
                                         @if($j->dapodik_id)
                                             <span style="display:inline-block;background:#EEF2F9;color:var(--navy);font-size:9px;padding:1px 5px;border-radius:4px;margin-left:4px;font-weight:600;vertical-align:middle" title="Data dari Dapodik">DAPODIK</span>
                                         @endif

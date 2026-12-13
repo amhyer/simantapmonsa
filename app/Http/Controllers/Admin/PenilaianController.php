@@ -8,8 +8,10 @@ use App\Models\Kuis;
 use App\Models\Materi;
 use App\Models\Nilai;
 use App\Models\NilaiErapot;
+use App\Models\SikapSiswa;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 
 class PenilaianController extends Controller
@@ -73,5 +75,87 @@ class PenilaianController extends Controller
         $rataSekolah = $total > 0 ? round($nilai->avg('nilai_akhir'), 2) : 0;
 
         return view('admin.penilaian.statistik', compact('sebaran', 'perMapel', 'rataSekolah', 'total', 'kelasList', 'kelasFilter'));
+    }
+
+    /**
+     * Statistik P3 (Profil Pelajar Pancasila): sebaran predikat sikap
+     * spiritual & sosial per kelas untuk satu semester.
+     */
+    public function sikap(Request $request)
+    {
+        $periode = app(SemesterAktifService::class)->currentPeriode() ?? [];
+        $tahunAjaran = trim((string) $request->query('tahun_ajaran', $periode['tahun_ajaran'] ?? date('Y').'/'.(date('Y') + 1)));
+        $semester = (string) $request->query('semester', $periode['semester'] ?? 'Ganjil');
+        if (! in_array($semester, ['Ganjil', 'Genap'], true)) {
+            $semester = 'Ganjil';
+        }
+
+        $kelasList = Siswa::query()
+            ->where('aktif', true)
+            ->whereNotNull('kelas')
+            ->where('kelas', '!=', '')
+            ->distinct()
+            ->orderBy('kelas')
+            ->pluck('kelas');
+
+        $kelasFilter = trim((string) $request->query('kelas', ''));
+        if ($kelasFilter !== '' && ! $kelasList->contains($kelasFilter)) {
+            $kelasFilter = '';
+        }
+
+        $rows = SikapSiswa::with('siswa:id,nama_peserta_didik,nisn,nis,kelas')
+            ->where('semester', $semester)
+            ->where('tahun_ajaran', $tahunAjaran)
+            ->when($kelasFilter !== '', fn ($q) => $q->whereHas('siswa', fn ($s) => $s->where('kelas', $kelasFilter)))
+            ->orderBy('siswa_id')
+            ->get();
+
+        $predikatList = SikapSiswa::predikatList();
+        $sebaran = collect($predikatList)->mapWithKeys(fn ($p) => [
+            $p => [
+                'spiritual' => $rows->where('spiritual_predikat', $p)->count(),
+                'sosial' => $rows->where('sosial_predikat', $p)->count(),
+            ],
+        ]);
+
+        $totalSiswa = Siswa::query()
+            ->where('aktif', true)
+            ->when($kelasFilter !== '', fn ($q) => $q->where('kelas', $kelasFilter))
+            ->when($kelasFilter === '', fn ($q) => $q->whereNotNull('kelas')->where('kelas', '!=', ''))
+            ->selectRaw('kelas, count(*) as total')
+            ->groupBy('kelas')
+            ->pluck('total', 'kelas');
+
+        $perKelas = $rows
+            ->groupBy(fn ($r) => $r->siswa?->kelas ?: '-')
+            ->map(function ($items, $namaKelas) use ($totalSiswa) {
+                $total = (int) ($totalSiswa[$namaKelas] ?? 0);
+                $dinilai = $items->filter(fn ($r) => $r->spiritual_predikat !== null || $r->sosial_predikat !== null)->count();
+
+                return [
+                    'kelas' => $namaKelas,
+                    'total' => $total,
+                    'dinilai' => $dinilai,
+                    'persen' => $total > 0 ? round($dinilai / $total * 100, 1) : 0,
+                    'spiritual_baik' => $items->whereIn('spiritual_predikat', ['Sangat Baik', 'Baik'])->count(),
+                    'sosial_baik' => $items->whereIn('sosial_predikat', ['Sangat Baik', 'Baik'])->count(),
+                ];
+            })
+            ->sortKeys()
+            ->values();
+
+        $dinilai = $rows->filter(fn ($r) => $r->spiritual_predikat !== null || $r->sosial_predikat !== null)->count();
+        $totalTarget = (int) $totalSiswa->sum();
+        $rekap = [
+            'dinilai' => $dinilai,
+            'total' => $totalTarget,
+            'persen' => $totalTarget > 0 ? round($dinilai / $totalTarget * 100, 1) : 0,
+            'sangat_baik' => $rows->where('spiritual_predikat', 'Sangat Baik')->count() + $rows->where('sosial_predikat', 'Sangat Baik')->count(),
+        ];
+
+        return view('admin.penilaian.sikap', compact(
+            'kelasList', 'kelasFilter', 'tahunAjaran', 'semester',
+            'rows', 'predikatList', 'sebaran', 'perKelas', 'rekap'
+        ));
     }
 }

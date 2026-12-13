@@ -73,7 +73,18 @@
                 @endforeach
             @endif
 
-            <div class="section-title">D. KEHADIRAN</div>
+            @if(! empty($d['sikap']))
+                <div class="section-title">D. SIKAP SPIRITUAL &amp; SOSIAL</div>
+                <table>
+                    <thead><tr><th style="width:100px">Aspek</th><th style="width:110px">Predikat</th><th>Deskripsi</th></tr></thead>
+                    <tbody>
+                        <tr><td><b>Spiritual</b></td><td class="ctr">{{ $d['sikap']->spiritual_predikat ?? '-' }}</td><td>{{ $d['sikap']->spiritual_deskripsi ?? '-' }}</td></tr>
+                        <tr><td><b>Sosial</b></td><td class="ctr">{{ $d['sikap']->sosial_predikat ?? '-' }}</td><td>{{ $d['sikap']->sosial_deskripsi ?? '-' }}</td></tr>
+                    </tbody>
+                </table>
+            @endif
+
+            <div class="section-title">E. KEHADIRAN</div>
             <table>
                 <thead><tr><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Total</th><th>%</th></tr></thead>
                 <tbody>
@@ -88,10 +99,15 @@
                 </tbody>
             </table>
 
+            @if(! empty($d['catatanWali']) && trim((string) $d['catatanWali']->catatan) !== '')
+                <div class="section-title">F. CATATAN WALI KELAS</div>
+                <div class="deskripsi-box">{{ $d['catatanWali']->catatan }}</div>
+            @endif
+
             <div class="ttd">
                 <div class="ttd-col">Orang Tua<div class="spacer"></div>(....)</div>
                 <div class="ttd-col">&nbsp;</div>
-                <div class="ttd-col">{{ $d['pengaturan']->pengaturan['kota'] ?? 'Makassar' }}, {{ date('d F Y') }}<br>Guru Kelas<div class="spacer"></div><b><u>{{ $d['guru']->nama_lengkap }}</u></b></div>
+                <div class="ttd-col">{{ $d['pengaturan']->pengaturan['kota'] ?? 'Makassar' }}, {{ date('d F Y') }}<br>Guru Kelas<div class="spacer">@if(! empty($d['ttdWaliUri']))<img src="{{ $d['ttdWaliUri'] }}" alt="TTD" style="max-height:50px;max-width:140px">@endif</div><b><u>{{ $d['guru']->nama_lengkap }}</u></b></div>
             </div>
         </div>
         @if(!$loop->last)

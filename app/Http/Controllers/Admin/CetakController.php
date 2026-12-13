@@ -662,6 +662,67 @@ class CetakController extends Controller
         return view('admin.cetak.buku-induk-show', compact('siswa', 'sekolah', 'raporConfig', 'riwayatNilai'));
     }
 
+    /**
+     * Daftar buku induk per kelas untuk cetak massal.
+     */
+    public function bukuInduk(Request $request)
+    {
+        $kelasFilter = trim((string) $request->query('kelas', ''));
+        $kelasList = Siswa::query()
+            ->where('aktif', true)
+            ->whereNotNull('kelas')
+            ->where('kelas', '!=', '')
+            ->distinct()
+            ->orderBy('kelas')
+            ->pluck('kelas');
+        $siswa = Siswa::query()
+            ->where('aktif', true)
+            ->when($kelasFilter !== '', fn ($q) => $q->where('kelas', $kelasFilter))
+            ->orderBy('kelas')
+            ->orderBy('nama_peserta_didik')
+            ->get(['id', 'nama_peserta_didik', 'nis', 'nisn', 'kelas']);
+
+        return view('admin.cetak.buku-induk-index', compact('kelasList', 'kelasFilter', 'siswa'));
+    }
+
+    /**
+     * Cetak buku induk massal satu kelas (satu halaman per siswa).
+     */
+    public function bukuIndukKelas(Request $request)
+    {
+        $validated = $request->validate([
+            'kelas' => ['required', 'string', 'max:50'],
+            'ukuran' => ['nullable', 'in:a4,f4'],
+            'margin' => ['nullable', 'in:normal,sempit'],
+        ]);
+
+        $sekolah = SekolahSettings::first();
+        $raporConfig = self::ambilConfigRapor($sekolah);
+        $siswa = Siswa::query()
+            ->where('aktif', true)
+            ->where('kelas', $validated['kelas'])
+            ->orderBy('nama_peserta_didik')
+            ->get();
+        $riwayat = [];
+        foreach ($siswa as $s) {
+            $riwayat[$s->id] = NilaiErapot::where('siswa_id', $s->id)
+                ->orderBy('tahun_ajaran')
+                ->orderBy('semester')
+                ->orderBy('mata_pelajaran')
+                ->get()
+                ->groupBy(fn ($n) => $n->tahun_ajaran.' — Semester '.$n->semester);
+        }
+
+        return view('admin.cetak.buku-induk-kelas', [
+            'siswa' => $siswa,
+            'sekolah' => $sekolah,
+            'raporConfig' => $raporConfig,
+            'riwayat' => $riwayat,
+            'ukuran' => $validated['ukuran'] ?? 'a4',
+            'margin' => $validated['margin'] ?? 'normal',
+        ]);
+    }
+
     public function showP5bk(Request $request, Siswa $siswa)
     {
         $validated = $request->validate([

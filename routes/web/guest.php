@@ -97,6 +97,7 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'force.password.change', 'mfa.setup'])->prefix('akun')->name('account.')->group(function () {
     Route::get('/profil', [AccountProfileController::class, 'show'])->name('profile.show');
     Route::put('/profil', [AccountProfileController::class, 'updateProfile'])->middleware('throttle:10,1')->name('profile.update');
+    Route::put('/profil/tema', [AccountProfileController::class, 'updateTheme'])->middleware('throttle:10,1')->name('profile.theme');
     Route::put('/profil/password', [AccountProfileController::class, 'updatePassword'])->middleware('throttle:10,1')->name('profile.password');
     Route::get('/keamanan/mfa', [MfaSettingsController::class, 'show'])->name('mfa.show');
     Route::post('/keamanan/mfa/aktifkan', [MfaSettingsController::class, 'enable'])->middleware('throttle:10,1')->name('mfa.enable');

@@ -9,18 +9,22 @@ use App\Http\Controllers\Admin\DapodikPushController;
 use App\Http\Controllers\Admin\DataReferensiController;
 use App\Http\Controllers\Admin\KodeAksesController;
 use App\Http\Controllers\Admin\KokurikulerController;
+use App\Http\Controllers\Admin\KelulusanController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MapelController;
 use App\Http\Controllers\Admin\ModulController;
 use App\Http\Controllers\Admin\PenilaianController;
 use App\Http\Controllers\Admin\PerkembanganController;
 use App\Http\Controllers\Admin\PetaKelasController;
+use App\Http\Controllers\Admin\P5ParityController;
+use App\Http\Controllers\Admin\PmRekapController;
 use App\Http\Controllers\Admin\PresensiController as AdminPresensiController;
 use App\Http\Controllers\Admin\PresensiKartuController;
 use App\Http\Controllers\Admin\PresensiLaporanController;
 use App\Http\Controllers\Admin\PresensiMesinImportController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RaporMerdekaController;
+use App\Http\Controllers\Admin\RaporParityController;
 use App\Http\Controllers\Admin\SchoolBillingController;
 use App\Http\Controllers\Admin\SchoolNotificationController;
 use App\Http\Controllers\Admin\SekolahController;
@@ -170,6 +174,8 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     Route::put('/referensi/mapel-meta', [DataReferensiController::class, 'updateMapelMeta'])->middleware('throttle:30,1')->name('referensi.mapel-meta.update');
     Route::get('/referensi/logo-ttd', [DataReferensiController::class, 'logoTtd'])->name('referensi.logo-ttd');
     Route::post('/referensi/logo-ttd', [DataReferensiController::class, 'storeLogoTtd'])->middleware('throttle:30,1')->name('referensi.logo-ttd.store');
+    Route::post('/referensi/ttd-wali', [DataReferensiController::class, 'storeTtdWali'])->middleware('throttle:30,1')->name('referensi.ttd-wali.store');
+    Route::delete('/referensi/ttd-wali/{guru}', [DataReferensiController::class, 'destroyTtdWali'])->middleware('throttle:30,1')->name('referensi.ttd-wali.destroy');
     Route::get('/foto_siswa', [DataReferensiController::class, 'fotoSiswa'])->name('foto-siswa.index');
     Route::get('/referensi/foto-siswa', [DataReferensiController::class, 'fotoSiswa'])->name('referensi.foto-siswa');
     Route::post('/referensi/foto-siswa', [DataReferensiController::class, 'storeFotoSiswa'])->middleware('throttle:10,1')->name('referensi.foto-siswa.store');
@@ -184,6 +190,10 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     Route::get('/kokurikuler/kegiatan', [KokurikulerController::class, 'kegiatan'])->name('kokurikuler.kegiatan');
     Route::post('/kokurikuler/kegiatan', [KokurikulerController::class, 'storeKegiatan'])->middleware('throttle:30,1')->name('kokurikuler.kegiatan.store');
     Route::delete('/kokurikuler/kegiatan/{kegiatan}', [KokurikulerController::class, 'destroyKegiatan'])->middleware('throttle:30,1')->name('kokurikuler.kegiatan.destroy');
+    Route::get('/kokurikuler/nilai', [KokurikulerController::class, 'nilai'])->name('kokurikuler.nilai');
+    Route::post('/kokurikuler/nilai', [KokurikulerController::class, 'simpanNilai'])->middleware(['semester.open', 'throttle:30,1'])->name('kokurikuler.nilai.simpan');
+    Route::get('/kokurikuler/nilai/template', [KokurikulerController::class, 'templateNilai'])->name('kokurikuler.nilai.template');
+    Route::post('/kokurikuler/nilai/import', [KokurikulerController::class, 'importNilai'])->middleware(['semester.open', 'throttle:30,1'])->name('kokurikuler.nilai.import');
     Route::get('/kokurikuler/kelompok', [KokurikulerController::class, 'kelompok'])->name('kokurikuler.kelompok');
     Route::post('/kokurikuler/kelompok', [KokurikulerController::class, 'storeKelompok'])->middleware('throttle:30,1')->name('kokurikuler.kelompok.store');
     Route::get('/kokurikuler/kelompok/{kelompok}', [KokurikulerController::class, 'showKelompok'])->name('kokurikuler.kelompok.show');
@@ -194,6 +204,32 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     Route::middleware('tenant.feature:erapor')->group(function () {
         Route::get('/penilaian/status', [PenilaianController::class, 'status'])->name('penilaian.status');
         Route::get('/penilaian/statistik', [PenilaianController::class, 'statistik'])->name('penilaian.statistik');
+        Route::get('/penilaian/statistik-p3', [PenilaianController::class, 'sikap'])->name('penilaian.sikap');
+
+        // Parity e-Rapor SD 2025.1: catatan wali + sikap (P3) & status kirim nilai
+        Route::get('/rapor/catatan-sikap', [RaporParityController::class, 'catatanSikap'])->name('rapor.catatan-sikap');
+        Route::post('/rapor/catatan-sikap', [RaporParityController::class, 'simpanCatatanSikap'])->middleware('throttle:30,1')->name('rapor.catatan-sikap.simpan');
+        Route::get('/penilaian/status-nilai', [RaporParityController::class, 'statusNilai'])->name('penilaian.status-nilai');
+        Route::post('/penilaian/status-nilai/{status}/batal', [RaporParityController::class, 'batalStatusNilai'])->middleware('throttle:30,1')->name('penilaian.status-nilai.batal');
+        Route::get('/rapor/riwayat-deskripsi', [RaporParityController::class, 'riwayatDeskripsi'])->name('rapor.riwayat-deskripsi');
+        Route::get('/rapor/riwayat-deskripsi/{siswa}', [RaporParityController::class, 'riwayatDeskripsiSiswa'])->name('rapor.riwayat-deskripsi.show');
+
+        // Parity P5: target capaian, data projek + nilai sub-elemen, kelompok projek
+        Route::get('/rapor/p5/target', [P5ParityController::class, 'target'])->name('rapor.p5.target');
+        Route::post('/rapor/p5/target', [P5ParityController::class, 'storeTarget'])->middleware('throttle:30,1')->name('rapor.p5.target.store');
+        Route::delete('/rapor/p5/target/{target}', [P5ParityController::class, 'destroyTarget'])->middleware('throttle:30,1')->name('rapor.p5.target.destroy');
+        Route::get('/rapor/p5/projek', [P5ParityController::class, 'projek'])->name('rapor.p5.projek');
+        Route::post('/rapor/p5/projek', [P5ParityController::class, 'storeProjek'])->middleware('throttle:30,1')->name('rapor.p5.projek.store');
+        Route::get('/rapor/p5/projek/{projek}', [P5ParityController::class, 'showProjek'])->name('rapor.p5.projek.show');
+        Route::post('/rapor/p5/projek/{projek}/nilai', [P5ParityController::class, 'simpanNilai'])->middleware(['semester.open', 'throttle:30,1'])->name('rapor.p5.projek.nilai');
+        Route::get('/rapor/p5/projek/{projek}/nilai/template', [P5ParityController::class, 'templateNilai'])->name('rapor.p5.projek.template');
+        Route::post('/rapor/p5/projek/{projek}/nilai/import', [P5ParityController::class, 'importNilai'])->middleware(['semester.open', 'throttle:30,1'])->name('rapor.p5.projek.import');
+        Route::delete('/rapor/p5/projek/{projek}', [P5ParityController::class, 'destroyProjek'])->middleware('throttle:30,1')->name('rapor.p5.projek.destroy');
+        Route::get('/rapor/p5/kelompok', [P5ParityController::class, 'kelompok'])->name('rapor.p5.kelompok');
+        Route::post('/rapor/p5/kelompok', [P5ParityController::class, 'storeKelompok'])->middleware('throttle:30,1')->name('rapor.p5.kelompok.store');
+        Route::get('/rapor/p5/kelompok/{kelompok}', [P5ParityController::class, 'showKelompok'])->name('rapor.p5.kelompok.show');
+        Route::put('/rapor/p5/kelompok/{kelompok}/anggota', [P5ParityController::class, 'updateAnggotaKelompok'])->middleware('throttle:30,1')->name('rapor.p5.kelompok.anggota');
+        Route::delete('/rapor/p5/kelompok/{kelompok}', [P5ParityController::class, 'destroyKelompok'])->middleware('throttle:30,1')->name('rapor.p5.kelompok.destroy');
 
         Route::get('/perkembangan', [PerkembanganController::class, 'index'])->name('perkembangan.index');
         Route::get('/perkembangan/grafik', [PerkembanganController::class, 'grafik'])->name('perkembangan.grafik');
@@ -224,8 +260,16 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
         Route::post('/cetak/modifikasi-tampilan', [CetakController::class, 'simpanModifikasiTampilan'])->name('cetak.modifikasi-tampilan.simpan');
         Route::get('/cetak/modifikasi-tampilan/preview', [CetakController::class, 'previewModifikasiTampilan'])->name('cetak.modifikasi-tampilan.preview');
         Route::get('/cetak/pts/{siswa}', [CetakController::class, 'showPts'])->name('cetak.pts.show');
+        Route::get('/cetak/buku-induk', [CetakController::class, 'bukuInduk'])->name('cetak.buku-induk');
+        Route::get('/cetak/buku-induk-kelas', [CetakController::class, 'bukuIndukKelas'])->name('cetak.buku-induk.kelas');
         Route::get('/cetak/buku-induk/{siswa}', [CetakController::class, 'showBukuInduk'])->name('cetak.buku-induk.show');
         Route::get('/cetak/p5bk/{siswa}', [CetakController::class, 'showP5bk'])->name('cetak.p5bk.show');
+
+        // Parity P2: kelulusan & SKL
+        Route::get('/rapor/kelulusan', [KelulusanController::class, 'index'])->name('rapor.kelulusan');
+        Route::post('/rapor/kelulusan', [KelulusanController::class, 'simpan'])->middleware('throttle:30,1')->name('rapor.kelulusan.simpan');
+        Route::get('/rapor/kelulusan/skl-kelas', [KelulusanController::class, 'sklKelas'])->name('rapor.kelulusan.skl-kelas');
+        Route::get('/rapor/kelulusan/skl/{siswa}', [KelulusanController::class, 'skl'])->name('rapor.kelulusan.skl');
     });
 
     // Fitur Rapor Merdeka: Naik Kelas, Teknik Penilaian, Siswa Belajar, P5BK, Forum
@@ -343,6 +387,8 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
 
     // Master Pembelajaran Mendalam Sekolah (dikelola Admin/Operator, Read-Only untuk Guru)
     Route::prefix('pembelajaran-mendalam')->name('pm.')->group(function () {
+        Route::get('/cp-lengkap', [PmRekapController::class, 'cp'])->name('cp-lengkap');
+        Route::get('/tp-lengkap', [PmRekapController::class, 'tp'])->name('tp-lengkap');
         Route::get('/alokasi', [AlokasiWaktuController::class, 'index'])->name('alokasi.index');
         Route::post('/alokasi', [AlokasiWaktuController::class, 'store'])->middleware('throttle:30,1')->name('alokasi.store');
         Route::post('/alokasi/standar', [AlokasiWaktuController::class, 'isiStandar'])->middleware('throttle:15,1')->name('alokasi.standar');

@@ -12,7 +12,7 @@ class KegiatanKokurikuler extends Model
     protected $table = 'kegiatan_kokurikuler';
 
     protected $fillable = [
-        'tenant_id', 'tema_id', 'nama', 'kelas', 'koordinator',
+        'tenant_id', 'tema_id', 'nama', 'kelas', 'koordinator', 'koordinator_id',
         'tanggal_mulai', 'tanggal_selesai', 'deskripsi', 'aktif',
     ];
 
@@ -33,5 +33,20 @@ class KegiatanKokurikuler extends Model
     public function kelompok()
     {
         return $this->hasMany(KelompokKokurikuler::class, 'kegiatan_id');
+    }
+
+    public function koordinatorUser()
+    {
+        return $this->belongsTo(User::class, 'koordinator_id');
+    }
+
+    public function dimensi()
+    {
+        return $this->hasMany(KegiatanKokurikulerDimensi::class, 'kegiatan_id');
+    }
+
+    public function nilai()
+    {
+        return $this->hasMany(NilaiKokurikuler::class, 'kegiatan_id');
     }
 }

@@ -223,6 +223,7 @@ class DashboardController extends Controller
         // Alias lama agar view tak berubah makna: $kelas = jumlah rombel.
         $data['kelas'] = $data['rombel'];
         $data['kunciRaporGlobal'] = Rombel::apakahTerkunciGlobal();
+        $data['checklistRapor'] = app(\App\Services\RaporChecklistService::class)->build();
 
         return view('admin.dashboard', $data);
     }

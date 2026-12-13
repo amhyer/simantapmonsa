@@ -36,7 +36,9 @@
             ]],
             ['label' => 'STATUS PENILAIAN', 'icon' => 'lucide-graduation-cap', 'children' => [
                 ['route' => 'admin.penilaian.status', 'icon' => 'lucide-check-circle', 'label' => 'Status per Guru'],
+                ['route' => 'admin.penilaian.status-nilai', 'icon' => 'lucide-send', 'label' => 'Status Kirim Nilai'],
                 ['route' => 'admin.penilaian.statistik', 'icon' => 'lucide-bar-chart-2', 'label' => 'Statistik Nilai Rapor'],
+                ['route' => 'admin.penilaian.sikap', 'icon' => 'lucide-heart-handshake', 'label' => 'Statistik P3'],
             ]],
             ['label' => 'PERKEMBANGAN NILAI', 'icon' => 'lucide-trending-up', 'children' => [
                 ['route' => 'admin.perkembangan.index', 'icon' => 'lucide-trending-up', 'label' => 'Perkembangan Nilai'],
@@ -46,10 +48,16 @@
                 ['route' => 'admin.referensi.mapping-rapor', 'icon' => 'lucide-shuffle', 'label' => 'Mapping Rapor'],
                 ['route' => 'admin.referensi.tanggal-rapor', 'icon' => 'lucide-calendar', 'label' => 'Tanggal Rapor'],
                 ['route' => 'admin.referensi.logo-ttd', 'icon' => 'lucide-image', 'label' => 'Logo dan TTD'],
+                ['route' => 'admin.rapor.catatan-sikap', 'icon' => 'lucide-message-square', 'label' => 'Catatan Wali & Sikap'],
+                ['route' => 'admin.rapor.riwayat-deskripsi', 'icon' => 'lucide-history', 'label' => 'Riwayat Deskripsi Siswa'],
                 ['route' => 'admin.referensi.alignment', 'icon' => 'lucide-link', 'label' => 'Cek Alignment'],
                 ['route' => 'admin.bobot.index', 'icon' => 'lucide-scale', 'label' => 'Bobot & Ketuntasan'],
                 ['route' => 'admin.rapor.naik-kelas', 'icon' => 'lucide-arrow-up-circle', 'label' => 'Pengaturan Naik Kelas'],
                 ['route' => 'admin.rapor.p5.index', 'icon' => 'lucide-sparkles', 'label' => 'Penilaian P5BK'],
+                ['route' => 'admin.rapor.p5.target', 'icon' => 'lucide-target', 'label' => 'Target Capaian P5'],
+                ['route' => 'admin.rapor.p5.projek', 'icon' => 'lucide-folder-kanban', 'label' => 'Data Projek P5'],
+                ['route' => 'admin.rapor.p5.kelompok', 'icon' => 'lucide-users', 'label' => 'Kelompok Projek P5'],
+                ['route' => 'admin.rapor.kelulusan', 'icon' => 'lucide-graduation-cap', 'label' => 'Kelulusan & SKL'],
             ]],
             ['label' => 'TRANSKRIP IJAZAH', 'icon' => 'lucide-file-text', 'children' => [
                 ['route' => 'admin.transkrip.setting', 'icon' => 'lucide-settings', 'label' => 'Setting Transkrip'],
@@ -63,6 +71,7 @@
                 ['route' => 'admin.cetak.leger', 'icon' => 'lucide-table', 'label' => 'Leger Rapor'],
                 ['route' => 'admin.cetak.pelengkap', 'icon' => 'lucide-scroll-text', 'label' => 'Pelengkap Rapor'],
                 ['route' => 'admin.cetak.nilai', 'icon' => 'lucide-file-signature', 'label' => 'Nilai Rapor'],
+                ['route' => 'admin.cetak.buku-induk', 'icon' => 'lucide-book-open', 'label' => 'Buku Induk Massal'],
                 ['route' => 'admin.cetak.pengaturan-rapor', 'icon' => 'lucide-sliders', 'label' => 'Pengaturan Cetak Rapor'],
                 ['route' => 'admin.cetak.modifikasi-tampilan', 'icon' => 'lucide-palette', 'label' => 'Modifikasi Tampilan Rapor'],
             ]],
@@ -133,6 +142,8 @@
                 ['route' => 'admin.pm.alokasi.index', 'icon' => 'lucide-clock', 'label' => 'Alokasi Waktu Kurikulum'],
                 ['route' => 'admin.pm.kalender.index', 'icon' => 'lucide-calendar-range', 'label' => 'Kalender & Hari Libur'],
                 ['route' => 'admin.referensi.pembelajaran', 'icon' => 'lucide-calendar-days', 'label' => 'Data Pembelajaran'],
+                ['route' => 'admin.pm.cp-lengkap', 'icon' => 'lucide-file-badge', 'label' => 'Data CP Lengkap'],
+                ['route' => 'admin.pm.tp-lengkap', 'icon' => 'lucide-list-checks', 'label' => 'Data TP Lengkap'],
                 ['route' => 'admin.referensi.ekstrakurikuler', 'icon' => 'lucide-activity', 'label' => 'Data Ekstrakurikuler'],
                 ['route' => 'admin.referensi.kelompok-mapel', 'icon' => 'lucide-layers', 'label' => 'Data Kelompok Mapel'],
                 ['route' => 'admin.rapor.teknik-penilaian', 'icon' => 'lucide-check-circle', 'label' => 'Teknik Penilaian'],
@@ -153,6 +164,7 @@
             ['label' => 'KOKURIKULER', 'icon' => 'lucide-notebook-pen', 'children' => [
                 ['route' => 'admin.kokurikuler.tema', 'icon' => 'lucide-target', 'label' => 'Daftar Tema'],
                 ['route' => 'admin.kokurikuler.kegiatan', 'icon' => 'lucide-list-checks', 'label' => 'Kegiatan Kokurikuler'],
+                ['route' => 'admin.kokurikuler.nilai', 'icon' => 'lucide-star', 'label' => 'Nilai Kokurikuler'],
                 ['route' => 'admin.kokurikuler.kelompok', 'icon' => 'lucide-users', 'label' => 'Kelompok Kokurikuler'],
             ]],
             ['label' => 'SISTEM & KEAMANAN', 'icon' => 'lucide-server-cog', 'children' => [

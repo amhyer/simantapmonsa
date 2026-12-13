@@ -4,13 +4,16 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\Catatan;
+use App\Models\CatatanWali;
 use App\Models\Dimensi;
 use App\Models\Kehadiran;
 use App\Models\NilaiErapot;
 use App\Models\OrangTuaSiswa;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
+use App\Models\SikapSiswa;
 use App\Models\Siswa;
+use App\Services\PembelajaranMendalam\TandaTanganPdfService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -230,6 +233,21 @@ class ErapotGeneratorController extends Controller
         $ayah = OrangTuaSiswa::where('siswa_id', $siswa->id)->where('tipe', 'ayah')->first();
         $ibu = OrangTuaSiswa::where('siswa_id', $siswa->id)->where('tipe', 'ibu')->first();
 
+        $semester = $pengaturan->semester ?? 'Ganjil';
+        $tahunAjaran = $pengaturan->tahun_pelajaran ?? date('Y').'/'.(date('Y') + 1);
+
+        $catatanWali = CatatanWali::where('siswa_id', $siswa->id)
+            ->where('semester', $semester)
+            ->where('tahun_ajaran', $tahunAjaran)
+            ->first();
+
+        $sikap = SikapSiswa::where('siswa_id', $siswa->id)
+            ->where('semester', $semester)
+            ->where('tahun_ajaran', $tahunAjaran)
+            ->first();
+
+        $ttdWaliUri = app(TandaTanganPdfService::class)->toDataUri($guru?->ttd_wali);
+
         return [
             'siswa' => $siswa,
             'pengaturan' => $pengaturan,
@@ -237,6 +255,9 @@ class ErapotGeneratorController extends Controller
             'rekapHadir' => $rekapHadir,
             'dimensi' => $dimensi,
             'catatan' => $catatan,
+            'catatanWali' => $catatanWali,
+            'sikap' => $sikap,
+            'ttdWaliUri' => $ttdWaliUri,
             'ayah' => $ayah,
             'ibu' => $ibu,
             'guru' => $guru,

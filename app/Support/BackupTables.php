@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Aktivitas;
 use App\Models\Catatan;
+use App\Models\CatatanWali;
 use App\Models\CbtQuestion;
 use App\Models\CbtQuestionBank;
 use App\Models\CbtResult;
@@ -30,16 +31,24 @@ use App\Models\HasilKuis;
 use App\Models\JadwalPelajaran;
 use App\Models\Kebiasaan;
 use App\Models\KegiatanKokurikuler;
+use App\Models\KegiatanKokurikulerDimensi;
 use App\Models\Kehadiran;
 use App\Models\KehadiranMapel;
 use App\Models\KelompokKokurikuler;
+use App\Models\Kelulusan;
 use App\Models\Kuis;
 use App\Models\MataPelajaran;
 use App\Models\Materi;
 use App\Models\Nilai;
 use App\Models\NilaiErapot;
 use App\Models\NilaiErapotAudit;
+use App\Models\NilaiKokurikuler;
 use App\Models\OrangTuaSiswa;
+use App\Models\P5Kelompok;
+use App\Models\P5KelompokAnggota;
+use App\Models\P5NilaiSubelemen;
+use App\Models\P5ProjekCapaian;
+use App\Models\P5TargetCapaian;
 use App\Models\PengajuanIzinPresensi;
 use App\Models\PengaturanGuru;
 use App\Models\Perangkat\JurnalMengajar;
@@ -51,7 +60,9 @@ use App\Models\RingkasanGuru;
 use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\Semester;
+use App\Models\SikapSiswa;
 use App\Models\Siswa;
+use App\Models\StatusNilai;
 use App\Models\TanggalRapor;
 use App\Models\TemaKokurikuler;
 use App\Models\Tka\AssessmentItem;
@@ -152,6 +163,9 @@ class BackupTables
             'jurnal_mengajar' => ['class' => JurnalMengajar::class, 'except' => []],
             'nilai_erapor' => ['class' => NilaiErapot::class, 'except' => []],
             'nilai_erapor_audit_logs' => ['class' => NilaiErapotAudit::class, 'except' => []],
+            'catatan_wali' => ['class' => CatatanWali::class, 'except' => []],
+            'sikap_siswa' => ['class' => SikapSiswa::class, 'except' => []],
+            'status_nilai' => ['class' => StatusNilai::class, 'except' => []],
             'transkrip_nilai' => ['class' => TranskripNilai::class, 'except' => []],
             'kehadiran' => ['class' => Kehadiran::class, 'except' => []],
             'kehadiran_mapel' => ['class' => KehadiranMapel::class, 'except' => []],
@@ -171,8 +185,10 @@ class BackupTables
             'siswa_ekstrakurikuler' => ['class' => null, 'except' => []],
             'tema_kokurikuler' => ['class' => TemaKokurikuler::class, 'except' => []],
             'kegiatan_kokurikuler' => ['class' => KegiatanKokurikuler::class, 'except' => []],
+            'kegiatan_kokurikuler_dimensi' => ['class' => KegiatanKokurikulerDimensi::class, 'except' => []],
             'kelompok_kokurikuler' => ['class' => KelompokKokurikuler::class, 'except' => []],
             'anggota_kelompok' => ['class' => null, 'except' => []],
+            'nilai_kokurikuler' => ['class' => NilaiKokurikuler::class, 'except' => []],
 
             // CBT: urutan induk -> anak; snapshot/kunci disertakan dalam backup privat.
             'cbt_question_banks' => ['class' => CbtQuestionBank::class, 'except' => []],
@@ -225,9 +241,15 @@ class BackupTables
             'kenaikan_kelas' => ['class' => null, 'except' => []],
             'siswa_belajar' => ['class' => null, 'except' => []],
             'prestasi' => ['class' => null, 'except' => []],
+            'p5_target_capaian' => ['class' => P5TargetCapaian::class, 'except' => []],
             'p5_projek' => ['class' => null, 'except' => []],
+            'p5_projek_capaian' => ['class' => P5ProjekCapaian::class, 'except' => []],
+            'p5_kelompok' => ['class' => P5Kelompok::class, 'except' => []],
+            'p5_kelompok_anggota' => ['class' => P5KelompokAnggota::class, 'except' => []],
+            'p5_nilai_subelemen' => ['class' => P5NilaiSubelemen::class, 'except' => []],
             'p5_siswa' => ['class' => null, 'except' => []],
             'p5_penilaian' => ['class' => null, 'except' => []],
+            'kelulusan' => ['class' => Kelulusan::class, 'except' => []],
 
             // ── Pembelajaran Mendalam (PM), Supervisi, & Pengawas ───────
             'pm_alokasi_waktu' => ['class' => null, 'except' => []],
@@ -379,6 +401,7 @@ class BackupTables
             'exam_answers' => ['column' => 'attempt_id', 'parent' => 'exam_attempts'],
             'exam_results' => ['column' => 'attempt_id', 'parent' => 'exam_attempts'],
             'exam_violations' => ['column' => 'attempt_id', 'parent' => 'exam_attempts'],
+            'kegiatan_kokurikuler_dimensi' => ['column' => 'kegiatan_id', 'parent' => 'kegiatan_kokurikuler'],
             'p5_projek' => ['column' => 'koordinator_id', 'parent' => 'users'],
         ];
     }
@@ -426,6 +449,66 @@ class BackupTables
             return true;
         }
 
+        if ($table === 'p5_projek') {
+            $hasTenantId = in_array('tenant_id', $columns, true);
+            $hasUsers = Schema::hasTable('users') && Schema::hasColumn('users', 'tenant_id');
+            $hasP5Siswa = Schema::hasTable('p5_siswa') && Schema::hasTable('siswa') && Schema::hasColumn('siswa', 'tenant_id');
+            if (! $hasTenantId && ! $hasUsers && ! $hasP5Siswa) {
+                return false;
+            }
+
+            $owner = null;
+            if ($hasUsers && $hasP5Siswa) {
+                $owner = function (Builder $q) use ($tenantId): void {
+                    $q->whereIn('koordinator_id', function (Builder $sub) use ($tenantId): void {
+                        $sub->select('id')->from('users')->where('tenant_id', $tenantId);
+                    })->orWhereIn('id', function (Builder $sub) use ($tenantId): void {
+                        $sub->select('projek_id')->from('p5_siswa')->whereIn('siswa_id', function (Builder $s) use ($tenantId): void {
+                            $s->select('id')->from('siswa')->where('tenant_id', $tenantId);
+                        });
+                    });
+                };
+            } elseif ($hasUsers) {
+                $owner = function (Builder $q) use ($tenantId): void {
+                    $q->whereIn('koordinator_id', function (Builder $sub) use ($tenantId): void {
+                        $sub->select('id')->from('users')->where('tenant_id', $tenantId);
+                    });
+                };
+            } elseif ($hasP5Siswa) {
+                $owner = function (Builder $q) use ($tenantId): void {
+                    $q->whereIn('id', function (Builder $sub) use ($tenantId): void {
+                        $sub->select('projek_id')->from('p5_siswa')->whereIn('siswa_id', function (Builder $s) use ($tenantId): void {
+                            $s->select('id')->from('siswa')->where('tenant_id', $tenantId);
+                        });
+                    });
+                };
+            }
+
+            $query->where(function (Builder $q) use ($tenantId, $hasTenantId, $owner): void {
+                if ($hasTenantId) {
+                    $q->where('tenant_id', $tenantId);
+                }
+
+                if ($owner === null) {
+                    return;
+                }
+
+                if ($hasTenantId) {
+                    // Baris lama sebelum kolom tenant_id ada tetap dipulihkan
+                    // lewat kepemilikan koordinator/siswa, tanpa membocorkan
+                    // baris yang sudah bertanda tenant lain.
+                    $q->orWhere(function (Builder $legacy) use ($owner): void {
+                        $legacy->whereNull('tenant_id');
+                        $owner($legacy);
+                    });
+                } else {
+                    $owner($q);
+                }
+            });
+
+            return true;
+        }
+
         if (in_array('tenant_id', $columns, true)) {
             $query->where('tenant_id', $tenantId);
 
@@ -460,31 +543,6 @@ class BackupTables
             }
             $query->whereIn('user_id', function (Builder $sub) use ($tenantId): void {
                 $sub->select('id')->from('users')->where('tenant_id', $tenantId);
-            });
-
-            return true;
-        }
-
-        if ($table === 'p5_projek') {
-            $hasUsers = Schema::hasTable('users') && Schema::hasColumn('users', 'tenant_id');
-            $hasP5Siswa = Schema::hasTable('p5_siswa') && Schema::hasTable('siswa') && Schema::hasColumn('siswa', 'tenant_id');
-            if (! $hasUsers && ! $hasP5Siswa) {
-                return false;
-            }
-            $query->where(function (Builder $q) use ($tenantId, $hasUsers, $hasP5Siswa): void {
-                if ($hasUsers) {
-                    $q->whereIn('koordinator_id', function (Builder $sub) use ($tenantId): void {
-                        $sub->select('id')->from('users')->where('tenant_id', $tenantId);
-                    });
-                }
-                if ($hasP5Siswa) {
-                    $method = $hasUsers ? 'orWhereIn' : 'whereIn';
-                    $q->{$method}('id', function (Builder $sub) use ($tenantId): void {
-                        $sub->select('projek_id')->from('p5_siswa')->whereIn('siswa_id', function (Builder $s) use ($tenantId): void {
-                            $s->select('id')->from('siswa')->where('tenant_id', $tenantId);
-                        });
-                    });
-                }
             });
 
             return true;

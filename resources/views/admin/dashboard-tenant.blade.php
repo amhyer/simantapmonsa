@@ -92,6 +92,7 @@
     </div>
 @else
     {{-- Sakelar Kontrol Akses Input Nilai Semester --}}
+    @include('admin.partials.checklist-rapor')
     <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border-radius:12px;margin-bottom:20px;flex-wrap:wrap;background:{{ $kunciGlobal ? 'var(--bad)' : 'linear-gradient(135deg,#064E3B,#059669)' }};color:#fff;box-shadow:0 4px 12px rgba(5,150,105,0.16)">
         <div style="display:flex;align-items:center;gap:14px">
             <div style="width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">

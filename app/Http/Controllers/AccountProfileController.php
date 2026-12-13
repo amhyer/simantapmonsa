@@ -80,6 +80,30 @@ class AccountProfileController extends Controller
         return back()->with('success', 'Data profil akun berhasil diperbarui.');
     }
 
+    /**
+     * Simpan preferensi tema tampilan (parity theme switcher e-Rapor).
+     */
+    public function updateTheme(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'tema' => ['required', 'in:terang,gelap,semi,minim'],
+            'warna_header' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'warna_menu' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+        ], [
+            'tema.in' => 'Pilihan tema tidak dikenali.',
+            'warna_header.regex' => 'Warna header harus dalam format #RRGGBB.',
+            'warna_menu.regex' => 'Warna menu harus dalam format #RRGGBB.',
+        ]);
+
+        $request->user()->update([
+            'tema' => $validated['tema'],
+            'warna_header' => $validated['warna_header'] ?? null,
+            'warna_menu' => $validated['warna_menu'] ?? null,
+        ]);
+
+        return back()->with('success', 'Tema tampilan berhasil diperbarui.');
+    }
+
     public function updatePassword(Request $request): RedirectResponse
     {
         $request->validate([
