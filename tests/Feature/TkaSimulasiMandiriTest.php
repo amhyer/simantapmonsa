@@ -135,7 +135,7 @@ class TkaSimulasiMandiriTest extends TestCase
             ->get(route('siswa.tka-simulasi.result', 'literasi'));
 
         $result->assertOk();
-        $result->assertSee('100.0');
+        $result->assertSee('100,0');
         $result->assertSee('Mahir');
         $result->assertSee('Pembahasan');
     }

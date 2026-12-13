@@ -45,7 +45,7 @@ test('E2E-TKA-01..06: ownership, weighted scoring/readiness, nested-item protect
         await expect(page).toHaveURL(/\/tka\/assessments\/\d+$/);
         await expect(page.getByText('Siswa E2E A1').first()).toBeVisible();
         await expect(page.getByText('Siap', { exact: true })).toBeVisible();
-        await expect(page.getByText('85.0%', { exact: true })).toBeVisible();
+        await expect(page.getByText('85,0%', { exact: true })).toBeVisible();
 
         // E2E-TKA-03: guru tidak dapat melihat assessment siswa milik guru lain.
         const otherTeacherAssessment = await page.goto('/tka/assessments/9502', { waitUntil: 'domcontentloaded' });

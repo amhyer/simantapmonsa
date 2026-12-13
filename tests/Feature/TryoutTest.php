@@ -140,7 +140,7 @@ class TryoutTest extends TestCase
             ->get(route('tryout.student.result', $result->fresh()))
             ->assertOk()
             ->assertSee('Matematika')
-            ->assertSee('100.0%');
+            ->assertSee('100,0%');
     }
 
     public function test_jawaban_setelah_selesai_ditolak_409(): void
@@ -272,14 +272,14 @@ class TryoutTest extends TestCase
             ->get(route('tryout.student.result', $result))
             ->assertOk()
             ->assertSee('Matematika')
-            ->assertSee('100.0%');
+            ->assertSee('100,0%');
 
         $admin = User::factory()->admin()->create();
         $this->actingAs($admin)
             ->get(route('admin.tryout.results.show', $result->fresh()))
             ->assertOk()
             ->assertSee('Matematika')
-            ->assertSee('100.0%');
+            ->assertSee('100,0%');
     }
 
     public function test_guru_lain_tidak_bisa_mengelola_sesi_tryout(): void

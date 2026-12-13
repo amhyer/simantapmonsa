@@ -13,6 +13,8 @@ class DapodikPushTest extends TestCase
 
     public function test_admin_dapat_mengakses_status_dapodik_push_tanpa_server_error(): void
     {
+        // Rute push memakai middleware EnsureDapodikPushEnabled (default nonaktif).
+        config(['dapodik.push_enabled' => true]);
         $admin = User::factory()->admin()->create();
 
         $response = $this->actingAs($admin)->get('/admin/dapodik/push/status');

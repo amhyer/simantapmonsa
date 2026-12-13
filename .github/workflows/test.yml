@@ -88,10 +88,14 @@ jobs:
           exit "$pint_status"
 
       - name: PHPStan (Larastan level 5 + baseline)
-        run: php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+        run: |
+          set -o pipefail
+          php vendor/bin/phpstan analyse --no-progress --memory-limit=1G 2>&1 | tee /tmp/phpstan.log
 
       - name: Verifikasi statis perbaikan (routes, backup, keamanan)
-        run: php tools/verifikasi-perbaikan.php
+        run: |
+          set -o pipefail
+          php tools/verifikasi-perbaikan.php 2>&1 | tee /tmp/verifikasi.log
 
       - name: Generate app key
         run: php artisan key:generate
@@ -145,17 +149,23 @@ jobs:
             echo
             composer --version 2>&1 | head -2 || true
             echo
+            echo "--- phpstan.log (150 baris terakhir) ---"
+            tail -n 150 /tmp/phpstan.log 2>/dev/null || echo "(log tidak tersedia)"
+            echo
             echo "--- pint.log (150 baris terakhir) ---"
             tail -n 150 /tmp/pint.log 2>/dev/null || echo "(log tidak tersedia)"
             echo
             echo "--- pint.diff (formatter suggestion) ---"
             cat /tmp/pint.diff 2>/dev/null || echo "(diff tidak tersedia)"
             echo
+            echo "--- verifikasi-perbaikan.log (ringkasan) ---"
+            grep -a -E 'FAIL|Ringkasan|Rincian kegagalan|^  - ' /tmp/verifikasi.log 2>/dev/null | tail -n 60 || echo "(log tidak tersedia)"
+            echo
             echo "--- composer-install.log (40 baris terakhir) ---"
             tail -n 40 /tmp/composer-install.log 2>/dev/null || echo "(log tidak tersedia)"
             echo
-            echo "--- phpunit.log (150 baris terakhir) ---"
-            tail -n 150 /tmp/phpunit.log 2>/dev/null || echo "(log tidak tersedia)"
+            echo "--- phpunit.log (400 baris terakhir) ---"
+            tail -n 400 /tmp/phpunit.log 2>/dev/null || echo "(log tidak tersedia)"
             echo '```'
           } > /tmp/ci-report.md
           gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/ci-report.md
@@ -259,7 +269,7 @@ jobs:
             echo '```'
             # Sertakan awal daftar kegagalan agar penyebab pertama tidak
             # tertutup rentetan error transaksi PostgreSQL yang menyusul.
-            sed -r 's/\x1B\[[0-9;]*[[:alpha:]]//g' /tmp/phpunit-postgres.log 2>/dev/null | sed -n '/^[[:space:]]*FAILED /,$p' | head -n 220 || true
+            sed -r 's/\x1B\[[0-9;]*[[:alpha:]]//g' /tmp/phpunit-postgres.log 2>/dev/null | sed -n '/^[[:space:]]*FAILED /,$p' | head -n 400 || true
             echo "--- Diagnosis route sweep ---"
             grep -a -C 3 'Transaksi PostgreSQL aborted setelah' /tmp/phpunit-postgres.log | head -n 30 || true
             echo "--- SQLSTATE asal selain transaksi sudah gagal ---"

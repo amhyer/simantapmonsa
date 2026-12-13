@@ -85,6 +85,8 @@ class DapodikTenantIsolationTest extends TestCase
     public function test_api_key_memakai_tenant_pemilik_dan_bridge_lama_diblokir(): void
     {
         config(['simantap.multi_tenant_enabled' => true]);
+        // Rute admin.dapodik.push.index memakai EnsureDapodikPushEnabled (default 404).
+        config(['dapodik.push_enabled' => true]);
         $a = $this->school('Sekolah A', '10000001');
         $b = $this->school('Sekolah B', '10000002');
         $adminA = User::factory()->admin()->create(['tenant_id' => $a->id]);

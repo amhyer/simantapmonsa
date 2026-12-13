@@ -102,7 +102,7 @@ class RaporProFeaturesTest extends TestCase
             ->assertSee('Matriks Kelengkapan')
             ->assertSee('Alya Putri')
             ->assertSee('Matematika')
-            ->assertSee('100.0%');
+            ->assertSee('100,0%');
     }
 
     public function test_pengaturan_rapor_tersimpan_dan_diterapkan_ke_cetak_nilai(): void

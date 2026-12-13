@@ -285,7 +285,7 @@ class TkaInnovationsTest extends TestCase
         $resGuru->assertSee('Rata-rata');
         $resGuru->assertSee('Di Bawah Rata-rata');
         $resGuru->assertSee('Andi Unggul Kognitif');
-        $resGuru->assertSee('+14.0'); // tren meningkat 80 -> 94
+        $resGuru->assertSee('+14,0'); // tren meningkat 80 -> 94
 
         // Guru menyusun rekomendasi otomatis massal se-kelas
         $this->actingAs($this->guruA)
@@ -445,7 +445,7 @@ class TkaInnovationsTest extends TestCase
             ->get(route('admin.tka.laporan-kelas.index', ['target' => 70]));
         $adminHeatmap->assertOk();
         $adminHeatmap->assertSee('6A');
-        $adminHeatmap->assertSee('-25.0'); // kesenjangan 45 - 70 = -25.0
+        $adminHeatmap->assertSee('-25,0'); // kesenjangan 45 - 70 = -25.0
         $adminHeatmap->assertDontSee('6-SEKOLAH-B');
         $adminHeatmap->assertDontSee('Siswa Rahasia Sekolah B');
 

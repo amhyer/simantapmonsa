@@ -148,7 +148,7 @@ class TkaKesiapanHttpTest extends TestCase
         $res = $this->actingAs($this->guruA)->get(route('guru.tka-kesiapan.siswa', $this->siswaA->uuid));
         $res->assertOk();
         $res->assertSee('Cukup mantap');
-        $res->assertSee('Estimasi indeks internal SIMANTAP: 80.0 / 100');
+        $res->assertSee('Estimasi indeks internal SIMANTAP: 80,0 / 100');
         $res->assertSee('Pemetaan sementara — perlu verifikasi sekolah');
     }
 
