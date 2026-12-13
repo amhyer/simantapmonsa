@@ -389,7 +389,8 @@ class MenuAuditTest extends TestCase
         $userGuruBaru = User::where('nama_pengguna', '198501012010012001')->first();
         $this->assertNotNull($userGuruBaru);
         $this->assertSame('Siti Aminah, S.Pd', $userGuruBaru->nama_lengkap);
-        $this->assertSame('198501012010012001@simantap.sch.id', $userGuruBaru->email);
+        // C2: akun hasil generator tidak boleh memakai email fiktif.
+        $this->assertNull($userGuruBaru->email);
         $this->assertDatabaseHas('pengaturan_guru', ['guru_id' => $userGuruBaru->id]);
 
         // Nama PTK kembar tanpa NIP harus mendapat username unik otomatis (ahmadfauzi & ahmadfauzi.1)
