@@ -39,16 +39,20 @@
                     <table style="width:100%;border-collapse:collapse">
                         <thead>
                             <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
+                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085;width:50px">No</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Tema</th>
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kegiatan</th>
+                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Status</th>
                                 <th style="padding:11px 14px;text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($tema as $t)
+                            @foreach($tema as $idx => $t)
                                 <tr>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $idx + 1 }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC"><b>{{ $t->nama }}</b><div style="font-size:12px;color:#667085">{{ $t->deskripsi ?? '-' }}</div></td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $t->kegiatan_count }}</td>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center"><span class="tag tag-ok">Aktif</span></td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
                                         <form action="{{ route('admin.kokurikuler.tema.destroy', $t) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus tema beserta kegiatannya?')">
                                             @csrf

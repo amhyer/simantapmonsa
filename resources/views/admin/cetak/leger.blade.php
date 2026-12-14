@@ -10,7 +10,10 @@
         <div class="card-header">
             <h3>Filter</h3>
             @if($kelas)
-                <button class="btn btn-sm" onclick="window.print()">Cetak</button>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <button type="button" class="btn btn-sm btn-ghost" onclick="unduhLegerCsv()" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.3)">Download Leger (CSV)</button>
+                    <button class="btn btn-sm" onclick="window.print()">Cetak</button>
+                </div>
             @endif
         </div>
         <div class="card-body">
@@ -56,7 +59,7 @@
                     <p style="color:#667085;padding:12px 4px">Belum ada data nilai rapor untuk filter ini.</p>
                 @else
                     <div class="table-wrapper">
-                        <table>
+                        <table id="tabelLegerRapor">
                             <thead>
                                 <tr>
                                     <th>No</th>
@@ -95,5 +98,19 @@
             </div>
         </div>
     @endif
+    <script>
+        function unduhLegerCsv() {
+            const table = document.getElementById('tabelLegerRapor');
+            if (!table) return;
+            const rows = Array.from(table.querySelectorAll('tr')).map(tr =>
+                Array.from(tr.querySelectorAll('th,td')).map(td => '"' + (td.innerText || '').replace(/"/g, '""').trim() + '"').join(',')
+            );
+            const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'leger-rapor.csv';
+            a.click();
+        }
+    </script>
 @endsection
 

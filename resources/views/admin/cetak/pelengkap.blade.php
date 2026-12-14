@@ -47,6 +47,7 @@
                         <table>
                             <thead>
                                 <tr>
+                                    <th style="text-align:center;width:50px">No</th>
                                     <th>Nama</th>
                                     <th style="text-align:center">Sakit</th>
                                     <th style="text-align:center">Izin</th>
@@ -56,8 +57,9 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach($siswa as $row)
+                                @foreach($siswa as $idx => $row)
                                     <tr>
+                                        <td style="text-align:center">{{ $idx + 1 }}</td>
                                         <td>{{ $row->nama_peserta_didik }}</td>
                                         <td style="text-align:center">{{ $row->rekap_hadir['S'] }} hari</td>
                                         <td style="text-align:center">{{ $row->rekap_hadir['I'] }} hari</td>
