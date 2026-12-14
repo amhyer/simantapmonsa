@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\MataPelajaran;
+use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Models\TranskripNilai;
+use App\Services\SemesterAktifService;
 use App\Modules\Tenant\Contexts\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -316,16 +318,57 @@ class TranskripController extends Controller
     public function cetak(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
-        $siswa = Siswa::query()
-            ->withCount('transkripNilai')
+        $kelasFilter = trim((string) $request->query('kelas', ''));
+
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
+
+        $rombelKelas6 = $semesterService->scope(
+            Rombel::where('tingkat', '6'),
+            null,
+            $activeSemesterId
+        )
+            ->orderBy('nama_rombel')
+            ->get(['id', 'nama_rombel']);
+
+        $rombelIds = $rombelKelas6->pluck('id')->all();
+        $kelasList = $rombelKelas6->pluck('nama_rombel')->unique()->values();
+
+        $siswaQuery = $semesterService->scope(Siswa::query(), null, $activeSemesterId)
+            ->where('aktif', true)
+            ->withCount('transkripNilai');
+
+        if (! empty($rombelIds)) {
+            $siswaQuery->whereIn('rombel_id', $rombelIds);
+        } else {
+            // Fallback bila belum ada tabel/baris rombel tingkat 6: cocokkan nama kelas 6 / VI.
+            $siswaQuery->where(function ($sub): void {
+                $sub->where('kelas', 'like', '6%')
+                    ->orWhere('kelas', 'like', 'Kelas 6%')
+                    ->orWhere('kelas', 'like', 'VI%')
+                    ->orWhere('kelas', 'like', 'Kelas VI%');
+            });
+        }
+
+        if ($kelasFilter !== '') {
+            $matchingIds = $rombelKelas6->where('nama_rombel', $kelasFilter)->pluck('id')->all();
+            if (! empty($matchingIds)) {
+                $siswaQuery->whereIn('rombel_id', $matchingIds);
+            } else {
+                $siswaQuery->where('kelas', $kelasFilter);
+            }
+        }
+
+        $siswa = $siswaQuery
             ->when($q !== '', fn ($query) => $query->where(fn ($sub) => $sub
                 ->where('nama_peserta_didik', 'like', "%{$q}%")
                 ->orWhere('nisn', 'like', "%{$q}%")))
+            ->orderBy('kelas')
             ->orderBy('nama_peserta_didik')
             ->paginate(25)
             ->withQueryString();
 
-        return view('admin.transkrip.cetak', compact('siswa', 'q'));
+        return view('admin.transkrip.cetak', compact('siswa', 'q', 'kelasList', 'kelasFilter'));
     }
 
     public function showCetak(Siswa $siswa)

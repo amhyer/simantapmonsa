@@ -55,8 +55,14 @@
 
     <div class="card">
         <div class="card-header">
-            <h3>Daftar Siswa</h3>
-            <form method="GET" style="display:flex;gap:8px">
+            <h3>Daftar Siswa Rombel Kelas 6</h3>
+            <form method="GET" style="display:flex;gap:8px;flex-wrap:wrap">
+                <select name="kelas" class="form-control" onchange="this.form.submit()" style="min-width:150px">
+                    <option value="">Semua Rombel Kelas 6</option>
+                    @foreach(($kelasList ?? collect()) as $k)
+                        <option value="{{ $k }}" @selected(($kelasFilter ?? '') === $k)>{{ $k }}</option>
+                    @endforeach
+                </select>
                 <input type="text" name="q" value="{{ $q }}" placeholder="Cari nama / NISN" class="form-control">
                 <button type="submit" class="btn btn-sm">Cari</button>
             </form>
@@ -68,6 +74,7 @@
                         <tr>
                             <th style="text-align:center;width:50px">No</th>
                             <th>Nama</th>
+                            <th>Rombel</th>
                             <th>NISN</th>
                             <th>No. Ijazah</th>
                             <th>Nilai Terisi</th>
@@ -79,6 +86,7 @@
                             <tr>
                                 <td style="text-align:center">{{ ($siswa->firstItem() ?? 1) + $idx }}</td>
                                 <td>{{ $row->nama_peserta_didik }}</td>
+                                <td>{{ $row->kelas ?? '-' }}</td>
                                 <td>{{ $row->nisn ?? '-' }}</td>
                                 <td>{{ $row->nomor_ijazah ?? '-' }}</td>
                                 <td>{{ $row->transkrip_nilai_count }} mapel</td>
@@ -87,7 +95,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr class="table-empty"><td colspan="6" style="padding:16px;text-align:center;color:#667085">Belum ada data siswa.</td>
+                            <tr class="table-empty"><td colspan="7" style="padding:16px;text-align:center;color:#667085">Belum ada data siswa pada rombel kelas 6.</td>
                             </tr>
                         @endforelse
                     </tbody>

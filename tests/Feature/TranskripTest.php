@@ -210,4 +210,64 @@ class TranskripTest extends TestCase
         $this->assertSame('B', TranskripNilai::tentukanPredikat(85));
         $this->assertSame('D', TranskripNilai::tentukanPredikat(10));
     }
+
+    public function test_cetak_transkrip_hanya_menampilkan_siswa_rombel_kelas_6(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $sem = \App\Models\Semester::create([
+            'semester_id' => '20261',
+            'tahun_ajaran' => '2026/2027',
+            'nama_semester' => 'ganjil',
+        ]);
+
+        $rombel6 = \App\Models\Rombel::create([
+            'dapodik_id' => (string) \Illuminate\Support\Str::uuid(),
+            'semester_id' => $sem->id,
+            'nama_rombel' => 'Kelas VI.A',
+            'tingkat' => '6',
+        ]);
+        $rombel5 = \App\Models\Rombel::create([
+            'dapodik_id' => (string) \Illuminate\Support\Str::uuid(),
+            'semester_id' => $sem->id,
+            'nama_rombel' => 'Kelas V.A',
+            'tingkat' => '5',
+        ]);
+
+        Siswa::create([
+            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'semester_id' => $sem->id,
+            'rombel_id' => $rombel6->id,
+            'nis' => 'K601',
+            'nama_peserta_didik' => 'Siswa Kelas Enam',
+            'kelas' => 'Kelas VI.A',
+            'jenis_kelamin' => 'L',
+            'aktif' => true,
+        ]);
+        Siswa::create([
+            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'semester_id' => $sem->id,
+            'rombel_id' => $rombel5->id,
+            'nis' => 'K501',
+            'nama_peserta_didik' => 'Siswa Kelas Lima',
+            'kelas' => 'Kelas V.A',
+            'jenis_kelamin' => 'P',
+            'aktif' => true,
+        ]);
+        Siswa::create([
+            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'semester_id' => $sem->id,
+            'rombel_id' => null,
+            'nis' => 'K001',
+            'nama_peserta_didik' => 'Siswa Tanpa Rombel',
+            'kelas' => 'Kelas VI.A',
+            'jenis_kelamin' => 'L',
+            'aktif' => true,
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.transkrip.cetak'))
+            ->assertOk()
+            ->assertSee('Siswa Kelas Enam')
+            ->assertDontSee('Siswa Kelas Lima')
+            ->assertDontSee('Siswa Tanpa Rombel');
+    }
 }
