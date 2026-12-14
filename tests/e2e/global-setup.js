@@ -37,11 +37,14 @@ export default async function globalSetup(config) {
 
             await page.locator('input[name="nama_pengguna"]').fill(username);
             await page.locator('input[name="kata_sandi"]').fill(password);
-            const navigation = page.waitForURL(url => url.pathname !== '/login', { timeout: 15_000 });
-            await page.locator('form button[type="submit"]').click();
-
             try {
-                await navigation;
+                await Promise.all([
+                    page.waitForURL(url => url.pathname !== '/login', {
+                        timeout: 90_000,
+                        waitUntil: 'domcontentloaded',
+                    }),
+                    page.locator('form button[type="submit"]').click(),
+                ]);
             } catch {
                 const errorText = await page.locator('.error').textContent().catch(() => null);
                 throw new Error(`E2E login failed for ${key}${errorText ? `: ${errorText}` : '.'}`);

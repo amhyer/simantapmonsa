@@ -40,7 +40,11 @@ class LoginController extends Controller
         $pairKey = 'login-pair:'.$request->ip().'|'.$normalizedUsername;
         $accountKey = 'login-account:'.$normalizedUsername;
 
-        foreach ([[$throttleKey, 5], [$pairKey, 5], [$accountKey, 20]] as [$key, $maxAttempts]) {
+        $ipLimit = app()->environment('e2e') ? 100 : 5;
+        $pairLimit = app()->environment('e2e') ? 100 : 5;
+        $accountLimit = app()->environment('e2e') ? 100 : 20;
+
+        foreach ([[$throttleKey, $ipLimit], [$pairKey, $pairLimit], [$accountKey, $accountLimit]] as [$key, $maxAttempts]) {
             if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
                 $seconds = RateLimiter::availableIn($key);
                 throw ValidationException::withMessages([

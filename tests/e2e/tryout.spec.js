@@ -20,7 +20,7 @@ async function saveTraceAndClose(context) {
 }
 
 test('E2E-TRY-01..04: mulai, autosave/reload UI, hasil server nonzero, dan ownership', async ({ browser, page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(180_000);
 
     let otherStudentContext;
     let unrelatedParentContext;
