@@ -616,10 +616,20 @@ class RaporCetakService
             ->keys()
             ->first();
         $kelasRapor = $kelasDariNilai ?: $siswa->kelas;
-        $rombel = $kelasRapor ? Rombel::where('nama_rombel', $kelasRapor)->first(['guru_id', 'tingkat']) : null;
-        $waliGuruId = $siswa->guru_id ?? $rombel?->guru_id;
+        $rombel = $siswa->rombel_id
+            ? Rombel::find($siswa->rombel_id, ['guru_id', 'tingkat'])
+            : ($kelasRapor
+                ? app(\App\Services\SemesterAktifService::class)
+                    ->scope(Rombel::where('nama_rombel', $kelasRapor))
+                    ->first(['guru_id', 'tingkat'])
+                : null);
+        // Hanya wali kelas yang ditugaskan pada rombel yang boleh tampil di tanda tangan rapor,
+        // bukan guru mata pelajaran yang tidak diberi tugas sebagai wali kelas.
+        $waliGuruId = $rombel !== null ? $rombel->guru_id : $siswa->guru_id;
         $waliUser = $waliGuruId ? User::find($waliGuruId, ['nama_lengkap', 'nip']) : null;
-        $waliNama = $waliUser?->nama_lengkap ?: ($siswa->nama_guru ?: null);
+        $waliNama = $rombel !== null
+            ? ($waliUser?->nama_lengkap ?: null)
+            : ($waliUser?->nama_lengkap ?: ($siswa->nama_guru ?: null));
         $waliNip = $waliUser?->nip ?: null;
         $ttdWaliUri = $waliGuruId ? ($ttdWaliMap[(string) $waliGuruId] ?? null) : null;
 

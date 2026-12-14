@@ -358,10 +358,22 @@ class CetakController extends Controller
         $sekolah = SekolahSettings::first();
         $raporConfig = self::ambilConfigRapor($sekolah);
         $ttdWaliMap = ($sekolah?->pengaturan ?? [])['ttd_wali_kelas'] ?? [];
-        $waliKelasList = User::forSchool()->where('peran', 'guru')
-            ->where('aktif', true)
-            ->orderBy('nama_lengkap')
-            ->get(['id', 'nama_lengkap', 'nama_pengguna']);
+
+        $waliGuruIds = app(\App\Services\SemesterAktifService::class)
+            ->scope(Rombel::whereNotNull('guru_id'))
+            ->distinct()
+            ->pluck('guru_id')
+            ->filter()
+            ->values()
+            ->all();
+
+        $waliKelasList = empty($waliGuruIds)
+            ? collect()
+            : User::forSchool()->where('peran', 'guru')
+                ->where('aktif', true)
+                ->whereIn('id', $waliGuruIds)
+                ->orderBy('nama_lengkap')
+                ->get(['id', 'nama_lengkap', 'nama_pengguna']);
 
         return view('admin.cetak.pengaturan-rapor', compact('sekolah', 'raporConfig', 'ttdWaliMap', 'waliKelasList'));
     }
@@ -452,8 +464,14 @@ class CetakController extends Controller
         $tampilanRapor = self::ambilTampilanRapor($sekolah);
         $hadir = $this->rekapKehadiran($siswa->id);
         $ttdWaliMap = ($sekolah?->pengaturan ?? [])['ttd_wali_kelas'] ?? [];
-        $waliGuruId = $siswa->guru_id
-            ?? ($siswa->kelas ? Rombel::where('nama_rombel', $siswa->kelas)->value('guru_id') : null);
+        $rombel = $siswa->rombel_id
+            ? Rombel::find($siswa->rombel_id, ['guru_id'])
+            : ($siswa->kelas
+                ? app(\App\Services\SemesterAktifService::class)
+                    ->scope(Rombel::where('nama_rombel', $siswa->kelas))
+                    ->first(['guru_id'])
+                : null);
+        $waliGuruId = $rombel !== null ? $rombel->guru_id : $siswa->guru_id;
         $ttdWaliUri = $waliGuruId ? ($ttdWaliMap[(string) $waliGuruId] ?? null) : null;
 
         return view('admin.cetak.pts-show', compact(

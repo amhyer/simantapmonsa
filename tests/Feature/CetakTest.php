@@ -325,4 +325,54 @@ class CetakTest extends TestCase
         $this->actingAs($admin)->get(route('admin.cetak.leger'))->assertOk()
             ->assertSee('Belum ada kelas/rombel untuk periode ini');
     }
+
+    public function test_tanda_tangan_rapor_hanya_menampilkan_wali_kelas_bukan_guru_mapel(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $waliKelas = User::factory()->guru()->create(['nama_lengkap' => 'Budi Wali Kelas']);
+        $guruMapel = User::factory()->guru()->create(['nama_lengkap' => 'Siti Guru Mapel']);
+
+        $sem = \App\Models\Semester::create([
+            'semester_id' => '20261',
+            'tahun_ajaran' => '2026/2027',
+            'nama_semester' => 'ganjil',
+        ]);
+
+        $rombel = Rombel::create([
+            'dapodik_id' => (string) \Illuminate\Support\Str::uuid(),
+            'semester_id' => $sem->id,
+            'nama_rombel' => 'Kelas 4.A',
+            'tingkat' => '4',
+            'guru_id' => $waliKelas->id,
+        ]);
+
+        $siswa = Siswa::create([
+            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'semester_id' => $sem->id,
+            'rombel_id' => $rombel->id,
+            'guru_id' => $guruMapel->id,
+            'nama_guru' => 'Siti Guru Mapel',
+            'nis' => 'WK01',
+            'nama_peserta_didik' => 'Siswa Uji Wali',
+            'kelas' => 'Kelas 4.A',
+            'jenis_kelamin' => 'L',
+            'aktif' => true,
+        ]);
+
+        // 1. Pengaturan tanda tangan wali kelas hanya memuat guru yang ditugaskan sebagai wali kelas.
+        $this->actingAs($admin)->get(route('admin.cetak.pengaturan-rapor'))
+            ->assertOk()
+            ->assertSee('Budi Wali Kelas')
+            ->assertDontSee('Siti Guru Mapel');
+
+        // 2. Cetakan rapor siswa menampilkan nama wali kelas rombel, bukan guru mapel.
+        $this->actingAs($admin)->get(route('admin.cetak.nilai.show', [
+            'siswa' => $siswa->id,
+            'semester' => 'Ganjil',
+            'tahun_ajaran' => '2026/2027',
+        ]))
+            ->assertOk()
+            ->assertSee('Budi Wali Kelas')
+            ->assertDontSee('Siti Guru Mapel');
+    }
 }
