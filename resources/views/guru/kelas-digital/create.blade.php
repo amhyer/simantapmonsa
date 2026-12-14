@@ -5,9 +5,8 @@
 @section('sidebar') @include('guru.partials.sidebar') @endsection
 
 @section('content')
-<div class="page-header">
+<div class="page-toolbar">
     <div>
-        <h1 class="page-title">Buat Kelas Digital Baru</h1>
         <p class="page-subtitle">Tautkan kelas digital ke rombel dan mata pelajaran agar siswa otomatis melihat materi dan tugas yang sesuai.</p>
     </div>
     <div class="page-actions">

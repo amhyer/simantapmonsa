@@ -19,7 +19,7 @@
 @foreach(($groups ?? []) as $group)
     @if(isset($group['children']))
         @php $childActive = collect($group['children'])->contains(fn($c) => isset($c['route']) && $isActive($c['route'])); @endphp
-        <x-sidebar-submenu :icon="$group['icon']" :label="ucwords(strtolower($group['label']))" :open="$childActive || ($group['open'] ?? false)" :active="$childActive">
+        <x-sidebar-submenu :icon="$group['icon']" :label="$group['label']" :open="$childActive || ($group['open'] ?? false)" :active="$childActive">
             @foreach($group['children'] as $child)
                 @if($isPlanned($child))
                     <x-sidebar-planned :icon="$child['icon']" :label="$child['label']" :sub="true" />

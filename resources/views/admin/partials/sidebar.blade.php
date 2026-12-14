@@ -34,17 +34,17 @@
             ['label' => 'UTAMA', 'items' => [
                 ['route' => 'admin.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor Sekolah'],
             ]],
-            ['label' => 'STATUS PENILAIAN', 'icon' => 'lucide-graduation-cap', 'children' => [
+            ['label' => 'Status Penilaian', 'icon' => 'lucide-graduation-cap', 'children' => [
                 ['route' => 'admin.penilaian.status', 'icon' => 'lucide-check-circle', 'label' => 'Status per Guru'],
                 ['route' => 'admin.penilaian.status-nilai', 'icon' => 'lucide-send', 'label' => 'Status Kirim Nilai'],
                 ['route' => 'admin.penilaian.statistik', 'icon' => 'lucide-bar-chart-2', 'label' => 'Statistik Nilai Rapor'],
                 ['route' => 'admin.penilaian.sikap', 'icon' => 'lucide-heart-handshake', 'label' => 'Statistik P3'],
             ]],
-            ['label' => 'PERKEMBANGAN NILAI', 'icon' => 'lucide-trending-up', 'children' => [
+            ['label' => 'Perkembangan Nilai', 'icon' => 'lucide-trending-up', 'children' => [
                 ['route' => 'admin.perkembangan.index', 'icon' => 'lucide-trending-up', 'label' => 'Perkembangan Nilai'],
                 ['route' => 'admin.perkembangan.grafik', 'icon' => 'lucide-area-chart', 'label' => 'Grafik Nilai Rapor'],
             ]],
-            ['label' => 'PENGATURAN CETAK & RAPOR', 'icon' => 'lucide-file-cog', 'children' => [
+            ['label' => 'Pengaturan Cetak & Rapor', 'icon' => 'lucide-file-cog', 'children' => [
                 ['route' => 'admin.referensi.mapping-rapor', 'icon' => 'lucide-shuffle', 'label' => 'Mapping Rapor'],
                 ['route' => 'admin.referensi.tanggal-rapor', 'icon' => 'lucide-calendar', 'label' => 'Tanggal Rapor'],
                 ['route' => 'admin.referensi.logo-ttd', 'icon' => 'lucide-image', 'label' => 'Logo dan TTD'],
@@ -59,14 +59,14 @@
                 ['route' => 'admin.rapor.p5.kelompok', 'icon' => 'lucide-users', 'label' => 'Kelompok Projek P5'],
                 ['route' => 'admin.rapor.kelulusan', 'icon' => 'lucide-graduation-cap', 'label' => 'Kelulusan & SKL'],
             ]],
-            ['label' => 'TRANSKRIP IJAZAH', 'icon' => 'lucide-file-text', 'children' => [
+            ['label' => 'Transkrip Ijazah', 'icon' => 'lucide-file-text', 'children' => [
                 ['route' => 'admin.transkrip.setting', 'icon' => 'lucide-settings', 'label' => 'Setting Transkrip'],
                 ['route' => 'admin.transkrip.nomor', 'icon' => 'lucide-file-input', 'label' => 'Nomor Ijazah'],
                 ['route' => 'admin.transkrip.input', 'icon' => 'lucide-pen-square', 'label' => 'Input Nilai Transkrip'],
                 ['route' => 'admin.transkrip.import', 'icon' => 'lucide-upload', 'label' => 'Import Nilai Transkrip'],
                 ['route' => 'admin.transkrip.cetak', 'icon' => 'lucide-printer', 'label' => 'Cetak Transkrip Nilai'],
             ]],
-            ['label' => 'CETAK NILAI', 'icon' => 'lucide-printer', 'children' => [
+            ['label' => 'Cetak Nilai', 'icon' => 'lucide-printer', 'children' => [
                 ['route' => 'admin.cetak.kelengkapan', 'icon' => 'lucide-check-square', 'label' => 'Kelengkapan Nilai'],
                 ['route' => 'admin.cetak.leger', 'icon' => 'lucide-table', 'label' => 'Leger Rapor'],
                 ['route' => 'admin.cetak.pelengkap', 'icon' => 'lucide-scroll-text', 'label' => 'Pelengkap Rapor'],
@@ -81,11 +81,11 @@
                 ['route' => 'admin.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor Sekolah'],
                 ['route' => 'admin.tryout.statistics', 'icon' => 'lucide-bar-chart-3', 'label' => 'Statistik Ujian'],
             ]],
-            ['label' => 'MANAJEMEN UJIAN CBT', 'icon' => 'lucide-monitor', 'children' => array_values(array_filter([
+            ['label' => 'Manajemen Ujian CBT', 'icon' => 'lucide-monitor', 'children' => array_values(array_filter([
                 modulAsesmenAktif() ? ['route' => 'admin.cbt.sessions.index', 'icon' => 'lucide-clipboard-list', 'label' => 'Sesi Ujian CBT'] : null,
                 ['route' => 'admin.cbt.banks.index', 'icon' => 'lucide-database', 'label' => 'Bank Soal CBT'],
             ]))],
-            ['label' => 'TRYOUT SEKOLAH', 'icon' => 'lucide-package', 'children' => [
+            ['label' => 'Tryout Sekolah', 'icon' => 'lucide-package', 'children' => [
                 ['route' => 'admin.tryout.packages.index', 'icon' => 'lucide-package', 'label' => 'Paket Tryout'],
                 ['route' => 'admin.tryout.sessions.index', 'icon' => 'lucide-calendar-clock', 'label' => 'Sesi Tryout'],
                 ['route' => 'admin.tryout.results.index', 'icon' => 'lucide-chart-line', 'label' => 'Hasil Tryout'],
@@ -96,7 +96,7 @@
                 ['route' => 'admin.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor Sekolah'],
             ]],
             [
-                'label' => 'TES KEMAMPUAN AKADEMIK (TKA)', 'icon' => 'lucide-award', 'children' => [
+                'label' => 'Tes Kemampuan Akademik (TKA)', 'icon' => 'lucide-award', 'children' => [
                     ['route' => 'admin.tka-kesiapan.index', 'kesiapan_tka' => true, 'icon' => 'lucide-compass', 'label' => 'Pemantauan Kesiapan TKA'],
                     ['route' => 'admin.tka-kesiapan.pengaturan', 'kesiapan_tka' => true, 'icon' => 'lucide-sliders-horizontal', 'label' => 'Pengaturan & Pemetaan TKA'],
                     ['route' => 'admin.tka.daya-serap.index', 'icon' => 'lucide-chart-column', 'label' => 'Daya Serap & Benchmark TKA'],
@@ -122,21 +122,21 @@
                 ['route' => 'admin.tagihan.index', 'icon' => 'lucide-receipt', 'label' => 'Tagihan & Langganan'],
                 ['route' => 'admin.profile', 'icon' => 'lucide-id-card', 'label' => 'Profil Akun'],
             ]],
-            ['label' => 'INTEGRASI & IMPOR DATA', 'icon' => 'lucide-database-zap', 'children' => [
+            ['label' => 'Integrasi & Impor Data', 'icon' => 'lucide-database-zap', 'children' => [
                 ['route' => 'admin.dapodik.index', 'icon' => 'lucide-refresh-cw', 'label' => 'Dapodik & Impor Data', 'badge' => $lastSyncAt ? \Carbon\Carbon::parse($lastSyncAt)->diffForHumans() : 'Belum sync', 'badge_type' => $lastSyncAt ? 'ok' : 'warn'],
                 ['route' => 'admin.dapodik.push.index', 'icon' => 'lucide-upload', 'label' => 'Kirim Nilai Ke Dapodik'],
             ]],
-            ['label' => 'DATA SEKOLAH & PERIODE', 'icon' => 'lucide-building-2', 'children' => [
+            ['label' => 'Data Sekolah & Periode', 'icon' => 'lucide-building-2', 'children' => [
                 ['route' => 'admin.sekolah.index', 'icon' => 'lucide-building-2', 'label' => 'Profil Sekolah'],
                 ['route' => 'admin.semester.index', 'icon' => 'lucide-calendar', 'label' => 'Data Semester & Tahun Ajaran'],
                 ['route' => 'admin.validasi-data.index', 'icon' => 'lucide-clipboard-check', 'label' => 'Validasi Kelengkapan Data'],
             ]],
-            ['label' => 'PENDIDIK & PESERTA DIDIK', 'icon' => 'lucide-users', 'children' => [
+            ['label' => 'Pendidik & Peserta Didik', 'icon' => 'lucide-users', 'children' => [
                 ['route' => 'admin.referensi.guru', 'icon' => 'lucide-presentation', 'label' => 'Data Guru & PTK'],
                 ['route' => 'admin.users.siswa', 'icon' => 'lucide-graduation-cap', 'label' => 'Data Siswa'],
                 ['route' => 'admin.referensi.foto-siswa', 'icon' => 'lucide-camera', 'label' => 'Foto Siswa'],
             ]],
-            ['label' => 'KELAS & PEMBELAJARAN', 'icon' => 'lucide-school', 'children' => [
+            ['label' => 'Kelas & Pembelajaran', 'icon' => 'lucide-school', 'children' => [
                 ['route' => 'admin.peta-kelas.daftar', 'icon' => 'lucide-school', 'label' => 'Rombel & Peta Kelas'],
                 ['route' => 'admin.mapel.index', 'icon' => 'lucide-book', 'label' => 'Mata Pelajaran'],
                 ['route' => 'admin.pm.alokasi.index', 'icon' => 'lucide-clock', 'label' => 'Alokasi Waktu Kurikulum'],
@@ -149,11 +149,11 @@
                 ['route' => 'admin.rapor.teknik-penilaian', 'icon' => 'lucide-check-circle', 'label' => 'Teknik Penilaian'],
                 ['route' => 'admin.rapor.siswa-belajar', 'icon' => 'lucide-user-check', 'label' => 'Siswa Belajar'],
             ]],
-            ['label' => 'AKUN & KODE AKSES', 'icon' => 'lucide-key', 'children' => [
+            ['label' => 'Akun & Kode Akses', 'icon' => 'lucide-key', 'children' => [
                 ['route' => 'admin.users.index', 'icon' => 'lucide-users', 'label' => 'Data Pengguna (Manajemen Akun)'],
                 ['route' => 'admin.kode-akses.index', 'icon' => 'lucide-key', 'label' => 'Cetak Kode Akses Login'],
             ]],
-            ['label' => 'PRESENSI', 'icon' => 'lucide-calendar-check', 'children' => [
+            ['label' => 'Presensi', 'icon' => 'lucide-calendar-check', 'children' => [
                 ['route' => 'admin.presensi.dashboard.mesin', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dashboard Presensi Mesin'],
                 ['route' => 'admin.presensi.mesin.sinkron', 'icon' => 'lucide-history', 'label' => 'Riwayat Sinkron Mesin'],
                 ['route' => 'admin.presensi.index', 'icon' => 'lucide-map-pin-check', 'label' => 'Presensi Pegawai & Lokasi'],
@@ -161,13 +161,13 @@
                 ['route' => 'admin.presensi.mesin.index', 'icon' => 'lucide-upload', 'label' => 'Import Presensi Mesin'],
                 ['route' => 'admin.presensi.kartu.index', 'icon' => 'lucide-scan-line', 'label' => 'Kartu QR Siswa & Pegawai'],
             ]],
-            ['label' => 'KOKURIKULER', 'icon' => 'lucide-notebook-pen', 'children' => [
+            ['label' => 'Kokurikuler', 'icon' => 'lucide-notebook-pen', 'children' => [
                 ['route' => 'admin.kokurikuler.tema', 'icon' => 'lucide-target', 'label' => 'Daftar Tema'],
                 ['route' => 'admin.kokurikuler.kegiatan', 'icon' => 'lucide-list-checks', 'label' => 'Kegiatan Kokurikuler'],
                 ['route' => 'admin.kokurikuler.nilai', 'icon' => 'lucide-star', 'label' => 'Nilai Kokurikuler'],
                 ['route' => 'admin.kokurikuler.kelompok', 'icon' => 'lucide-users', 'label' => 'Kelompok Kokurikuler'],
             ]],
-            ['label' => 'SISTEM & KEAMANAN', 'icon' => 'lucide-server-cog', 'children' => [
+            ['label' => 'Sistem & Keamanan', 'icon' => 'lucide-server-cog', 'children' => [
                 ['route' => 'admin.modul.index', 'icon' => 'lucide-box', 'label' => 'Modul & Tampilan'],
                 ['route' => 'admin.sheet.index', 'icon' => 'lucide-table', 'label' => 'Penyimpanan Data'],
                 ['route' => 'admin.backup.index', 'icon' => 'lucide-database', 'label' => 'Backup & Restore'],
@@ -191,7 +191,7 @@
     if (!tenantFeatureEnabled('presensi')) {
         $menuAdmin['setup'] = array_values(array_filter(
             $menuAdmin['setup'],
-            fn (array $g) => ($g['label'] ?? '') !== 'PRESENSI'
+            fn (array $g) => ($g['label'] ?? '') !== 'Presensi'
         ));
     }
     foreach ($menuAdmin as &$groups) {

@@ -30,7 +30,7 @@
         ];
     } elseif ($role === 'kepsek') {
         $tabs = [
-            ['title' => 'Dashboard', 'route' => route('kepsek.dashboard'), 'active' => $isActive('kepsek.dashboard'), 'icon' => 'fas fa-tachometer-alt'],
+            ['title' => 'Dasbor', 'route' => route('kepsek.dashboard'), 'active' => $isActive('kepsek.dashboard'), 'icon' => 'fas fa-tachometer-alt'],
             ['title' => 'Presensi', 'route' => route('presensi.pegawai.index'), 'active' => $isActive('presensi.pegawai.*'), 'icon' => 'fas fa-user-clock'],
             ['title' => 'Rekap', 'route' => route('kepsek.rekap.index'), 'active' => $isActive('kepsek.rekap.*'), 'icon' => 'fas fa-school'],
             ['title' => 'Pantau', 'route' => route('kepsek.pantau.index'), 'active' => $isActive('kepsek.pantau.*'), 'icon' => 'fas fa-chart-bar'],
@@ -46,11 +46,18 @@
         ];
     } elseif ($role === 'admin') {
         $adminAvail = \App\Services\Navigation\SchoolDataAvailabilityService::status();
+        // Aksi utama admin di ponsel: e-Rapor harus selalu terjangkau,
+        // CBT/Dapodik tetap tersedia lewat drawer "Menu".
         $tabs = [
             ['title' => 'Dasbor', 'route' => route('admin.dashboard'), 'active' => $isActive('admin.dashboard'), 'icon' => 'fas fa-tachometer-alt'],
         ];
-        if (!($adminAvail['has_presensi'] ?? false) || !($adminAvail['has_siswa'] ?? false)) {
-            $tabs[] = ['title' => 'Dapodik', 'route' => route('admin.dapodik.index'), 'active' => $isActive('admin.dapodik.*'), 'icon' => 'fas fa-sync-alt'];
+        if (tenantFeatureEnabled('erapor')) {
+            $tabs[] = [
+                'title' => 'e-Rapor',
+                'route' => route('admin.penilaian.status'),
+                'active' => $isActive('admin.penilaian.*') || $isActive('admin.rapor.*') || $isActive('admin.cetak.*') || $isActive('admin.transkrip.*') || $isActive('admin.perkembangan.*') || $isActive('admin.bobot.*'),
+                'icon' => 'fas fa-graduation-cap',
+            ];
         }
         if ($adminAvail['has_presensi'] ?? false) {
             $tabs[] = ['title' => 'Presensi', 'route' => route('admin.presensi.index'), 'active' => $isActive('admin.presensi.*'), 'icon' => 'fas fa-map-marker-alt'];
@@ -58,10 +65,9 @@
         if ($adminAvail['has_siswa'] ?? false) {
             $tabs[] = ['title' => 'Siswa', 'route' => route('admin.users.siswa'), 'active' => $isActive('admin.users.siswa'), 'icon' => 'fas fa-user-graduate'];
         }
-        if ($adminAvail['has_cbt'] ?? false) {
-            $tabs[] = ['title' => 'CBT', 'route' => route(modulAsesmenAktif() ? 'admin.cbt.sessions.index' : 'admin.cbt.banks.index'), 'active' => $isActive('admin.cbt.*'), 'icon' => 'fas fa-laptop-code'];
+        if (!($adminAvail['has_presensi'] ?? false) && !($adminAvail['has_siswa'] ?? false)) {
+            $tabs[] = ['title' => 'Dapodik', 'route' => route('admin.dapodik.index'), 'active' => $isActive('admin.dapodik.*'), 'icon' => 'fas fa-sync-alt'];
         }
-        $tabs = array_slice($tabs, 0, 4);
         $tabs[] = ['title' => 'Menu', 'route' => '#', 'onclick' => 'toggleSidebar(); return false;', 'active' => false, 'icon' => 'fas fa-bars'];
     } elseif ($role === 'tendik') {
         $tabs = [
@@ -103,6 +109,7 @@
             @else
                 <a href="{{ $tab['route'] }}"
                    @if(isset($tab['onclick'])) onclick="{{ $tab['onclick'] }}" @endif
+                   @if($tab['active']) aria-current="page" @endif
                    class="mbn-item {{ $tab['active'] ? 'active' : '' }}">
                     <div class="mbn-icon"><i class="{{ $tab['icon'] }}"></i></div>
                     <div class="mbn-label">{{ $tab['title'] }}</div>

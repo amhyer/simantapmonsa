@@ -5,9 +5,8 @@
 @section('sidebar') @include('siswa.partials.sidebar') @endsection
 
 @section('content')
-<div class="page-header">
+<div class="page-toolbar">
     <div>
-        <h1 class="page-title">Kelas Digital Saya</h1>
         <p class="page-subtitle">Akses modul belajar, video, berkas materi, kuis, dan kumpulkan tugas sesuai mata pelajaran kelasmu.</p>
     </div>
     <div class="page-actions">

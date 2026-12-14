@@ -446,11 +446,13 @@
         @media (max-width: 1024px) {
             .page-content { padding: 20px 20px 60px; }
         }
+        .sidebar-overlay { display: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
         @media (max-width: 768px) {
             .sidebar { transform: translateX(-100%); width: 280px; box-shadow: 4px 0 20px rgba(0,0,0,0.15); }
             .sidebar.open { transform: translateX(0); }
             .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
             .sidebar-overlay.active { display: block; }
+            body.sidebar-open { overflow: hidden; }
             .main-content { margin-left: 0; }
             .topbar { padding: 8px 14px; gap: 8px 10px; }
             .topbar-left { min-width: 0; flex: 1 1 150px; gap: 10px; }
@@ -482,6 +484,11 @@
         .page-title { margin-bottom: 24px; }
         .page-title h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
         .page-title p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+        /* Toolbar konten: metadata + aksi halaman tanpa mengulang judul yang sudah ada di topbar. */
+        .page-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 16px; }
+        .page-toolbar > div:first-child { flex: 1 1 260px; min-width: 0; }
+        .page-toolbar .page-subtitle { margin: 6px 0 0; }
+        .page-toolbar .page-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
         .card {
             background: var(--card);
             border-radius: var(--radius);
@@ -646,7 +653,9 @@
         .form-control.is-invalid:focus { box-shadow: 0 0 0 3px rgba(180, 35, 24, .12); }
         .field-error { color: var(--bad); font-size: 12px; margin-top: var(--space-1); display: block; }
         .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
-        .table-wrapper table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        .table-wrapper table { width: 100%; border-collapse: collapse; }
+        /* Hanya tabel >= 5 kolom yang butuh lebar minimum; tabel kecil tidak dipaksa scroll horizontal. */
+        .table-wrapper table:has(tr > :nth-child(5)) { min-width: 600px; }
         .table-wrapper th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 600; padding: 10px 14px; background: var(--surface-subtle); border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0; z-index: 1; }
         .table-wrapper td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
         .table-wrapper tbody tr:hover td { background: var(--surface-subtle); }

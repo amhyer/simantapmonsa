@@ -20,19 +20,18 @@
 @endphp
 
 @section('content')
-<div class="page-header">
+<div class="page-toolbar">
     <div>
-        <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin-bottom:.35rem">
+        <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
             <span class="badge badge-blue">{{ $kelasDigital->mata_pelajaran }}</span>
             <span class="badge badge-gray">{{ $kelasDigital->rombel?->nama_rombel ?? $kelasDigital->kelas }}</span>
             <span class="badge {{ $kelasDigital->aktif ? 'badge-green' : 'badge-amber' }}">{{ $kelasDigital->aktif ? 'Aktif' : 'Arsip' }}</span>
         </div>
-        <h1 class="page-title">{{ $kelasDigital->nama_kelas }}</h1>
         @if($kelasDigital->deskripsi)
             <p class="page-subtitle">{{ $kelasDigital->deskripsi }}</p>
         @endif
     </div>
-    <div class="page-actions" style="display:flex;gap:.45rem;flex-wrap:wrap">
+    <div class="page-actions">
         <a href="{{ route('guru.kelas-digital.index') }}" class="btn btn-outline btn-sm">Semua Kelas</a>
         <a href="{{ route('guru.kelas-digital.edit', $kelasDigital) }}" class="btn btn-outline btn-sm">Pengaturan</a>
         <form method="POST" action="{{ route('guru.kelas-digital.destroy', $kelasDigital) }}" onsubmit="return confirm('Hapus kelas digital ini?')">

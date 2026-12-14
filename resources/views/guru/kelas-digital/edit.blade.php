@@ -5,9 +5,8 @@
 @section('sidebar') @include('guru.partials.sidebar') @endsection
 
 @section('content')
-<div class="page-header">
+<div class="page-toolbar">
     <div>
-        <h1 class="page-title">Ubah Kelas Digital</h1>
         <p class="page-subtitle">{{ $kelasDigital->nama_kelas }}</p>
     </div>
     <div class="page-actions">

@@ -45,15 +45,16 @@
 @endphp
 
 @if(count($tabs) > 1)
-<div class="admin-tabs" role="navigation" aria-label="Tab Modul Admin">
+<nav class="admin-tabs" aria-label="Tab Modul Admin">
     @foreach($tabs as $tabKey => $tabData)
         <a href="{{ route($tabData['route']) }}" 
-           class="admin-tab-button {{ $activeTab === $tabKey ? 'active' : '' }}">
-            <i class="{{ $tabData['icon'] }} tab-icon"></i>
+           class="admin-tab-button {{ $activeTab === $tabKey ? 'active' : '' }}"
+           @if($activeTab === $tabKey) aria-current="page" @endif>
+            <i class="{{ $tabData['icon'] }} tab-icon" aria-hidden="true"></i>
             <span>{{ $tabData['label'] }}</span>
         </a>
     @endforeach
-</div>
+</nav>
 @endif
 
 <style>

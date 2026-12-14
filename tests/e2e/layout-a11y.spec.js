@@ -92,6 +92,21 @@ test('sidebar mobile 360x800 dapat dibuka-tutup tanpa overflow horizontal', asyn
     await toggleBtn.click();
     await expect(sidebar).toHaveClass(/\bopen\b/);
     await expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('body')).toHaveClass(/sidebar-open/);
+
+    // Drawer mengunci scroll halaman selama terbuka.
+    const bodyOverflow = await page.evaluate(() => getComputedStyle(document.body).overflow);
+    expect(bodyOverflow).toBe('hidden');
+
+    // Escape menutup drawer dan mengembalikan fokus ke tombol pemicu.
+    await page.keyboard.press('Escape');
+    await expect(sidebar).not.toHaveClass(/\bopen\b/);
+    await expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggleBtn).toBeFocused();
+    await expect(page.locator('body')).not.toHaveClass(/sidebar-open/);
+
+    await toggleBtn.click();
+    await expect(sidebar).toHaveClass(/\bopen\b/);
 
     await overlay.click({ position: { x: 340, y: 400 } });
     await expect(sidebar).not.toHaveClass(/\bopen\b/);
@@ -99,6 +114,20 @@ test('sidebar mobile 360x800 dapat dibuka-tutup tanpa overflow horizontal', asyn
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(2);
+});
+
+test('navigasi bawah admin menampilkan akses e-Rapor dan penanda halaman aktif', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/admin/dashboard', { waitUntil: 'load' });
+
+    const bottomNav = page.locator('.mobile-bottom-nav');
+    await expect(bottomNav).toBeVisible();
+    await expect(bottomNav.getByRole('link', { name: 'e-Rapor' })).toBeVisible();
+    await expect(bottomNav.getByRole('link', { name: 'Dasbor' })).toHaveAttribute('aria-current', 'page');
+
+    // Fixture admin memakai tema default tanpa warna_header kustom, sehingga
+    // bilah browser harus memakai navy default (bukan warna acak/hardcode lain).
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1F3864');
 });
 
 test('prefers-reduced-motion tetap menjalankan fitur fungsional UI tanpa menyembunyikan kartu', async ({ page }) => {

@@ -5,12 +5,11 @@
 @section('sidebar') @include('guru.partials.sidebar') @endsection
 
 @section('content')
-<div class="page-header">
+<div class="page-toolbar">
     <div>
-        <h1 class="page-title">Kelas Digital (E-Learning)</h1>
         <p class="page-subtitle">Susun modul Pembelajaran Mendalam, pertemuan, konten multimedia, tugas, dan pantau progress belajar siswa.</p>
     </div>
-    <div class="page-actions" style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <div class="page-actions">
         <a href="{{ route('guru.materi.index') }}" class="btn btn-outline btn-sm">Materi Ajar</a>
         <a href="{{ route('guru.kuis.index') }}" class="btn btn-outline btn-sm">Kuis &amp; Soal</a>
         <a href="{{ route('guru.kelas-digital.create') }}" class="btn btn-primary btn-sm">+ Buat Kelas Digital</a>

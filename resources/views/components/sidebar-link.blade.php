@@ -1,6 +1,7 @@
 @props(['href', 'icon', 'label', 'active' => false, 'sub' => false, 'badge' => null, 'badgeType' => null])
 <a href="{{ $href }}"
-   class="nav-item{{ $sub ? ' nav-subitem' : '' }}{{ $active ? ' active' : '' }}">
+   class="nav-item{{ $sub ? ' nav-subitem' : '' }}{{ $active ? ' active' : '' }}"
+   @if($active) aria-current="page" @endif>
     <span class="icon"><x-dynamic-component :component="$icon" class="w-5 h-5" /></span>
     {{ $label }}
     @if($badge)

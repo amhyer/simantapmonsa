@@ -5,13 +5,12 @@
 @section('sidebar') @include('siswa.partials.sidebar') @endsection
 
 @section('content')
-<div class="page-header">
+<div class="page-toolbar">
     <div>
-        <div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.35rem">
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap">
             <span class="badge badge-purple">{{ $kelasDigital->mata_pelajaran }}</span>
             <span class="badge badge-gray">{{ $kelasDigital->rombel?->nama_rombel ?? $kelasDigital->kelas }}</span>
         </div>
-        <h1 class="page-title">{{ $kelasDigital->nama_kelas }}</h1>
         <p class="page-subtitle">Pengampu: {{ $kelasDigital->guru?->nama_lengkap ?? 'Guru Mapel' }}</p>
     </div>
     <div class="page-actions">

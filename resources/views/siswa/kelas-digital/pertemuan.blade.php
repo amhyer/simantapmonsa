@@ -7,21 +7,20 @@
 @php $sudahSelesai = (bool) ($progress?->selesai ?? false); @endphp
 
 @section('content')
-<div class="page-header">
+<div class="page-toolbar">
     <div>
-        <div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.3rem">
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap">
             <span class="badge badge-purple">{{ $kelasDigital->mata_pelajaran }}</span>
             <span class="badge badge-gray">{{ $pertemuan->modul->judul }}</span>
             @if($sudahSelesai)
                 <span class="badge badge-green">Selesai Dibaca</span>
             @endif
         </div>
-        <h1 class="page-title">{{ $pertemuan->judul }}</h1>
         @if($pertemuan->deskripsi)
             <p class="page-subtitle">{{ $pertemuan->deskripsi }}</p>
         @endif
     </div>
-    <div class="page-actions" style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <div class="page-actions">
         <a href="{{ route('siswa.kelas-digital.show', $kelasDigital) }}" class="btn btn-outline btn-sm">Kembali ke Modul</a>
         <form method="POST" action="{{ route('siswa.kelas-digital.pertemuan.selesai', [$kelasDigital, $pertemuan]) }}">
             @csrf

@@ -5,22 +5,22 @@
 @section('sidebar') @include('guru.partials.sidebar') @endsection
 
 @section('content')
-<div class="page-header">
+<div class="page-toolbar">
     <div>
-        <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.3rem">
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
             <span class="badge badge-blue">{{ $kelasDigital->mata_pelajaran }}</span>
             <span class="badge badge-gray">{{ $kelasDigital->rombel?->nama_rombel ?? $kelasDigital->kelas }}</span>
             @if($tugas->sinkron_ke_nilai)
                 <span class="badge badge-green">Sinkron ke Daftar Nilai (Tugas)</span>
             @endif
         </div>
-        <h1 class="page-title">{{ $tugas->judul }}</h1>
+        <h2 style="margin:6px 0 0;font-size:16px;font-weight:700">{{ $tugas->judul }}</h2>
         <p class="page-subtitle">
             {{ $tugas->pertemuan?->modul?->judul }} · {{ $tugas->pertemuan?->judul }}
             @if($tugas->batas_waktu) · Tenggat: {{ $tugas->batas_waktu->format('d M Y H:i') }} @endif
         </p>
     </div>
-    <div class="page-actions" style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <div class="page-actions">
         @if($tugas->lampiran_path)
             <a href="{{ route('guru.kelas-digital.tugas.download', [$kelasDigital, $tugas]) }}" class="btn btn-outline btn-sm">Unduh Lampiran Soal</a>
         @endif

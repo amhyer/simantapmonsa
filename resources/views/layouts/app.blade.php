@@ -13,6 +13,14 @@
             ? auth()->user()->warna_menu
             : null;
     }
+
+    // Warna bilah browser mengikuti tema/header agar tidak menyilaukan di tema gelap.
+    $metaThemeColor = $warnaHeaderPengguna ?: match (true) {
+        $temaPengguna === 'gelap' => '#0B1220',
+        auth()->check() && auth()->user()->peran === 'super_admin' => '#4338CA',
+        auth()->check() && auth()->user()->peran === 'siswa' => '#7C3AED',
+        default => '#1F3864',
+    };
 @endphp
 <html lang="id" data-tema="{{ $temaPengguna }}">
 <head>
@@ -24,7 +32,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <meta name="theme-color" content="#1F3864">
+    <meta name="theme-color" content="{{ $metaThemeColor }}">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -107,9 +115,9 @@
 </head>
 <body>
     <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
-    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    <button type="button" class="sidebar-overlay" id="sidebarOverlay" aria-label="Tutup menu navigasi" onclick="toggleSidebar(false)"></button>
     
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Menu navigasi utama">
         @php
             $currentUser = $layoutUser ?? auth()->user();
             $userFoto = $layoutUserFoto ?? null;
@@ -225,7 +233,7 @@
                 </button>
                 <div class="topbar-title">
                     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                        <h1 style="margin:0">@yield('page_title', 'Dashboard')</h1>
+                        <h1 style="margin:0">@yield('page_title', 'Dasbor')</h1>
                         @if($currentUser && $currentUser->peran === 'super_admin')
                             <span class="topbar-academic-pill" style="background:#EEF2FF;color:#4338CA;border-color:#C7D2FE;font-weight:700">
                                 <i class="fas fa-shield-halved"></i> SUPER ADMIN
@@ -353,17 +361,17 @@
                 <div class="alert alert-warning" role="alert">{{ session('warning') }}</div>
             @endif
             @if(session('success'))
-                <div class="note note-ok" style="margin-bottom:16px">
-                    <i class="fas fa-check-circle"></i> {{ session('success') }}
+                <div class="note note-ok" role="status" style="margin-bottom:16px">
+                    <i class="fas fa-check-circle" aria-hidden="true"></i> {{ session('success') }}
                 </div>
             @endif
             @if(session('error'))
-                <div class="note note-warn" style="margin-bottom:16px">
-                    <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
+                <div class="note note-bad" role="alert" style="margin-bottom:16px">
+                    <i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{ session('error') }}
                 </div>
             @endif
             @if(isset($errors) && $errors->any())
-                <div class="note note-bad" style="margin-bottom:16px">
+                <div class="note note-bad" role="alert" style="margin-bottom:16px">
                     <i class="fas fa-exclamation-circle"></i> Periksa kembali isian berikut:
                     <ul>
                         @foreach($errors->all() as $error)
@@ -390,23 +398,86 @@
         </div>
     </div>
 
-    <div class="toast-container" id="toastContainer"></div>
+    <div class="toast-container" id="toastContainer" role="status" aria-live="polite" aria-atomic="false"></div>
     
     <script>
-        function toggleSidebar() {
+        let sidebarFocusBeforeOpen = null;
+
+        function sidebarIsOpen() {
             const sidebar = document.getElementById('sidebar');
-            const isOpen = sidebar.classList.toggle('open');
-            document.getElementById('sidebarOverlay').classList.toggle('active', isOpen);
-            const toggleBtn = document.getElementById('sidebarToggleBtn');
-            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            return !!(sidebar && sidebar.classList.contains('open'));
         }
-        window.addEventListener('resize', function() {
-            if (window.innerWidth > 768) {
-                document.getElementById('sidebar').classList.remove('open');
-                document.getElementById('sidebarOverlay').classList.remove('active');
-                const toggleBtn = document.getElementById('sidebarToggleBtn');
-                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+
+        function toggleSidebar(forceOpen) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const toggleBtn = document.getElementById('sidebarToggleBtn');
+            if (!sidebar || !overlay) return;
+
+            const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !sidebar.classList.contains('open');
+
+            if (willOpen && !sidebar.classList.contains('open')) {
+                sidebarFocusBeforeOpen = document.activeElement;
             }
+
+            sidebar.classList.toggle('open', willOpen);
+            overlay.classList.toggle('active', willOpen);
+            document.body.classList.toggle('sidebar-open', willOpen);
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                toggleBtn.setAttribute('aria-label', willOpen ? 'Tutup Menu Navigasi' : 'Buka Menu Navigasi');
+            }
+
+            if (willOpen) {
+                const firstTarget = sidebar.querySelector('a[href], button:not([disabled]), summary, input, select, textarea');
+                // Jangan pindahkan fokus bila drawer sudah ditutup lagi sebelum timeout.
+                if (firstTarget) setTimeout(() => {
+                    if (sidebar.classList.contains('open')) firstTarget.focus();
+                }, 80);
+            } else {
+                const target = sidebarFocusBeforeOpen && document.contains(sidebarFocusBeforeOpen)
+                    ? sidebarFocusBeforeOpen
+                    : toggleBtn;
+                if (target) target.focus();
+                sidebarFocusBeforeOpen = null;
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key !== 'Tab' || !sidebarIsOpen() || window.innerWidth > 768) return;
+            const sidebar = document.getElementById('sidebar');
+            const focusables = Array.from(sidebar.querySelectorAll('a[href], button:not([disabled]), summary, input, select, textarea'))
+                .filter((el) => el.getClientRects().length > 0);
+            if (focusables.length === 0) return;
+
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+
+            if (!sidebar.contains(document.activeElement)) {
+                e.preventDefault();
+                first.focus();
+            } else if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth <= 768) return;
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const toggleBtn = document.getElementById('sidebarToggleBtn');
+            if (sidebar) sidebar.classList.remove('open');
+            if (overlay) overlay.classList.remove('active');
+            document.body.classList.remove('sidebar-open');
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-expanded', 'false');
+                toggleBtn.setAttribute('aria-label', 'Buka Menu Navigasi');
+            }
+            sidebarFocusBeforeOpen = null;
         });
         function closeTopbarPanels(restoreFocusFor) {
             const notifPanel = document.getElementById('notifPanel');
@@ -450,6 +521,10 @@
         });
         document.addEventListener('keydown', function(e) {
             if (e.key !== 'Escape') return;
+            if (sidebarIsOpen() && window.innerWidth <= 768) {
+                toggleSidebar(false);
+                return;
+            }
             const notifPanel = document.getElementById('notifPanel');
             if (notifPanel && notifPanel.classList.contains('show')) {
                 closeTopbarPanels('notif');

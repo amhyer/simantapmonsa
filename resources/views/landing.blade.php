@@ -420,7 +420,7 @@
         </ul>
         <div class="nav-actions">
             @auth
-                <a href="{{ route('home') }}" class="btn-nav btn-nav-primary"><i class="fas fa-th-large"></i> Dashboard</a>
+                <a href="{{ route('home') }}" class="btn-nav btn-nav-primary"><i class="fas fa-th-large"></i> Dasbor</a>
                 <form action="{{ route('logout') }}" method="POST" style="display:inline;margin:0">
                     @csrf
                     <button type="submit" class="btn-nav btn-nav-outline" style="cursor:pointer">Keluar</button>
