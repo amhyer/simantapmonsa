@@ -27,6 +27,15 @@
                     <input id="fld-kokurikuler-kelompok-nama" type="text" name="nama" value="{{ old('nama') }}" placeholder="Kelompok 1" maxlength="255" required class="form-control">
                 </div>
                 <div>
+                    <label for="fld-kokurikuler-kelompok-koordinator" class="form-label">Koordinator</label>
+                    <select id="fld-kokurikuler-kelompok-koordinator" name="koordinator" class="form-control">
+                        <option value="">— Pilih Koordinator —</option>
+                        @foreach(($guruList ?? collect()) as $g)
+                            <option value="{{ $g->nama_lengkap }}" {{ old('koordinator') === $g->nama_lengkap ? 'selected' : '' }}>{{ $g->nama_lengkap }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label for="fld-kokurikuler-kelompok-keterangan" class="form-label">Tingkat / Fase / Keterangan</label>
                     <input id="fld-kokurikuler-kelompok-keterangan" type="text" name="keterangan" value="{{ old('keterangan') }}" placeholder="Misal: Tingkat 1 · Fase A" maxlength="500" class="form-control">
                 </div>
@@ -75,7 +84,7 @@
                                         <a href="{{ route('admin.kokurikuler.kelompok.show', $k) }}" class="btn btn-sm btn-primary">Anggota ({{ $k->anggota_count }})</a>
                                     </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right;white-space:nowrap">
-                                        <button type="button" class="btn btn-sm btn-ghost" onclick="bukaEditKelompok({{ $k->id }}, {{ $k->kegiatan_id }}, @js($k->nama), @js($k->keterangan ?? ''))">Edit</button>
+                                        <button type="button" class="btn btn-sm btn-ghost" onclick="bukaEditKelompok({{ $k->id }}, {{ $k->kegiatan_id }}, @js($k->nama), @js($k->kegiatan?->koordinator ?? ''), @js($k->keterangan ?? ''))">Edit</button>
                                         <form action="{{ route('admin.kokurikuler.kelompok.destroy', $k) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus kelompok ini?')">
                                             @csrf
                                             @method('DELETE')
@@ -119,6 +128,15 @@
                     <input type="text" id="editKlpNama" name="nama" required class="form-control">
                 </div>
                 <div>
+                    <label class="form-label">Koordinator</label>
+                    <select id="editKlpKoordinator" name="koordinator" class="form-control">
+                        <option value="">— Pilih Koordinator —</option>
+                        @foreach(($guruList ?? collect()) as $g)
+                            <option value="{{ $g->nama_lengkap }}">{{ $g->nama_lengkap }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label class="form-label">Tingkat / Fase / Keterangan</label>
                     <input type="text" id="editKlpKet" name="keterangan" class="form-control">
                 </div>
@@ -131,11 +149,16 @@
     </div>
 
     <script>
-        function bukaEditKelompok(id, kegiatanId, nama, ket) {
+        function bukaEditKelompok(id, kegiatanId, nama, koordinator, ket) {
             const form = document.getElementById('formEditKelompok');
             form.action = '{{ url("/admin/kokurikuler/kelompok") }}/' + id;
             document.getElementById('editKlpKegiatan').value = kegiatanId;
             document.getElementById('editKlpNama').value = nama;
+            const selKoord = document.getElementById('editKlpKoordinator');
+            if (koordinator && !Array.from(selKoord.options).some(o => o.value === koordinator)) {
+                selKoord.add(new Option(koordinator, koordinator));
+            }
+            selKoord.value = koordinator || '';
             document.getElementById('editKlpKet').value = ket || '';
             document.getElementById('modalEditKelompok').style.display = 'flex';
         }

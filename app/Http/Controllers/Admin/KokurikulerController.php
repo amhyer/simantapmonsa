@@ -139,7 +139,12 @@ class KokurikulerController extends Controller
     {
         $kelompok = KelompokKokurikuler::with(['kegiatan.tema'])->withCount('anggota')->orderBy('nama')->get();
         $kegiatan = KegiatanKokurikuler::where('aktif', true)->orderBy('nama')->get();
-        $guruList = User::forSchool()->where('peran', 'guru')->where('aktif', true)->orderBy('nama_lengkap')->get(['id', 'nama_lengkap']);
+        $guruList = User::forSchool()->where('peran', 'guru')->where('aktif', true)
+            ->orderBy('id')
+            ->get(['id', 'nama_lengkap', 'dapodik_id'])
+            ->unique(fn (User $u) => ! empty($u->dapodik_id) ? 'dapodik:'.$u->dapodik_id : 'id:'.$u->id)
+            ->sortBy(fn (User $u) => mb_strtolower((string) $u->nama_lengkap))
+            ->values();
 
         return view('admin.kokurikuler.kelompok', compact('kelompok', 'kegiatan', 'guruList'));
     }
@@ -171,11 +176,19 @@ class KokurikulerController extends Controller
                 }),
             ],
             'nama' => 'required|string|max:255',
+            'koordinator' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string|max:500',
         ]);
 
-        KegiatanKokurikuler::findOrFail($validated['kegiatan_id']);
-        KelompokKokurikuler::create($validated);
+        $kegiatan = KegiatanKokurikuler::findOrFail($validated['kegiatan_id']);
+        if (! empty($validated['koordinator'])) {
+            $kegiatan->update(['koordinator' => $validated['koordinator']]);
+        }
+        KelompokKokurikuler::create([
+            'kegiatan_id' => $validated['kegiatan_id'],
+            'nama' => $validated['nama'],
+            'keterangan' => $validated['keterangan'] ?? null,
+        ]);
 
         return redirect()->route('admin.kokurikuler.kelompok')
             ->with('success', 'Kelompok berhasil ditambahkan.');
@@ -194,10 +207,19 @@ class KokurikulerController extends Controller
                 }),
             ],
             'nama' => 'required|string|max:255',
+            'koordinator' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string|max:500',
         ]);
 
-        $kelompok->update($validated);
+        $kelompok->update([
+            'kegiatan_id' => $validated['kegiatan_id'],
+            'nama' => $validated['nama'],
+            'keterangan' => $validated['keterangan'] ?? null,
+        ]);
+        if (array_key_exists('koordinator', $validated)) {
+            KegiatanKokurikuler::where('id', $validated['kegiatan_id'])
+                ->update(['koordinator' => $validated['koordinator'] ?: null]);
+        }
 
         return redirect()->route('admin.kokurikuler.kelompok')
             ->with('success', 'Kelompok kokurikuler berhasil diperbarui.');
