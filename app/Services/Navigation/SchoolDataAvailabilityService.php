@@ -138,6 +138,7 @@ class SchoolDataAvailabilityService
         return match ($routeName) {
             // ── Menu inti Administrator (tetap tampil saat data kosong) ──
             'admin.dashboard' => true,
+            'admin.erapor.dashboard' => true,
             'admin.pemberitahuan.index' => true,
             'admin.tagihan.index' => true,
             'admin.dapodik.index' => true,

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CetakController;
 use App\Http\Controllers\Admin\DapodikImportController;
 use App\Http\Controllers\Admin\DapodikPushController;
 use App\Http\Controllers\Admin\DataReferensiController;
+use App\Http\Controllers\Admin\EraporDashboardController;
 use App\Http\Controllers\Admin\KodeAksesController;
 use App\Http\Controllers\Admin\KokurikulerController;
 use App\Http\Controllers\Admin\LogController;
@@ -192,6 +193,7 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
 
     // Penilaian, Perkembangan, Transkrip & Cetak Rapor (dikawal Feature Flag erapor)
     Route::middleware('tenant.feature:erapor')->group(function () {
+        Route::get('/erapor/dashboard', [EraporDashboardController::class, 'index'])->name('erapor.dashboard');
         Route::get('/penilaian/status', [PenilaianController::class, 'status'])->name('penilaian.status');
         Route::get('/penilaian/statistik', [PenilaianController::class, 'statistik'])->name('penilaian.statistik');
 

@@ -6,8 +6,11 @@ use App\Http\Controllers\Ortu\HasAnakLookup;
 use App\Models\Aktivitas;
 use App\Models\DapodikConfig;
 use App\Models\DapodikSyncLog;
+use App\Models\Ekstrakurikuler;
 use App\Models\JadwalPelajaran;
+use App\Models\KegiatanKokurikuler;
 use App\Models\Kehadiran;
+use App\Models\KelompokKokurikuler;
 use App\Models\Kuis;
 use App\Models\MataPelajaran;
 use App\Models\Materi;
@@ -50,8 +53,8 @@ class DashboardController extends Controller
         // filesystem diringkas menjadi 0 query saat cache hit.
         // Model Eloquent TIDAK ikut di-cache (pernah menjadi objek korup
         // saat unserialize); diambil segar di bawah setiap request.
-        // v4: 'rekapGuru' kini berasal dari InputProgressService (memuat 'percent').
-        $data = Cache::remember('admin-dashboard:single:v4', 120, function () {
+        // v5: melengkapi 22 item Status Kerja Administrator beserta tautan aksi.
+        $data = Cache::remember('admin-dashboard:single:v5', 120, function () {
             $totalUsers = User::count();
             $siswa = Siswa::count();
             $siswaAktif = Siswa::where('aktif', true)->count();
@@ -104,20 +107,28 @@ class DashboardController extends Controller
             $dapodikConfig = DapodikConfig::first();
             $pengaturanSekolah = $sekolahSettings?->pengaturan ?? [];
             $statusKerja = [
-                ['label' => 'Menyimpan data koneksi webservice', 'done' => ! empty($dapodikConfig?->npsn) && ! empty($dapodikConfig?->token)],
-                ['label' => 'Ambil Data Dapodik', 'done' => $lastSync !== null],
-                ['label' => 'Menambah Data Administrator', 'done' => User::where('peran', 'admin')->exists()],
-                ['label' => 'Generate User Guru dan Siswa', 'done' => User::where('peran', 'guru')->exists() && User::where('peran', 'siswa')->exists()],
-                ['label' => 'Edit Data Kepala Sekolah', 'done' => ! empty($sekolahSettings?->kepala_sekolah)],
-                ['label' => 'Update Gelar Guru', 'done' => Ptk::whereNotNull('gelar_belakang')->orWhereNotNull('gelar_depan')->exists()],
-                ['label' => 'Update Data Siswa', 'done' => $syncedSiswa > 0],
-                ['label' => 'Mapping Mapel Rapor', 'done' => MataPelajaran::where('urutan', '>', 0)->orWhereNotNull('kelompok')->exists()],
-                ['label' => 'Update data logo pemda', 'done' => ! empty($pengaturanSekolah['logo_pemda'])],
-                ['label' => 'Update data logo sekolah', 'done' => ! empty($pengaturanSekolah['logo_sekolah'])],
-                ['label' => 'Update data Kop Sekolah', 'done' => ! empty($pengaturanSekolah['kop_sekolah'])],
-                ['label' => 'Update tanggal rapor', 'done' => TanggalRapor::exists()],
-                ['label' => 'Update tema kokurikuler', 'done' => TemaKokurikuler::exists()],
-                ['label' => 'Backup Data', 'done' => count($backupFiles) > 0],
+                ['label' => 'Menyimpan data koneksi webservice', 'done' => ! empty($dapodikConfig?->npsn) && ! empty($dapodikConfig?->token), 'route' => 'admin.dapodik.index'],
+                ['label' => 'Ambil Data Dapodik', 'done' => $lastSync !== null, 'route' => 'admin.dapodik.index'],
+                ['label' => 'Menambah Data Administrator', 'done' => User::where('peran', 'admin')->exists(), 'route' => 'admin.users.index'],
+                ['label' => 'Generate User Guru dan Siswa', 'done' => User::where('peran', 'guru')->exists() && User::where('peran', 'siswa')->exists(), 'route' => 'admin.users.index'],
+                ['label' => 'Edit Data Kepala Sekolah', 'done' => ! empty($sekolahSettings?->kepala_sekolah), 'route' => 'admin.sekolah.index'],
+                ['label' => 'Update Tanda Tangan Kepala Sekolah', 'done' => ! empty($pengaturanSekolah['ttd_kepala_sekolah']) || ! empty($pengaturanSekolah['ttd_kepsek']), 'route' => 'admin.referensi.logo-ttd'],
+                ['label' => 'Update Gelar Guru', 'done' => Ptk::whereNotNull('gelar_belakang')->orWhereNotNull('gelar_depan')->exists(), 'route' => 'admin.referensi.guru'],
+                ['label' => 'Update Data Siswa', 'done' => $syncedSiswa > 0, 'route' => 'admin.users.siswa'],
+                ['label' => 'Update Foto Siswa', 'done' => Siswa::whereNotNull('foto')->where('foto', '!=', '')->exists(), 'route' => 'admin.referensi.foto-siswa'],
+                ['label' => 'Update Data Kelas / Rombel', 'done' => $rombel > 0, 'route' => 'admin.peta-kelas.daftar'],
+                ['label' => 'Update Data Pembelajaran', 'done' => $totalJadwal > 0, 'route' => 'admin.referensi.pembelajaran'],
+                ['label' => 'Update Data Ekstrakurikuler', 'done' => Ekstrakurikuler::exists(), 'route' => 'admin.referensi.ekstrakurikuler'],
+                ['label' => 'Mapping Mapel Rapor', 'done' => MataPelajaran::where('urutan', '>', 0)->orWhereNotNull('kelompok')->exists(), 'route' => 'admin.referensi.mapping-rapor'],
+                ['label' => 'Update data logo pemda', 'done' => ! empty($pengaturanSekolah['logo_pemda']), 'route' => 'admin.referensi.logo-ttd'],
+                ['label' => 'Update data logo sekolah', 'done' => ! empty($pengaturanSekolah['logo_sekolah']), 'route' => 'admin.referensi.logo-ttd'],
+                ['label' => 'Update data Kop Sekolah', 'done' => ! empty($pengaturanSekolah['kop_sekolah']), 'route' => 'admin.referensi.logo-ttd'],
+                ['label' => 'Update tanggal rapor', 'done' => TanggalRapor::exists(), 'route' => 'admin.referensi.tanggal-rapor'],
+                ['label' => 'Update tema kokurikuler', 'done' => TemaKokurikuler::exists(), 'route' => 'admin.kokurikuler.tema'],
+                ['label' => 'Update kegiatan kokurikuler', 'done' => KegiatanKokurikuler::exists(), 'route' => 'admin.kokurikuler.kegiatan'],
+                ['label' => 'Update anggota kelompok kokurikuler', 'done' => KelompokKokurikuler::exists(), 'route' => 'admin.kokurikuler.kelompok'],
+                ['label' => 'Validasi Kelengkapan Nilai Rapor', 'done' => NilaiErapot::exists(), 'route' => 'admin.cetak.kelengkapan'],
+                ['label' => 'Backup Data', 'done' => count($backupFiles) > 0, 'route' => 'admin.backup.index'],
             ];
             $terkirimErapor = NilaiErapot::where('terkirim_erapor', true)->exists();
             $progresKerja = round(collect($statusKerja)->where('done', true)->count() / count($statusKerja) * 100, 2);
@@ -200,6 +211,7 @@ class DashboardController extends Controller
             $data['statusKerja'][] = [
                 'label' => 'Kirim Nilai Ke Dapodik',
                 'done' => (bool) $data['terkirimErapor'],
+                'route' => 'admin.dapodik.push.index',
             ];
         }
         unset($data['terkirimErapor']);

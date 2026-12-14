@@ -310,6 +310,7 @@ if (! function_exists('activeAdminTab')) {
 
         // E-Rapor tab
         if (request()->routeIs(
+            'admin.erapor.*',
             'admin.penilaian.*',
             'admin.perkembangan.*',
             'admin.kokurikuler.*',

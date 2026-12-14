@@ -1,7 +1,7 @@
 @php
     $tabs = [
         'setup' => ['label' => 'Pengaturan', 'route' => 'admin.dashboard', 'asesmen' => false, 'icon' => 'fas fa-sliders-h'],
-        'erapor' => ['label' => 'E-Rapor', 'route' => 'admin.penilaian.status', 'asesmen' => false, 'icon' => 'fas fa-graduation-cap'],
+        'erapor' => ['label' => 'E-Rapor', 'route' => 'admin.erapor.dashboard', 'asesmen' => false, 'icon' => 'fas fa-graduation-cap'],
         'cbt' => [
             'label' => modulAsesmenAktif() ? 'CBT/Ujian' : 'Bank Soal CBT (Persiapan)',
             'route' => modulAsesmenAktif() ? 'admin.cbt.sessions.index' : 'admin.cbt.banks.index',

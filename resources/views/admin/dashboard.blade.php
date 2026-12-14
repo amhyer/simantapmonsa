@@ -140,6 +140,7 @@
                             <th style="padding:10px 14px;text-align:left;font-size:11.5px;color:#667085">Jenis Kegiatan Administrator</th>
                             <th style="padding:10px 14px;text-align:center;font-size:11.5px;color:#667085">Status Pekerjaan</th>
                             <th style="padding:10px 14px;text-align:left;font-size:11.5px;color:#667085;width:180px">Progress</th>
+                            <th style="padding:10px 14px;text-align:center;font-size:11.5px;color:#667085;width:110px">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -158,6 +159,15 @@
                                     <div style="background:#EEF2F6;border-radius:6px;height:16px;overflow:hidden">
                                         <div style="width:{{ $kerja['done'] ? 100 : 0 }}%;background:{{ $kerja['done'] ? 'var(--ok)' : 'transparent' }};height:16px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">{{ $kerja['done'] ? '100%' : '' }}</div>
                                     </div>
+                                </td>
+                                <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
+                                    @if(!empty($kerja['route']) && \Illuminate\Support\Facades\Route::has($kerja['route']))
+                                        <a href="{{ route($kerja['route']) }}" class="btn btn-sm {{ $kerja['done'] ? 'btn-ghost' : 'btn-primary' }}" style="padding:4px 10px;font-size:11.5px">
+                                            {{ $kerja['done'] ? 'Tinjau' : 'Kerjakan' }}
+                                        </a>
+                                    @else
+                                        <span style="color:#98A2B3;font-size:12px">-</span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
