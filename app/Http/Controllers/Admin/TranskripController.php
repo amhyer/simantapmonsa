@@ -67,6 +67,38 @@ class TranskripController extends Controller
             ->with('success', 'Setting transkrip berhasil disimpan.');
     }
 
+    public function mappingMapel(Request $request)
+    {
+        $kurikulum = trim((string) $request->query('kurikulum', 'Kurikulum SD Merdeka'));
+        $tingkat = trim((string) $request->query('tingkat', '6'));
+        $mapel = MataPelajaran::where('aktif', true)
+            ->orderBy('urutan')
+            ->orderBy('nama')
+            ->get();
+
+        return view('admin.transkrip.mapping-mapel', compact('mapel', 'kurikulum', 'tingkat'));
+    }
+
+    public function updateMappingMapel(Request $request)
+    {
+        $validated = $request->validate([
+            'mapel' => 'required|array',
+            'mapel.*.kelompok' => 'nullable|string|max:50',
+            'mapel.*.urutan' => 'nullable|integer|min:0|max:999',
+            'mapel.*.masuk_transkrip' => 'nullable|boolean',
+        ]);
+
+        foreach ($validated['mapel'] as $id => $row) {
+            MataPelajaran::where('id', $id)->update([
+                'kelompok' => $row['kelompok'] ?? null,
+                'urutan' => $row['urutan'] ?? 0,
+                'masuk_transkrip' => (bool) ($row['masuk_transkrip'] ?? false),
+            ]);
+        }
+
+        return back()->with('success', 'Mapping mapel transkrip ijazah berhasil disimpan.');
+    }
+
     // ---------- Nomor ijazah ----------
 
     public function nomor(Request $request)

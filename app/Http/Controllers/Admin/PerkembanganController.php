@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NilaiErapot;
+use App\Models\Siswa;
 use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 
@@ -64,6 +65,60 @@ class PerkembanganController extends Controller
             ->sortKeys()
             ->values();
 
-        return view('admin.perkembangan.grafik', compact('sebaran', 'perKelas', 'total', 'kelasList', 'kelasFilter'));
+        $siswaId = $request->integer('siswa_id') ?: null;
+        $siswaList = $semesterService->scopeSiswa(Siswa::where('aktif', true), $activeSemesterId)
+            ->when($kelasFilter, fn ($q) => $q->where('kelas', $kelasFilter))
+            ->orderBy('nama_peserta_didik')
+            ->get(['id', 'nama_peserta_didik', 'nisn', 'kelas']);
+
+        $siswaTerpilih = $siswaId ? Siswa::find($siswaId, ['id', 'nama_peserta_didik', 'nisn', 'kelas']) : null;
+        $riwayatPeriodes = collect();
+        $riwayatMapel = collect();
+
+        if ($siswaTerpilih) {
+            $nilaiSiswa = NilaiErapot::where('siswa_id', $siswaTerpilih->id)
+                ->whereNotNull('nilai_akhir')
+                ->orderBy('tahun_ajaran')
+                ->orderBy('semester')
+                ->get();
+
+            $riwayatPeriodes = $nilaiSiswa
+                ->map(fn ($n) => trim((string) ($n->tahun_ajaran ?? '-')).'|'.mb_strtolower(trim((string) ($n->semester ?? '-'))))
+                ->unique()
+                ->values()
+                ->take(12);
+
+            $slotMap = $riwayatPeriodes->flip();
+            $riwayatMapel = $nilaiSiswa->groupBy('mata_pelajaran')->map(function ($items, $mapel) use ($slotMap) {
+                $slots = array_fill(1, 12, null);
+                foreach ($items as $item) {
+                    $key = trim((string) ($item->tahun_ajaran ?? '-')).'|'.mb_strtolower(trim((string) ($item->semester ?? '-')));
+                    if (isset($slotMap[$key])) {
+                        $slotIdx = $slotMap[$key] + 1;
+                        $slots[$slotIdx] = round((float) $item->nilai_akhir, 2);
+                    }
+                }
+                $filled = array_filter($slots, fn ($v) => $v !== null);
+
+                return [
+                    'mapel' => $mapel,
+                    'slots' => $slots,
+                    'rata' => count($filled) > 0 ? round(array_sum($filled) / count($filled), 2) : null,
+                ];
+            })->sortKeys()->values();
+        }
+
+        return view('admin.perkembangan.grafik', compact(
+            'sebaran',
+            'perKelas',
+            'total',
+            'kelasList',
+            'kelasFilter',
+            'siswaId',
+            'siswaList',
+            'siswaTerpilih',
+            'riwayatPeriodes',
+            'riwayatMapel'
+        ));
     }
 }

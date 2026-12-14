@@ -210,6 +210,7 @@ class SchoolDataAvailabilityService
             'admin.rapor.naik-kelas',
             'admin.rapor.p5.index',
             'admin.transkrip.setting',
+            'admin.transkrip.mapping-mapel',
             'admin.transkrip.nomor',
             'admin.transkrip.input',
             'admin.transkrip.import',

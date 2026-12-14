@@ -202,6 +202,8 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
 
         Route::get('/transkrip/setting', [TranskripController::class, 'setting'])->name('transkrip.setting');
         Route::put('/transkrip/setting', [TranskripController::class, 'updateSetting'])->middleware('throttle:30,1')->name('transkrip.setting.update');
+        Route::get('/transkrip/mapping-mapel', [TranskripController::class, 'mappingMapel'])->name('transkrip.mapping-mapel');
+        Route::put('/transkrip/mapping-mapel', [TranskripController::class, 'updateMappingMapel'])->middleware('throttle:30,1')->name('transkrip.mapping-mapel.update');
         Route::get('/transkrip/nomor', [TranskripController::class, 'nomor'])->name('transkrip.nomor');
         Route::put('/transkrip/nomor/{siswa}', [TranskripController::class, 'updateNomor'])->middleware('throttle:30,1')->name('transkrip.nomor.update');
         Route::post('/transkrip/nomor/import', [TranskripController::class, 'importNomor'])->middleware('throttle:10,1')->name('transkrip.nomor.import');
