@@ -65,6 +65,30 @@ class SemesterAktifService
     }
 
     /**
+     * Filter query Siswa untuk semester aktif: cocokkan `siswa.semester_id`
+     * ATAU riwayat `nilai_erapor` pada semester tersebut (karena tabel `siswa`
+     * menyimpan 1 baris per siswa sehingga `semester_id` hanya mencatat semester terakhir).
+     */
+    public function scopeSiswa(Builder $query, ?int $semesterId = null): Builder
+    {
+        $activeId = $semesterId ?? $this->currentId();
+        if ($activeId === null) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($activeId): void {
+            $q->where('siswa.semester_id', $activeId)
+                ->orWhereNull('siswa.semester_id')
+                ->orWhereExists(function ($sub) use ($activeId): void {
+                    $sub->selectRaw('1')
+                        ->from('nilai_erapor')
+                        ->whereColumn('nilai_erapor.siswa_id', 'siswa.id')
+                        ->where('nilai_erapor.semester_id', $activeId);
+                });
+        });
+    }
+
+    /**
      * Kembalikan periode default dalam format tahun ajaran & semester (Ganjil/Genap).
      *
      * @return array{tahun_ajaran: string, semester: string}|null

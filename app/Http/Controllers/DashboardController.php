@@ -59,8 +59,8 @@ class DashboardController extends Controller
         $activeSemesterId = $semesterService->currentId();
         $data = Cache::remember('admin-dashboard:single:v5', 120, function () use ($semesterService, $activeSemesterId) {
             $totalUsers = User::count();
-            $siswa = $semesterService->scope(Siswa::query(), null, $activeSemesterId)->count();
-            $siswaAktif = $semesterService->scope(Siswa::where('aktif', true), null, $activeSemesterId)->count();
+            $siswa = $semesterService->scopeSiswa(Siswa::query(), $activeSemesterId)->count();
+            $siswaAktif = $semesterService->scopeSiswa(Siswa::where('aktif', true), $activeSemesterId)->count();
             $ptk = $semesterService->scope(Ptk::query(), null, $activeSemesterId)->count();
             $guru = User::where('peran', 'guru')->where('aktif', true)->count();
             $rombel = $semesterService->scope(Rombel::query(), null, $activeSemesterId)->count();
@@ -69,7 +69,7 @@ class DashboardController extends Controller
             $semesterAktif = $semesterService->current();
             $syncLogs = DapodikSyncLog::orderByDesc('created_at')->take(5)->get();
             $lastSync = $syncLogs->first();
-            $syncedSiswa = $semesterService->scope(Siswa::whereNotNull('dapodik_id'), null, $activeSemesterId)->count();
+            $syncedSiswa = $semesterService->scopeSiswa(Siswa::whereNotNull('dapodik_id'), $activeSemesterId)->count();
             $syncedGuru = User::where('peran', 'guru')->whereNotNull('dapodik_id')->count();
 
             $totalMateri = Materi::count();

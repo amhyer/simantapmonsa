@@ -37,7 +37,7 @@ class EraporDashboardController extends Controller
         $onlineCount = User::where('terakhir_masuk', '>=', now()->subMinutes(15))->count();
         $totalGuruKs = $semesterService->scope(Ptk::query(), null, $activeSemesterId)->count();
         $totalRombel = $semesterService->scope(Rombel::query(), null, $activeSemesterId)->count();
-        $totalSiswa = $semesterService->scope(Siswa::where('aktif', true), null, $activeSemesterId)->count();
+        $totalSiswa = $semesterService->scopeSiswa(Siswa::where('aktif', true), $activeSemesterId)->count();
         $totalPembelajaran = $semesterService->scope(JadwalPelajaran::query(), null, $activeSemesterId)->count();
         $totalMapel = MataPelajaran::where('aktif', true)->count();
         $totalNilaiErapor = $semesterService->scope(NilaiErapot::query(), null, $activeSemesterId)->count();
@@ -54,9 +54,8 @@ class EraporDashboardController extends Controller
         $checklistRapor = $statusKerja['items'];
         $progresChecklist = $statusKerja['progres'];
 
-        $siswaCounts = $semesterService->scope(
+        $siswaCounts = $semesterService->scopeSiswa(
             Siswa::where('aktif', true)->whereNotNull('rombel_id'),
-            null,
             $activeSemesterId
         )
             ->select('rombel_id', DB::raw('count(*) as total'))

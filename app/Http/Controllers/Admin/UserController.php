@@ -37,9 +37,8 @@ class UserController extends Controller
             ->get();
         $semesterService = app(SemesterAktifService::class);
         $activeSemesterId = $semesterService->currentId();
-        $siswa = $semesterService->scope(
+        $siswa = $semesterService->scopeSiswa(
             Siswa::select('id', 'nama_peserta_didik', 'nis', 'nisn', 'kelas', 'guru_id'),
-            null,
             $activeSemesterId
         )
             ->with('guru:id,nama_lengkap')
@@ -191,7 +190,7 @@ class UserController extends Controller
     public function akunMassal()
     {
         $this->accounts->accountsQuery();
-        $siswa = app(SemesterAktifService::class)->scope(Siswa::with('guru'))->get();
+        $siswa = app(SemesterAktifService::class)->scopeSiswa(Siswa::with('guru'))->get();
         $users = $this->accounts->accountsQuery()->get();
 
         return view('admin.users.massal', compact('siswa', 'users'));
@@ -224,7 +223,7 @@ class UserController extends Controller
     public function siswaIndex()
     {
         $users = $this->accounts->accountsQuery()->get();
-        $siswa = app(SemesterAktifService::class)->scope(Siswa::with('guru'))->orderBy('kelas')->orderBy('nama_peserta_didik')->get();
+        $siswa = app(SemesterAktifService::class)->scopeSiswa(Siswa::with('guru'))->orderBy('kelas')->orderBy('nama_peserta_didik')->get();
 
         return view('admin.users.siswa', compact('users', 'siswa'));
     }

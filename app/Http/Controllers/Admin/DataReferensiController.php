@@ -573,16 +573,16 @@ class DataReferensiController extends Controller
         $perPage = max(1, (int) config('simantap.foto_siswa_per_page', 50));
 
         $semesterService = app(SemesterAktifService::class);
-        $total = $semesterService->scope(Siswa::query())->count();
-        $denganFoto = $semesterService->scope(Siswa::whereNotNull('foto'))->count();
-        $daftarKelas = $semesterService->scope(Siswa::query())
+        $total = $semesterService->scopeSiswa(Siswa::query())->count();
+        $denganFoto = $semesterService->scopeSiswa(Siswa::whereNotNull('foto'))->count();
+        $daftarKelas = $semesterService->scopeSiswa(Siswa::query())
             ->whereNotNull('kelas')
             ->where('kelas', '!=', '')
             ->distinct()
             ->orderBy('kelas')
             ->pluck('kelas');
 
-        $daftar = $semesterService->scope(Siswa::query())
+        $daftar = $semesterService->scopeSiswa(Siswa::query())
             ->select(['id', 'uuid', 'nama_peserta_didik', 'nis', 'nisn', 'kelas', 'foto'])
             ->when($kelasDipilih !== '', fn ($q) => $q->where('kelas', $kelasDipilih))
             ->when($cari !== '', function ($q) use ($cari): void {

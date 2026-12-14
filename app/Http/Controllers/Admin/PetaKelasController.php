@@ -51,7 +51,7 @@ class PetaKelasController extends Controller
     public function index()
     {
         $guru = User::forSchool()->where('peran', 'guru')->orderBy('nama_lengkap')->get();
-        $siswa = app(SemesterAktifService::class)->scope(Siswa::with('guru'))->orderBy('nama_peserta_didik')->get();
+        $siswa = app(SemesterAktifService::class)->scopeSiswa(Siswa::with('guru'))->orderBy('nama_peserta_didik')->get();
         $pengaturanGuru = PengaturanGuru::forSchool()->get();
 
         $siswaPerGuru = $siswa->groupBy('guru_id');

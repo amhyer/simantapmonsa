@@ -27,7 +27,7 @@ class PenilaianController extends Controller
 
         $rows = $grouped->map(function ($accounts) use ($semesterService, $activeSemesterId) {
             $perAccount = $accounts->map(function (User $g) use ($semesterService, $activeSemesterId) {
-                $jmlSiswa = $semesterService->scope(Siswa::where('guru_id', $g->id), null, $activeSemesterId)->count();
+                $jmlSiswa = $semesterService->scopeSiswa(Siswa::where('guru_id', $g->id), $activeSemesterId)->count();
                 $jmlMateri = Materi::where('guru_id', $g->id)->count();
                 $jmlKuis = Kuis::where('guru_id', $g->id)->count();
                 $jmlNilai = Nilai::where('guru_id', $g->id)->count();
