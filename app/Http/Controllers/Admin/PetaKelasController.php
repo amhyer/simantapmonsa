@@ -11,6 +11,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Services\SemesterAktifService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -100,6 +101,37 @@ class PetaKelasController extends Controller
         $rombel->setRelation('siswa', $anggota);
 
         return view('admin.peta-kelas.detail', compact('rombel'));
+    }
+
+    public function hapusAnggota(Rombel $rombel, Siswa $siswa): RedirectResponse
+    {
+        if ((int) $siswa->rombel_id === (int) $rombel->id || $siswa->kelas === $rombel->nama_rombel) {
+            $siswa->update([
+                'rombel_id' => (int) $siswa->rombel_id === (int) $rombel->id ? null : $siswa->rombel_id,
+                'kelas' => $siswa->kelas === $rombel->nama_rombel ? null : $siswa->kelas,
+            ]);
+            SchoolDataAvailabilityService::forget();
+        }
+
+        return redirect()->route('admin.peta-kelas.detail', $rombel)
+            ->with('success', "Anggota {$siswa->nama_peserta_didik} berhasil dihapus dari {$rombel->nama_rombel}.");
+    }
+
+    public function hapusSemuaAnggota(Rombel $rombel): RedirectResponse
+    {
+        Siswa::where('rombel_id', $rombel->id)
+            ->update(['rombel_id' => null, 'kelas' => null]);
+
+        if ($rombel->semester_id !== null) {
+            Siswa::where('semester_id', $rombel->semester_id)
+                ->where('kelas', $rombel->nama_rombel)
+                ->update(['rombel_id' => null, 'kelas' => null]);
+        }
+
+        SchoolDataAvailabilityService::forget();
+
+        return redirect()->route('admin.peta-kelas.detail', $rombel)
+            ->with('success', "Semua anggota rombel {$rombel->nama_rombel} berhasil dihapus.");
     }
 
     public function index()

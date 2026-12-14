@@ -130,6 +130,8 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     Route::get('/peta-kelas/daftar', [PetaKelasController::class, 'daftar'])->name('peta-kelas.daftar');
     Route::get('/peta-kelas/kelas-options', [PetaKelasController::class, 'getKelasOptions'])->name('peta-kelas.kelas-options');
     Route::get('/peta-kelas/{rombel}', [PetaKelasController::class, 'detail'])->whereNumber('rombel')->name('peta-kelas.detail');
+    Route::delete('/peta-kelas/{rombel}/anggota/{siswa}', [PetaKelasController::class, 'hapusAnggota'])->whereNumber(['rombel', 'siswa'])->name('peta-kelas.anggota.hapus');
+    Route::delete('/peta-kelas/{rombel}/anggota', [PetaKelasController::class, 'hapusSemuaAnggota'])->whereNumber('rombel')->name('peta-kelas.anggota.hapus-semua');
     Route::post('/peta-kelas/{rombel}/toggle-kunci', [PetaKelasController::class, 'toggleKunciRapor'])->whereNumber('rombel')->name('peta-kelas.toggle-kunci');
     Route::post('/peta-kelas/toggle-kunci-semua', [PetaKelasController::class, 'toggleKunciSemua'])->name('peta-kelas.toggle-kunci-semua');
     Route::post('/peta-kelas', [PetaKelasController::class, 'store'])->name('peta-kelas.store');
