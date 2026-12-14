@@ -40,7 +40,14 @@ class PetaKelasController extends Controller
             $activeSemesterId
         )->orderBy('nama_rombel');
         if ($jenis) {
-            $query->where('jenis_rombel', $jenis);
+            $kodeJenis = match ($jenis) {
+                'Reguler' => ['Reguler', 'reguler', '1', '01'],
+                'Pilihan' => ['Pilihan', 'pilihan', '10'],
+                'Ekskul' => ['Ekskul', 'ekskul', 'Ekstrakurikuler', '9', '51'],
+                'Lainnya' => ['Lainnya', 'lainnya', '16'],
+                default => [$jenis],
+            };
+            $query->whereIn('jenis_rombel', $kodeJenis);
         }
         $rombel = $query->get();
 
