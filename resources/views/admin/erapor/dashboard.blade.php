@@ -260,19 +260,20 @@
                 </thead>
                 <tbody>
                     @foreach($checklistRapor as $i => $item)
+                        @php $pctItem = (float) ($item['percent'] ?? ($item['done'] ? 100 : 0)); @endphp
                         <tr>
                             <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $i + 1 }}</td>
                             <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;font-weight:600">{{ $item['label'] }}</td>
                             <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
                                 @if($item['done'])
-                                    <span class="tag tag-ok">Siap</span>
+                                    <span class="tag tag-ok">Sudah dikerjakan</span>
                                 @else
-                                    <span class="tag tag-mut">Belum</span>
+                                    <span class="tag tag-mut">Belum dikerjakan</span>
                                 @endif
                             </td>
                             <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC">
-                                <div style="background:#EEF2F6;border-radius:6px;height:14px;overflow:hidden">
-                                    <div style="width:{{ $item['done'] ? 100 : 0 }}%;background:{{ $item['done'] ? 'var(--ok)' : 'transparent' }};height:14px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">{{ $item['done'] ? '100%' : '' }}</div>
+                                <div style="background:#EEF2F6;border-radius:6px;height:16px;overflow:hidden">
+                                    <div style="width:{{ $pctItem }}%;background:{{ $pctItem >= 100 ? 'var(--ok)' : ($pctItem > 0 ? 'var(--gold)' : 'transparent') }};height:16px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">{{ $pctItem > 0 ? number_format($pctItem, 2).'%' : '' }}</div>
                                 </div>
                             </td>
                             <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">

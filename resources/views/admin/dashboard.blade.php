@@ -144,22 +144,23 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($statusKerja as $i => $kerja)
-                            <tr>
-                                <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $i + 1 }}</td>
-                                <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC">{{ $kerja['label'] }}</td>
-                                <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
-                                    @if($kerja['done'])
-                                        <span class="tag tag-ok">Sudah dikerjakan</span>
-                                    @else
-                                        <span class="tag tag-mut">Belum dikerjakan</span>
-                                    @endif
-                                </td>
-                                <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC">
-                                    <div style="background:#EEF2F6;border-radius:6px;height:16px;overflow:hidden">
-                                        <div style="width:{{ $kerja['done'] ? 100 : 0 }}%;background:{{ $kerja['done'] ? 'var(--ok)' : 'transparent' }};height:16px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">{{ $kerja['done'] ? '100%' : '' }}</div>
-                                    </div>
-                                </td>
+                                @foreach($statusKerja as $i => $kerja)
+                                    @php $pctKerja = (float) ($kerja['percent'] ?? ($kerja['done'] ? 100 : 0)); @endphp
+                                    <tr>
+                                        <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $i + 1 }}</td>
+                                        <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC">{{ $kerja['label'] }}</td>
+                                        <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
+                                            @if($kerja['done'])
+                                                <span class="tag tag-ok">Sudah dikerjakan</span>
+                                            @else
+                                                <span class="tag tag-mut">Belum dikerjakan</span>
+                                            @endif
+                                        </td>
+                                        <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC">
+                                            <div style="background:#EEF2F6;border-radius:6px;height:16px;overflow:hidden">
+                                                <div style="width:{{ $pctKerja }}%;background:{{ $pctKerja >= 100 ? 'var(--ok)' : ($pctKerja > 0 ? 'var(--gold)' : 'transparent') }};height:16px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">{{ $pctKerja > 0 ? number_format($pctKerja, 2).'%' : '' }}</div>
+                                            </div>
+                                        </td>
                                 <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
                                     @if(!empty($kerja['route']) && \Illuminate\Support\Facades\Route::has($kerja['route']))
                                         <a href="{{ route($kerja['route']) }}" class="btn btn-sm {{ $kerja['done'] ? 'btn-ghost' : 'btn-primary' }}" style="padding:4px 10px;font-size:11.5px">

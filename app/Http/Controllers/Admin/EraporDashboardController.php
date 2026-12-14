@@ -17,6 +17,7 @@ use App\Models\TemaKokurikuler;
 use App\Models\TranskripNilai;
 use App\Models\User;
 use App\Models\JadwalPelajaran;
+use App\Services\Admin\StatusKerjaAdminService;
 use App\Services\SemesterAktifService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -49,19 +50,9 @@ class EraporDashboardController extends Controller
             'kelompok' => KelompokKokurikuler::count(),
         ];
 
-        $checklistRapor = [
-            ['label' => 'Edit Data Kepala Sekolah', 'done' => ! empty($sekolahSettings?->kepala_sekolah), 'route' => 'admin.sekolah.index'],
-            ['label' => 'Update Logo Pemda, Logo Sekolah & Kop', 'done' => ! empty($pengaturanSekolah['logo_pemda']) && ! empty($pengaturanSekolah['logo_sekolah']), 'route' => 'admin.referensi.logo-ttd'],
-            ['label' => 'Update Tanggal Rapor', 'done' => TanggalRapor::exists(), 'route' => 'admin.referensi.tanggal-rapor'],
-            ['label' => 'Mapping Mapel Rapor', 'done' => MataPelajaran::where('urutan', '>', 0)->orWhereNotNull('kelompok')->exists(), 'route' => 'admin.referensi.mapping-rapor'],
-            ['label' => 'Update Tema Kokurikuler', 'done' => $kokurikulerStats['tema'] > 0, 'route' => 'admin.kokurikuler.tema'],
-            ['label' => 'Update Kegiatan Kokurikuler', 'done' => $kokurikulerStats['kegiatan'] > 0, 'route' => 'admin.kokurikuler.kegiatan'],
-            ['label' => 'Update Kelompok Kokurikuler', 'done' => $kokurikulerStats['kelompok'] > 0, 'route' => 'admin.kokurikuler.kelompok'],
-            ['label' => 'Input Nilai e-Rapor', 'done' => $totalNilaiErapor > 0, 'route' => 'admin.penilaian.status'],
-            ['label' => 'Input Penilaian P5BK', 'done' => $totalP5 > 0, 'route' => 'admin.rapor.p5.index'],
-            ['label' => 'Input / Import Nilai Transkrip', 'done' => $totalTranskrip > 0, 'route' => 'admin.transkrip.cetak'],
-        ];
-        $progresChecklist = round(collect($checklistRapor)->where('done', true)->count() / count($checklistRapor) * 100, 2);
+        $statusKerja = app(StatusKerjaAdminService::class)->build($activeSemesterId, null, true);
+        $checklistRapor = $statusKerja['items'];
+        $progresChecklist = $statusKerja['progres'];
 
         $siswaCounts = $semesterService->scope(
             Siswa::where('aktif', true)->whereNotNull('rombel_id'),

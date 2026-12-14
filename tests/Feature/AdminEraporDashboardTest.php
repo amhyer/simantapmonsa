@@ -54,8 +54,10 @@ class AdminEraporDashboardTest extends TestCase
         $this->actingAs($admin)->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Status Kerja Administrator')
-            ->assertSee('Update kegiatan kokurikuler')
-            ->assertSee('Update anggota kelompok kokurikuler')
+            ->assertSee('Update data kegiatan kokurikuler')
+            ->assertSee('Update data DPL kegiatan kokurikuler')
+            ->assertSee('Update data anggota kelompok kokurikuler')
+            ->assertSee('Update data kegiatan kokurikuler tiap kelompok')
             ->assertSee('Validasi Kelengkapan Nilai Rapor')
             ->assertSee('Kerjakan');
     }
