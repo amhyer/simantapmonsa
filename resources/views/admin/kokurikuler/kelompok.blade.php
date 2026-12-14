@@ -2,20 +2,20 @@
 
 @section('title', 'Kelompok Kokurikuler - SIMANTAP')
 
-@section('page_title', 'Kelompok Kokurikuler')
-@section('page_subtitle', 'Kelompok siswa per kegiatan beserta anggotanya')
+@section('page_title', 'Data Kelompok dan Koordinator Kokurikuler')
+@section('page_subtitle', 'Kelola kelompok, kegiatan kokurikuler kelompok, dan anggota siswa')
 
 @section('content')
     <div class="card" style="margin-bottom:16px">
         <div class="card-header">
-            <h3>Tambah Kelompok</h3>
+            <h3>+ Tambah Data Kelompok Kokurikuler</h3>
         </div>
         <div class="card-body">
             <form action="{{ route('admin.kokurikuler.kelompok.store') }}" method="POST" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
                 @csrf
                 <div>
-                    <label for="fld-kokurikuler-kelompok-kegiatan-id" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Kegiatan</label>
-                    <select id="fld-kokurikuler-kelompok-kegiatan-id" name="kegiatan_id" required style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label for="fld-kokurikuler-kelompok-kegiatan-id" class="form-label">Kegiatan Kokurikuler</label>
+                    <select id="fld-kokurikuler-kelompok-kegiatan-id" name="kegiatan_id" required class="form-control">
                         <option value="">— Pilih kegiatan —</option>
                         @foreach($kegiatan as $k)
                             <option value="{{ $k->id }}" {{ old('kegiatan_id') == $k->id ? 'selected' : '' }}>{{ $k->nama }}</option>
@@ -23,15 +23,15 @@
                     </select>
                 </div>
                 <div>
-                    <label for="fld-kokurikuler-kelompok-nama" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Nama Kelompok</label>
-                    <input id="fld-kokurikuler-kelompok-nama" type="text" name="nama" value="{{ old('nama') }}" placeholder="Kelompok 1" maxlength="255" required style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label for="fld-kokurikuler-kelompok-nama" class="form-label">Nama Kelompok</label>
+                    <input id="fld-kokurikuler-kelompok-nama" type="text" name="nama" value="{{ old('nama') }}" placeholder="Kelompok 1" maxlength="255" required class="form-control">
                 </div>
                 <div>
-                    <label for="fld-kokurikuler-kelompok-keterangan" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Keterangan</label>
-                    <input id="fld-kokurikuler-kelompok-keterangan" type="text" name="keterangan" value="{{ old('keterangan') }}" maxlength="500" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label for="fld-kokurikuler-kelompok-keterangan" class="form-label">Tingkat / Fase / Keterangan</label>
+                    <input id="fld-kokurikuler-kelompok-keterangan" type="text" name="keterangan" value="{{ old('keterangan') }}" placeholder="Misal: Tingkat 1 · Fase A" maxlength="500" class="form-control">
                 </div>
                 <div style="grid-column:1/-1">
-                    <button type="submit" class="btn btn-sm">Tambah Kelompok</button>
+                    <button type="submit" class="btn btn-sm">+ Tambah Kelompok</button>
                 </div>
             </form>
         </div>
@@ -39,7 +39,7 @@
 
     <div class="card">
         <div class="card-header">
-            <h3>Daftar Kelompok</h3>
+            <h3>DATA KELOMPOK DAN KOORDINATOR KOKURIKULER</h3>
             <span class="tag tag-mut">{{ $kelompok->count() }} kelompok</span>
         </div>
         <div class="card-body tight">
@@ -49,21 +49,33 @@
                         <thead>
                             <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085;width:50px">No</th>
-                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kelompok</th>
-                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kegiatan</th>
+                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Nama Kelompok</th>
+                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Data Kokurikuler</th>
+                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Koordinator</th>
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Anggota</th>
-                                <th style="padding:11px 14px;text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Aksi</th>
+                                <th style="padding:11px 14px;text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Opsi</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($kelompok as $idx => $k)
                                 <tr>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $idx + 1 }}</td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC"><b>{{ $k->nama }}</b></td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $k->kegiatan?->nama ?? '-' }}<div style="font-size:12px;color:#667085">{{ $k->kegiatan?->tema?->nama ?? '' }}</div></td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $k->anggota_count }}</td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
-                                        <a href="{{ route('admin.kokurikuler.kelompok.show', $k) }}" class="btn btn-sm btn-ghost">Kelola Anggota</a>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
+                                        <b>{{ $k->nama }}</b>
+                                        @if(!empty($k->keterangan))
+                                            <div style="font-size:12px;color:#667085">{{ $k->keterangan }}</div>
+                                        @endif
+                                    </td>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
+                                        <div><b>{{ $k->kegiatan?->nama ?? '-' }}</b></div>
+                                        <div style="font-size:12px;color:#667085">{{ $k->kegiatan?->tema?->nama ?? '-' }}</div>
+                                    </td>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $k->kegiatan?->koordinator ?? '-' }}</td>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
+                                        <a href="{{ route('admin.kokurikuler.kelompok.show', $k) }}" class="btn btn-sm btn-primary">Anggota ({{ $k->anggota_count }})</a>
+                                    </td>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right;white-space:nowrap">
+                                        <button type="button" class="btn btn-sm btn-ghost" onclick="bukaEditKelompok({{ $k->id }}, {{ $k->kegiatan_id }}, @js($k->nama), @js($k->keterangan ?? ''))">Edit</button>
                                         <form action="{{ route('admin.kokurikuler.kelompok.destroy', $k) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus kelompok ini?')">
                                             @csrf
                                             @method('DELETE')
@@ -84,5 +96,51 @@
             @endif
         </div>
     </div>
-@endsection
 
+    <div id="modalEditKelompok" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:1050;align-items:center;justify-content:center;padding:16px">
+        <div style="background:#fff;border-radius:12px;max-width:500px;width:100%;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.2)">
+            <div style="background:#741212;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
+                <h4 style="margin:0;font-size:15px">Edit Data Kelompok Kokurikuler</h4>
+                <button type="button" onclick="tutupEditKelompok()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer">&times;</button>
+            </div>
+            <form id="formEditKelompok" method="POST" style="padding:18px;display:grid;gap:12px">
+                @csrf
+                @method('PUT')
+                <div>
+                    <label class="form-label">Kegiatan Kokurikuler</label>
+                    <select id="editKlpKegiatan" name="kegiatan_id" required class="form-control">
+                        @foreach($kegiatan as $k)
+                            <option value="{{ $k->id }}">{{ $k->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Nama Kelompok</label>
+                    <input type="text" id="editKlpNama" name="nama" required class="form-control">
+                </div>
+                <div>
+                    <label class="form-label">Tingkat / Fase / Keterangan</label>
+                    <input type="text" id="editKlpKet" name="keterangan" class="form-control">
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+                    <button type="button" class="btn btn-sm btn-ghost" onclick="tutupEditKelompok()">Close</button>
+                    <button type="submit" class="btn btn-sm btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function bukaEditKelompok(id, kegiatanId, nama, ket) {
+            const form = document.getElementById('formEditKelompok');
+            form.action = '{{ url("/admin/kokurikuler/kelompok") }}/' + id;
+            document.getElementById('editKlpKegiatan').value = kegiatanId;
+            document.getElementById('editKlpNama').value = nama;
+            document.getElementById('editKlpKet').value = ket || '';
+            document.getElementById('modalEditKelompok').style.display = 'flex';
+        }
+        function tutupEditKelompok() {
+            document.getElementById('modalEditKelompok').style.display = 'none';
+        }
+    </script>
+@endsection
