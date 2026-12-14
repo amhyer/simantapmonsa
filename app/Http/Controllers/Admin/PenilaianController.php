@@ -10,20 +10,23 @@ use App\Models\Nilai;
 use App\Models\NilaiErapot;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 
 class PenilaianController extends Controller
 {
     public function status()
     {
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
         $guru = User::forSchool()->where('peran', 'guru')->where('aktif', true)->orderBy('nama_lengkap')->get();
 
-        $rows = $guru->map(function ($g) {
-            $jmlSiswa = Siswa::where('guru_id', $g->id)->count();
+        $rows = $guru->map(function ($g) use ($semesterService, $activeSemesterId) {
+            $jmlSiswa = $semesterService->scope(Siswa::where('guru_id', $g->id), null, $activeSemesterId)->count();
             $jmlMateri = Materi::where('guru_id', $g->id)->count();
             $jmlKuis = Kuis::where('guru_id', $g->id)->count();
             $jmlNilai = Nilai::where('guru_id', $g->id)->count();
-            $jmlErapot = NilaiErapot::where('guru_id', $g->id)->count();
+            $jmlErapot = $semesterService->scope(NilaiErapot::where('guru_id', $g->id), null, $activeSemesterId)->count();
             $terakhir = Aktivitas::where('guru_id', $g->id)->latest('created_at')->value('created_at');
             $terisi = collect([$jmlSiswa > 0, $jmlMateri > 0, $jmlKuis > 0, $jmlNilai > 0, $jmlErapot > 0])->filter()->count();
 
@@ -45,10 +48,13 @@ class PenilaianController extends Controller
 
     public function statistik(Request $request)
     {
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
         $kelasFilter = $request->get('kelas');
-        $kelasList = NilaiErapot::whereNotNull('kelas')->distinct()->orderBy('kelas')->pluck('kelas');
+        $kelasList = $semesterService->scope(NilaiErapot::whereNotNull('kelas'), null, $activeSemesterId)
+            ->distinct()->orderBy('kelas')->pluck('kelas');
 
-        $query = NilaiErapot::whereNotNull('nilai_akhir');
+        $query = $semesterService->scope(NilaiErapot::whereNotNull('nilai_akhir'), null, $activeSemesterId);
         if ($kelasFilter) {
             $query->where('kelas', $kelasFilter);
         }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NilaiErapot;
+use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 
 class PerkembanganController extends Controller
@@ -31,10 +32,13 @@ class PerkembanganController extends Controller
 
     public function grafik(Request $request)
     {
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
         $kelasFilter = $request->get('kelas');
-        $kelasList = NilaiErapot::whereNotNull('kelas')->distinct()->orderBy('kelas')->pluck('kelas');
+        $kelasList = $semesterService->scope(NilaiErapot::whereNotNull('kelas'), null, $activeSemesterId)
+            ->distinct()->orderBy('kelas')->pluck('kelas');
 
-        $query = NilaiErapot::whereNotNull('nilai_akhir');
+        $query = $semesterService->scope(NilaiErapot::whereNotNull('nilai_akhir'), null, $activeSemesterId);
         if ($kelasFilter) {
             $query->where('kelas', $kelasFilter);
         }
@@ -47,7 +51,7 @@ class PerkembanganController extends Controller
             return [$p => ['jumlah' => $jml, 'persen' => $total > 0 ? round($jml / $total * 100, 1) : 0]];
         });
 
-        $perKelas = NilaiErapot::whereNotNull('nilai_akhir')
+        $perKelas = $semesterService->scope(NilaiErapot::whereNotNull('nilai_akhir'), null, $activeSemesterId)
             ->get()
             ->groupBy('kelas')
             ->map(function ($items, $kelas) {

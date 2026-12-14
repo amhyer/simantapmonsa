@@ -107,7 +107,7 @@ class SchoolDataAvailabilityService
         } else {
             Cache::forget(self::cacheKey(null));
             Cache::forget('dapodik-menu-sync:v2:single');
-            foreach (['v3', 'v4'] as $dashVer) {
+            foreach (['v3', 'v4', 'v5'] as $dashVer) {
                 Cache::forget('admin-dashboard:single:'.$dashVer);
             }
             Cache::forget('root-sekolah-nama');

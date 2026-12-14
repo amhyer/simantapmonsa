@@ -25,19 +25,21 @@ class EraporDashboardController extends Controller
 {
     public function index()
     {
-        $semesterAktif = app(SemesterAktifService::class)->current();
+        $semesterService = app(SemesterAktifService::class);
+        $semesterAktif = $semesterService->current();
+        $activeSemesterId = $semesterAktif !== null ? (int) $semesterAktif->id : null;
         $sekolahSettings = SekolahSettings::first();
         $pengaturanSekolah = $sekolahSettings?->pengaturan ?? [];
         $kunciGlobal = Rombel::apakahTerkunciGlobal();
 
         $totalPengguna = User::count();
         $onlineCount = User::where('terakhir_masuk', '>=', now()->subMinutes(15))->count();
-        $totalGuruKs = Ptk::count();
-        $totalRombel = Rombel::count();
-        $totalSiswa = Siswa::where('aktif', true)->count();
-        $totalPembelajaran = JadwalPelajaran::count();
+        $totalGuruKs = $semesterService->scope(Ptk::query(), null, $activeSemesterId)->count();
+        $totalRombel = $semesterService->scope(Rombel::query(), null, $activeSemesterId)->count();
+        $totalSiswa = $semesterService->scope(Siswa::where('aktif', true), null, $activeSemesterId)->count();
+        $totalPembelajaran = $semesterService->scope(JadwalPelajaran::query(), null, $activeSemesterId)->count();
         $totalMapel = MataPelajaran::where('aktif', true)->count();
-        $totalNilaiErapor = NilaiErapot::count();
+        $totalNilaiErapor = $semesterService->scope(NilaiErapot::query(), null, $activeSemesterId)->count();
         $totalP5 = Schema::hasTable('p5_penilaian') ? P5Penilaian::count() : 0;
         $totalTranskrip = Schema::hasTable('transkrip_nilai') ? TranskripNilai::count() : 0;
 
@@ -61,19 +63,26 @@ class EraporDashboardController extends Controller
         ];
         $progresChecklist = round(collect($checklistRapor)->where('done', true)->count() / count($checklistRapor) * 100, 2);
 
-        $siswaCounts = Siswa::where('aktif', true)
-            ->whereNotNull('rombel_id')
+        $siswaCounts = $semesterService->scope(
+            Siswa::where('aktif', true)->whereNotNull('rombel_id'),
+            null,
+            $activeSemesterId
+        )
             ->select('rombel_id', DB::raw('count(*) as total'))
             ->groupBy('rombel_id')
             ->pluck('total', 'rombel_id');
 
-        $nilaiCounts = NilaiErapot::join('siswa', 'nilai_erapor.siswa_id', '=', 'siswa.id')
-            ->whereNotNull('siswa.rombel_id')
+        $nilaiCounts = $semesterService->scope(
+            NilaiErapot::join('siswa', 'nilai_erapor.siswa_id', '=', 'siswa.id')
+                ->whereNotNull('siswa.rombel_id'),
+            'nilai_erapor',
+            $activeSemesterId
+        )
             ->select('siswa.rombel_id', DB::raw('count(*) as total'))
             ->groupBy('siswa.rombel_id')
             ->pluck('total', 'siswa.rombel_id');
 
-        $progresRombel = Rombel::with('guru:id,nama_lengkap')
+        $progresRombel = $semesterService->scope(Rombel::with('guru:id,nama_lengkap'), null, $activeSemesterId)
             ->orderBy('tingkat')
             ->orderBy('nama_rombel')
             ->get()

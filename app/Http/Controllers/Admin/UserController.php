@@ -13,6 +13,7 @@ use App\Services\Admin\InitialPasswordExportService;
 use App\Services\Admin\MassPasswordResetService;
 use App\Services\Admin\UserAccountService;
 use App\Services\Admin\UserBulkGeneratorService;
+use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
@@ -34,11 +35,21 @@ class UserController extends Controller
             ->orderBy('peran')
             ->orderBy('nama_lengkap')
             ->get();
-        $siswa = Siswa::select('id', 'nama_peserta_didik', 'nis', 'nisn', 'kelas', 'guru_id')
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
+        $siswa = $semesterService->scope(
+            Siswa::select('id', 'nama_peserta_didik', 'nis', 'nisn', 'kelas', 'guru_id'),
+            null,
+            $activeSemesterId
+        )
             ->with('guru:id,nama_lengkap')
             ->orderBy('nama_peserta_didik')
             ->get();
-        $ptkList = Ptk::select('id', 'nama', 'nip', 'nuptk', 'gelar_depan', 'gelar_belakang')
+        $ptkList = $semesterService->scope(
+            Ptk::select('id', 'nama', 'nip', 'nuptk', 'gelar_depan', 'gelar_belakang'),
+            null,
+            $activeSemesterId
+        )
             ->orderBy('nama')
             ->get();
 
@@ -180,7 +191,7 @@ class UserController extends Controller
     public function akunMassal()
     {
         $this->accounts->accountsQuery();
-        $siswa = Siswa::with('guru')->get();
+        $siswa = app(SemesterAktifService::class)->scope(Siswa::with('guru'))->get();
         $users = $this->accounts->accountsQuery()->get();
 
         return view('admin.users.massal', compact('siswa', 'users'));
@@ -213,7 +224,7 @@ class UserController extends Controller
     public function siswaIndex()
     {
         $users = $this->accounts->accountsQuery()->get();
-        $siswa = Siswa::with('guru')->orderBy('kelas')->orderBy('nama_peserta_didik')->get();
+        $siswa = app(SemesterAktifService::class)->scope(Siswa::with('guru'))->orderBy('kelas')->orderBy('nama_peserta_didik')->get();
 
         return view('admin.users.siswa', compact('users', 'siswa'));
     }

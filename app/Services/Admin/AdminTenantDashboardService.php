@@ -40,11 +40,14 @@ class AdminTenantDashboardService
     {
         $tenant = Tenant::findOrFail($tenantId);
 
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId($tenantId);
+
         // v5: menambahkan 'inputProgress' (kartu Progres Input Data).
         // Versi cache wajib dinaikkan bila bentuk array berubah, dan seluruh
         // situs invalidasi (SchoolDataAvailabilityService, PetaKelasController)
         // menghapus v3+v4+v5 agar tidak ada cache basi.
-        $scalars = Cache::remember('admin-dashboard:tenant:v5:'.$tenantId, 60, function () use ($tenantId): array {
+        $scalars = Cache::remember('admin-dashboard:tenant:v5:'.$tenantId, 60, function () use ($tenantId, $semesterService, $activeSemesterId): array {
             $usersHasSoftDelete = Schema::hasColumn('users', 'deleted_at');
             $siswaHasSoftDelete = Schema::hasColumn('siswa', 'deleted_at');
             $ptkHasSoftDelete = Schema::hasColumn('ptk', 'deleted_at');
@@ -54,9 +57,13 @@ class AdminTenantDashboardService
                 ->when($usersHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
                 ->where('tenant_id', $tenantId);
 
-            $baseSiswa = fn () => Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
-                ->when($siswaHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
-                ->where('tenant_id', $tenantId);
+            $baseSiswa = fn () => $semesterService->scope(
+                Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
+                    ->when($siswaHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
+                    ->where('tenant_id', $tenantId),
+                null,
+                $activeSemesterId
+            );
 
             $totalUsers = $baseUsers()->count();
             // ID guru aktif dipakai dua kali: jumlah akun & kartu Progres Input Data.
@@ -71,24 +78,37 @@ class AdminTenantDashboardService
             $siswaUserCount = $baseUsers()->where('peran', 'siswa')->count();
             $siswaTanpaAkun = max(0, $siswaAktif - $siswaUserCount);
 
-            $ptk = Ptk::withoutGlobalScope('schoolOwnership')
-                ->when($ptkHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
-                ->where('tenant_id', $tenantId)
-                ->count();
+            $ptk = $semesterService->scope(
+                Ptk::withoutGlobalScope('schoolOwnership')
+                    ->when($ptkHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
+                    ->where('tenant_id', $tenantId),
+                null,
+                $activeSemesterId
+            )->count();
 
-            $rombelQuery = Rombel::withoutGlobalScope(TenantScope::class)
-                ->when($rombelHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
-                ->where('tenant_id', $tenantId);
+            $rombelQuery = $semesterService->scope(
+                Rombel::withoutGlobalScope(TenantScope::class)
+                    ->when($rombelHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
+                    ->where('tenant_id', $tenantId),
+                null,
+                $activeSemesterId
+            );
             $rombel = (clone $rombelQuery)->count();
             $rombelTanpaWali = (clone $rombelQuery)->whereNull('guru_id')->count();
 
-            $totalJadwal = JadwalPelajaran::withoutGlobalScope(TenantScope::class)
-                ->where('tenant_id', $tenantId)
-                ->count();
+            $totalJadwal = $semesterService->scope(
+                JadwalPelajaran::withoutGlobalScope(TenantScope::class)
+                    ->where('tenant_id', $tenantId),
+                null,
+                $activeSemesterId
+            )->count();
 
-            $nilaiEraporCount = NilaiErapot::withoutGlobalScope(TenantScope::class)
-                ->where('tenant_id', $tenantId)
-                ->count();
+            $nilaiEraporCount = $semesterService->scope(
+                NilaiErapot::withoutGlobalScope(TenantScope::class)
+                    ->where('tenant_id', $tenantId),
+                null,
+                $activeSemesterId
+            )->count();
 
             $sekolahRow = SekolahSettings::withoutGlobalScope(TenantScope::class)
                 ->where('tenant_id', $tenantId)

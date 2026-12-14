@@ -54,23 +54,25 @@ class DashboardController extends Controller
         // Model Eloquent TIDAK ikut di-cache (pernah menjadi objek korup
         // saat unserialize); diambil segar di bawah setiap request.
         // v5: melengkapi 22 item Status Kerja Administrator beserta tautan aksi.
-        $data = Cache::remember('admin-dashboard:single:v5', 120, function () {
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
+        $data = Cache::remember('admin-dashboard:single:v5', 120, function () use ($semesterService, $activeSemesterId) {
             $totalUsers = User::count();
-            $siswa = Siswa::count();
-            $siswaAktif = Siswa::where('aktif', true)->count();
-            $ptk = Ptk::count();
+            $siswa = $semesterService->scope(Siswa::query(), null, $activeSemesterId)->count();
+            $siswaAktif = $semesterService->scope(Siswa::where('aktif', true), null, $activeSemesterId)->count();
+            $ptk = $semesterService->scope(Ptk::query(), null, $activeSemesterId)->count();
             $guru = User::where('peran', 'guru')->where('aktif', true)->count();
-            $rombel = Rombel::count();
+            $rombel = $semesterService->scope(Rombel::query(), null, $activeSemesterId)->count();
 
             $sekolahSettings = SekolahSettings::first();
-            $semesterAktif = app(SemesterAktifService::class)->current();
+            $semesterAktif = $semesterService->current();
             $syncLogs = DapodikSyncLog::orderByDesc('created_at')->take(5)->get();
             $lastSync = $syncLogs->first();
-            $syncedSiswa = Siswa::whereNotNull('dapodik_id')->count();
+            $syncedSiswa = $semesterService->scope(Siswa::whereNotNull('dapodik_id'), null, $activeSemesterId)->count();
             $syncedGuru = User::where('peran', 'guru')->whereNotNull('dapodik_id')->count();
 
             $totalMateri = Materi::count();
-            $totalJadwal = JadwalPelajaran::count();
+            $totalJadwal = $semesterService->scope(JadwalPelajaran::query(), null, $activeSemesterId)->count();
             $totalKuis = Kuis::count();
             $totalKehadiran = Kehadiran::count();
             $totalHadir = Kehadiran::where('status', 'H')->count();

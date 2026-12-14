@@ -10,6 +10,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\SemesterAktifService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,9 @@ class PetaKelasController extends Controller
         $jenis = $request->get('jenis');
         $jenisList = ['Reguler', 'Pilihan', 'Ekskul', 'Lainnya'];
 
-        $query = Rombel::with(['guru', 'semester'])->withCount('siswa')->orderBy('nama_rombel');
+        $query = app(SemesterAktifService::class)->scope(
+            Rombel::with(['guru', 'semester'])->withCount('siswa')
+        )->orderBy('nama_rombel');
         if ($jenis) {
             $query->where('jenis_rombel', $jenis);
         }
@@ -48,7 +51,7 @@ class PetaKelasController extends Controller
     public function index()
     {
         $guru = User::forSchool()->where('peran', 'guru')->orderBy('nama_lengkap')->get();
-        $siswa = Siswa::with('guru')->orderBy('nama_peserta_didik')->get();
+        $siswa = app(SemesterAktifService::class)->scope(Siswa::with('guru'))->orderBy('nama_peserta_didik')->get();
         $pengaturanGuru = PengaturanGuru::forSchool()->get();
 
         $siswaPerGuru = $siswa->groupBy('guru_id');

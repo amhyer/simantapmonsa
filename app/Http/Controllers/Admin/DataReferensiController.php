@@ -42,7 +42,7 @@ class DataReferensiController extends Controller
 
     public function guru()
     {
-        $ptk = Ptk::with('semester')->orderBy('nama')->get();
+        $ptk = app(SemesterAktifService::class)->scope(Ptk::with('semester'))->orderBy('nama')->get();
 
         return view('admin.referensi.guru', compact('ptk'));
     }
@@ -172,8 +172,10 @@ class DataReferensiController extends Controller
 
     public function pembelajaran()
     {
-        $jadwal = JadwalPelajaran::with(['guru' => fn ($q) => $q->forSchool(), 'rombel', 'semester'])
-            ->withCount('nilaiErapot')
+        $jadwal = app(SemesterAktifService::class)->scope(
+            JadwalPelajaran::with(['guru' => fn ($q) => $q->forSchool(), 'rombel', 'semester'])
+                ->withCount('nilaiErapot')
+        )
             ->orderBy('hari')
             ->orderBy('jam_mulai')
             ->get();
@@ -570,16 +572,17 @@ class DataReferensiController extends Controller
         $cari = trim((string) ($validated['q'] ?? ''));
         $perPage = max(1, (int) config('simantap.foto_siswa_per_page', 50));
 
-        $total = Siswa::count();
-        $denganFoto = Siswa::whereNotNull('foto')->count();
-        $daftarKelas = Siswa::query()
+        $semesterService = app(SemesterAktifService::class);
+        $total = $semesterService->scope(Siswa::query())->count();
+        $denganFoto = $semesterService->scope(Siswa::whereNotNull('foto'))->count();
+        $daftarKelas = $semesterService->scope(Siswa::query())
             ->whereNotNull('kelas')
             ->where('kelas', '!=', '')
             ->distinct()
             ->orderBy('kelas')
             ->pluck('kelas');
 
-        $daftar = Siswa::query()
+        $daftar = $semesterService->scope(Siswa::query())
             ->select(['id', 'uuid', 'nama_peserta_didik', 'nis', 'nisn', 'kelas', 'foto'])
             ->when($kelasDipilih !== '', fn ($q) => $q->where('kelas', $kelasDipilih))
             ->when($cari !== '', function ($q) use ($cari): void {

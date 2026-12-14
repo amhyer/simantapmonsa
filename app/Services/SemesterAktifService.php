@@ -6,6 +6,8 @@ use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Scopes\TenantScope;
+use App\Services\Navigation\SchoolDataAvailabilityService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
@@ -48,6 +50,20 @@ class SemesterAktifService
         return $semester !== null ? (int) $semester->id : null;
     }
 
+    public function scope(Builder $query, ?string $table = null, ?int $semesterId = null): Builder
+    {
+        $activeId = $semesterId ?? $this->currentId();
+        if ($activeId === null) {
+            return $query;
+        }
+
+        $col = $table !== null ? "{$table}.semester_id" : 'semester_id';
+
+        return $query->where(function (Builder $q) use ($col, $activeId): void {
+            $q->where($col, $activeId)->orWhereNull($col);
+        });
+    }
+
     /**
      * Kembalikan periode default dalam format tahun ajaran & semester (Ganjil/Genap).
      *
@@ -85,6 +101,7 @@ class SemesterAktifService
         $write = function () use ($semester, $tenantId): void {
             $this->writeSetting((int) $semester->id, $tenantId);
             forgetSemesterAktifLabelCache($tenantId);
+            SchoolDataAvailabilityService::forget($tenantId);
         };
 
         if ($tenantId !== null && TenantContext::id() !== $tenantId) {
