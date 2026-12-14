@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
 use App\Models\SekolahSettings;
@@ -30,20 +31,66 @@ class PetaKelasController extends Controller
         $jenis = $request->get('jenis');
         $jenisList = ['Reguler', 'Pilihan', 'Ekskul', 'Lainnya'];
 
-        $query = app(SemesterAktifService::class)->scope(
-            Rombel::with(['guru', 'semester'])->withCount('siswa')
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
+
+        $query = $semesterService->scope(
+            Rombel::with(['guru', 'semester'])->withCount('siswa'),
+            null,
+            $activeSemesterId
         )->orderBy('nama_rombel');
         if ($jenis) {
             $query->where('jenis_rombel', $jenis);
         }
         $rombel = $query->get();
 
+        if ($rombel->isNotEmpty()) {
+            $rombelIds = $rombel->pluck('id')->all();
+            $rombelNames = $rombel->pluck('nama_rombel')->filter()->unique()->values()->all();
+
+            $directIdsByRombel = Siswa::whereIn('rombel_id', $rombelIds)
+                ->get(['id', 'rombel_id'])
+                ->groupBy('rombel_id')
+                ->map(fn ($items) => $items->pluck('id')->all());
+
+            $nilaiIdsByKelas = NilaiErapot::query()
+                ->when($activeSemesterId !== null, fn ($q) => $q->where(fn ($sub) => $sub->where('semester_id', $activeSemesterId)->orWhereNull('semester_id')))
+                ->whereIn('kelas', $rombelNames)
+                ->select(['kelas', 'siswa_id'])
+                ->distinct()
+                ->get()
+                ->groupBy('kelas')
+                ->map(fn ($items) => $items->pluck('siswa_id')->all());
+
+            foreach ($rombel as $r) {
+                $direct = $directIdsByRombel->get($r->id, []);
+                $fromNilai = $nilaiIdsByKelas->get($r->nama_rombel, []);
+                $r->siswa_count = count(array_unique(array_merge($direct, $fromNilai)));
+            }
+        }
+
         return view('admin.peta-kelas.daftar', compact('rombel', 'jenis', 'jenisList'));
     }
 
     public function detail(Rombel $rombel)
     {
-        $rombel->load(['guru', 'semester', 'siswa' => fn ($q) => $q->orderBy('nama_peserta_didik')]);
+        $rombel->load(['guru', 'semester']);
+
+        $anggota = Siswa::with('guru')
+            ->where(function ($q) use ($rombel): void {
+                $q->where('rombel_id', $rombel->id)
+                    ->orWhereExists(function ($sub) use ($rombel): void {
+                        $sub->selectRaw('1')
+                            ->from('nilai_erapor')
+                            ->whereColumn('nilai_erapor.siswa_id', 'siswa.id')
+                            ->where('nilai_erapor.kelas', $rombel->nama_rombel)
+                            ->when($rombel->semester_id !== null, fn ($s) => $s->where('nilai_erapor.semester_id', $rombel->semester_id));
+                    });
+            })
+            ->orderBy('nama_peserta_didik')
+            ->get();
+
+        $rombel->setRelation('siswa', $anggota);
 
         return view('admin.peta-kelas.detail', compact('rombel'));
     }

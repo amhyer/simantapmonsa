@@ -54,31 +54,35 @@ class EraporDashboardController extends Controller
         $checklistRapor = $statusKerja['items'];
         $progresChecklist = $statusKerja['progres'];
 
-        $siswaCounts = $semesterService->scopeSiswa(
-            Siswa::where('aktif', true)->whereNotNull('rombel_id'),
-            $activeSemesterId
-        )
-            ->select('rombel_id', DB::raw('count(*) as total'))
+        $directSiswaByRombel = Siswa::where('aktif', true)
+            ->whereNotNull('rombel_id')
+            ->get(['id', 'rombel_id'])
             ->groupBy('rombel_id')
-            ->pluck('total', 'rombel_id');
+            ->map(fn ($items) => $items->pluck('id')->all());
 
-        $nilaiCounts = $semesterService->scope(
-            NilaiErapot::join('siswa', 'nilai_erapor.siswa_id', '=', 'siswa.id')
-                ->whereNotNull('siswa.rombel_id'),
-            'nilai_erapor',
+        $nilaiRows = $semesterService->scope(
+            NilaiErapot::whereNotNull('kelas'),
+            null,
             $activeSemesterId
         )
-            ->select('siswa.rombel_id', DB::raw('count(*) as total'))
-            ->groupBy('siswa.rombel_id')
-            ->pluck('total', 'siswa.rombel_id');
+            ->select(['kelas', 'siswa_id'])
+            ->get();
+
+        $nilaiSiswaByKelas = $nilaiRows->groupBy('kelas')
+            ->map(fn ($items) => $items->pluck('siswa_id')->unique()->all());
+
+        $nilaiCountByKelas = $nilaiRows->groupBy('kelas')
+            ->map(fn ($items) => $items->count());
 
         $progresRombel = $semesterService->scope(Rombel::with('guru:id,nama_lengkap'), null, $activeSemesterId)
             ->orderBy('tingkat')
             ->orderBy('nama_rombel')
             ->get()
-            ->map(function (Rombel $rombel) use ($siswaCounts, $nilaiCounts) {
-                $jumlahSiswa = (int) ($siswaCounts->get($rombel->id) ?? 0);
-                $jumlahNilai = (int) ($nilaiCounts->get($rombel->id) ?? 0);
+            ->map(function (Rombel $rombel) use ($directSiswaByRombel, $nilaiSiswaByKelas, $nilaiCountByKelas) {
+                $direct = $directSiswaByRombel->get($rombel->id, []);
+                $fromNilai = $nilaiSiswaByKelas->get($rombel->nama_rombel, []);
+                $jumlahSiswa = count(array_unique(array_merge($direct, $fromNilai)));
+                $jumlahNilai = (int) ($nilaiCountByKelas->get($rombel->nama_rombel) ?? 0);
 
                 return [
                     'id' => $rombel->id,
