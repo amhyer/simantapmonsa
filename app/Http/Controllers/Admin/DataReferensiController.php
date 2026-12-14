@@ -42,7 +42,7 @@ class DataReferensiController extends Controller
 
     public function guru()
     {
-        $ptk = app(SemesterAktifService::class)->scope(Ptk::with('semester'))->orderBy('nama')->get();
+        $ptk = app(SemesterAktifService::class)->ptkForActiveSemester();
 
         return view('admin.referensi.guru', compact('ptk'));
     }

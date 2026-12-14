@@ -89,6 +89,31 @@ class SemesterAktifService
     }
 
     /**
+     * Ambil PTK untuk semester aktif. Jika semester aktif memiliki data PTK,
+     * tampilkan hanya semester tersebut; jika kosong (misal semester lampau
+     * sebelum PTK ditarik ulang), fallback ke PTK unik sekolah (by dapodik_id).
+     *
+     * @return \Illuminate\Support\Collection<int, \App\Models\Ptk>
+     */
+    public function ptkForActiveSemester(?int $semesterId = null): \Illuminate\Support\Collection
+    {
+        $activeId = $semesterId ?? $this->currentId();
+        if ($activeId !== null && \App\Models\Ptk::where('semester_id', $activeId)->exists()) {
+            return $this->scope(\App\Models\Ptk::with('semester'), null, $activeId)
+                ->orderBy('nama')
+                ->get();
+        }
+
+        return \App\Models\Ptk::with('semester')
+            ->orderByDesc('semester_id')
+            ->orderBy('nama')
+            ->get()
+            ->unique(fn ($p) => ! empty($p->dapodik_id) ? 'dapodik:'.$p->dapodik_id : 'id:'.$p->id)
+            ->sortBy(fn ($p) => mb_strtolower((string) $p->nama))
+            ->values();
+    }
+
+    /**
      * Kembalikan periode default dalam format tahun ajaran & semester (Ganjil/Genap).
      *
      * @return array{tahun_ajaran: string, semester: string}|null

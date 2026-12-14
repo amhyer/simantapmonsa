@@ -35,7 +35,7 @@ class EraporDashboardController extends Controller
 
         $totalPengguna = User::count();
         $onlineCount = User::where('terakhir_masuk', '>=', now()->subMinutes(15))->count();
-        $totalGuruKs = $semesterService->scope(Ptk::query(), null, $activeSemesterId)->count();
+        $totalGuruKs = $semesterService->ptkForActiveSemester($activeSemesterId)->count();
         $totalRombel = $semesterService->scope(Rombel::query(), null, $activeSemesterId)->count();
         $totalSiswa = $semesterService->scopeSiswa(Siswa::where('aktif', true), $activeSemesterId)->count();
         $totalPembelajaran = $semesterService->scope(JadwalPelajaran::query(), null, $activeSemesterId)->count();

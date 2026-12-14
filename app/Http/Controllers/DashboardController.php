@@ -61,7 +61,7 @@ class DashboardController extends Controller
             $totalUsers = User::count();
             $siswa = $semesterService->scopeSiswa(Siswa::query(), $activeSemesterId)->count();
             $siswaAktif = $semesterService->scopeSiswa(Siswa::where('aktif', true), $activeSemesterId)->count();
-            $ptk = $semesterService->scope(Ptk::query(), null, $activeSemesterId)->count();
+            $ptk = $semesterService->ptkForActiveSemester($activeSemesterId)->count();
             $guru = User::where('peran', 'guru')->where('aktif', true)->count();
             $rombel = $semesterService->scope(Rombel::query(), null, $activeSemesterId)->count();
 
