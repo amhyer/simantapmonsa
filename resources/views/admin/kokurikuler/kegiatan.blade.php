@@ -65,10 +65,6 @@
                     <input id="fld-kokurikuler-kegiatan-kelas" type="text" name="kelas" value="{{ old('kelas', $faseFilter ?? '') }}" placeholder="Contoh: Fase A / Kelas 1-2" maxlength="50" class="form-control">
                 </div>
                 <div>
-                    <label for="fld-kokurikuler-kegiatan-koordinator" class="form-label">Koordinator</label>
-                    <input id="fld-kokurikuler-kegiatan-koordinator" type="text" name="koordinator" value="{{ old('koordinator') }}" maxlength="255" class="form-control">
-                </div>
-                <div>
                     <label for="fld-kokurikuler-kegiatan-tanggal-mulai" class="form-label">Tanggal Mulai</label>
                     <input id="fld-kokurikuler-kegiatan-tanggal-mulai" type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" class="form-control">
                 </div>
@@ -101,7 +97,7 @@
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085;width:50px">No</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Judul Kegiatan Kokurikuler</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Tujuan Akhir / Profil Lulusan (DPL)</th>
-                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Tema &amp; Koordinator</th>
+                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Tema</th>
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kelompok</th>
                                 <th style="padding:11px 14px;text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Opsi</th>
                             </tr>
@@ -117,13 +113,10 @@
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;font-size:12.5px">
                                         {{ $k->deskripsi ?: 'Belum diisi (lengkapi DPL/tujuan akhir)' }}
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
-                                        <div>{{ $k->tema?->nama ?? '-' }}</div>
-                                        <div style="font-size:12px;color:#667085">Koord: {{ $k->koordinator ?? '-' }}</div>
-                                    </td>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $k->tema?->nama ?? '-' }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $k->kelompok->count() }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right;white-space:nowrap">
-                                        <button type="button" class="btn btn-sm btn-ghost" onclick="bukaEditKegiatan({{ $k->id }}, {{ $k->tema_id }}, @js($k->nama), @js($k->kelas ?? ''), @js($k->koordinator ?? ''), @js($k->deskripsi ?? ''))">Edit / DPL</button>
+                                        <button type="button" class="btn btn-sm btn-ghost" onclick="bukaEditKegiatan({{ $k->id }}, {{ $k->tema_id }}, @js($k->nama), @js($k->kelas ?? ''), @js($k->deskripsi ?? ''))">Edit / DPL</button>
                                         <form action="{{ route('admin.kokurikuler.kegiatan.destroy', $k) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus kegiatan beserta kelompoknya?')">
                                             @csrf
                                             @method('DELETE')
@@ -166,15 +159,9 @@
                     <label class="form-label">Nama Kegiatan Kokurikuler</label>
                     <input type="text" id="editKegNama" name="nama" required class="form-control">
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-                    <div>
-                        <label class="form-label">Fase / Kelas</label>
-                        <input type="text" id="editKegKelas" name="kelas" class="form-control">
-                    </div>
-                    <div>
-                        <label class="form-label">Koordinator</label>
-                        <input type="text" id="editKegKoord" name="koordinator" class="form-control">
-                    </div>
+                <div>
+                    <label class="form-label">Fase / Kelas</label>
+                    <input type="text" id="editKegKelas" name="kelas" class="form-control">
                 </div>
                 <div>
                     <label class="form-label">Tujuan Akhir Kegiatan &amp; Profil Lulusan (DPL)</label>
@@ -189,13 +176,12 @@
     </div>
 
     <script>
-        function bukaEditKegiatan(id, temaId, nama, kelas, koord, deskripsi) {
+        function bukaEditKegiatan(id, temaId, nama, kelas, deskripsi) {
             const form = document.getElementById('formEditKegiatan');
             form.action = '{{ url("/admin/kokurikuler/kegiatan") }}/' + id;
             document.getElementById('editKegTema').value = temaId;
             document.getElementById('editKegNama').value = nama;
             document.getElementById('editKegKelas').value = kelas || '';
-            document.getElementById('editKegKoord').value = koord || '';
             document.getElementById('editKegDeskripsi').value = deskripsi || '';
             document.getElementById('modalEditKegiatan').style.display = 'flex';
         }
