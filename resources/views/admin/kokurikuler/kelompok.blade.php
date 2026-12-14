@@ -11,7 +11,7 @@
             <h3>Tambah Kelompok</h3>
         </div>
         <div class="card-body">
-            <form action="{{ route('admin.kokurikuler.kelompok.store') }}" method="POST" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+            <form action="{{ route('admin.kokurikuler.kelompok.store') }}" method="POST" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
                 @csrf
                 <div>
                     <label for="fld-kokurikuler-kelompok-kegiatan-id" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Kegiatan</label>
@@ -48,6 +48,7 @@
                     <table style="width:100%;border-collapse:collapse">
                         <thead>
                             <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
+                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085;width:50px">No</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kelompok</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kegiatan</th>
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Anggota</th>
@@ -55,8 +56,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($kelompok as $k)
+                            @foreach($kelompok as $idx => $k)
                                 <tr>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $idx + 1 }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC"><b>{{ $k->nama }}</b></td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $k->kegiatan?->nama ?? '-' }}<div style="font-size:12px;color:#667085">{{ $k->kegiatan?->tema?->nama ?? '' }}</div></td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $k->anggota_count }}</td>

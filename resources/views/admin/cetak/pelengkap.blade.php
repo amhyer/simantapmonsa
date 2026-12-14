@@ -14,7 +14,7 @@
             @endif
         </div>
         <div class="card-body">
-            <form method="GET" style="display:flex;gap:12px;align-items:end">
+            <form method="GET" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
                 <input type="hidden" name="semester" value="{{ $semester }}">
                 <input type="hidden" name="tahun_ajaran" value="{{ $tahunAjaran }}">
                 <div>
@@ -23,6 +23,20 @@
                         @foreach($kelasList as $k)
                             <option value="{{ $k }}" @selected($k === $kelas)>{{ $k }}</option>
                         @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="fld-cetak-pelengkap-kertas" class="form-label">Ukuran Kertas</label>
+                    <select id="fld-cetak-pelengkap-kertas" name="kertas" class="form-control">
+                        <option value="A4" @selected(request('kertas', 'A4') === 'A4')>A4</option>
+                        <option value="F4" @selected(request('kertas') === 'F4')>F4 (Folio)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="fld-cetak-pelengkap-ttd" class="form-label">Isi Tanda Tangan</label>
+                    <select id="fld-cetak-pelengkap-ttd" name="tampil_ttd" class="form-control">
+                        <option value="1" @selected(request('tampil_ttd', '1') === '1')>Isi Tanda Tangan</option>
+                        <option value="0" @selected(request('tampil_ttd') === '0')>Tanpa Tanda Tangan</option>
                     </select>
                 </div>
                 <div>
