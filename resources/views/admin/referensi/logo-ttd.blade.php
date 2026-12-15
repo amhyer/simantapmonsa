@@ -61,63 +61,11 @@
             @endforeach
         </div>
 
-        <div class="card" style="margin-bottom:16px">
-            <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-                <h3>Tanda Tangan Wali Kelas</h3>
-                <span class="tag tag-mut">{{ ($waliKelasList ?? collect())->count() }} wali kelas aktif</span>
-            </div>
-            <div class="card-body tight">
-                @if(($waliKelasList ?? collect())->isNotEmpty())
-                    <div class="table-wrapper">
-                        <table style="width:100%;border-collapse:collapse">
-                            <thead>
-                                <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
-                                    <th style="padding:10px 14px;text-align:center;width:50px">No</th>
-                                    <th style="padding:10px 14px;text-align:left">Data Wali Kelas</th>
-                                    <th style="padding:10px 14px;text-align:center">Tanda Tangan</th>
-                                    <th style="padding:10px 14px;text-align:left">Ubah / Hapus TTD</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($waliKelasList as $idx => $wk)
-                                    @php $ttdUri = $ttdWaliMap[(string) $wk->id] ?? null; @endphp
-                                    <tr>
-                                        <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $idx + 1 }}</td>
-                                        <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC">
-                                            <b>{{ $wk->nama_lengkap }}</b>
-                                            <div style="font-size:12px;color:#667085">Wali Kelas: {{ $kelasByGuru[$wk->id] ?? '-' }}</div>
-                                        </td>
-                                        <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
-                                            @if($ttdUri)
-                                                <img src="{{ $ttdUri }}" alt="TTD {{ $wk->nama_lengkap }}" style="max-width:120px;max-height:56px;border:1px solid #E4E7EC;border-radius:6px;padding:4px;background:#fff">
-                                            @else
-                                                <span style="font-size:12px;color:#98A2B3">Belum ada TTD</span>
-                                            @endif
-                                        </td>
-                                        <td style="padding:10px 14px;border-bottom:1px solid #E4E7EC">
-                                            <input type="file" name="ttd_wali[{{ $wk->id }}]" accept=".jpeg,.jpg,.png" style="font-size:12px;margin-bottom:4px;display:block">
-                                            @if($ttdUri)
-                                                <label style="font-size:12px;color:var(--bad);display:inline-flex;align-items:center;gap:4px;cursor:pointer">
-                                                    <input type="checkbox" name="hapus_ttd_wali[{{ $wk->id }}]" value="1"> Hapus TTD
-                                                </label>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <div class="empty-state" style="padding:20px">
-                        <p style="font-size:13px;color:#667085">Belum ada guru yang ditugaskan sebagai Wali Kelas pada rombel semester aktif.</p>
-                    </div>
-                @endif
-            </div>
-        </div>
-
         <button type="submit" class="btn btn-sm">Simpan Semua</button>
         <span style="font-size:12px;color:#667085;margin-left:8px">File lama otomatis terhapus saat diganti.</span>
     </form>
+
+    @php $waliKelas = $waliKelasList ?? collect(); @endphp
 
     <div class="card" style="margin-top:16px">
         <div class="card-header">
