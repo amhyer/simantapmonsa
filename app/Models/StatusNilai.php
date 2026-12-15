@@ -12,7 +12,7 @@ class StatusNilai extends Model
     protected $table = 'status_nilai';
 
     protected $fillable = [
-        'tenant_id', 'guru_id', 'mata_pelajaran', 'kelas',
+        'guru_id', 'mata_pelajaran', 'kelas',
         'semester', 'tahun_ajaran', 'status', 'terkirim_at', 'updated_by',
     ];
 

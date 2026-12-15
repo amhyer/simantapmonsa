@@ -14,7 +14,7 @@ class P5Kelompok extends Model
 
     protected $table = 'p5_kelompok';
 
-    protected $fillable = ['tenant_id', 'nama', 'tingkat', 'fase', 'koordinator_id'];
+    protected $fillable = ['nama', 'tingkat', 'fase', 'koordinator_id'];
 
     public function koordinator(): BelongsTo
     {

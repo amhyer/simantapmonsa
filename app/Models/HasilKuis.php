@@ -13,7 +13,6 @@ class HasilKuis extends Model
     protected $table = 'hasil_kuis';
 
     protected $fillable = [
-        'tenant_id',
         'uuid',
         'guru_id',
         'kuis_id',

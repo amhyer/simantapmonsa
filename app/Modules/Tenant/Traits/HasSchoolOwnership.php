@@ -35,5 +35,13 @@ trait HasSchoolOwnership
                 $model->setAttribute('tenant_owned', true);
             }
         });
+
+        static::updating(function (Model $model): void {
+            // Kepemilikan sekolah tidak boleh dipindahkan lewat update biasa
+            // saat konteks sekolah sedang aktif.
+            if (TenantContext::check() && $model->isDirty('tenant_id')) {
+                $model->setAttribute('tenant_id', TenantContext::id());
+            }
+        });
     }
 }

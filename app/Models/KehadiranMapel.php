@@ -14,7 +14,6 @@ class KehadiranMapel extends Model
 
     protected $fillable = [
         'uuid',
-        'tenant_id',
         'jadwal_pelajaran_id',
         'siswa_id',
         'guru_id',

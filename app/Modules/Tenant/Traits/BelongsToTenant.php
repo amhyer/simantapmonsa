@@ -15,8 +15,23 @@ trait BelongsToTenant
         static::addGlobalScope(new TenantScope);
 
         static::creating(function (Model $model): void {
-            if (empty($model->getAttribute('tenant_id')) && TenantContext::check()) {
-                $model->setAttribute('tenant_id', TenantContext::id());
+            $contextId = TenantContext::id();
+
+            // Saat konteks sekolah aktif, tenant_id selalu mengikuti konteks.
+            // Mass assignment tidak boleh membuat data milik sekolah lain.
+            // Di luar konteks (job/command/seed), tenant_id eksplisit tetap diizinkan.
+            if ($contextId !== null) {
+                $model->setAttribute('tenant_id', $contextId);
+            }
+        });
+
+        static::updating(function (Model $model): void {
+            $contextId = TenantContext::id();
+
+            // Data yang sudah dimiliki satu sekolah tidak boleh dipindahkan
+            // ke sekolah lain lewat update biasa saat konteks sedang aktif.
+            if ($contextId !== null && $model->isDirty('tenant_id')) {
+                $model->setAttribute('tenant_id', $contextId);
             }
         });
     }

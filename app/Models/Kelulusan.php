@@ -12,7 +12,7 @@ class Kelulusan extends Model
     protected $table = 'kelulusan';
 
     protected $fillable = [
-        'tenant_id', 'siswa_id', 'tahun_ajaran', 'lulus',
+        'siswa_id', 'tahun_ajaran', 'lulus',
         'nomor_skl', 'tanggal_skl', 'catatan', 'updated_by',
     ];
 

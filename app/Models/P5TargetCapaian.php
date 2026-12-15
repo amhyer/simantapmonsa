@@ -12,7 +12,7 @@ class P5TargetCapaian extends Model
     protected $table = 'p5_target_capaian';
 
     protected $fillable = [
-        'tenant_id', 'dimensi', 'elemen', 'sub_elemen', 'fase', 'capaian', 'updated_by',
+        'dimensi', 'elemen', 'sub_elemen', 'fase', 'capaian', 'updated_by',
     ];
 
     public static function dimensiList(): array

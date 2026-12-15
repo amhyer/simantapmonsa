@@ -12,7 +12,7 @@ class SikapSiswa extends Model
     protected $table = 'sikap_siswa';
 
     protected $fillable = [
-        'tenant_id', 'siswa_id', 'semester', 'tahun_ajaran',
+        'siswa_id', 'semester', 'tahun_ajaran',
         'spiritual_predikat', 'spiritual_deskripsi',
         'sosial_predikat', 'sosial_deskripsi', 'updated_by',
     ];

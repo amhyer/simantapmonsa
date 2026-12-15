@@ -13,7 +13,7 @@ class DapodikImportLog extends Model
     protected $table = 'dapodik_import_logs';
 
     protected $fillable = [
-        'tenant_id', 'tenant_owned', 'user_id', 'sekolah_id', 'nama_sekolah',
+        'tenant_owned', 'user_id', 'sekolah_id', 'nama_sekolah',
         'total_siswa', 'berhasil', 'gagal', 'diperbarui',
         'errors', 'ip_address', 'user_agent',
     ];

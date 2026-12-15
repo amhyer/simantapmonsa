@@ -12,7 +12,7 @@ class P5NilaiSubelemen extends Model
     protected $table = 'p5_nilai_subelemen';
 
     protected $fillable = [
-        'tenant_id', 'projek_id', 'siswa_id', 'target_capaian_id',
+        'projek_id', 'siswa_id', 'target_capaian_id',
         'predikat', 'deskripsi', 'semester', 'tahun_ajaran', 'updated_by',
     ];
 

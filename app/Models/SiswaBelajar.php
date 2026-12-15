@@ -12,7 +12,6 @@ class SiswaBelajar extends Model
     protected $table = 'siswa_belajar';
 
     protected $fillable = [
-        'tenant_id',
         'siswa_id',
         'mata_pelajaran',
         'aktif',

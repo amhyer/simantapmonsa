@@ -12,7 +12,7 @@ class NilaiKokurikuler extends Model
     protected $table = 'nilai_kokurikuler';
 
     protected $fillable = [
-        'tenant_id', 'kegiatan_id', 'siswa_id', 'predikat',
+        'kegiatan_id', 'siswa_id', 'predikat',
         'deskripsi', 'semester', 'tahun_ajaran', 'updated_by',
     ];
 

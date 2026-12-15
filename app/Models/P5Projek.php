@@ -15,7 +15,7 @@ class P5Projek extends Model
     protected $table = 'p5_projek';
 
     protected $fillable = [
-        'tenant_id', 'nomor', 'nama', 'tema', 'deskripsi', 'fase',
+        'nomor', 'nama', 'tema', 'deskripsi', 'fase',
         'tanggal_mulai', 'tanggal_selesai', 'kelas', 'koordinator_id',
     ];
 

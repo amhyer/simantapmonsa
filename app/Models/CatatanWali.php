@@ -12,7 +12,7 @@ class CatatanWali extends Model
     protected $table = 'catatan_wali';
 
     protected $fillable = [
-        'tenant_id', 'siswa_id', 'semester', 'tahun_ajaran', 'catatan', 'updated_by',
+        'siswa_id', 'semester', 'tahun_ajaran', 'catatan', 'updated_by',
     ];
 
     public function siswa()

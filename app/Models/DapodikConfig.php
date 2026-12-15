@@ -21,7 +21,6 @@ class DapodikConfig extends Model
 
     protected $fillable = [
         'id',
-        'tenant_id',
         'tenant_owned',
         'npsn',
         'token',
