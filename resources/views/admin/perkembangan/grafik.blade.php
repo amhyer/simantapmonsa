@@ -9,24 +9,87 @@
     <div class="card" style="margin-bottom:16px">
         <div class="card-body">
             <form action="{{ route('admin.perkembangan.grafik') }}" method="GET" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
-                <div style="flex:1;min-width:200px">
+                <div style="flex:1;min-width:180px">
                     <label for="fld-perkembangan-grafik-kelas" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Pilih Kelas</label>
-                    <select id="fld-perkembangan-grafik-kelas" name="kelas" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px">
+                    <select id="fld-perkembangan-grafik-kelas" name="kelas" onchange="this.form.submit()" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px">
                         <option value="">Semua Kelas</option>
                         @foreach($kelasList as $k)
                             <option value="{{ $k }}" {{ $kelasFilter === $k ? 'selected' : '' }}>{{ $k }}</option>
                         @endforeach
                     </select>
                 </div>
+                <div style="flex:1.5;min-width:220px">
+                    <label for="fld-perkembangan-grafik-siswa" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Pilih Siswa (Riwayat Smt 1–12)</label>
+                    <select id="fld-perkembangan-grafik-siswa" name="siswa_id" onchange="this.form.submit()" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px">
+                        <option value="">Semua Siswa (Rekap Kelas)</option>
+                        @foreach(($siswaList ?? collect()) as $sw)
+                            <option value="{{ $sw->id }}" {{ ($siswaId ?? null) == $sw->id ? 'selected' : '' }}>{{ $sw->nama_peserta_didik }} ({{ $sw->kelas ?? '-' }})</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div>
                     <button type="submit" class="btn btn-sm">Tampilkan</button>
-                    @if($kelasFilter)
+                    @if($kelasFilter || ($siswaId ?? null))
                         <a href="{{ route('admin.perkembangan.grafik') }}" class="btn btn-sm btn-ghost">Reset</a>
                     @endif
                 </div>
             </form>
         </div>
     </div>
+
+    @if(!empty($siswaTerpilih))
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+                <h3>Riwayat Nilai Rapor — {{ $siswaTerpilih->nama_peserta_didik }} ({{ $siswaTerpilih->kelas ?? '-' }})</h3>
+                <span class="tag tag-mut">{{ $riwayatMapel->count() }} mapel</span>
+            </div>
+            <div class="card-body">
+                @if($riwayatMapel->isNotEmpty())
+                    <div style="display:grid;gap:8px;margin-bottom:16px">
+                        @foreach($riwayatMapel as $rm)
+                            @php $pct = min(100, max(0, (float) ($rm['rata'] ?? 0))); @endphp
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                                <span style="min-width:170px;max-width:210px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $rm['mapel'] }}</span>
+                                <div style="flex:1;min-width:140px;background:#EEF2F6;border-radius:6px;height:18px;overflow:hidden">
+                                    <div style="width:{{ $pct }}%;background:linear-gradient(90deg,#741212,#059669);height:18px;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:10.5px;font-weight:700;color:#fff">
+                                        {{ $rm['rata'] ?? '-' }}
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="table-wrapper">
+                        <table style="width:100%;border-collapse:collapse">
+                            <thead>
+                                <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
+                                    <th style="padding:10px 12px;text-align:center;width:45px">No</th>
+                                    <th style="padding:10px 12px;text-align:left">Nama Mapel</th>
+                                    @for($s = 1; $s <= 12; $s++)
+                                        <th style="padding:10px 8px;text-align:center;font-size:11px">Smt. {{ $s }}</th>
+                                    @endfor
+                                    <th style="padding:10px 12px;text-align:center">Rata-Rata</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($riwayatMapel as $idx => $rm)
+                                    <tr>
+                                        <td style="padding:9px 12px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $idx + 1 }}</td>
+                                        <td style="padding:9px 12px;border-bottom:1px solid #E4E7EC"><b>{{ $rm['mapel'] }}</b></td>
+                                        @for($s = 1; $s <= 12; $s++)
+                                            <td style="padding:9px 8px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $rm['slots'][$s] !== null ? number_format($rm['slots'][$s], 2) : '-' }}</td>
+                                        @endfor
+                                        <td style="padding:9px 12px;border-bottom:1px solid #E4E7EC;text-align:center"><b>{{ $rm['rata'] !== null ? number_format($rm['rata'], 2) : '-' }}</b></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <p style="font-size:13px;color:#667085">Belum ada riwayat nilai rapor untuk siswa ini.</p>
+                @endif
+            </div>
+        </div>
+    @endif
 
     <div class="grid grid-4" style="margin-bottom:16px">
         <div class="stat"><div class="label">Total nilai</div><div class="value">{{ $total }}</div></div>

@@ -297,7 +297,6 @@ if (! function_exists('activeAdminTab')) {
             'admin.semester.*',
             'admin.kode-akses.*',
             'admin.presensi.*',
-            'admin.kokurikuler.*',
             'admin.rapor.teknik-penilaian*',
             'admin.rapor.siswa-belajar*',
             'admin.modul.*',
@@ -311,8 +310,10 @@ if (! function_exists('activeAdminTab')) {
 
         // E-Rapor tab
         if (request()->routeIs(
+            'admin.erapor.*',
             'admin.penilaian.*',
             'admin.perkembangan.*',
+            'admin.kokurikuler.*',
             'admin.transkrip.*',
             'admin.cetak.*',
             'admin.bobot.*',
@@ -474,8 +475,11 @@ if (! function_exists('formatAngka')) {
      * Format angka dengan pemisah ribuan titik (.) dan desimal koma (,).
      * Gaya Indonesia: 1.234,5  bukan 1,234.5
      */
-    function formatAngka(float|int $num, int $decimals = 0): string
+    function formatAngka(float|int|null $num, int $decimals = 0): string
     {
+        // avg()/sum() koleksi kosong bisa null — samakan dgn perilaku lama
+        // number_format(null) yang menulis "0" (tanpa TypeError).
+        $num ??= 0;
         if ($decimals > 0) {
             return number_format($num, $decimals, ',', '.');
         }

@@ -18,19 +18,48 @@ class PenilaianController extends Controller
 {
     public function status()
     {
-        $guru = User::forSchool()->where('peran', 'guru')->where('aktif', true)->orderBy('nama_lengkap')->get();
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
+        $guruList = User::forSchool()->where('peran', 'guru')->where('aktif', true)->orderBy('id')->get();
 
-        $rows = $guru->map(function ($g) {
-            $jmlSiswa = Siswa::where('guru_id', $g->id)->count();
-            $jmlMateri = Materi::where('guru_id', $g->id)->count();
-            $jmlKuis = Kuis::where('guru_id', $g->id)->count();
-            $jmlNilai = Nilai::where('guru_id', $g->id)->count();
-            $jmlErapot = NilaiErapot::where('guru_id', $g->id)->count();
-            $terakhir = Aktivitas::where('guru_id', $g->id)->latest('created_at')->value('created_at');
+        // Jika terdapat lebih dari satu akun dengan dapodik_id yang sama (misal akun impor .1),
+        // gabungkan metriknya agar satu guru hanya muncul satu kali di Status Penilaian.
+        $grouped = $guruList->groupBy(fn (User $g) => ! empty($g->dapodik_id) ? 'dapodik:'.$g->dapodik_id : 'id:'.$g->id);
+
+        $rows = $grouped->map(function ($accounts) use ($semesterService, $activeSemesterId) {
+            $perAccount = $accounts->map(function (User $g) use ($semesterService, $activeSemesterId) {
+                $jmlSiswa = $semesterService->scopeSiswa(Siswa::where('guru_id', $g->id), $activeSemesterId)->count();
+                $jmlMateri = Materi::where('guru_id', $g->id)->count();
+                $jmlKuis = Kuis::where('guru_id', $g->id)->count();
+                $jmlNilai = Nilai::where('guru_id', $g->id)->count();
+                $jmlErapot = $semesterService->scope(NilaiErapot::where('guru_id', $g->id), null, $activeSemesterId)->count();
+                $terakhir = Aktivitas::where('guru_id', $g->id)->latest('created_at')->value('created_at');
+
+                return [
+                    'guru' => $g,
+                    'siswa' => $jmlSiswa,
+                    'materi' => $jmlMateri,
+                    'kuis' => $jmlKuis,
+                    'nilai' => $jmlNilai,
+                    'erapor' => $jmlErapot,
+                    'terakhir' => $terakhir,
+                ];
+            });
+
+            $utama = $perAccount
+                ->sortByDesc(fn ($a) => ($a['erapor'] > 0 ? 1000 : 0) + ($a['siswa'] > 0 ? 100 : 0) + (! str_ends_with((string) $a['guru']->nama_pengguna, '.1') ? 10 : 0))
+                ->first()['guru'];
+
+            $jmlSiswa = $perAccount->sum('siswa');
+            $jmlMateri = $perAccount->sum('materi');
+            $jmlKuis = $perAccount->sum('kuis');
+            $jmlNilai = $perAccount->sum('nilai');
+            $jmlErapot = $perAccount->sum('erapor');
+            $terakhir = $perAccount->pluck('terakhir')->filter()->sortDesc()->first();
             $terisi = collect([$jmlSiswa > 0, $jmlMateri > 0, $jmlKuis > 0, $jmlNilai > 0, $jmlErapot > 0])->filter()->count();
 
             return [
-                'guru' => $g,
+                'guru' => $utama,
                 'siswa' => $jmlSiswa,
                 'materi' => $jmlMateri,
                 'kuis' => $jmlKuis,
@@ -40,17 +69,20 @@ class PenilaianController extends Controller
                 'lengkap' => $terisi === 5,
                 'mulai' => $terisi > 0,
             ];
-        });
+        })->sortBy(fn ($r) => mb_strtolower((string) $r['guru']->nama_lengkap))->values();
 
         return view('admin.penilaian.status', compact('rows'));
     }
 
     public function statistik(Request $request)
     {
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
         $kelasFilter = $request->get('kelas');
-        $kelasList = NilaiErapot::whereNotNull('kelas')->distinct()->orderBy('kelas')->pluck('kelas');
+        $kelasList = $semesterService->scope(NilaiErapot::whereNotNull('kelas'), null, $activeSemesterId)
+            ->distinct()->orderBy('kelas')->pluck('kelas');
 
-        $query = NilaiErapot::whereNotNull('nilai_akhir');
+        $query = $semesterService->scope(NilaiErapot::whereNotNull('nilai_akhir'), null, $activeSemesterId);
         if ($kelasFilter) {
             $query->where('kelas', $kelasFilter);
         }

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CetakController;
 use App\Http\Controllers\Admin\DapodikImportController;
 use App\Http\Controllers\Admin\DapodikPushController;
 use App\Http\Controllers\Admin\DataReferensiController;
+use App\Http\Controllers\Admin\EraporDashboardController;
 use App\Http\Controllers\Admin\KodeAksesController;
 use App\Http\Controllers\Admin\KokurikulerController;
 use App\Http\Controllers\Admin\KelulusanController;
@@ -133,6 +134,8 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     Route::get('/peta-kelas/daftar', [PetaKelasController::class, 'daftar'])->name('peta-kelas.daftar');
     Route::get('/peta-kelas/kelas-options', [PetaKelasController::class, 'getKelasOptions'])->name('peta-kelas.kelas-options');
     Route::get('/peta-kelas/{rombel}', [PetaKelasController::class, 'detail'])->whereNumber('rombel')->name('peta-kelas.detail');
+    Route::delete('/peta-kelas/{rombel}/anggota/{siswa}', [PetaKelasController::class, 'hapusAnggota'])->whereNumber(['rombel', 'siswa'])->name('peta-kelas.anggota.hapus');
+    Route::delete('/peta-kelas/{rombel}/anggota', [PetaKelasController::class, 'hapusSemuaAnggota'])->whereNumber('rombel')->name('peta-kelas.anggota.hapus-semua');
     Route::post('/peta-kelas/{rombel}/toggle-kunci', [PetaKelasController::class, 'toggleKunciRapor'])->whereNumber('rombel')->name('peta-kelas.toggle-kunci');
     Route::post('/peta-kelas/toggle-kunci-semua', [PetaKelasController::class, 'toggleKunciSemua'])->name('peta-kelas.toggle-kunci-semua');
     Route::post('/peta-kelas', [PetaKelasController::class, 'store'])->name('peta-kelas.store');
@@ -186,9 +189,11 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     // Kokurikuler
     Route::get('/kokurikuler/tema', [KokurikulerController::class, 'tema'])->name('kokurikuler.tema');
     Route::post('/kokurikuler/tema', [KokurikulerController::class, 'storeTema'])->middleware('throttle:30,1')->name('kokurikuler.tema.store');
+    Route::put('/kokurikuler/tema/{tema}', [KokurikulerController::class, 'updateTema'])->middleware('throttle:30,1')->name('kokurikuler.tema.update');
     Route::delete('/kokurikuler/tema/{tema}', [KokurikulerController::class, 'destroyTema'])->middleware('throttle:30,1')->name('kokurikuler.tema.destroy');
     Route::get('/kokurikuler/kegiatan', [KokurikulerController::class, 'kegiatan'])->name('kokurikuler.kegiatan');
     Route::post('/kokurikuler/kegiatan', [KokurikulerController::class, 'storeKegiatan'])->middleware('throttle:30,1')->name('kokurikuler.kegiatan.store');
+    Route::put('/kokurikuler/kegiatan/{kegiatan}', [KokurikulerController::class, 'updateKegiatan'])->middleware('throttle:30,1')->name('kokurikuler.kegiatan.update');
     Route::delete('/kokurikuler/kegiatan/{kegiatan}', [KokurikulerController::class, 'destroyKegiatan'])->middleware('throttle:30,1')->name('kokurikuler.kegiatan.destroy');
     Route::get('/kokurikuler/nilai', [KokurikulerController::class, 'nilai'])->name('kokurikuler.nilai');
     Route::post('/kokurikuler/nilai', [KokurikulerController::class, 'simpanNilai'])->middleware(['semester.open', 'throttle:30,1'])->name('kokurikuler.nilai.simpan');
@@ -196,12 +201,14 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     Route::post('/kokurikuler/nilai/import', [KokurikulerController::class, 'importNilai'])->middleware(['semester.open', 'throttle:30,1'])->name('kokurikuler.nilai.import');
     Route::get('/kokurikuler/kelompok', [KokurikulerController::class, 'kelompok'])->name('kokurikuler.kelompok');
     Route::post('/kokurikuler/kelompok', [KokurikulerController::class, 'storeKelompok'])->middleware('throttle:30,1')->name('kokurikuler.kelompok.store');
+    Route::put('/kokurikuler/kelompok/{kelompok}', [KokurikulerController::class, 'updateKelompok'])->middleware('throttle:30,1')->name('kokurikuler.kelompok.update');
     Route::get('/kokurikuler/kelompok/{kelompok}', [KokurikulerController::class, 'showKelompok'])->name('kokurikuler.kelompok.show');
     Route::put('/kokurikuler/kelompok/{kelompok}/anggota', [KokurikulerController::class, 'updateAnggota'])->middleware('throttle:30,1')->name('kokurikuler.anggota.update');
     Route::delete('/kokurikuler/kelompok/{kelompok}', [KokurikulerController::class, 'destroyKelompok'])->middleware('throttle:30,1')->name('kokurikuler.kelompok.destroy');
 
     // Penilaian, Perkembangan, Transkrip & Cetak Rapor (dikawal Feature Flag erapor)
     Route::middleware('tenant.feature:erapor')->group(function () {
+        Route::get('/erapor/dashboard', [EraporDashboardController::class, 'index'])->name('erapor.dashboard');
         Route::get('/penilaian/status', [PenilaianController::class, 'status'])->name('penilaian.status');
         Route::get('/penilaian/statistik', [PenilaianController::class, 'statistik'])->name('penilaian.statistik');
         Route::get('/penilaian/statistik-p3', [PenilaianController::class, 'sikap'])->name('penilaian.sikap');
@@ -236,6 +243,8 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
 
         Route::get('/transkrip/setting', [TranskripController::class, 'setting'])->name('transkrip.setting');
         Route::put('/transkrip/setting', [TranskripController::class, 'updateSetting'])->middleware('throttle:30,1')->name('transkrip.setting.update');
+        Route::get('/transkrip/mapping-mapel', [TranskripController::class, 'mappingMapel'])->name('transkrip.mapping-mapel');
+        Route::put('/transkrip/mapping-mapel', [TranskripController::class, 'updateMappingMapel'])->middleware('throttle:30,1')->name('transkrip.mapping-mapel.update');
         Route::get('/transkrip/nomor', [TranskripController::class, 'nomor'])->name('transkrip.nomor');
         Route::put('/transkrip/nomor/{siswa}', [TranskripController::class, 'updateNomor'])->middleware('throttle:30,1')->name('transkrip.nomor.update');
         Route::post('/transkrip/nomor/import', [TranskripController::class, 'importNomor'])->middleware('throttle:10,1')->name('transkrip.nomor.import');

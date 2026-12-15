@@ -6,12 +6,14 @@ use App\Http\Controllers\Ortu\HasAnakLookup;
 use App\Models\Aktivitas;
 use App\Models\DapodikConfig;
 use App\Models\DapodikSyncLog;
+use App\Models\Ekstrakurikuler;
 use App\Models\JadwalPelajaran;
+use App\Models\KegiatanKokurikuler;
 use App\Models\Kehadiran;
+use App\Models\KelompokKokurikuler;
 use App\Models\Kuis;
 use App\Models\MataPelajaran;
 use App\Models\Materi;
-use App\Models\Nilai;
 use App\Models\NilaiErapot;
 use App\Models\Ptk;
 use App\Models\Rombel;
@@ -24,6 +26,8 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Admin\AdminTenantDashboardService;
+use App\Services\Admin\InputProgressService;
+use App\Services\Admin\StatusKerjaAdminService;
 use App\Services\Backup\BackupDirectory;
 use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
@@ -50,23 +54,26 @@ class DashboardController extends Controller
         // filesystem diringkas menjadi 0 query saat cache hit.
         // Model Eloquent TIDAK ikut di-cache (pernah menjadi objek korup
         // saat unserialize); diambil segar di bawah setiap request.
-        $data = Cache::remember('admin-dashboard:single:v3', 120, function () {
+        // v5: melengkapi 22 item Status Kerja Administrator beserta tautan aksi.
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
+        $data = Cache::remember('admin-dashboard:single:v5', 120, function () use ($semesterService, $activeSemesterId) {
             $totalUsers = User::count();
-            $siswa = Siswa::count();
-            $siswaAktif = Siswa::where('aktif', true)->count();
-            $ptk = Ptk::count();
+            $siswa = $semesterService->scopeSiswa(Siswa::query(), $activeSemesterId)->count();
+            $siswaAktif = $semesterService->scopeSiswa(Siswa::where('aktif', true), $activeSemesterId)->count();
+            $ptk = $semesterService->ptkForActiveSemester($activeSemesterId)->count();
             $guru = User::where('peran', 'guru')->where('aktif', true)->count();
-            $rombel = Rombel::count();
+            $rombel = $semesterService->scope(Rombel::query(), null, $activeSemesterId)->count();
 
             $sekolahSettings = SekolahSettings::first();
-            $semesterAktif = app(SemesterAktifService::class)->current();
+            $semesterAktif = $semesterService->current();
             $syncLogs = DapodikSyncLog::orderByDesc('created_at')->take(5)->get();
             $lastSync = $syncLogs->first();
-            $syncedSiswa = Siswa::whereNotNull('dapodik_id')->count();
+            $syncedSiswa = $semesterService->scopeSiswa(Siswa::whereNotNull('dapodik_id'), $activeSemesterId)->count();
             $syncedGuru = User::where('peran', 'guru')->whereNotNull('dapodik_id')->count();
 
             $totalMateri = Materi::count();
-            $totalJadwal = JadwalPelajaran::count();
+            $totalJadwal = $semesterService->scope(JadwalPelajaran::query(), null, $activeSemesterId)->count();
             $totalKuis = Kuis::count();
             $totalKehadiran = Kehadiran::count();
             $totalHadir = Kehadiran::where('status', 'H')->count();
@@ -99,27 +106,10 @@ class DashboardController extends Controller
                 }
             }
 
-            // Baca config tanpa menulis (getInstance() = firstOrCreate menulis di tiap GET).
-            $dapodikConfig = DapodikConfig::first();
-            $pengaturanSekolah = $sekolahSettings?->pengaturan ?? [];
-            $statusKerja = [
-                ['label' => 'Menyimpan data koneksi webservice', 'done' => ! empty($dapodikConfig?->npsn) && ! empty($dapodikConfig?->token)],
-                ['label' => 'Ambil Data Dapodik', 'done' => $lastSync !== null],
-                ['label' => 'Menambah Data Administrator', 'done' => User::where('peran', 'admin')->exists()],
-                ['label' => 'Generate User Guru dan Siswa', 'done' => User::where('peran', 'guru')->exists() && User::where('peran', 'siswa')->exists()],
-                ['label' => 'Edit Data Kepala Sekolah', 'done' => ! empty($sekolahSettings?->kepala_sekolah)],
-                ['label' => 'Update Gelar Guru', 'done' => Ptk::whereNotNull('gelar_belakang')->orWhereNotNull('gelar_depan')->exists()],
-                ['label' => 'Update Data Siswa', 'done' => $syncedSiswa > 0],
-                ['label' => 'Mapping Mapel Rapor', 'done' => MataPelajaran::where('urutan', '>', 0)->orWhereNotNull('kelompok')->exists()],
-                ['label' => 'Update data logo pemda', 'done' => ! empty($pengaturanSekolah['logo_pemda'])],
-                ['label' => 'Update data logo sekolah', 'done' => ! empty($pengaturanSekolah['logo_sekolah'])],
-                ['label' => 'Update data Kop Sekolah', 'done' => ! empty($pengaturanSekolah['kop_sekolah'])],
-                ['label' => 'Update tanggal rapor', 'done' => TanggalRapor::exists()],
-                ['label' => 'Update tema kokurikuler', 'done' => TemaKokurikuler::exists()],
-                ['label' => 'Backup Data', 'done' => count($backupFiles) > 0],
-            ];
+            $statusKerjaBuild = app(StatusKerjaAdminService::class)->build($activeSemesterId, count($backupFiles) > 0, false);
+            $statusKerja = $statusKerjaBuild['items'];
             $terkirimErapor = NilaiErapot::where('terkirim_erapor', true)->exists();
-            $progresKerja = round(collect($statusKerja)->where('done', true)->count() / count($statusKerja) * 100, 2);
+            $progresKerja = $statusKerjaBuild['progres'];
 
             $aktivitasTerbaru = Aktivitas::orderByDesc('created_at')->take(6)->get();
 
@@ -180,19 +170,10 @@ class DashboardController extends Controller
                 ['label' => 'Kartu QR Siswa', 'nilai' => Siswa::whereNotNull('qr_token_hash')->count().' / '.$siswaAktif.' aktif', 'ok' => Siswa::whereNotNull('qr_token_hash')->count() > 0],
             ];
 
-            // Rekap kelengkapan guru aktif (distinct guru_id per tabel konten).
+            // Rekap kelengkapan guru aktif → kartu "Progres Input Data".
+            // Satu sumber kebenaran: InputProgressService (dipakai juga mode multi-sekolah).
             $guruIds = User::where('peran', 'guru')->where('aktif', true)->pluck('id');
-            $totalGuru = $guruIds->count();
-            $rekapGuru = [
-                'total' => $totalGuru,
-                'item' => [
-                    ['label' => 'Data siswa terisi', 'done' => $this->hitungGuruUnik(Siswa::class, $guruIds)],
-                    ['label' => 'Upload materi', 'done' => $this->hitungGuruUnik(Materi::class, $guruIds)],
-                    ['label' => 'Membuat kuis', 'done' => $this->hitungGuruUnik(Kuis::class, $guruIds)],
-                    ['label' => 'Input nilai', 'done' => $this->hitungGuruUnik(Nilai::class, $guruIds)],
-                    ['label' => 'Isi e-Rapor', 'done' => $this->hitungGuruUnik(NilaiErapot::class, $guruIds)],
-                ],
-            ];
+            $rekapGuru = app(InputProgressService::class)->build($guruIds->all());
 
             return compact(
                 'totalUsers', 'guru', 'siswa', 'siswaAktif', 'ptk', 'rombel',
@@ -208,10 +189,12 @@ class DashboardController extends Controller
             $data['statusKerja'][] = [
                 'label' => 'Kirim Nilai Ke Dapodik',
                 'done' => (bool) $data['terkirimErapor'],
+                'percent' => $data['terkirimErapor'] ? 100.0 : 0.0,
+                'route' => 'admin.dapodik.push.index',
             ];
         }
         unset($data['terkirimErapor']);
-        $data['progresKerja'] = round(collect($data['statusKerja'])->where('done', true)->count() / count($data['statusKerja']) * 100, 2);
+        $data['progresKerja'] = round(collect($data['statusKerja'])->avg('percent') ?? 0, 2);
 
         // Model segar setiap request (di luar cache).
         $data['sekolahSettings'] = SekolahSettings::first();
@@ -226,18 +209,6 @@ class DashboardController extends Controller
         $data['checklistRapor'] = app(\App\Services\RaporChecklistService::class)->build();
 
         return view('admin.dashboard', $data);
-    }
-
-    /**
-     * Hitung berapa guru unik (dari daftar id) yang punya baris di tabel konten.
-     */
-    protected function hitungGuruUnik(string $model, $guruIds): int
-    {
-        if ($guruIds->isEmpty()) {
-            return 0;
-        }
-
-        return $model::whereIn('guru_id', $guruIds)->distinct()->count('guru_id');
     }
 
     /**

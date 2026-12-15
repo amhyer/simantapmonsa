@@ -98,12 +98,18 @@ class SchoolDataAvailabilityService
             $tid = (int) $tenantId;
             Cache::forget(self::cacheKey($tid));
             Cache::forget('dapodik-menu-sync:v2:tenant:'.$tid);
-            Cache::forget('admin-dashboard:tenant:v3:'.$tid);
+            // Hapus SEMUA versi key dashboard (v3 legacy, v4, v5) agar tidak
+            // ada cache basi bila versi key di service dinaikkan.
+            foreach (['v3', 'v4', 'v5'] as $dashVer) {
+                Cache::forget('admin-dashboard:tenant:'.$dashVer.':'.$tid);
+            }
             Cache::forget('tenant-nama-'.$tid);
         } else {
             Cache::forget(self::cacheKey(null));
             Cache::forget('dapodik-menu-sync:v2:single');
-            Cache::forget('admin-dashboard:single:v3');
+            foreach (['v3', 'v4', 'v5'] as $dashVer) {
+                Cache::forget('admin-dashboard:single:'.$dashVer);
+            }
             Cache::forget('root-sekolah-nama');
         }
     }
@@ -132,6 +138,7 @@ class SchoolDataAvailabilityService
         return match ($routeName) {
             // ── Menu inti Administrator (tetap tampil saat data kosong) ──
             'admin.dashboard' => true,
+            'admin.erapor.dashboard' => true,
             'admin.pemberitahuan.index' => true,
             'admin.tagihan.index' => true,
             'admin.dapodik.index' => true,
@@ -203,6 +210,7 @@ class SchoolDataAvailabilityService
             'admin.rapor.naik-kelas',
             'admin.rapor.p5.index',
             'admin.transkrip.setting',
+            'admin.transkrip.mapping-mapel',
             'admin.transkrip.nomor',
             'admin.transkrip.input',
             'admin.transkrip.import',

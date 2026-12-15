@@ -6,6 +6,8 @@ use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Scopes\TenantScope;
+use App\Services\Navigation\SchoolDataAvailabilityService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
@@ -48,6 +50,69 @@ class SemesterAktifService
         return $semester !== null ? (int) $semester->id : null;
     }
 
+    public function scope(Builder $query, ?string $table = null, ?int $semesterId = null): Builder
+    {
+        $activeId = $semesterId ?? $this->currentId();
+        if ($activeId === null) {
+            return $query;
+        }
+
+        $col = $table !== null ? "{$table}.semester_id" : 'semester_id';
+
+        return $query->where(function (Builder $q) use ($col, $activeId): void {
+            $q->where($col, $activeId)->orWhereNull($col);
+        });
+    }
+
+    /**
+     * Filter query Siswa untuk semester aktif: cocokkan `siswa.semester_id`
+     * ATAU riwayat `nilai_erapor` pada semester tersebut (karena tabel `siswa`
+     * menyimpan 1 baris per siswa sehingga `semester_id` hanya mencatat semester terakhir).
+     */
+    public function scopeSiswa(Builder $query, ?int $semesterId = null): Builder
+    {
+        $activeId = $semesterId ?? $this->currentId();
+        if ($activeId === null) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($activeId): void {
+            $q->where('siswa.semester_id', $activeId)
+                ->orWhereNull('siswa.semester_id')
+                ->orWhereExists(function ($sub) use ($activeId): void {
+                    $sub->selectRaw('1')
+                        ->from('nilai_erapor')
+                        ->whereColumn('nilai_erapor.siswa_id', 'siswa.id')
+                        ->where('nilai_erapor.semester_id', $activeId);
+                });
+        });
+    }
+
+    /**
+     * Ambil PTK untuk semester aktif. Jika semester aktif memiliki data PTK,
+     * tampilkan hanya semester tersebut; jika kosong (misal semester lampau
+     * sebelum PTK ditarik ulang), fallback ke PTK unik sekolah (by dapodik_id).
+     *
+     * @return \Illuminate\Support\Collection<int, \App\Models\Ptk>
+     */
+    public function ptkForActiveSemester(?int $semesterId = null): \Illuminate\Support\Collection
+    {
+        $activeId = $semesterId ?? $this->currentId();
+        if ($activeId !== null && \App\Models\Ptk::where('semester_id', $activeId)->exists()) {
+            return $this->scope(\App\Models\Ptk::with('semester'), null, $activeId)
+                ->orderBy('nama')
+                ->get();
+        }
+
+        return \App\Models\Ptk::with('semester')
+            ->orderByDesc('semester_id')
+            ->orderBy('nama')
+            ->get()
+            ->unique(fn ($p) => ! empty($p->dapodik_id) ? 'dapodik:'.$p->dapodik_id : 'id:'.$p->id)
+            ->sortBy(fn ($p) => mb_strtolower((string) $p->nama))
+            ->values();
+    }
+
     /**
      * Kembalikan periode default dalam format tahun ajaran & semester (Ganjil/Genap).
      *
@@ -85,6 +150,7 @@ class SemesterAktifService
         $write = function () use ($semester, $tenantId): void {
             $this->writeSetting((int) $semester->id, $tenantId);
             forgetSemesterAktifLabelCache($tenantId);
+            SchoolDataAvailabilityService::forget($tenantId);
         };
 
         if ($tenantId !== null && TenantContext::id() !== $tenantId) {

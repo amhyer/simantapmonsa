@@ -17,6 +17,7 @@
                     <table style="width:100%;border-collapse:collapse">
                         <thead>
                             <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
+                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085;width:50px">No</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Semester</th>
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Jumlah Nilai</th>
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Rata-rata</th>
@@ -26,8 +27,9 @@
                         </thead>
                         <tbody>
                             @php $maks = max(1, $tren->max('rata')); @endphp
-                            @foreach($tren as $t)
+                            @foreach($tren as $idx => $t)
                                 <tr>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $idx + 1 }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC"><b>{{ $t['label'] }}</b></td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $t['jumlah'] }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center"><b>{{ $t['rata'] }}</b></td>

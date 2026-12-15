@@ -42,7 +42,7 @@ class DataReferensiController extends Controller
 
     public function guru()
     {
-        $ptk = Ptk::with('semester')->orderBy('nama')->get();
+        $ptk = app(SemesterAktifService::class)->ptkForActiveSemester();
 
         return view('admin.referensi.guru', compact('ptk'));
     }
@@ -172,8 +172,10 @@ class DataReferensiController extends Controller
 
     public function pembelajaran()
     {
-        $jadwal = JadwalPelajaran::with(['guru' => fn ($q) => $q->forSchool(), 'rombel', 'semester', 'parent'])
-            ->withCount('nilaiErapot')
+        $jadwal = app(SemesterAktifService::class)->scope(
+            JadwalPelajaran::with(['guru' => fn ($q) => $q->forSchool(), 'rombel', 'semester', 'parent'])
+                ->withCount('nilaiErapot')
+        )
             ->orderBy('hari')
             ->orderBy('jam_mulai')
             ->get();
@@ -524,13 +526,26 @@ class DataReferensiController extends Controller
     {
         $sekolah = SekolahSettings::first();
         $pengaturan = $sekolah?->pengaturan ?? [];
-        $waliKelas = User::query()
-            ->where('peran', 'guru')
-            ->where('aktif', true)
-            ->orderBy('nama_lengkap')
-            ->get(['id', 'nama_lengkap', 'ttd_wali']);
+        $ttdWaliMap = is_array($pengaturan['ttd_wali_kelas'] ?? null) ? $pengaturan['ttd_wali_kelas'] : [];
 
-        return view('admin.referensi.logo-ttd', compact('sekolah', 'pengaturan', 'waliKelas'));
+        $rombelAktif = app(SemesterAktifService::class)
+            ->scope(\App\Models\Rombel::whereNotNull('guru_id'))
+            ->orderBy('nama_rombel')
+            ->get(['guru_id', 'nama_rombel']);
+
+        $kelasByGuru = $rombelAktif->groupBy('guru_id')
+            ->map(fn ($items) => $items->pluck('nama_rombel')->unique()->implode(', '));
+
+        $waliGuruIds = $rombelAktif->pluck('guru_id')->unique()->filter()->values()->all();
+        $waliKelasList = empty($waliGuruIds)
+            ? collect()
+            : User::forSchool()->where('peran', 'guru')
+                ->where('aktif', true)
+                ->whereIn('id', $waliGuruIds)
+                ->orderBy('nama_lengkap')
+                ->get(['id', 'nama_lengkap', 'nama_pengguna']);
+
+        return view('admin.referensi.logo-ttd', compact('sekolah', 'pengaturan', 'ttdWaliMap', 'waliKelasList', 'kelasByGuru'));
     }
 
     public function storeLogoTtd(Request $request)
@@ -542,10 +557,13 @@ class DataReferensiController extends Controller
             'stempel_sekolah' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
             'kop_sekolah' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
             'nip_kepsek' => 'nullable|string|max:40',
+            'ttd_wali' => 'nullable|array',
+            'ttd_wali.*' => 'nullable|image|mimes:jpeg,jpg,png|max:512',
+            'hapus_ttd_wali' => 'nullable|array',
         ], [
             '*.image' => 'File harus berupa gambar.',
             '*.mimes' => 'Format gambar harus jpeg, jpg, atau png.',
-            '*.max' => 'Ukuran gambar maksimal 2MB.',
+            '*.max' => 'Ukuran gambar maksimal 2MB (TTD Wali maksimal 512KB).',
         ]);
 
         $tenantId = TenantContext::id() ?? auth()->user()?->tenant_id;
@@ -580,6 +598,21 @@ class DataReferensiController extends Controller
         if ($request->has('nip_kepsek')) {
             $pengaturan['nip_kepsek'] = trim((string) $request->input('nip_kepsek', ''));
         }
+
+        $ttdWaliMap = is_array($pengaturan['ttd_wali_kelas'] ?? null) ? $pengaturan['ttd_wali_kelas'] : [];
+        foreach (array_keys((array) $request->input('hapus_ttd_wali', [])) as $guruId) {
+            unset($ttdWaliMap[(string) $guruId]);
+        }
+        if ($request->hasFile('ttd_wali')) {
+            foreach ($request->file('ttd_wali', []) as $guruId => $file) {
+                if ($file && $file->isValid()) {
+                    $mime = $file->getMimeType() ?: 'image/png';
+                    $ttdWaliMap[(string) $guruId] = 'data:'.$mime.';base64,'.base64_encode(file_get_contents($file->getRealPath()));
+                }
+            }
+        }
+        $pengaturan['ttd_wali_kelas'] = $ttdWaliMap;
+
         $sekolah->update(['pengaturan' => $pengaturan]);
 
         return redirect()->route('admin.referensi.logo-ttd')
@@ -637,16 +670,17 @@ class DataReferensiController extends Controller
         $cari = trim((string) ($validated['q'] ?? ''));
         $perPage = max(1, (int) config('simantap.foto_siswa_per_page', 50));
 
-        $total = Siswa::count();
-        $denganFoto = Siswa::whereNotNull('foto')->count();
-        $daftarKelas = Siswa::query()
+        $semesterService = app(SemesterAktifService::class);
+        $total = $semesterService->scopeSiswa(Siswa::query())->count();
+        $denganFoto = $semesterService->scopeSiswa(Siswa::whereNotNull('foto'))->count();
+        $daftarKelas = $semesterService->scopeSiswa(Siswa::query())
             ->whereNotNull('kelas')
             ->where('kelas', '!=', '')
             ->distinct()
             ->orderBy('kelas')
             ->pluck('kelas');
 
-        $daftar = Siswa::query()
+        $daftar = $semesterService->scopeSiswa(Siswa::query())
             ->select(['id', 'uuid', 'nama_peserta_didik', 'nis', 'nisn', 'kelas', 'foto'])
             ->when($kelasDipilih !== '', fn ($q) => $q->where('kelas', $kelasDipilih))
             ->when($cari !== '', function ($q) use ($cari): void {

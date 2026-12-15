@@ -63,16 +63,18 @@
                 ['route' => 'tryout.packages.index', 'icon' => 'lucide-package', 'label' => 'Paket Tryout'],
                 ['route' => 'tryout.sessions.index', 'icon' => 'lucide-calendar-clock', 'label' => 'Sesi Tryout'],
             ]],
-            ['label' => 'Asesmen & Simulasi TKA', 'icon' => 'lucide-award', 'open' => request()->routeIs('tka.*', 'guru.tka.*', 'guru.tka-kesiapan.*'), 'children' => [
+            ['label' => 'Kesiapan & Pemetaan TKA', 'icon' => 'lucide-compass', 'open' => request()->routeIs('guru.tka-kesiapan.*', 'guru.tka.index', 'tka.*'), 'children' => [
                 ['route' => 'guru.tka-kesiapan.index', 'kesiapan_tka' => true, 'icon' => 'lucide-compass', 'label' => 'Pemantauan Kesiapan TKA'],
-                ['route' => 'guru.tka.daya-serap.index', 'icon' => 'lucide-chart-column', 'label' => 'Daya Serap & Benchmark TKA'],
                 ['route' => 'guru.tka.index', 'icon' => 'lucide-gauge', 'label' => 'Monitoring Kesiapan TKA'],
-                ['route' => 'guru.tka.kognitif.index', 'icon' => 'lucide-brain', 'label' => 'Rekap Kognitif & Rekomendasi'],
-                ['route' => 'guru.tka.integrasi-erapor.index', 'icon' => 'lucide-refresh-cw', 'label' => 'Integrasi TKA ke e-Rapor'],
-                ['route' => 'guru.tka.laporan-kelas.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Heatmap Kelas TKA'],
-                ['route' => 'guru.tka.analysis', 'icon' => 'lucide-trending-up', 'label' => 'Analisis Kognitif Kelas'],
                 ['route' => 'tka.dimensions.index', 'asesmen' => true, 'icon' => 'lucide-layers', 'label' => 'Dimensi & Kisi-kisi TKA'],
                 ['route' => 'tka.assessments.index', 'asesmen' => true, 'icon' => 'lucide-clipboard-check', 'label' => 'Penilaian Diagnostik TKA'],
+            ]],
+            ['label' => 'Analisis & Integrasi TKA', 'icon' => 'lucide-award', 'open' => request()->routeIs('guru.tka.daya-serap.*', 'guru.tka.kognitif.*', 'guru.tka.integrasi-erapor.*', 'guru.tka.laporan-kelas.*', 'guru.tka.analysis'), 'children' => [
+                ['route' => 'guru.tka.daya-serap.index', 'icon' => 'lucide-chart-column', 'label' => 'Daya Serap & Benchmark TKA'],
+                ['route' => 'guru.tka.kognitif.index', 'icon' => 'lucide-brain', 'label' => 'Rekap Kognitif & Rekomendasi'],
+                ['route' => 'guru.tka.laporan-kelas.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Heatmap Kelas TKA'],
+                ['route' => 'guru.tka.analysis', 'icon' => 'lucide-trending-up', 'label' => 'Analisis Kognitif Kelas'],
+                ['route' => 'guru.tka.integrasi-erapor.index', 'icon' => 'lucide-refresh-cw', 'label' => 'Integrasi TKA ke e-Rapor'],
             ]],
         ]],
         ['label' => 'PEMANTAUAN', 'items' => [

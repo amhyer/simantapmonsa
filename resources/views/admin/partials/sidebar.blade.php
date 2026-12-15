@@ -32,7 +32,7 @@
     $menuAdmin = [
         'erapor' => [
             ['label' => 'UTAMA', 'items' => [
-                ['route' => 'admin.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor Sekolah'],
+                ['route' => 'admin.erapor.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor e-Rapor'],
             ]],
             ['label' => 'Status Penilaian', 'icon' => 'lucide-graduation-cap', 'children' => [
                 ['route' => 'admin.penilaian.status', 'icon' => 'lucide-check-circle', 'label' => 'Status per Guru'],
@@ -58,10 +58,19 @@
                 ['route' => 'admin.rapor.p5.projek', 'icon' => 'lucide-folder-kanban', 'label' => 'Data Projek P5'],
                 ['route' => 'admin.rapor.p5.kelompok', 'icon' => 'lucide-users', 'label' => 'Kelompok Projek P5'],
                 ['route' => 'admin.rapor.kelulusan', 'icon' => 'lucide-graduation-cap', 'label' => 'Kelulusan & SKL'],
+                ['route' => 'admin.cetak.pengaturan-rapor', 'icon' => 'lucide-sliders', 'label' => 'Pengaturan Cetak Rapor'],
+                ['route' => 'admin.cetak.modifikasi-tampilan', 'icon' => 'lucide-palette', 'label' => 'Modifikasi Tampilan Rapor'],
+            ]],
+            ['label' => 'Kokurikuler', 'icon' => 'lucide-notebook-pen', 'children' => [
+                ['route' => 'admin.kokurikuler.tema', 'icon' => 'lucide-target', 'label' => 'Daftar Tema'],
+                ['route' => 'admin.kokurikuler.kegiatan', 'icon' => 'lucide-list-checks', 'label' => 'Kegiatan Kokurikuler'],
+                ['route' => 'admin.kokurikuler.nilai', 'icon' => 'lucide-star', 'label' => 'Nilai Kokurikuler'],
+                ['route' => 'admin.kokurikuler.kelompok', 'icon' => 'lucide-users', 'label' => 'Kelompok Kokurikuler'],
             ]],
             ['label' => 'Transkrip Ijazah', 'icon' => 'lucide-file-text', 'children' => [
                 ['route' => 'admin.transkrip.setting', 'icon' => 'lucide-settings', 'label' => 'Setting Transkrip'],
                 ['route' => 'admin.transkrip.nomor', 'icon' => 'lucide-file-input', 'label' => 'Nomor Ijazah'],
+                ['route' => 'admin.transkrip.mapping-mapel', 'icon' => 'lucide-shuffle', 'label' => 'Mapping Mapel Ijazah'],
                 ['route' => 'admin.transkrip.input', 'icon' => 'lucide-pen-square', 'label' => 'Input Nilai Transkrip'],
                 ['route' => 'admin.transkrip.import', 'icon' => 'lucide-upload', 'label' => 'Import Nilai Transkrip'],
                 ['route' => 'admin.transkrip.cetak', 'icon' => 'lucide-printer', 'label' => 'Cetak Transkrip Nilai'],
@@ -72,8 +81,6 @@
                 ['route' => 'admin.cetak.pelengkap', 'icon' => 'lucide-scroll-text', 'label' => 'Pelengkap Rapor'],
                 ['route' => 'admin.cetak.nilai', 'icon' => 'lucide-file-signature', 'label' => 'Nilai Rapor'],
                 ['route' => 'admin.cetak.buku-induk', 'icon' => 'lucide-book-open', 'label' => 'Buku Induk Massal'],
-                ['route' => 'admin.cetak.pengaturan-rapor', 'icon' => 'lucide-sliders', 'label' => 'Pengaturan Cetak Rapor'],
-                ['route' => 'admin.cetak.modifikasi-tampilan', 'icon' => 'lucide-palette', 'label' => 'Modifikasi Tampilan Rapor'],
             ]],
         ],
         'cbt' => [
@@ -96,15 +103,23 @@
                 ['route' => 'admin.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor Sekolah'],
             ]],
             [
-                'label' => 'Tes Kemampuan Akademik (TKA)', 'icon' => 'lucide-award', 'children' => [
+                'label' => 'Kesiapan & Pemetaan TKA', 'icon' => 'lucide-compass', 'children' => [
                     ['route' => 'admin.tka-kesiapan.index', 'kesiapan_tka' => true, 'icon' => 'lucide-compass', 'label' => 'Pemantauan Kesiapan TKA'],
-                    ['route' => 'admin.tka-kesiapan.pengaturan', 'kesiapan_tka' => true, 'icon' => 'lucide-sliders-horizontal', 'label' => 'Pengaturan & Pemetaan TKA'],
-                    ['route' => 'admin.tka.daya-serap.index', 'icon' => 'lucide-chart-column', 'label' => 'Daya Serap & Benchmark TKA'],
                     ['route' => 'admin.tka.dashboard', 'icon' => 'lucide-gauge', 'label' => 'Dashboard Kesiapan TKA'],
-                    ['route' => 'admin.tka.kognitif.index', 'icon' => 'lucide-brain', 'label' => 'Analisis Kognitif Siswa'],
-                    ['route' => 'admin.tka.laporan-kelas.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Laporan Kelas & Heatmap'],
+                    ['route' => 'admin.tka-kesiapan.pengaturan', 'kesiapan_tka' => true, 'icon' => 'lucide-sliders-horizontal', 'label' => 'Pengaturan & Pemetaan TKA'],
                     ['route' => 'admin.tka.dimensions.index', 'icon' => 'lucide-layers', 'label' => 'Dimensi & Kisi-kisi TKA'],
+                ],
+            ],
+            [
+                'label' => 'PENILAIAN & ANALISIS KOGNITIF', 'icon' => 'lucide-brain', 'children' => [
                     ['route' => 'admin.tka.assessments.index', 'icon' => 'lucide-clipboard-check', 'label' => 'Data Penilaian Peserta'],
+                    ['route' => 'admin.tka.kognitif.index', 'icon' => 'lucide-brain', 'label' => 'Analisis Kognitif Siswa'],
+                    ['route' => 'admin.tka.daya-serap.index', 'icon' => 'lucide-chart-column', 'label' => 'Daya Serap & Benchmark TKA'],
+                ],
+            ],
+            [
+                'label' => 'LAPORAN & PERINGATAN', 'icon' => 'lucide-bar-chart-2', 'children' => [
+                    ['route' => 'admin.tka.laporan-kelas.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Laporan Kelas & Heatmap'],
                     ['route' => 'admin.tka.warnings.index', 'icon' => 'lucide-alert-triangle', 'label' => 'Early Warning Kesiapan'],
                 ],
             ],
@@ -160,12 +175,6 @@
                 ['route' => 'admin.presensi.laporan', 'icon' => 'lucide-file-text', 'label' => 'Laporan Presensi'],
                 ['route' => 'admin.presensi.mesin.index', 'icon' => 'lucide-upload', 'label' => 'Import Presensi Mesin'],
                 ['route' => 'admin.presensi.kartu.index', 'icon' => 'lucide-scan-line', 'label' => 'Kartu QR Siswa & Pegawai'],
-            ]],
-            ['label' => 'Kokurikuler', 'icon' => 'lucide-notebook-pen', 'children' => [
-                ['route' => 'admin.kokurikuler.tema', 'icon' => 'lucide-target', 'label' => 'Daftar Tema'],
-                ['route' => 'admin.kokurikuler.kegiatan', 'icon' => 'lucide-list-checks', 'label' => 'Kegiatan Kokurikuler'],
-                ['route' => 'admin.kokurikuler.nilai', 'icon' => 'lucide-star', 'label' => 'Nilai Kokurikuler'],
-                ['route' => 'admin.kokurikuler.kelompok', 'icon' => 'lucide-users', 'label' => 'Kelompok Kokurikuler'],
             ]],
             ['label' => 'Sistem & Keamanan', 'icon' => 'lucide-server-cog', 'children' => [
                 ['route' => 'admin.modul.index', 'icon' => 'lucide-box', 'label' => 'Modul & Tampilan'],

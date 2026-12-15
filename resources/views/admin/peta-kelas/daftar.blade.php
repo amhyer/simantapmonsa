@@ -43,7 +43,16 @@
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $i + 1 }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $r->kurikulum ?? '-' }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC"><b>{{ $r->nama_rombel }}</b></td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $r->jenis_rombel ?? '-' }}</td>
+                                    @php
+                                        $labelJenis = match ((string) ($r->jenis_rombel ?? '')) {
+                                            '1', '01', 'Reguler', 'reguler' => 'Reguler',
+                                            '10', 'Pilihan', 'pilihan' => 'Pilihan',
+                                            '9', '51', 'Ekskul', 'ekskul', 'Ekstrakurikuler' => 'Ekskul',
+                                            '16', 'Lainnya', 'lainnya' => 'Lainnya',
+                                            default => $r->jenis_rombel ?? '-',
+                                        };
+                                    @endphp
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $labelJenis }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $r->tingkat ?? '-' }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $r->guru?->nama_lengkap ?? '-' }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $r->siswa_count }}</td>

@@ -15,20 +15,20 @@
                 @csrf
                 @method('PUT')
                 <div>
-                    <label for="fld-transkrip-setting-tempat" class="form-label">Tempat Penerbitan</label>
-                    <input id="fld-transkrip-setting-tempat" type="text" name="tempat" value="{{ old('tempat', $setting['tempat'] ?? '') }}" maxlength="100" placeholder="Cirebon" class="form-control">
+                    <label for="fld-transkrip-setting-tempat" class="form-label">1. Tempat Penerbitan</label>
+                    <input id="fld-transkrip-setting-tempat" type="text" name="tempat" value="{{ old('tempat', $setting['tempat'] ?? '') }}" maxlength="100" placeholder="Makassar" class="form-control">
                 </div>
                 <div>
-                    <label for="fld-transkrip-setting-tahun-lulus" class="form-label">Tahun Pelajaran Lulus</label>
+                    <label for="fld-transkrip-setting-tahun-lulus" class="form-label">2. Tahun Pelajaran Lulus</label>
                     <input id="fld-transkrip-setting-tahun-lulus" type="text" name="tahun_lulus" value="{{ old('tahun_lulus', $setting['tahun_lulus'] ?? '') }}" maxlength="9" placeholder="2025/2026" class="form-control">
                 </div>
                 <div>
-                    <label for="fld-transkrip-setting-nip-kepala-sekolah" class="form-label">NIP Kepala Sekolah</label>
+                    <label for="fld-transkrip-setting-nip-kepala-sekolah" class="form-label">3. NIP Kepala Sekolah</label>
                     <input id="fld-transkrip-setting-nip-kepala-sekolah" type="text" name="nip_kepala_sekolah" value="{{ old('nip_kepala_sekolah', $setting['nip_kepala_sekolah'] ?? '') }}" maxlength="50" class="form-control">
-                    <small style="color:#667085">Nama kepala sekolah diambil dari Identitas Sekolah.</small>
+                    <small style="color:#667085">Nama kepala sekolah diambil otomatis dari Profil Sekolah.</small>
                 </div>
                 <div>
-                    <label for="fld-transkrip-setting-keterangan" class="form-label">Keterangan Kaki Transkrip</label>
+                    <label for="fld-transkrip-setting-keterangan" class="form-label">4. Keterangan Kaki Transkrip</label>
                     <textarea id="fld-transkrip-setting-keterangan" name="keterangan" rows="3" maxlength="500" class="form-control">{{ old('keterangan', $setting['keterangan'] ?? '') }}</textarea>
                 </div>
                 <div>

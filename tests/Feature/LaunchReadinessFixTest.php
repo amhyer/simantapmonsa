@@ -93,7 +93,7 @@ class LaunchReadinessFixTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('1 file');
-        $response->assertSee('2.0 KB');
+        $response->assertSee('2,0 KB');
     }
 
     public function test_deployment_md_section_6_sesuai_implementasi_multi_tenant_dan_reset_sandi(): void
