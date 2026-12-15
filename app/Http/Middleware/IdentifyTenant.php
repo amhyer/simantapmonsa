@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\Tenant\PengawasTenantAccess;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -60,14 +61,14 @@ class IdentifyTenant
 
         $user = $request->user();
         $userTenantId = ($user && $user->tenant_id !== null) ? (int) $user->tenant_id : null;
-        $allowedPengawasIds = ($user && $user->peran === 'pengawas')
-            ? $this->allowedPengawasTenantIds($user)
-            : [];
 
         if ($user && $user->peran === 'pengawas' && $request->hasSession()) {
-            $activeBinaanId = $request->session()->get('pengawas_active_tenant_id');
-            if ($activeBinaanId !== null && is_numeric($activeBinaanId) && in_array((int) $activeBinaanId, $allowedPengawasIds, true)) {
-                $userTenantId = (int) $activeBinaanId;
+            $activeBinaanId = PengawasTenantAccess::activeTenantId(
+                $user,
+                $request->session()->get('pengawas_active_tenant_id'),
+            );
+            if ($activeBinaanId !== null) {
+                $userTenantId = $activeBinaanId;
             }
         }
 
@@ -76,7 +77,7 @@ class IdentifyTenant
             $resolvedTenantId = null;
         } elseif ($userTenantId !== null) {
             if ($resolvedTenantId !== null && $resolvedTenantId !== $userTenantId) {
-                if ($user && $user->peran === 'pengawas' && in_array((int) $resolvedTenantId, $allowedPengawasIds, true)) {
+                if ($user && $user->peran === 'pengawas' && PengawasTenantAccess::allowsTenant($user, (int) $resolvedTenantId)) {
                     $userTenantId = (int) $resolvedTenantId;
                 } else {
                     abort(403, 'Akses lintas sekolah (cross-tenant) tidak diizinkan.');
@@ -105,26 +106,6 @@ class IdentifyTenant
         } finally {
             TenantContext::set($previousTenantId);
         }
-    }
-
-    /**
-     * @return array<int, int>
-     */
-    private function allowedPengawasTenantIds(object $pengawas): array
-    {
-        $ids = [];
-        if (isset($pengawas->tenant_id) && $pengawas->tenant_id !== null) {
-            $ids[] = (int) $pengawas->tenant_id;
-        }
-        if (isset($pengawas->terhubung_dengan) && is_array($pengawas->terhubung_dengan)) {
-            foreach ($pengawas->terhubung_dengan as $id) {
-                if (is_numeric($id)) {
-                    $ids[] = (int) $id;
-                }
-            }
-        }
-
-        return array_values(array_unique($ids));
     }
 
     private function normalizedAppHost(): string
