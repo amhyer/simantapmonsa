@@ -251,7 +251,7 @@ class DapodikResetTest extends TestCase
             return $m[1] ?? '';
         };
         $extractTabs = function (string $html): string {
-            preg_match('/<div class="admin-tabs"[^>]*>(.*?)<\/div>/s', $html, $m);
+            preg_match('/<nav class="admin-tabs"[^>]*>(.*?)<\/nav>/s', $html, $m);
 
             return $m[1] ?? '';
         };
@@ -284,7 +284,10 @@ class DapodikResetTest extends TestCase
         $this->assertStringContainsString('Mata Pelajaran', $sidebarKosong);
         $this->assertStringContainsString('Data Pembelajaran', $sidebarKosong);
         $this->assertStringContainsString('Laporan Presensi', $sidebarKosong);
-        $this->assertStringContainsString('Daftar Tema', $sidebarKosong);
+        // Kokurikuler berada di tab E-Rapor sejak pengelompokan ulang menu (764776f).
+        TenantContext::set($tenant->id);
+        $sidebarKokurikuler = $extractSidebar($this->actingAs($admin)->get(route('admin.kokurikuler.tema'))->assertOk()->getContent());
+        $this->assertStringContainsString('Daftar Tema', $sidebarKokurikuler);
         $this->assertStringContainsString('Kirim Nilai Ke Dapodik', $sidebarKosong);
         $this->assertStringContainsString('E-Rapor', $tabsKosong);
 
@@ -360,7 +363,9 @@ class DapodikResetTest extends TestCase
         $this->assertStringContainsString('Data Siswa', $sidebarLengkap);
         $this->assertStringContainsString('Foto Siswa', $sidebarLengkap);
         $this->assertStringContainsString('Kirim Nilai Ke Dapodik', $sidebarLengkap);
-        $this->assertStringContainsString('Daftar Tema', $sidebarLengkap);
+        TenantContext::set($tenant->id);
+        $sidebarKokurikulerLengkap = $extractSidebar($this->actingAs($admin)->get(route('admin.kokurikuler.tema'))->assertOk()->getContent());
+        $this->assertStringContainsString('Daftar Tema', $sidebarKokurikulerLengkap);
         $this->assertStringContainsString('E-Rapor', $tabsLengkap);
 
         // 6. Kosongkan Data kembali -> menu data TETAP tampil (838ca2c): sekolah
