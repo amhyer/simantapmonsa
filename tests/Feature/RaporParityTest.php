@@ -271,7 +271,7 @@ class RaporParityTest extends TestCase
         ]);
     }
 
-    public function test_kegiatan_kokurikuler_menyimpan_dimensi_dan_nilai_siswa(): void
+    public function test_kegiatan_kokurikuler_menyimpan_dpl_dan_nilai_siswa(): void
     {
         [$admin, $guru, $siswa] = $this->siapkanData();
 
@@ -285,12 +285,15 @@ class RaporParityTest extends TestCase
             'tema_id' => $tema->id,
             'nama' => 'Pasar Tradisional',
             'kelas' => '4.A',
-            'koordinator_id' => $guru->id,
-            'dimensi' => ['Mandiri', 'Bergotong Royong'],
+            'koordinator' => $guru->nama_lengkap,
+            'deskripsi' => 'Tujuan akhir: mengenal kearifan lokal. DPL: Mandiri dan Bergotong Royong.',
         ])->assertRedirect();
 
         $kegiatan = KegiatanKokurikuler::firstOrFail();
-        $this->assertSame(2, $kegiatan->dimensi()->count());
+        $this->assertSame(
+            'Tujuan akhir: mengenal kearifan lokal. DPL: Mandiri dan Bergotong Royong.',
+            $kegiatan->deskripsi,
+        );
 
         $this->actingAs($admin)->get(route('admin.kokurikuler.nilai', [
             'kegiatan_id' => $kegiatan->id,
