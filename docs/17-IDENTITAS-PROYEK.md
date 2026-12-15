@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Tanggal penyusunan | 14 Desember 2026 |
-| Branch | `feat/erapor-parity-p5` (HEAD `8f6bf7c`) + perubahan Sprint 0 di working tree |
+| Tanggal penyusunan | 14 Desember 2026; diperbarui 15 Desember 2026 setelah merge `main` |
+| Branch | `feat/erapor-parity-p5` (HEAD `21fc2da`, merge `main`; Sprint 0 di `27ebeda`) |
 | Sumber kebenaran | kode di repo, `php artisan route:list --json`, `storage/logs/menu-inventory.md` |
 | Sifat | dokumentasi baca-saja; tidak mengubah kode aplikasi |
 | Melengkapi | `docs/16-AUDIT-UI-UX.md` (audit dan roadmap) |
@@ -50,7 +50,7 @@ Deskripsi resmi di `composer.json` menyebut tiga agenda produk: **TKA, Pembelaja
 
 ### 1.2 Fungsi inti
 
-1. **e-Rapor** — input nilai, bobot, status penilaian, rapor, leger, transkrip ijazah, cetak.
+1. **e-Rapor** — dasbor e-Rapor, input nilai, bobot, status penilaian, rapor, leger, transkrip ijazah, cetak.
 2. **Pembelajaran Mendalam (PM)** — CP, TP, ATP, KKTP, prota, prosem, perangkat ajar, kalender.
 3. **Asesmen** — CBT, Tryout, TKA, simulasi TKA Pusmendik, bank soal, monitoring ujian.
 4. **Kelas Digital** — materi, pertemuan, tugas, kuis, pengumpulan, penilaian.
@@ -67,7 +67,7 @@ Enum `users.peran` berisi **8 nilai**: 7 peran sekolah + 1 peran platform.
 | Peran | Lapisan | Pintu masuk utama | Entri sidebar | Bottom nav |
 |---|---|---|---:|---:|
 | `super_admin` | Platform | `/superadmin` | 9 | 5 |
-| `admin` | Sekolah | `/admin` | 89 | 5 |
+| `admin` | Sekolah | `/admin` | 90 | 5 |
 | `guru` | Sekolah | `/guru` | 55 | 5 |
 | `siswa` | Sekolah | `/siswa` | 14 | 5 |
 | `ortu` | Sekolah | `/ortu` | 10 | 5 |
@@ -78,7 +78,7 @@ Enum `users.peran` berisi **8 nilai**: 7 peran sekolah + 1 peran platform.
 
 Dua catatan penting:
 
-- Angka **194 entri menu** pada audit berasal dari **7 sidebar** yang dipetakan `MenuInventoryTest`. Sidebar `pengawas` (6 tautan) **belum masuk matriks inventaris**, meski rutenya ada 14.
+- Angka **195 entri menu** pada inventaris terbaru berasal dari **7 sidebar** yang dipetakan `MenuInventoryTest`. Sidebar `pengawas` (6 tautan) **belum masuk matriks inventaris**, meski rutenya ada 14.
 - Role bernama **`tendik`**, tetapi folder view dan kunci inventarisnya bernama **`pegawai`**. Ini sumber kebingungan yang berulang.
 
 ### 1.4 Diagram konteks
@@ -130,15 +130,15 @@ flowchart LR
 
 | Metrik | Nilai | Cara menghitung |
 |---|---:|---|
-| Rute terdaftar | **809** | `route:list --json` (termasuk rute paket: Telescope, Sanctum, dokumentasi API) |
-| Berkas Blade | **383** | `resources/views/**/*.blade.php` |
+| Rute terdaftar | **817** | `route:list --json` (termasuk rute paket: Telescope, Sanctum, dokumentasi API) |
+| Berkas Blade | **385** | `resources/views/**/*.blade.php` |
 | Layout utama | **2** | `layouts/app`, `layouts/admin-with-tabs` |
 | Berkas CSS | **8** | `resources/css/*.css` |
 | Komponen Blade `x-*` | **12** | `resources/views/components` |
-| Entri menu audit | **194** | 7 sidebar; pengawas belum dihitung |
-| Baris layout utama | **528 baris / ±32 KB** | `layouts/app.blade.php` |
+| Entri menu inventaris | **195** | 7 sidebar; pengawas belum dihitung |
+| Baris layout utama | **603 baris / ±35 KB** | `layouts/app.blade.php` |
 | Blok `<style>` di layout utama | **8** | `layouts/app.blade.php` |
-| View memakai `admin-with-tabs` | **125** | termasuk pemakaian kondisional di Tryout/TKA |
+| View memakai `admin-with-tabs` | **127** | termasuk pemakaian kondisional di Tryout/TKA |
 | Skor kesiapan UI audit | **4,6/10** | `docs/16-AUDIT-UI-UX.md` |
 
 ---
@@ -186,7 +186,7 @@ simantap/
 ├── resources/
 │   ├── css/                     8 berkas CSS
 │   ├── js/                      app, charts, halaman-publik, katex
-│   └── views/                   383 berkas Blade
+│   └── views/                   385 berkas Blade
 ├── routes/                      web.php + web/*.php + roles_and_assessments.php
 ├── storage/logs/                termasuk menu-inventory.md
 ├── tests/                       Feature, Unit, e2e (Playwright)
@@ -210,7 +210,7 @@ Induk hampir semua halaman ber-auth adalah `resources/views/layouts/app.blade.ph
 
 ```mermaid
 flowchart TB
-    APP["layouts/app.blade.php<br/>528 baris · 8 blok style"]
+    APP["layouts/app.blade.php<br/>603 baris · 8 blok style"]
     APP --> HEAD["head<br/>meta theme-color · favicon · manifest · @vite"]
     APP --> SKIP["skip-link<br/>Lewati ke konten utama"]
     APP --> OV["button#sidebarOverlay"]
@@ -280,13 +280,20 @@ Form       : .card + .form-control + .field-error
 
 ### 3.3 Layout admin dengan tab
 
-`layouts/admin-with-tabs.blade.php` hanya 12 baris:
+`layouts/admin-with-tabs.blade.php` kini **43 baris**. Selain membungkus `layouts.app`, layout ini mengirim tab aktif ke sidebar dan menyuntikkan **tema merah e-Rapor** (`--navy: #741212`) lewat `@push('styles')` saat tab `erapor` aktif.
 
 ```blade
 @extends('layouts.app')
 
+@php $activeTab = activeAdminTab(); @endphp
+
+@if($activeTab === 'erapor')
+    @push('styles')
+        {{-- override token navy menjadi merah e-Rapor + header kartu --}}
+    @endpush
+@endif
+
 @section('sidebar')
-    @php $activeTab = activeAdminTab(); @endphp
     @include('admin.partials.sidebar', ['tab' => $activeTab])
 @endsection
 
@@ -300,14 +307,14 @@ Tab admin didefinisikan di `components/admin-tabs.blade.php`:
 | Key | Label | Route tujuan | Syarat tampil |
 |---|---|---|---|
 | `setup` | **Pengaturan** | `admin.dashboard` | selalu |
-| `erapor` | **E-Rapor** | `admin.penilaian.status` | `tenantFeatureEnabled('erapor')` |
+| `erapor` | **E-Rapor** | `admin.erapor.dashboard` | `tenantFeatureEnabled('erapor')` |
 | `cbt` | **CBT/Ujian** atau **Bank Soal CBT (Persiapan)** | `admin.cbt.sessions.index` / `admin.cbt.banks.index` | `modulAsesmenAktif()` dan feature `cbt` |
 | `tka` | **TKA** | `admin.tka.dashboard` / `admin.tka-kesiapan.index` | `modulAsesmenAktif()` dan kesiapan TKA |
 
 ```mermaid
 flowchart LR
     ADM["/admin"] --> T1["setup · Pengaturan<br/>admin.dashboard"]
-    ADM --> T2["erapor · E-Rapor<br/>admin.penilaian.status"]
+    ADM --> T2["erapor · E-Rapor<br/>admin.erapor.dashboard"]
     ADM --> T3["cbt · CBT/Ujian<br/>admin.cbt.sessions.index"]
     ADM --> T4["tka · TKA<br/>admin.tka.dashboard"]
 
@@ -418,7 +425,7 @@ Tiga komponen yang tidak dipakai menjelaskan sebagian variasi visual: kartu stat
 
 | Folder | Berkas | Isi utama |
 |---|---:|---|
-| `admin/` | 136 | e-Rapor, data sekolah, Dapodik, presensi, kokurikuler, CBT/Tryout/TKA admin |
+| `admin/` | 138 | e-Rapor (termasuk dasbor e-Rapor), data sekolah, Dapodik, presensi, kokurikuler, CBT/Tryout/TKA admin |
 | `guru/` | 88 | Kelas Digital, PM, penilaian, wali kelas, pemantauan |
 | `siswa/` | 23 | Kelas Digital, kuis, nilai, rapor, TKA |
 | `tka/` | 19 | Halaman TKA lintas peran (admin/guru/kepsek/siswa/ortu) |
@@ -442,8 +449,8 @@ Tiga komponen yang tidak dipakai menjelaskan sebagian variasi visual: kartu stat
 
 ```mermaid
 flowchart TB
-    V["resources/views<br/>383 berkas"]
-    V --> A["admin/ · 136"]
+    V["resources/views<br/>385 berkas"]
+    V --> A["admin/ · 138"]
     V --> G["guru/ · 88"]
     V --> S["siswa/ · 23"]
     V --> K["kepsek/ · 16"]
@@ -451,10 +458,10 @@ flowchart TB
     V --> O["ortu/ · 11"]
     V --> P["pengawas/ · 9"]
     V --> PGT["pegawai/ · 2"]
-    V --> DOM["domain bersama<br/>tka 19 · cbt 13 · tryout 11 · tka statistik"]
+    V --> DOM["asesmen bersama<br/>tka 19 · cbt 13 · tryout 11"]
     V --> SHELL["shell & publik<br/>layouts 2 · components 12 · auth 7<br/>errors 9 · landing 3"]
 
-    A --> A1["e-Rapor<br/>penilaian · rapor · cetak · transkrip · bobot"]
+    A --> A1["e-Rapor<br/>erapor · penilaian · rapor · cetak · transkrip · bobot"]
     A --> A2["Data & pengaturan<br/>sekolah · semester · mapel · users · referensi"]
     A --> A3["Integrasi<br/>dapodik · sheet · api-keys · exports"]
     A --> A4["Asesmen<br/>cbt · tryout · tka"]
@@ -510,7 +517,7 @@ flowchart TB
     WEB --> AD["web/admin.php<br/>admin.* non-asesmen"]
     WEB --> RA["roles_and_assessments.php<br/>siswa · ortu · kepsek · pengawas<br/>cbt · tryout · tka"]
 
-    AD --> ADMIN["admin.* · 344 rute"]
+    AD --> ADMIN["admin.* · 352 rute"]
     RA --> ADMIN2["admin/cbt · admin/tryout · admin/tka<br/>±61 rute bernama admin.*"]
     ADMIN2 --> ADMIN
     RA --> SISWA["siswa.* · 38"]
@@ -567,7 +574,7 @@ Perbedaan penting:
 
 | Prefix | Total | Kelompok terbesar |
 |---|---:|---|
-| `admin.*` | **344** | presensi 45, rapor 31, referensi 28, dapodik 23, tryout 22, tka 21, cbt 18, users 18, cetak 16, kokurikuler 15, transkrip 13, pm 11, mapel 11, peta-kelas 10 |
+| `admin.*` | **352** | presensi 45, rapor 31, referensi 28, dapodik 23, tryout 22, tka 21, users 18, cbt 18, kokurikuler 18, cetak 16, transkrip 15, peta-kelas 12, mapel 11, pm 11, semester 6, tka-kesiapan 6 |
 | `guru.*` | **215** | pm **66**, kelas-digital 20, perangkat 13, tka 13, walas 12, siswa 11, kehadiran 10, kuis 8, materi 7, nilai-erapor 7, nilai 6, integrasi 5, tka-kesiapan 5, erapor 4 |
 | `superadmin.*` | **44** | tenants 14, users 7, billing 5, notifications 5, references 5, monitoring 2, settings 2 |
 | `siswa.*` | **38** | tka-simulasi 12, kelas-digital 8, rapor 5, kuis 3, profil 3, materi 2, nilai 2 |
@@ -578,16 +585,16 @@ Perbedaan penting:
 | `pengawas.*` | **14** | visitasi 4, supervisi 3, ttd 3 |
 | `ortu.*` | **13** | tka-riwayat 3, kebiasaan 2, kehadiran 2 |
 | `presensi.*` | **5** | pegawai 5 |
-| `akun` / `api` | 8 / 8 | profil, keamanan, endpoint data |
+| `account.*` | **8** | MFA 4, profil 4 |
 
-Sisanya adalah rute root, landing, auth, media, dan dokumentasi.
+Sisanya adalah rute root, landing, auth, media, dan dokumentasi. Rute `/api/...` memakai URI tanpa prefix nama `api.`, sehingga tidak muncul di tabel nama rute ini.
 
 ### 5.4 Peta namespace per domain
 
 ```mermaid
 flowchart LR
     subgraph SEKOLAH [Peran sekolah]
-        AD["admin.* · 344"]
+        AD["admin.* · 352"]
         GU["guru.* · 215"]
         SI["siswa.* · 38"]
         KP["kepsek.* · 25"]
@@ -674,7 +681,7 @@ Sub-namespace yang jelas: `admin.cbt.*`, `admin.tryout.*`, `admin.tka.*`, `admin
 
 | Lapisan | Konvensi dominan | Contoh | Pelanggaran umum |
 |---|---|---|---|
-| Route name | `peran.domain.aksi` | `admin.penilaian.status` | `references.index` di dalam grup superadmin |
+| Route name | `peran.domain.aksi` | `admin.penilaian.status` | `admin.tka-kesiapan.*` vs `admin.tka.*` |
 | URI | kebab-case | `/admin/peta-kelas` | `/admin/data_pengguna` |
 | Controller | namespace per peran | `Guru\PembelajaranMendalam\AtpController` | `TkaController` global vs `Admin\Tka\*` |
 | View | mirror peran | `resources/views/siswa/rapor/` | `admin/pm` vs `guru/pm` memang dipisah per peran |
@@ -721,7 +728,7 @@ Sub-namespace yang jelas: `admin.cbt.*`, `admin.tryout.*`, `admin.tka.*`, `admin
 
 | Dimensi | Skor | Catatan |
 |---|---:|---|
-| Navigasi & arsitektur informasi | 4/10 | 89 entri admin, P5 ganda, tab menyesatkan |
+| Navigasi & arsitektur informasi | 4/10 | 90 entri admin, P5 ganda, tab menyesatkan |
 | Mobile | 4/10 | e-Rapor dulu tidak ada di bottom nav; sidebar belum bisa ditutup Esc |
 | Tema & konsistensi visual | 4/10 | 4.278 hex, 76 blok `<style>`, 2 sistem ikon |
 | Form & umpan balik | 5/10 | Error tidak terasosiasi, konfirmasi tidak konsisten |
@@ -733,7 +740,7 @@ Sub-namespace yang jelas: `admin.cbt.*`, `admin.tryout.*`, `admin.tka.*`, `admin
 
 ### 7.2 Sprint 0 — quick wins
 
-Sepuluh perbaikan sudah diterapkan di working tree (belum commit):
+Sepuluh perbaikan sudah diterapkan dan masuk commit `27ebeda`:
 
 | # | Perbaikan | Status |
 |---|---|---|
@@ -750,6 +757,8 @@ Sepuluh perbaikan sudah diterapkan di working tree (belum commit):
 
 Verifikasi yang sudah dilakukan: `php artisan view:cache`, `npm run build`, 66 tes terarah, 18 tes UI/menu inti, dan pengecekan mobile 360×800 (bottom nav, `aria-current`, theme-color, drawer, Esc, focus, scroll lock, tanpa overflow horizontal).
 
+Setelah Sprint 0, branch menerima merge `main` (`21fc2da`) yang membawa dasbor e-Rapor, tab e-Rapor bertema merah, dan penyesuaian layout. Seluruh angka di dokumen ini sudah dihitung ulang setelah merge tersebut.
+
 E2E resmi `tests/e2e/layout-a11y.spec.js` sempat tidak selesai karena friksi server/sesi lokal; tidak ada kode aplikasi yang terpengaruh.
 
 ### 7.3 Prioritas Sprint 1
@@ -757,7 +766,7 @@ E2E resmi `tests/e2e/layout-a11y.spec.js` sempat tidak selesai karena friksi ser
 1. **Satu konfigurasi navigasi** untuk sidebar, tab, bottom nav, dan command palette.
 2. **Restrukturisasi tab admin** menjadi `Beranda | e-Rapor | Asesmen | Data & Pengaturan`.
 3. **Satukan P5 lama dan parity**; satu pintu masuk, satu sumber data.
-4. **Ubah tab `setup` menjadi hub 6–8 kategori**, bukan 40 entri.
+4. **Ubah tab `setup` menjadi hub 6–8 kategori**, bukan puluhan entri seperti sekarang.
 5. **Kontrak menu**: rute ada, tidak ada duplikat domain, jumlah item per tab dibatasi.
 6. **Klasifikasikan 29 rute tanpa menu**: menu, aksi, cetak, AJAX, atau legacy.
 7. **Konsolidasi rute ganda**: redirect `data_pengguna` → `users`, `data_siswa` → `users.siswa`.
