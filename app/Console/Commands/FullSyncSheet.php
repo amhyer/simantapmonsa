@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Concerns\RunsForTenants;
 use App\Models\Aktivitas;
 use App\Models\Catatan;
 use App\Models\Dimensi;
@@ -21,23 +22,35 @@ use Illuminate\Console\Command;
 
 class FullSyncSheet extends Command
 {
-    protected $signature = 'sheets:full-sync';
+    use RunsForTenants;
+
+    protected $signature = 'sheets:full-sync
+                            {--tenant= : ID sekolah; tanpa opsi ini semua sekolah aktif diproses}';
 
     protected $description = 'Full sync semua data SIMANTAP ke Google Sheets (14 tabel sesuai GAS v4.2)';
 
-    public function handle()
+    public function handle(GoogleSheetsService $service): int
+    {
+        $tenant = $this->option('tenant');
+
+        return $this->runForTenants(
+            fn (): bool => $this->sinkronkanSekolah($service),
+            is_numeric($tenant) ? (int) $tenant : null,
+        );
+    }
+
+    private function sinkronkanSekolah(GoogleSheetsService $service): bool
     {
         $settings = SekolahSettings::first();
-        $googleSheet = $settings->pengaturan['google_sheet'] ?? null;
+        $googleSheet = $settings?->pengaturan['google_sheet'] ?? null;
 
         if (! $googleSheet || empty($googleSheet['terhubung']) || empty($googleSheet['spreadsheet_id'])) {
             $this->error('Google Sheets belum terhubung.');
 
-            return 1;
+            return false;
         }
 
         $spreadsheetId = $googleSheet['spreadsheet_id'];
-        $service = app(GoogleSheetsService::class);
 
         $this->info('Memulai full sync ke Google Sheets (14 tabel)...');
         $this->newLine();
@@ -45,8 +58,9 @@ class FullSyncSheet extends Command
         $totalRecords = 0;
 
         // 1. PENGGUNA
-        $this->syncTable($service, $spreadsheetId, 'pengguna', fn () => User::all());
-        $totalRecords += User::count();
+        $pengguna = User::forSchool()->get();
+        $this->syncTable($service, $spreadsheetId, 'pengguna', fn () => $pengguna);
+        $totalRecords += $pengguna->count();
 
         // 2. SISWA
         $this->syncTable($service, $spreadsheetId, 'siswa', fn () => Siswa::with('guru')->get());
@@ -85,8 +99,9 @@ class FullSyncSheet extends Command
         $totalRecords += Kebiasaan::count();
 
         // 11. PENGATURAN GURU
-        $this->syncTable($service, $spreadsheetId, 'pengaturan', fn () => PengaturanGuru::with('guru')->get());
-        $totalRecords += PengaturanGuru::count();
+        $pengaturanGuru = PengaturanGuru::forSchool()->with('guru')->get();
+        $this->syncTable($service, $spreadsheetId, 'pengaturan', fn () => $pengaturanGuru);
+        $totalRecords += $pengaturanGuru->count();
 
         // 12. SEKOLAH (key-value store)
         $this->syncSekolah($service, $spreadsheetId);
@@ -102,7 +117,7 @@ class FullSyncSheet extends Command
         $this->newLine();
         $this->info("Full sync selesai! Total: {$totalRecords} data ke 14 sheet.");
 
-        return 0;
+        return true;
     }
 
     protected function syncTable(GoogleSheetsService $service, string $spreadsheetId, string $type, callable $query): void
@@ -141,6 +156,12 @@ class FullSyncSheet extends Command
         $service->ensureHeaders($spreadsheetId, $tabName, $headers);
 
         $settings = SekolahSettings::first();
+        if (! $settings) {
+            $this->warn('  Pengaturan sekolah belum ada; sheet SEKOLAH dilewati.');
+
+            return;
+        }
+
         $rows = [];
 
         // Convert Laravel SekolahSettings to GAS SEKOLAH key-value format

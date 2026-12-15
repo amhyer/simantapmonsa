@@ -2,19 +2,22 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Concerns\RunsForTenants;
 use App\Models\Rombel;
 use App\Models\Siswa;
-use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Console\Command;
 
 class DapodikReconcileRombel extends Command
 {
+    use RunsForTenants;
+
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'dapodik:reconcile-rombel';
+    protected $signature = 'dapodik:reconcile-rombel
+                            {--tenant= : ID sekolah; tanpa opsi ini semua sekolah aktif diproses}';
 
     /**
      * The console command description.
@@ -28,9 +31,19 @@ class DapodikReconcileRombel extends Command
      */
     public function handle(): int
     {
+        $tenant = $this->option('tenant');
+
+        return $this->runForTenants(
+            fn (): bool => $this->rekonsiliasi(),
+            is_numeric($tenant) ? (int) $tenant : null,
+        );
+    }
+
+    private function rekonsiliasi(): bool
+    {
         $this->info('Memulai rekonsiliasi siswa ke rombel...');
 
-        $siswaList = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
+        $siswaList = Siswa::withTrashed()
             ->whereNull('rombel_id')
             ->get();
 
@@ -45,20 +58,20 @@ class DapodikReconcileRombel extends Command
 
             $rombel = null;
             if ($rombelDapodikId) {
-                $rombel = Rombel::withoutGlobalScope(TenantScope::class)
+                $rombel = Rombel::query()
                     ->where('dapodik_id', $rombelDapodikId)
                     ->where('semester_id', $siswa->semester_id)
                     ->first();
             }
 
             if (! $rombel && $rombelName) {
-                $rombel = Rombel::withoutGlobalScope(TenantScope::class)
+                $rombel = Rombel::query()
                     ->where('nama_rombel', $rombelName)
                     ->where('semester_id', $siswa->semester_id)
                     ->first();
 
                 if (! $rombel) {
-                    $rombel = Rombel::withoutGlobalScope(TenantScope::class)
+                    $rombel = Rombel::query()
                         ->where('nama_rombel', 'like', '%'.$rombelName.'%')
                         ->where('semester_id', $siswa->semester_id)
                         ->first();
@@ -79,6 +92,6 @@ class DapodikReconcileRombel extends Command
 
         $this->info("Rekonsiliasi selesai: {$matchedCount} siswa berhasil dihubungkan ke rombel, {$unmatchedCount} belum cocok.");
 
-        return Command::SUCCESS;
+        return true;
     }
 }

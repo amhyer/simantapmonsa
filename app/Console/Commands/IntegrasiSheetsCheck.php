@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\SekolahSettings;
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\GoogleSheetsService;
 use Illuminate\Console\Command;
 
@@ -17,12 +18,23 @@ use Illuminate\Console\Command;
 class IntegrasiSheetsCheck extends Command
 {
     protected $signature = 'integrasi:sheets:cek
+                            {--tenant= : ID sekolah yang sambungannya diperiksa}
                             {--live : Baca metadata spreadsheet read-only}
                             {--json : Keluarkan laporan JSON}';
 
     protected $description = 'Periksa sambungan Google Sheets dan kredensial service account (read-only)';
 
     public function handle(): int
+    {
+        $tenant = $this->option('tenant');
+
+        return TenantContext::run(
+            is_numeric($tenant) ? (int) $tenant : null,
+            fn (): int => $this->periksa(),
+        );
+    }
+
+    private function periksa(): int
     {
         $masalah = [];
         $peringatan = [];

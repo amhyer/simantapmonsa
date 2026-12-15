@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\DapodikConfig;
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\Dapodik\DapodikClient;
 use Illuminate\Console\Command;
 
@@ -16,12 +17,23 @@ use Illuminate\Console\Command;
 class IntegrasiDapodikCheck extends Command
 {
     protected $signature = 'integrasi:dapodik:cek
+                            {--tenant= : ID sekolah yang konfigurasinya diperiksa}
                             {--live : Panggil getSekolah read-only ke WebService Dapodik}
                             {--json : Keluarkan laporan JSON}';
 
     protected $description = 'Periksa konfigurasi dan koneksi Dapodik (read-only)';
 
     public function handle(): int
+    {
+        $tenant = $this->option('tenant');
+
+        return TenantContext::run(
+            is_numeric($tenant) ? (int) $tenant : null,
+            fn (): int => $this->periksa(),
+        );
+    }
+
+    private function periksa(): int
     {
         $config = DapodikConfig::getInstance();
 
