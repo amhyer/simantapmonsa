@@ -12,7 +12,7 @@ class CbtResult extends Model
 
     protected $table = 'cbt_results';
 
-    protected $fillable = ['id', 'tenant_id', 'session_id', 'siswa_id', 'user_id', 'started_at', 'deadline_at', 'submitted_at', 'answers', 'correct_count', 'score'];
+    protected $fillable = ['id', 'session_id', 'siswa_id', 'user_id', 'started_at', 'deadline_at', 'submitted_at', 'answers', 'correct_count', 'score'];
 
     protected function casts(): array
     {

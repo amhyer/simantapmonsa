@@ -14,7 +14,7 @@ class CbtQuestionBank extends Model
 
     protected $table = 'cbt_question_banks';
 
-    protected $fillable = ['id', 'tenant_id', 'guru_id', 'title', 'subject'];
+    protected $fillable = ['id', 'guru_id', 'title', 'subject'];
 
     protected function casts(): array
     {

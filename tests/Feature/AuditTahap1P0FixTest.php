@@ -213,8 +213,8 @@ class AuditTahap1P0FixTest extends TestCase
         $guruB = User::factory()->create(['tenant_id' => $tenantB->id, 'peran' => 'guru']);
 
         // CBT bank + question
-        $bankA = CbtQuestionBank::create(['tenant_id' => $tenantA->id, 'title' => 'Bank A', 'subject' => 'Matematika', 'guru_id' => $guruA->id]);
-        $bankB = CbtQuestionBank::create(['tenant_id' => $tenantB->id, 'title' => 'Bank B', 'subject' => 'Matematika', 'guru_id' => $guruB->id]);
+        $bankA = TenantContext::run($tenantA->id, fn () => CbtQuestionBank::create(['title' => 'Bank A', 'subject' => 'Matematika', 'guru_id' => $guruA->id]));
+        $bankB = TenantContext::run($tenantB->id, fn () => CbtQuestionBank::create(['title' => 'Bank B', 'subject' => 'Matematika', 'guru_id' => $guruB->id]));
         $qA = CbtQuestion::create(['bank_id' => $bankA->id, 'prompt' => 'Soal A', 'options' => ['A', 'B'], 'correct_answer' => 'A']);
         $qB = CbtQuestion::create(['bank_id' => $bankB->id, 'prompt' => 'Soal B', 'options' => ['A', 'B'], 'correct_answer' => 'B']);
 
