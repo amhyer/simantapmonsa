@@ -40,6 +40,7 @@ use App\Policies\TkaKesiapanPolicy;
 use App\Policies\TryoutResultPolicy;
 use App\Policies\TryoutSessionPolicy;
 use App\Services\Navigation\RoleTaskSummaryService;
+use App\Services\UserSiswaLinkService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Model;
@@ -171,8 +172,8 @@ class AppServiceProvider extends ServiceProvider
                             ->where('nis', $user->nama_pengguna)
                             ->first(['id', 'uuid', 'foto']);
 
-                        $terhubung = $user->terhubung_dengan;
-                        if (! $siswa && is_array($terhubung) && $terhubung !== []) {
+                        $terhubung = app(UserSiswaLinkService::class)->idsFor($user);
+                        if (! $siswa && $terhubung !== []) {
                             $siswa = Siswa::query()
                                 ->whereIn('id', $terhubung)
                                 ->first(['id', 'uuid', 'foto']);

@@ -7,6 +7,7 @@ use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -172,6 +173,18 @@ class User extends Authenticatable
     public function siswa()
     {
         return $this->hasMany(Siswa::class, 'guru_id');
+    }
+
+    /**
+     * Akun ini terhubung ke data siswa (akun siswa sendiri atau anak orang tua).
+     *
+     * @return BelongsToMany<Siswa, $this>
+     */
+    public function siswaTertaut(): BelongsToMany
+    {
+        return $this->belongsToMany(Siswa::class, 'user_siswa', 'user_id', 'siswa_id')
+            ->withPivot('peran_hubungan')
+            ->withTimestamps();
     }
 
     public function materi()

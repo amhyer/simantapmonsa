@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Siswa;
 use App\Models\Tryout\Result;
 use App\Models\User;
+use App\Services\UserSiswaLinkService;
 
 /**
  * Hasil tryout boleh dilihat siswa pemilik, guru pemilik sesi, dan admin.
@@ -32,9 +33,9 @@ class TryoutResultPolicy
     private function owner(User $user, Result $result): bool
     {
         $siswa = null;
-        $terhubung = $user->terhubung_dengan;
-        if (is_array($terhubung) && $terhubung !== []) {
-            $siswa = Siswa::whereIn('id', array_map('intval', $terhubung))->first();
+        $terhubung = app(UserSiswaLinkService::class)->idsFor($user);
+        if ($terhubung !== []) {
+            $siswa = Siswa::whereIn('id', $terhubung)->first();
         }
 
         if (! $siswa) {

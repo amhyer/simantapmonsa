@@ -11,6 +11,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Services\Tenant\TenantQuotaService;
+use App\Services\UserSiswaLinkService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
@@ -328,6 +329,7 @@ class ImportDapodikJob implements ShouldQueue
                 'aktif' => (bool) $siswa->aktif,
                 'terhubung_dengan' => array_values(array_unique($terhubung)),
             ]);
+            app(UserSiswaLinkService::class)->attach($user, $siswa, 'siswa');
         } else {
             // Username unik per sekolah (tenant_id). Jangan mengubah akun sekolah lain.
             if (User::withTrashed()->where('tenant_id', TenantContext::id())->where('nama_pengguna', $username)->exists()) {
@@ -335,7 +337,7 @@ class ImportDapodikJob implements ShouldQueue
 
                 return;
             }
-            User::create([
+            $user = User::create([
                 'uuid' => (string) Str::uuid(),
                 'tenant_id' => TenantContext::id(),
                 'nama_lengkap' => $siswa->nama_peserta_didik,
@@ -348,6 +350,7 @@ class ImportDapodikJob implements ShouldQueue
                 'aktif' => (bool) $siswa->aktif,
                 'force_password_change' => true,
             ]);
+            app(UserSiswaLinkService::class)->attach($user, $siswa, 'siswa');
         }
     }
 }

@@ -6,6 +6,7 @@ use App\Models\JadwalPelajaran;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\UserSiswaLinkService;
 
 class SiswaFotoPolicy
 {
@@ -34,10 +35,7 @@ class SiswaFotoPolicy
 
     private function isOwnSiswa(User $user, Siswa $siswa): bool
     {
-        $linkedIds = array_values(array_filter(
-            array_map('intval', (array) ($user->terhubung_dengan ?? [])),
-            fn (int $id): bool => $id > 0
-        ));
+        $linkedIds = app(UserSiswaLinkService::class)->idsFor($user);
 
         // Jika tautan eksplisit terhubung_dengan sudah terisi, jadikan satu-satunya sumber otoritatif
         // agar tidak jatuh ke pencocokan NIS/NISN yang bisa bertabrakan dengan siswa lain.
@@ -65,7 +63,7 @@ class SiswaFotoPolicy
 
     private function isLinkedParent(User $user, Siswa $siswa): bool
     {
-        $linkedIds = array_map('intval', (array) ($user->terhubung_dengan ?? []));
+        $linkedIds = app(UserSiswaLinkService::class)->idsFor($user);
 
         return in_array((int) $siswa->id, $linkedIds, true);
     }

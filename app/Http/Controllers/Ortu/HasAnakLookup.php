@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Ortu;
 
 use App\Models\Siswa;
+use App\Services\UserSiswaLinkService;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,7 +29,7 @@ trait HasAnakLookup
             return [];
         }
 
-        return array_values(array_map('intval', (array) ($user->terhubung_dengan ?? [])));
+        return app(UserSiswaLinkService::class)->idsFor($user);
     }
 
     /**

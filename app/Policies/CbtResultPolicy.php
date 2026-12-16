@@ -6,6 +6,7 @@ use App\Models\CbtResult;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Services\CbtExamService;
+use App\Services\UserSiswaLinkService;
 
 /**
  * Hasil ujian boleh dilihat siswa pemiliknya dan guru pemilik sesi.
@@ -49,8 +50,8 @@ class CbtResultPolicy
 
     private function siswa(User $user): ?Siswa
     {
-        $terhubung = $user->terhubung_dengan;
-        if (is_array($terhubung) && $terhubung !== []) {
+        $terhubung = app(UserSiswaLinkService::class)->idsFor($user);
+        if ($terhubung !== []) {
             $kandidat = Siswa::whereIn('id', $terhubung)->limit(2)->get();
             if ($kandidat->count() === 1) {
                 return $kandidat->first();

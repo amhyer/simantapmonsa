@@ -6,9 +6,11 @@ use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class Siswa extends Model
@@ -111,6 +113,11 @@ class Siswa extends Model
         $flush = function (Siswa $siswa) {
             $ids = User::where('nama_pengguna', $siswa->nis)->pluck('id');
             try {
+                $ids = $ids->merge(DB::table('user_siswa')->where('siswa_id', $siswa->id)->pluck('user_id'));
+            } catch (\Throwable) {
+                // Tabel pivot belum ada saat proses deploy/rollback.
+            }
+            try {
                 $linked = User::whereJsonContains('terhubung_dengan', $siswa->id)->pluck('id');
                 $ids = $ids->merge($linked);
             } catch (\Throwable) {
@@ -165,6 +172,18 @@ class Siswa extends Model
     public function rombel(): BelongsTo
     {
         return $this->belongsTo(Rombel::class, 'rombel_id');
+    }
+
+    /**
+     * Akun pengguna yang terhubung ke siswa ini.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function penggunaTertaut(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_siswa', 'siswa_id', 'user_id')
+            ->withPivot('peran_hubungan')
+            ->withTimestamps();
     }
 
     /** @return HasMany<Nilai, $this> */

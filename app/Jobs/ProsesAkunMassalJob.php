@@ -11,6 +11,7 @@ use App\Support\InitialPassword;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -135,6 +136,7 @@ class ProsesAkunMassalJob implements ShouldQueue
             $chunks = array_chunk($usersToInsert, 50);
             foreach ($chunks as $chunk) {
                 User::insert($chunk);
+                $this->tautkanPivot($chunk);
             }
         }
 
@@ -148,6 +150,60 @@ class ProsesAkunMassalJob implements ShouldQueue
             'skipped_empty_nis' => $skippedEmptyNis,
             'export_ready' => $exportedRows !== [] && $this->adminId !== null,
         ]);
+    }
+
+    /**
+     * Tulis pivot user_siswa untuk baris yang baru di-insert massal.
+     *
+     * `User::insert()` tidak mengembalikan ID, jadi akun dicocokkan lewat
+     * pasangan (tenant_id, nama_pengguna) yang memang unik per sekolah.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     */
+    private function tautkanPivot(array $rows): void
+    {
+        if ($rows === []) {
+            return;
+        }
+
+        $usernames = array_values(array_unique(array_map(
+            fn (array $row): string => (string) $row['nama_pengguna'],
+            $rows
+        )));
+
+        $query = User::query()->whereIn('nama_pengguna', $usernames);
+        $query = $this->tenantId !== null
+            ? $query->where('tenant_id', $this->tenantId)
+            : $query->whereNull('tenant_id');
+
+        $users = $query->get(['id', 'nama_pengguna'])->keyBy('nama_pengguna');
+        $pivotRows = [];
+
+        foreach ($rows as $row) {
+            $user = $users->get((string) $row['nama_pengguna']);
+            if (! $user) {
+                continue;
+            }
+
+            $siswaIds = json_decode((string) ($row['terhubung_dengan'] ?? '[]'), true);
+            foreach ((array) $siswaIds as $siswaId) {
+                if (! is_numeric($siswaId)) {
+                    continue;
+                }
+
+                $pivotRows[] = [
+                    'user_id' => $user->id,
+                    'siswa_id' => (int) $siswaId,
+                    'peran_hubungan' => (string) ($row['peran'] ?? 'ortu'),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+        }
+
+        if ($pivotRows !== []) {
+            DB::table('user_siswa')->insertOrIgnore($pivotRows);
+        }
     }
 
     private function newUserRow(string $username, string $peran, Siswa $s, string $namaLengkap, string $plainPassword): array
