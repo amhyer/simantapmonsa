@@ -361,12 +361,6 @@ parameters:
 			path: app/Http/Controllers/Admin/DataReferensiController.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\PengaturanGuru model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/KodeAksesController.php
-
-		-
 			message: '#^Relation ''kegiatan'' is not found in App\\Models\\TemaKokurikuler model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
