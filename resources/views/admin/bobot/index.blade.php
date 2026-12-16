@@ -63,7 +63,7 @@
                     </table>
                 </div>
             @else
-                <div class="empty"><div class="icon">⚖️</div><b>Belum ada pengaturan</b><p>Buat pengaturan kelas terlebih dahulu di menu Peta Kelas.</p></div>
+                <div class="empty"><div class="icon">⚖️</div><b>Belum ada pengaturan</b><p>Belum ada pengaturan bobot untuk guru dan kelas.</p></div>
             @endif
         </div>
     </div>

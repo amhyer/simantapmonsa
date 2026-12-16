@@ -90,7 +90,6 @@ class AllRolesPagesAndFormsAuditTest extends TestCase
             'admin.peta-kelas.daftar',
             'admin.dapodik.index',
             'admin.dapodik.push.index',
-            'admin.kode-akses.index',
             'admin.presensi.index',
             'admin.presensi.kartu.index',
             'admin.kokurikuler.tema',

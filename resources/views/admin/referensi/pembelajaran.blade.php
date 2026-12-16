@@ -7,7 +7,7 @@
 
 @section('header_actions')
     <a href="{{ route('admin.dapodik.index') }}" class="btn btn-sm btn-ghost">Impor Dapodik</a>
-    <a href="{{ route('admin.peta-kelas.index') }}" class="btn btn-sm">Peta Kelas</a>
+    <a href="{{ route('admin.peta-kelas.daftar') }}" class="btn btn-sm">Data Rombel</a>
 @endsection
 
 @section('content')

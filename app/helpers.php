@@ -295,7 +295,6 @@ if (! function_exists('activeAdminTab')) {
             'admin.mapel.*',
             'admin.pm.*',
             'admin.semester.*',
-            'admin.kode-akses.*',
             'admin.presensi.*',
             'admin.rapor.teknik-penilaian*',
             'admin.rapor.siswa-belajar*',

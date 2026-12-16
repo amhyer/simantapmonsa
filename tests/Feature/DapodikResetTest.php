@@ -280,7 +280,7 @@ class DapodikResetTest extends TestCase
         $this->assertStringContainsString('Profil Sekolah', $sidebarKosong);
         $this->assertStringContainsString('Data Guru &amp; PTK', $sidebarKosong);
         $this->assertStringContainsString('Data Siswa', $sidebarKosong);
-        $this->assertStringContainsString('Rombel &amp; Peta Kelas', $sidebarKosong);
+        $this->assertStringContainsString('Data Rombel', $sidebarKosong);
         $this->assertStringContainsString('Mata Pelajaran', $sidebarKosong);
         $this->assertStringContainsString('Data Pembelajaran', $sidebarKosong);
         $this->assertStringContainsString('Laporan Presensi', $sidebarKosong);
@@ -317,7 +317,7 @@ class DapodikResetTest extends TestCase
         TenantContext::set($tenant->id);
         $sidebarPtk = $extractSidebar($this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent());
         $this->assertStringContainsString('Data Guru &amp; PTK', $sidebarPtk);
-        $this->assertStringContainsString('Cetak Kode Akses Login', $sidebarPtk);
+        $this->assertStringNotContainsString('Cetak Kode Akses Login', $sidebarPtk);
         $this->assertStringContainsString('Laporan Presensi', $sidebarPtk);
         $this->assertStringContainsString('Data Siswa', $sidebarPtk);
 
@@ -339,7 +339,7 @@ class DapodikResetTest extends TestCase
         ]]);
         TenantContext::set($tenant->id);
         $sidebarKelas = $extractSidebar($this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent());
-        $this->assertStringContainsString('Rombel &amp; Peta Kelas', $sidebarKelas);
+        $this->assertStringContainsString('Data Rombel', $sidebarKelas);
         $this->assertStringContainsString('Mata Pelajaran', $sidebarKelas);
         $this->assertStringContainsString('Data Kelompok Mapel', $sidebarKelas);
         $this->assertStringContainsString('Data Pembelajaran', $sidebarKelas);
@@ -376,7 +376,7 @@ class DapodikResetTest extends TestCase
 
         $this->assertStringContainsString('Data Siswa', $sidebarSetelahReset);
         $this->assertStringContainsString('Data Guru &amp; PTK', $sidebarSetelahReset);
-        $this->assertStringContainsString('Rombel &amp; Peta Kelas', $sidebarSetelahReset);
+        $this->assertStringContainsString('Data Rombel', $sidebarSetelahReset);
         $this->assertStringContainsString('E-Rapor', $tabsSetelahReset);
         $this->assertStringContainsString('Dapodik &amp; Impor Data', $sidebarSetelahReset);
     }
