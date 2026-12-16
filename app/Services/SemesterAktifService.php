@@ -50,6 +50,12 @@ class SemesterAktifService
         return $semester !== null ? (int) $semester->id : null;
     }
 
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
     public function scope(Builder $query, ?string $table = null, ?int $semesterId = null): Builder
     {
         $activeId = $semesterId ?? $this->currentId();

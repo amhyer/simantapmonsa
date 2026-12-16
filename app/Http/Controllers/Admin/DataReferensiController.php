@@ -583,7 +583,7 @@ class DataReferensiController extends Controller
         }
         if ($request->hasFile('ttd_wali')) {
             foreach ($request->file('ttd_wali', []) as $guruId => $file) {
-                if ($file && $file->isValid()) {
+                if ($file->isValid()) {
                     $mime = $file->getMimeType() ?: 'image/png';
                     $ttdWaliMap[(string) $guruId] = 'data:'.$mime.';base64,'.base64_encode(file_get_contents($file->getRealPath()));
                 }

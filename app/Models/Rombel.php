@@ -8,6 +8,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int|null $tenant_id
+ * @property int|null $semester_id
+ * @property string $nama_rombel
+ * @property int|string|null $tingkat
+ * @property int|null $guru_id
+ * @property bool $kunci_input_rapor
+ * @property int $siswa_count
+ * @property-read User|null $guru
+ */
 class Rombel extends Model
 {
     use BelongsToTenant;

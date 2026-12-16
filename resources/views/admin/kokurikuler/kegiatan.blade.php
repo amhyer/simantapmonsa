@@ -148,7 +148,7 @@
                 @csrf
                 @method('PUT')
                 <div>
-                    <label class="form-label">Tema Kokurikuler</label>
+                    <label for="editKegTema" class="form-label">Tema Kokurikuler</label>
                     <select id="editKegTema" name="tema_id" required class="form-control">
                         @foreach($tema as $t)
                             <option value="{{ $t->id }}">{{ $t->nama }}</option>
@@ -156,15 +156,15 @@
                     </select>
                 </div>
                 <div>
-                    <label class="form-label">Nama Kegiatan Kokurikuler</label>
+                    <label for="editKegNama" class="form-label">Nama Kegiatan Kokurikuler</label>
                     <input type="text" id="editKegNama" name="nama" required class="form-control">
                 </div>
                 <div>
-                    <label class="form-label">Fase / Kelas</label>
+                    <label for="editKegKelas" class="form-label">Fase / Kelas</label>
                     <input type="text" id="editKegKelas" name="kelas" class="form-control">
                 </div>
                 <div>
-                    <label class="form-label">Tujuan Akhir Kegiatan &amp; Profil Lulusan (DPL)</label>
+                    <label for="editKegDeskripsi" class="form-label">Tujuan Akhir Kegiatan &amp; Profil Lulusan (DPL)</label>
                     <textarea id="editKegDeskripsi" name="deskripsi" rows="3" class="form-control"></textarea>
                 </div>
                 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">

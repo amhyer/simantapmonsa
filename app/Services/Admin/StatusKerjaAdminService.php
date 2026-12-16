@@ -35,7 +35,7 @@ class StatusKerjaAdminService
 
         $dapodikConfig = DapodikConfig::first();
         $sekolahSettings = SekolahSettings::first();
-        $pengaturanSekolah = $sekolahSettings?->pengaturan ?? [];
+        $pengaturanSekolah = $sekolahSettings->pengaturan ?? [];
         $lastSyncExists = DapodikSyncLog::exists();
 
         $totalSiswa = $semesterService->scope(Siswa::where('aktif', true), null, $activeSemesterId)->count();
@@ -50,7 +50,7 @@ class StatusKerjaAdminService
 
         if ($hasBackup === null) {
             $canSeeGlobal = ! TenantMode::isMultiSchool() || auth()->user()?->peran === 'super_admin';
-            $tenantId = $canSeeGlobal ? null : (auth()->user()?->tenant_id ?? TenantContext::id());
+            $tenantId = $canSeeGlobal ? null : (auth()->user()->tenant_id ?? TenantContext::id());
             $disk = BackupDirectory::disk();
             $dir = BackupDirectory::forTenant($tenantId !== null ? (int) $tenantId : null);
             $backupFiles = ($canSeeGlobal || $tenantId !== null)
@@ -70,11 +70,11 @@ class StatusKerjaAdminService
         $jmlTema = TemaKokurikuler::count();
 
         $items = [
-            $this->item('Menyimpan data koneksi webservice', ! empty($dapodikConfig?->npsn) && ! empty($dapodikConfig?->token), 'admin.dapodik.index'),
+            $this->item('Menyimpan data koneksi webservice', ! empty($dapodikConfig->npsn) && ! empty($dapodikConfig->token), 'admin.dapodik.index'),
             $this->item("Ambil Data Dapodik{$kodeSem}", $lastSyncExists, 'admin.dapodik.index'),
             $this->item('Menambah Data Administrator', User::where('peran', 'admin')->exists(), 'admin.users.index'),
             $this->item('Generate User Guru dan Siswa', User::where('peran', 'guru')->exists() && User::where('peran', 'siswa')->exists(), 'admin.users.index'),
-            $this->item('Edit Data Kepala Sekolah', ! empty($sekolahSettings?->kepala_sekolah), 'admin.sekolah.index'),
+            $this->item('Edit Data Kepala Sekolah', ! empty($sekolahSettings->kepala_sekolah), 'admin.sekolah.index'),
             $this->item('Update Tanda Tangan Kepala Sekolah', ! empty($pengaturanSekolah['ttd_kepala_sekolah']) || ! empty($pengaturanSekolah['ttd_kepsek']), 'admin.referensi.logo-ttd'),
             $this->item('Update Gelar Guru', $semesterService->scope(Ptk::query(), null, $activeSemesterId)->where(fn ($q) => $q->whereNotNull('gelar_belakang')->orWhereNotNull('gelar_depan'))->exists(), 'admin.referensi.guru'),
             [
@@ -118,9 +118,7 @@ class StatusKerjaAdminService
             $items[] = $this->item('Kirim Nilai Ke Dapodik', $terkirimErapor, 'admin.dapodik.push.index');
         }
 
-        $progres = count($items) > 0
-            ? round(collect($items)->avg('percent'), 2)
-            : 0.0;
+        $progres = round((float) collect($items)->avg('percent'), 2);
 
         return [
             'items' => $items,

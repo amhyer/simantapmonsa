@@ -17,7 +17,7 @@
                 <form action="{{ route('admin.kokurikuler.anggota.update', $kelompok) }}" method="POST" style="margin:0" onsubmit="return confirm('Hapus semua anggota dari kelompok ini?')">
                     @csrf
                     @method('PUT')
-                    <button type="submit" class="btn btn-sm" style="background:#DC2626;border-color:#DC2626;color:#fff">
+                    <button type="submit" class="btn btn-sm" style="background:var(--bad);border-color:var(--bad);color:#fff">
                         <i class="fas fa-trash"></i> Hapus Semua Anggota
                     </button>
                 </form>

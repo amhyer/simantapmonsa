@@ -163,12 +163,6 @@ parameters:
 			path: app/Console/Commands/PresensiMesinBridgeCommand.php
 
 		-
-			message: '#^Match arm comparison between ''ortu'' and ''ortu'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/AccountProfileController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\ApiKey\:\:\$user\.$#'
 			identifier: property.notFound
 			count: 2
@@ -179,12 +173,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 2
 			path: app/Http/Controllers/Admin/ApiKeyController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Admin/BackupController.php
 
 		-
 			message: '#^Property App\\Http\\Controllers\\Admin\\BackupController\:\:\$restoreColumns is never read, only written\.$#'
@@ -283,12 +271,6 @@ parameters:
 			path: app/Http/Controllers/Admin/CetakController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>alamat" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -313,12 +295,6 @@ parameters:
 			path: app/Http/Controllers/Admin/CetakController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Admin/DapodikImportController.php
-
-		-
 			message: '#^Relation ''semester'' is not found in App\\Models\\Ptk model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -329,12 +305,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Admin/DapodikImportController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:forSchool\(\)\.$#'
@@ -350,12 +320,6 @@ parameters:
 
 		-
 			message: '#^Relation ''pembina'' is not found in App\\Models\\Ekstrakurikuler model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Relation ''semester'' is not found in App\\Models\\Ptk model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/Admin/DataReferensiController.php
@@ -403,30 +367,6 @@ parameters:
 			path: app/Http/Controllers/Admin/KodeAksesController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\KelompokKokurikuler\:\:\$anggota\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/KokurikulerController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Admin/KokurikulerController.php
-
-		-
-			message: '#^Relation ''anggota'' is not found in App\\Models\\KelompokKokurikuler model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Admin/KokurikulerController.php
-
-		-
-			message: '#^Relation ''kegiatan'' is not found in App\\Models\\KelompokKokurikuler model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Admin/KokurikulerController.php
-
-		-
 			message: '#^Relation ''kegiatan'' is not found in App\\Models\\TemaKokurikuler model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -451,23 +391,10 @@ parameters:
 			path: app/Http/Controllers/Admin/LogController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/Admin/PetaKelasController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/PetaKelasController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\Admin\\PetaKelasController\:\:tenantScope\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1
 			path: app/Http/Controllers/Admin/PetaKelasController.php
-
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\PresensiPegawai\>\:\:load\(\)\.$#'
@@ -504,12 +431,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Admin/PresensiKartuController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\Cache\\Lock\:\:acquire\(\)\.$#'
@@ -572,40 +493,10 @@ parameters:
 			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/RaporMerdekaController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/Admin/SchoolBillingController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/SchoolNotificationController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/Admin/SekolahController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Admin/SheetController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas\.$#'
@@ -860,12 +751,6 @@ parameters:
 			path: app/Http/Controllers/Api/DapodikController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/DapodikPushController.php
-
-		-
 			message: '#^Match arm comparison between ''pembelajaran'' and ''pembelajaran'' is always true\.$#'
 			identifier: match.alwaysTrue
 			count: 1
@@ -944,21 +829,9 @@ parameters:
 			path: app/Http/Controllers/Auth/LoginController.php
 
 		-
-			message: '#^Match arm comparison between ''tendik'' and ''tendik'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/Auth/LoginController.php
-
-		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
 			count: 4
-			path: app/Http/Controllers/Auth/MfaSettingsController.php
-
-		-
-			message: '#^Match arm comparison between ''ortu'' and ''ortu'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
 			path: app/Http/Controllers/Auth/MfaSettingsController.php
 
 		-
@@ -1022,47 +895,10 @@ parameters:
 			path: app/Http/Controllers/Cbt/CbtTestSessionController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kepala_sekolah" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>npsn" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>tenant_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>token" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: '#^Match arm comparison between ''tendik'' and ''tendik'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/DashboardRedirectController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\HasilKuis\:\:\$kuis\.$#'
@@ -1131,12 +967,6 @@ parameters:
 			path: app/Http/Controllers/Guru/ImportErapotController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/InputNilaiController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>kelas" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -1185,6 +1015,18 @@ parameters:
 			path: app/Http/Controllers/Guru/IzinPresensiController.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$_eligibleCount\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$_eligibleIds\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
 			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$jumlah_belum_dicatat\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1203,44 +1045,32 @@ parameters:
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\KehadiranMapel\:\:\$total\.$#'
+			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$sedang_dibuka\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
-		-
-			message: '#^Access to an undefined property App\\Models\\KehadiranMapel\:\:\$tercatat\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$_eligibleCount\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Guru/KehadiranController.php
-		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$_eligibleIds\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
+
 		-
 			message: '#^Access to an undefined property App\\Models\\Kehadiran\:\:\$total\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
+
 		-
-			message: '#^Using nullsafe property access "\?\-\>total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-		-
-			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
-			identifier: larastan.noUnnecessaryCollectionCall
+			message: '#^Access to an undefined property App\\Models\\KehadiranMapel\:\:\$tercatat\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$sedang_dibuka\.$#'
+			message: '#^Access to an undefined property App\\Models\\KehadiranMapel\:\:\$total\.$#'
 			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
 			count: 1
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
@@ -1281,6 +1111,12 @@ parameters:
 			path: app/Http/Controllers/Guru/KehadiranController.php
 
 		-
+			message: '#^Using nullsafe property access "\?\-\>total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Guru/KehadiranController.php
+
+		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Kehadiran\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
@@ -1291,12 +1127,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Http/Controllers/Guru/KelasDigitalController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas_digital_id\.$#'
@@ -1321,24 +1151,6 @@ parameters:
 			identifier: property.notFound
 			count: 2
 			path: app/Http/Controllers/Guru/KuisController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Guru/KuisController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Guru/NilaiController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/NilaiErapotController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>nama" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1647,12 +1459,6 @@ parameters:
 			path: app/Http/Controllers/Kepsek/RekapController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kepsek/SupervisiPmController.php
-
-		-
 			message: '#^Relation ''lokasiMasuk'' is not found in App\\Models\\PresensiPegawai model\.$#'
 			identifier: larastan.relationExistence
 			count: 2
@@ -1675,13 +1481,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 3
 			path: app/Http/Controllers/Pegawai/PresensiController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/Pengawas/DashboardController.php
-
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1810,18 +1609,6 @@ parameters:
 			path: app/Http/Controllers/SuperAdmin/PlatformNotificationController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/SuperAdmin/PlatformSystemController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_admin\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1846,18 +1633,6 @@ parameters:
 			path: app/Http/Controllers/SuperAdmin/TenantController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 10
-			path: app/Http/Controllers/Tka/KesiapanController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Tka/TkaAssessmentController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kategori\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1874,18 +1649,6 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Tka/TkaAssessmentController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Tka/TkaDayaSerapController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Tka/TkaDimensionController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$urutan\.$#'
@@ -1954,18 +1717,6 @@ parameters:
 			path: app/Http/Middleware/ApiKeyMiddleware.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Middleware/EnsureSchoolContext.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Middleware/IdentifyTenant.php
-
-		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
 			count: 1
@@ -1982,84 +1733,6 @@ parameters:
 			identifier: ternary.alwaysFalse
 			count: 3
 			path: app/Http/Middleware/IdentifyTenant.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''admin''\|''guru''\|''kepsek''\|''ortu''\|''pengawas''\|''siswa''\|''super_admin''\|''tendik'' and '''' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Http/Middleware/RecordMenuUsage.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/Admin/Cbt/CbtSessionStoreRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/Admin/Tryout/TryoutPackageAdminRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/Admin/Tryout/TryoutPackageFiltersRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/Admin/Tryout/TryoutResultFiltersRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/Admin/Tryout/TryoutSessionAdminRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/Admin/Tryout/TryoutSessionFiltersRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/Tryout/StoreTryoutPackageRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/Tryout/StoreTryoutSessionRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Requests/Tryout/UpdateTryoutPackageRequest.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Jobs/TarikKaryawanMesinJob.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Jobs/TarikPresensiRentangJob.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Jobs/TarikSemuaPresensiJob.php
 
 		-
 			message: '#^Dead catch \- Throwable is never thrown in the try block\.$#'
@@ -2194,37 +1867,13 @@ parameters:
 			path: app/Models/Tryout/TryoutQuestion.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/User.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'
 			identifier: property.notFound
 			count: 3
 			path: app/Policies/CbtResultPolicy.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Policies/PegawaiFotoPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Policies/PembelajaranMendalamPolicy.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Policies/SiswaFotoPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Policies/SiswaFotoPolicy.php
@@ -2242,22 +1891,10 @@ parameters:
 			path: app/Policies/SiswaFotoPolicy.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>tenant_id" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Providers/TelescopeServiceProvider.php
 
 		-
 			message: '#^Offset ''hasOwnGeminiKey'' on array\{totalUsers\: int\<0, max\>, guru\: int\<0, max\>, inputProgress\: array\{total\: int, percent\: int, item\: list\<array\{label\: string, done\: int, percent\: int\}\>\}, onlineCount\: int\<0, max\>, siswa\: int\<0, max\>, siswaAktif\: int\<0, max\>, siswaTanpaAkun\: int\<0, max\>, ptk\: int\<0, max\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
@@ -2325,7 +1962,6 @@ parameters:
 			count: 1
 			path: app/Services/Admin/MassPasswordResetService.php
 
-
 		-
 			message: '#^Using nullsafe property access "\?\-\>tahun_ajaran" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
@@ -2333,22 +1969,10 @@ parameters:
 			path: app/Services/Admin/UserBulkGeneratorService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Services/AktivitasService.php
-
-		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Services/Auth/TotpService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>alamat" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -2423,19 +2047,13 @@ parameters:
 			path: app/Services/Backup/EraporXspArchive.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
 			message: '#^Call to an undefined method App\\Models\\Rombel\:\:restore\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Services/Backup/EraporXspBackupService.php
 
 		-
-			message: '#^Offset ''is_reguler'' on array\{peserta_didik_id\: non\-empty\-string, rombongan_belajar_id\: string, rombel_id\: int\<0, max\>\|null, kelas\: string, tingkat\: string, semester_code\: string, semester_id\: int\<0, max\>, tahun_ajaran\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			message: '#^Offset ''is_reguler'' on array\{peserta_didik_id\: non\-empty\-string, rombongan_belajar_id\: string, rombel_id\: int\|null, kelas\: string, tingkat\: string, semester_code\: string, semester_id\: int\<0, max\>, tahun_ajaran\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 2
 			path: app/Services/Backup/EraporXspBackupService.php
@@ -2804,12 +2422,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Services/Elearning/KelasDigitalAccessService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 3
 			path: app/Services/Elearning/KelasDigitalAccessService.php
 
 		-
@@ -3485,18 +3097,6 @@ parameters:
 			path: app/Services/MesinPresensi/PresensiMesinKaryawanService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Navigation/CommandPaletteService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Navigation/RoleTaskSummaryService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$acknowledged_at\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3514,7 +3114,6 @@ parameters:
 			count: 2
 			path: app/Services/Navigation/RoleTaskSummaryService.php
 
-
 		-
 			message: '#^Using nullsafe property access "\?\-\>judul" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
@@ -3526,12 +3125,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Services/Navigation/RoleTaskSummaryService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Navigation/SchoolDataAvailabilityService.php
 
 		-
 			message: '#^Offset ''actualBehaviors'' on array\{passed\: bool, score\: float, actualBehaviors\: array\<int, string\>, notes\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
@@ -3606,12 +3199,6 @@ parameters:
 			path: app/Services/PembelajaranMendalam/KalenderPendidikanService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/PembelajaranMendalam/PembelajaranContextService.php
-
-		-
 			message: '#^Method App\\Services\\PembelajaranMendalam\\PembelajaranContextService\:\:daftarMapel\(\) should return Illuminate\\Support\\Collection\<int, object\{id\: int\|null, nama\: string, kode\: string\}\> but returns Illuminate\\Support\\Collection\<int, object\{id\: int\<0, max\>, nama\: string, kode\: non\-falsy\-string\}&stdClass\>\.$#'
 			identifier: return.type
 			count: 1
@@ -3636,12 +3223,6 @@ parameters:
 			path: app/Services/PembelajaranMendalam/SupervisiPmService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>kepala_sekolah" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -3658,12 +3239,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/PembelajaranMendalam/TandaTanganPdfService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Perangkat/PerangkatAccessService.php
 
 		-
 			message: '#^Dead catch \- Illuminate\\Contracts\\Encryption\\DecryptException is never thrown in the try block\.$#'
@@ -3816,6 +3391,12 @@ parameters:
 			path: app/Services/SchoolDataService.php
 
 		-
+			message: '#^Relation ''semester'' is not found in App\\Models\\Ptk model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Services/SemesterAktifService.php
+
+		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
 			count: 1
@@ -3936,22 +3517,10 @@ parameters:
 			path: app/Services/Tka/Kesiapan/BuktiCollector.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Services/Tka/Kesiapan/KesiapanAkses.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between non\-empty\-array\<int, string\>\|int\|string and array\{\} will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Services/Tka/Kesiapan/KesiapanFilter.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 12
-			path: app/Services/Tka/Kesiapan/KesiapanPengaturanService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>aturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -4018,6 +3587,30 @@ parameters:
 			identifier: nullCoalesce.variable
 			count: 1
 			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tryout/TryoutItemAnalysisService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Tryout/TryoutItemAnalysisService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>nama" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Tryout/TryoutItemAnalysisService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>subjects" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Tryout/TryoutItemAnalysisService.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$adalah_benar\.$#'
@@ -4134,12 +3727,6 @@ parameters:
 			path: app/Services/TryoutScoring.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/SchoolLevel.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>meta" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -4150,12 +3737,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Support/SchoolLevel.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/helpers.php
 
 		-
 			message: '#^Relation ''guru'' is not found in App\\Models\\PengaturanGuru model\.$#'

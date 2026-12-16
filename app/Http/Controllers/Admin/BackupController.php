@@ -391,7 +391,7 @@ class BackupController extends Controller
         try {
             DB::transaction(function () use ($tabelData, $isMultiTenant, $tenantId, $driver, &$dihapus): void {
                 // Kunci baris induk tenant terlebih dahulu agar baris baru tidak lolos di tengah wipe.
-                if ($isMultiTenant && $tenantId !== null) {
+                if ($isMultiTenant) {
                     if (Schema::hasTable('siswa') && Schema::hasColumn('siswa', 'tenant_id')) {
                         DB::table('siswa')->where('tenant_id', $tenantId)->lockForUpdate()->pluck('id');
                     }
@@ -401,7 +401,7 @@ class BackupController extends Controller
                 }
 
                 // Snapshot projek P5 yang terhubung lewat p5_siswa sebelum p5_siswa dihapus.
-                $p5ProjekViaSiswa = ($isMultiTenant && $tenantId !== null
+                $p5ProjekViaSiswa = ($isMultiTenant
                     && Schema::hasTable('p5_siswa') && Schema::hasTable('siswa') && Schema::hasColumn('siswa', 'tenant_id'))
                     ? DB::table('p5_siswa')
                         ->whereIn('siswa_id', fn ($q) => $q->select('id')->from('siswa')->where('tenant_id', $tenantId))

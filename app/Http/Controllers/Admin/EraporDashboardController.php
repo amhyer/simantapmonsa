@@ -30,7 +30,7 @@ class EraporDashboardController extends Controller
         $semesterAktif = $semesterService->current();
         $activeSemesterId = $semesterAktif !== null ? (int) $semesterAktif->id : null;
         $sekolahSettings = SekolahSettings::first();
-        $pengaturanSekolah = $sekolahSettings?->pengaturan ?? [];
+        $pengaturanSekolah = $sekolahSettings->pengaturan ?? [];
         $kunciGlobal = Rombel::apakahTerkunciGlobal();
 
         $totalPengguna = User::count();
@@ -87,7 +87,7 @@ class EraporDashboardController extends Controller
                 return [
                     'id' => $rombel->id,
                     'nama' => $rombel->nama_rombel,
-                    'wali_kelas' => $rombel->guru?->nama_lengkap ?? '-',
+                    'wali_kelas' => $rombel->guru->nama_lengkap ?? '-',
                     'kunci_rapor' => (bool) $rombel->kunci_input_rapor,
                     'jumlah_siswa' => $jumlahSiswa,
                     'jumlah_nilai' => $jumlahNilai,

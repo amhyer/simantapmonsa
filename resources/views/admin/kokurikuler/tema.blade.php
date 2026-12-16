@@ -97,15 +97,15 @@
                 @csrf
                 @method('PUT')
                 <div>
-                    <label class="form-label">Tema Kegiatan Kokurikuler</label>
+                    <label for="editTemaNama" class="form-label">Tema Kegiatan Kokurikuler</label>
                     <input type="text" id="editTemaNama" name="nama" required class="form-control">
                 </div>
                 <div>
-                    <label class="form-label">Deskripsi</label>
+                    <label for="editTemaDeskripsi" class="form-label">Deskripsi</label>
                     <input type="text" id="editTemaDeskripsi" name="deskripsi" class="form-control">
                 </div>
                 <div>
-                    <label class="form-label">Status</label>
+                    <label for="editTemaAktif" class="form-label">Status</label>
                     <select id="editTemaAktif" name="aktif" class="form-control">
                         <option value="1">Aktif</option>
                         <option value="0">Tidak Aktif</option>

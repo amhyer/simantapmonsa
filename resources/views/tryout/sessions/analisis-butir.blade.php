@@ -36,7 +36,7 @@
                 </div>
                 <div style="padding:12px;border:1px solid var(--line);border-radius:10px;background:#fef2f2">
                     <div style="font-size:12px;color:var(--muted)">Sukar / Perlu Revisi</div>
-                    <div style="font-size:22px;font-weight:800;color:#b91c1c">{{ $summary['sukar_count'] }} / {{ $summary['perlu_revisi_count'] }}</div>
+                    <div style="font-size:22px;font-weight:800;color:var(--bad)">{{ $summary['sukar_count'] }} / {{ $summary['perlu_revisi_count'] }}</div>
                 </div>
             </div>
         </div>

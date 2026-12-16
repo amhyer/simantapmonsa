@@ -12,6 +12,15 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
+/**
+ * @property int $id
+ * @property int|null $tenant_id
+ * @property string $nama_lengkap
+ * @property string $nama_pengguna
+ * @property string $peran
+ * @property string|null $nip
+ * @property bool|null $is_wali_kelas
+ */
 class User extends Authenticatable
 {
     use HasFactory, Notifiable, SoftDeletes;
