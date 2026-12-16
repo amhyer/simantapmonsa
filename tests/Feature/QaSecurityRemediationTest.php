@@ -147,8 +147,13 @@ class QaSecurityRemediationTest extends TestCase
 
         $this->actingAs($adminA)
             ->get(route('admin.peta-kelas.index'))
+            ->assertRedirect(route('admin.peta-kelas.daftar'));
+
+        $this->actingAs($adminA)
+            ->get(route('admin.peta-kelas.daftar'))
             ->assertOk()
-            ->assertSee('Guru Milik Alpha')
+            ->assertSee('Data Rombel')
+            ->assertDontSee('Papan Pemetaan')
             ->assertDontSee('Guru Rahasia Beta');
 
         $this->actingAs($adminA)

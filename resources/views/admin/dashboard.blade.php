@@ -481,10 +481,10 @@
                         <div style="font-size:11px;color:var(--muted)">{{ $totalUsers }} akun</div>
                     </div>
                 </a>
-                <a href="{{ route('admin.peta-kelas.index') }}" style="display:flex;align-items:center;gap:10px;padding:14px 16px;background:#FBF4E4;border-radius:10px;border:1px solid transparent;text-decoration:none;color:#92400E;transition:all .15s" onmouseover="this.style.borderColor='var(--gold)';this.style.transform='translateY(-1px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='none'">
+                <a href="{{ route('admin.peta-kelas.daftar') }}" style="display:flex;align-items:center;gap:10px;padding:14px 16px;background:#FBF4E4;border-radius:10px;border:1px solid transparent;text-decoration:none;color:#92400E;transition:all .15s" onmouseover="this.style.borderColor='var(--gold)';this.style.transform='translateY(-1px)'" onmouseout="this.style.borderColor='transparent';this.style.transform='none'">
                     <span style="width:36px;height:36px;background:var(--gold);color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center"><i class="fas fa-school"></i></span>
                     <div>
-                        <div style="font-weight:600;font-size:13px">Peta Kelas</div>
+                        <div style="font-weight:600;font-size:13px">Data Rombel</div>
                         <div style="font-size:11px;color:var(--muted)">{{ $kelas }} kelas</div>
                     </div>
                 </a>

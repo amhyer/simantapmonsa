@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\DapodikImportController;
 use App\Http\Controllers\Admin\DapodikPushController;
 use App\Http\Controllers\Admin\DataReferensiController;
 use App\Http\Controllers\Admin\EraporDashboardController;
-use App\Http\Controllers\Admin\KodeAksesController;
 use App\Http\Controllers\Admin\KokurikulerController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MapelController;
@@ -125,7 +124,7 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     Route::post('/users/{user}/toggle-aktif', [UserController::class, 'toggleAktif'])->middleware('throttle:30,1')->name('users.toggle-aktif');
     Route::resource('users', UserController::class)->except(['show']);
 
-    // Peta Kelas
+    // Data Rombel
     Route::get('/peta-kelas', [PetaKelasController::class, 'index'])->name('peta-kelas.index');
     Route::get('/peta-kelas/daftar', [PetaKelasController::class, 'daftar'])->name('peta-kelas.daftar');
     Route::get('/peta-kelas/kelas-options', [PetaKelasController::class, 'getKelasOptions'])->name('peta-kelas.kelas-options');
@@ -251,10 +250,6 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
     Route::get('/referensi/ekstrakurikuler', [DataReferensiController::class, 'ekstrakurikuler'])->name('referensi.ekstrakurikuler');
     Route::post('/referensi/ekstrakurikuler', [DataReferensiController::class, 'storeEkstrakurikuler'])->middleware('throttle:30,1')->name('referensi.ekstrakurikuler.store');
     Route::delete('/referensi/ekstrakurikuler/{ekstrakurikuler}', [DataReferensiController::class, 'destroyEkstrakurikuler'])->middleware('throttle:30,1')->name('referensi.ekstrakurikuler.destroy');
-
-    // Kode & Akses
-    Route::get('/kode-akses', [KodeAksesController::class, 'index'])->name('kode-akses.index');
-    Route::post('/kode-akses/{id}', [KodeAksesController::class, 'update'])->name('kode-akses.update');
 
     // Modul & Tampilan
     Route::get('/modul', [ModulController::class, 'index'])->name('modul.index');

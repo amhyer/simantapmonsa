@@ -32,7 +32,7 @@ class AdminReferensiTest extends TestCase
             'sekolah' => ['admin.sekolah.index'],
             'guru' => ['admin.referensi.guru'],
             'siswa' => ['admin.users.siswa'],
-            'kelas' => ['admin.peta-kelas.index'],
+            'kelas' => ['admin.peta-kelas.daftar'],
             'mapel' => ['admin.mapel.index'],
             'pembelajaran' => ['admin.referensi.pembelajaran'],
             'ekstrakurikuler' => ['admin.referensi.ekstrakurikuler'],

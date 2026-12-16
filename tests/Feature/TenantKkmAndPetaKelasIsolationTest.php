@@ -131,12 +131,8 @@ class TenantKkmAndPetaKelasIsolationTest extends TestCase
         ])->assertNotFound();
         $this->assertSame(72, (int) $pengaturanB->fresh()->kkm);
 
-        $this->actingAs($adminA)->get(route('admin.kode-akses.index'))
-            ->assertOk()
-            ->assertSee('Guru Unik A')
-            ->assertDontSee('Guru Rahasia B');
-
-        $this->actingAs($adminA)->post(route('admin.kode-akses.update', $pengaturanB->id), [
+        $this->actingAs($adminA)->get('/admin/kode-akses')->assertNotFound();
+        $this->actingAs($adminA)->post('/admin/kode-akses/'.$pengaturanB->id, [
             'kode_akses' => 'BAJAK',
         ])->assertNotFound();
         $this->assertSame('RAHASIA-B', $pengaturanB->fresh()->pengaturan['kode_akses'] ?? null);

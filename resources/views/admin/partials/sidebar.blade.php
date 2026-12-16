@@ -142,7 +142,7 @@
                 ['route' => 'admin.referensi.foto-siswa', 'icon' => 'lucide-camera', 'label' => 'Foto Siswa'],
             ]],
             ['label' => 'KELAS & PEMBELAJARAN', 'icon' => 'lucide-school', 'children' => [
-                ['route' => 'admin.peta-kelas.daftar', 'icon' => 'lucide-school', 'label' => 'Rombel & Peta Kelas'],
+                ['route' => 'admin.peta-kelas.daftar', 'icon' => 'lucide-school', 'label' => 'Data Rombel'],
                 ['route' => 'admin.mapel.index', 'icon' => 'lucide-book', 'label' => 'Mata Pelajaran'],
                 ['route' => 'admin.pm.alokasi.index', 'icon' => 'lucide-clock', 'label' => 'Alokasi Waktu Kurikulum'],
                 ['route' => 'admin.pm.kalender.index', 'icon' => 'lucide-calendar-range', 'label' => 'Kalender & Hari Libur'],
@@ -152,9 +152,8 @@
                 ['route' => 'admin.rapor.teknik-penilaian', 'icon' => 'lucide-check-circle', 'label' => 'Teknik Penilaian'],
                 ['route' => 'admin.rapor.siswa-belajar', 'icon' => 'lucide-user-check', 'label' => 'Siswa Belajar'],
             ]],
-            ['label' => 'AKUN & KODE AKSES', 'icon' => 'lucide-key', 'children' => [
+            ['label' => 'MANAJEMEN AKUN', 'icon' => 'lucide-key', 'children' => [
                 ['route' => 'admin.users.index', 'icon' => 'lucide-users', 'label' => 'Data Pengguna (Manajemen Akun)'],
-                ['route' => 'admin.kode-akses.index', 'icon' => 'lucide-key', 'label' => 'Cetak Kode Akses Login'],
             ]],
             ['label' => 'PRESENSI', 'icon' => 'lucide-calendar-check', 'children' => [
                 ['route' => 'admin.presensi.dashboard.mesin', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dashboard Presensi Mesin'],
