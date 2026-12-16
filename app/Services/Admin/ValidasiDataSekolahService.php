@@ -130,7 +130,7 @@ class ValidasiDataSekolahService
                     ? 'Seluruh rombel sudah memiliki wali kelas.'
                     : "{$jumlahRombelTanpaWali} rombel belum ditetapkan wali kelasnya.",
                 'route' => 'admin.peta-kelas.daftar',
-                'aksi_label' => 'Atur di Rombel & Peta Kelas',
+                'aksi_label' => 'Atur di Data Rombel',
             ],
             [
                 'kode' => 'jadwal_belum_lengkap',

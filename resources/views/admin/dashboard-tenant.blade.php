@@ -20,11 +20,6 @@
             <a href="{{ route('admin.users.index') }}" style="display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:13px;color:var(--text);text-decoration:none">
                 <i class="fas fa-users-cog" style="width:16px;color:#059669"></i> Kelola &amp; Generate Akun
             </a>
-            @if(($siswa ?? 0) > 0 || ($ptk ?? 0) > 0)
-                <a href="{{ route('admin.kode-akses.index') }}" style="display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:13px;color:var(--text);text-decoration:none">
-                    <i class="fas fa-key" style="width:16px;color:#059669"></i> Cetak Kartu Kode Akses
-                </a>
-            @endif
             @if(($siswa ?? 0) > 0 || ($nilaiEraporCount ?? 0) > 0)
                 <div style="border-top:1px solid var(--line)"></div>
                 <a href="{{ route('admin.penilaian.status') }}" style="display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:13px;color:var(--text);text-decoration:none">

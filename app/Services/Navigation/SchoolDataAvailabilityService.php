@@ -162,9 +162,6 @@ class SchoolDataAvailabilityService
             'admin.users.siswa',
             'admin.referensi.foto-siswa' => true,
 
-            // ── Akun & Kode Akses tambahan ──
-            'admin.kode-akses.index' => true,
-
             // ── Kelas & Pembelajaran ──
             'admin.peta-kelas.daftar',
             'admin.peta-kelas.index',

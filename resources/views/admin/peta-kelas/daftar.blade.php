@@ -1,13 +1,9 @@
 @extends('layouts.admin-with-tabs')
 
-@section('title', 'Data Kelas - SIMANTAP')
+@section('title', 'Data Rombel - SIMANTAP')
 
-@section('page_title', 'Data Kelas')
+@section('page_title', 'Data Rombel')
 @section('page_subtitle', 'Daftar rombongan belajar dari Dapodik')
-
-@section('header_actions')
-    <a href="{{ route('admin.peta-kelas.index') }}" class="btn btn-sm btn-ghost">Papan Pemetaan</a>
-@endsection
 
 @section('content')
     <div class="card">
@@ -29,7 +25,7 @@
                             <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085;width:50px">No</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kurikulum</th>
-                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Nama Kelas</th>
+                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Nama Rombel</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Jenis Rombel</th>
                                 <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Tingkat</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Wali Kelas</th>
@@ -57,7 +53,7 @@
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $r->guru?->nama_lengkap ?? '-' }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $r->siswa_count }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
-                                        <a href="{{ route('admin.peta-kelas.detail', $r) }}" class="btn btn-sm btn-ghost">Anggota</a>
+                                        <a href="{{ route('admin.peta-kelas.detail', $r) }}" class="btn btn-sm btn-ghost">Anggota Rombel</a>
                                     </td>
                                 </tr>
                             @endforeach
@@ -68,7 +64,7 @@
                 <div class="empty-state">
                     <div class="icon">🏫</div>
                     <h4>Belum ada rombel{{ $jenis ? ' jenis ' . $jenis : '' }}</h4>
-                    <p>Import dari Dapodik untuk mengisi data kelas.</p>
+                    <p>Import dari Dapodik untuk mengisi data rombel.</p>
                 </div>
             @endif
         </div>

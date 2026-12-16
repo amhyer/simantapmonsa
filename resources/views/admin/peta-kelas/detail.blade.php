@@ -6,7 +6,7 @@
 @section('page_subtitle', ($rombel->kurikulum ?? 'Kurikulum -') . ' · Tingkat ' . ($rombel->tingkat ?? '-'))
 
 @section('header_actions')
-    <a href="{{ route('admin.peta-kelas.daftar') }}" class="btn btn-sm btn-ghost">← Kembali ke Data Kelas</a>
+    <a href="{{ route('admin.peta-kelas.daftar') }}" class="btn btn-sm btn-ghost">← Kembali ke Data Rombel</a>
 @endsection
 
 @section('content')
@@ -76,7 +76,7 @@
                 <div class="empty-state">
                     <div class="icon">👥</div>
                     <h4>Belum ada anggota</h4>
-                    <p>Tugaskan siswa ke rombel ini melalui Papan Pemetaan atau sinkron Dapodik.</p>
+                    <p>Sinkronkan data Dapodik untuk memperbarui anggota rombel ini.</p>
                 </div>
             @endif
         </div>

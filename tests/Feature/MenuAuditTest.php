@@ -51,7 +51,7 @@ class MenuAuditTest extends TestCase
             'admin' => [$admin, [
                 'admin.dashboard', 'admin.pemberitahuan.index', 'admin.tagihan.index', 'admin.profile', 'admin.dapodik.index',
                 'admin.users.index', 'admin.sekolah.index', 'admin.validasi-data.index', 'admin.referensi.guru',
-                'admin.users.siswa', 'admin.peta-kelas.index', 'admin.mapel.index',
+                'admin.users.siswa', 'admin.peta-kelas.daftar', 'admin.mapel.index',
                 'admin.referensi.pembelajaran', 'admin.referensi.ekstrakurikuler',
                 'admin.referensi.kelompok-mapel', 'admin.referensi.mapping-rapor',
                 'admin.referensi.logo-ttd', 'admin.referensi.tanggal-rapor',
@@ -63,7 +63,7 @@ class MenuAuditTest extends TestCase
                 'admin.transkrip.import.template', 'admin.transkrip.cetak',
                 'admin.cetak.leger', 'admin.cetak.pelengkap', 'admin.cetak.nilai',
                 'admin.semester.index',
-                'admin.kode-akses.index', 'admin.modul.index', 'admin.bobot.index',
+                'admin.modul.index', 'admin.bobot.index',
                 'admin.sheet.index', 'admin.backup.index', 'admin.api-keys.index',
                 'admin.log.index',
                 'admin.presensi.index',

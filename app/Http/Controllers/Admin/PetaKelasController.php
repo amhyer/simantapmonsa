@@ -134,27 +134,9 @@ class PetaKelasController extends Controller
             ->with('success', "Semua anggota rombel {$rombel->nama_rombel} berhasil dihapus.");
     }
 
-    public function index()
+    public function index(): RedirectResponse
     {
-        $guru = User::forSchool()->where('peran', 'guru')->orderBy('nama_lengkap')->get();
-        $siswa = app(SemesterAktifService::class)->scopeSiswa(Siswa::with('guru'))->orderBy('nama_peserta_didik')->get();
-        $pengaturanGuru = PengaturanGuru::forSchool()->get();
-
-        $siswaPerGuru = $siswa->groupBy('guru_id');
-        $tidakDitugaskan = $siswa->filter(fn ($s) => empty($s->guru_id));
-
-        $guruStats = $guru->map(function ($g) use ($siswaPerGuru, $pengaturanGuru) {
-            $count = $siswaPerGuru->get($g->id, collect())->count();
-            $kelasList = $pengaturanGuru->where('guru_id', $g->id)->pluck('kelas')->unique()->values();
-
-            return [
-                'guru' => $g,
-                'jumlah_siswa' => $count,
-                'kelas_list' => $kelasList,
-            ];
-        });
-
-        return view('admin.peta-kelas.index', compact('guru', 'siswa', 'pengaturanGuru', 'guruStats', 'siswaPerGuru', 'tidakDitugaskan'));
+        return redirect()->route('admin.peta-kelas.daftar');
     }
 
     public function store(Request $request)
@@ -185,7 +167,7 @@ class PetaKelasController extends Controller
             ? 'Kelas berhasil ditambahkan ke guru.'
             : 'Pengaturan guru berhasil diperbarui.';
 
-        return redirect()->route('admin.peta-kelas.index')
+        return redirect()->route('admin.peta-kelas.daftar')
             ->with('success', $message);
     }
 
@@ -195,7 +177,7 @@ class PetaKelasController extends Controller
 
         // PengaturanGuru tidak punya relasi `siswa`; hitung langsung dari guru_id.
         if (Siswa::where('guru_id', $pengaturan->guru_id)->exists()) {
-            return redirect()->route('admin.peta-kelas.index')
+            return redirect()->route('admin.peta-kelas.daftar')
                 ->with('error', 'Tidak bisa menghapus pengaturan kelas yang masih memiliki siswa terkait.');
         }
 
@@ -203,7 +185,7 @@ class PetaKelasController extends Controller
         $pengaturan->delete();
         forgetKKMCache($guruId, TenantContext::id() ?? auth()->user()?->tenant_id);
 
-        return redirect()->route('admin.peta-kelas.index')
+        return redirect()->route('admin.peta-kelas.daftar')
             ->with('success', 'Pengaturan kelas berhasil dihapus.');
     }
 
