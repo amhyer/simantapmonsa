@@ -9,6 +9,7 @@ use App\Models\Semester;
 use App\Models\Tryout\Package;
 use App\Models\Tryout\Session;
 use App\Services\Exam\LegacyExamMapper;
+use App\Services\Tryout\TryoutItemAnalysisService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -118,6 +119,14 @@ class TryoutSessionController extends Controller
             ->get();
 
         return view('tryout.sessions.monitoring', compact('session', 'activeStudents', 'completedStudents'));
+    }
+
+    public function itemAnalysis(Session $session, TryoutItemAnalysisService $service)
+    {
+        $this->authorize('monitoring', $session);
+        $analysis = $service->analyzeSession($session);
+
+        return view('tryout.sessions.analisis-butir', compact('session', 'analysis'));
     }
 
     public function apiMonitoring(Session $session)

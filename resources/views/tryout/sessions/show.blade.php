@@ -15,6 +15,7 @@
             <h3>Informasi Sesi</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <a href="{{ route('tryout.sessions.monitoring', $session) }}" class="btn btn-sm">Monitoring</a>
+                <a href="{{ route('tryout.sessions.analisis-butir', $session) }}" class="btn btn-sm btn-primary">Analisis Butir</a>
                 <a href="{{ route('tryout.sessions.index') }}" class="btn btn-sm">Kembali</a>
             </div>
         </div>

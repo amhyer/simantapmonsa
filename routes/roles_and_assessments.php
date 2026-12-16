@@ -364,6 +364,7 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:guru,ad
         Route::post('/{session}/start', [TryoutSessionController::class, 'start'])->name('start');
         Route::post('/{session}/complete', [TryoutSessionController::class, 'complete'])->name('complete');
         Route::get('/{session}/monitoring', [TryoutSessionController::class, 'monitoring'])->name('monitoring');
+        Route::get('/{session}/analisis-butir', [TryoutSessionController::class, 'itemAnalysis'])->name('analisis-butir');
         Route::get('/{session}/api/monitoring', [TryoutSessionController::class, 'apiMonitoring'])->name('api.monitoring');
     });
 });
