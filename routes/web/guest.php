@@ -40,7 +40,7 @@ Route::post('/tka-statistik/refresh', [TkaStatsController::class, 'refresh'])
 // Auth Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:login');
     Route::get('/mfa/challenge', [MfaChallengeController::class, 'show'])->name('mfa.challenge');
     Route::post('/mfa/challenge', [MfaChallengeController::class, 'verify'])->middleware('throttle:10,1')->name('mfa.challenge.verify');
     // Tidak ada registrasi untuk guru, siswa, maupun orang tua.

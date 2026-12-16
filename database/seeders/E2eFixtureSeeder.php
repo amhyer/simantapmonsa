@@ -27,6 +27,10 @@ class E2eFixtureSeeder extends Seeder
         'siswa_b1' => 9005,
         'ortu_a1' => 9201,
         'ortu_b1' => 9202,
+        'kepsek' => 9203,
+        'tendik' => 9204,
+        'pengawas' => 9205,
+        'super_admin' => 9206,
     ];
 
     /** IDs untuk seluruh akun yang dipakai oleh sweep lintas peran. */
@@ -87,6 +91,10 @@ class E2eFixtureSeeder extends Seeder
         'siswa_b1' => 'e2e.siswa.b1',
         'ortu_a1' => 'e2e.ortu.a1',
         'ortu_b1' => 'e2e.ortu.b1',
+        'kepsek' => 'e2e.kepsek',
+        'tendik' => 'e2e.tendik',
+        'pengawas' => 'e2e.pengawas',
+        'super_admin' => 'e2e.superadmin',
     ];
 
     public function run(): void
@@ -149,6 +157,10 @@ class E2eFixtureSeeder extends Seeder
             // String ID sengaja dipakai untuk menguji normalisasi relasi JSON ortu.
             'ortu_a1' => ['Orang Tua E2E A1', 'ortu', [(string) self::STUDENT_IDS['siswa_a1']]],
             'ortu_b1' => ['Orang Tua E2E B1', 'ortu', [(string) self::STUDENT_IDS['siswa_b1']]],
+            'kepsek' => ['Kepala Sekolah E2E', 'kepsek', []],
+            'tendik' => ['Tenaga Kependidikan E2E', 'tendik', []],
+            'pengawas' => ['Pengawas Sekolah E2E', 'pengawas', []],
+            'super_admin' => ['Super Admin E2E', 'super_admin', []],
         ];
 
         foreach ($accounts as $key => [$name, $role, $linkedStudents]) {

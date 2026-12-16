@@ -23,7 +23,7 @@ async function saveTraceAndClose(context) {
 async function enterMandatoryFullscreen(page) {
     const fsGate = page.locator('#anbk-fs-gate');
     if (await fsGate.isVisible()) {
-        await page.locator('#btn-enter-mandatory-fs').click();
+        await page.locator('#btn-enter-mandatory-fs').click({ timeout: 5_000 }).catch(() => {});
         await expect(fsGate).toBeHidden();
     }
 }

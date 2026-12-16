@@ -435,7 +435,7 @@ jobs:
 
       - name: Generate ephemeral fixture passwords
         run: |
-          for account in ADMIN GURU_A GURU_B SISWA_A1 SISWA_A2 SISWA_B1 ORTU_A1 ORTU_B1; do
+          for account in ADMIN GURU_A GURU_B SISWA_A1 SISWA_A2 SISWA_B1 ORTU_A1 ORTU_B1 KEPSEK TENDIK PENGAWAS SUPER_ADMIN; do
             printf 'E2E_%s_PASSWORD=%s\n' "$account" "$(openssl rand -hex 32)" >> "$GITHUB_ENV"
           done
 

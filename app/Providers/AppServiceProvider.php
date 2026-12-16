@@ -87,6 +87,10 @@ class AppServiceProvider extends ServiceProvider
                 : $rule;
         });
 
+        RateLimiter::for('login', function (Request $request): Limit {
+            return Limit::perMinute(app()->environment('e2e') ? 100 : 10)->by('login-route:'.$request->ip());
+        });
+
         RateLimiter::for('admin-reset-massal', function (Request $request): Limit {
             return Limit::perMinute(5)->by('admin-reset-massal:'.($request->user()?->id ?: $request->ip()));
         });

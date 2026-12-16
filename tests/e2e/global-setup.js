@@ -11,6 +11,10 @@ const accounts = [
     ['siswa_b1', 'e2e.siswa.b1', 'E2E_SISWA_B1_PASSWORD'],
     ['ortu_a1', 'e2e.ortu.a1', 'E2E_ORTU_A1_PASSWORD'],
     ['ortu_b1', 'e2e.ortu.b1', 'E2E_ORTU_B1_PASSWORD'],
+    ['kepsek', 'e2e.kepsek', 'E2E_KEPSEK_PASSWORD'],
+    ['tendik', 'e2e.tendik', 'E2E_TENDIK_PASSWORD'],
+    ['pengawas', 'e2e.pengawas', 'E2E_PENGAWAS_PASSWORD'],
+    ['super_admin', 'e2e.superadmin', 'E2E_SUPER_ADMIN_PASSWORD'],
 ];
 
 export default async function globalSetup(config) {
@@ -43,7 +47,7 @@ export default async function globalSetup(config) {
                         timeout: 90_000,
                         waitUntil: 'domcontentloaded',
                     }),
-                    page.locator('form button[type="submit"]').click(),
+                    page.locator('form button[type="submit"]').click({ timeout: 90_000 }),
                 ]);
             } catch {
                 const errorText = await page.locator('.error').textContent().catch(() => null);

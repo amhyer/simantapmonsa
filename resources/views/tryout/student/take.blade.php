@@ -10,6 +10,15 @@
 @section('page_subtitle', 'Pengerjaan Terjadwal Multi-Mapel • Jawaban tersimpan otomatis ke server')
 
 @section('content')
+<style>
+.tryout-options-indent { padding-left: 40px; }
+.tryout-bool-group { display: flex; gap: 14px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+    .tryout-options-indent { padding-left: 0; }
+    .cbt-option-label { min-height: 48px; padding: 12px 14px; }
+    .tryout-complete-btn { width: 100%; justify-content: center; min-height: 46px; }
+}
+</style>
 {{-- Tryout HUD Header --}}
 <div class="cbt-hud">
     <div class="cbt-hud-title">
@@ -88,7 +97,7 @@
 
                             {{-- Options per question type --}}
                             @if($question->tipe_soal === 'pilihan_ganda')
-                                <div class="cbt-options-group" style="padding-left:40px">
+                                <div class="cbt-options-group tryout-options-indent">
                                     @foreach($question->options->shuffle() as $option)
                                         @php $isChecked = (string) ($existingAnswers[$question->id] ?? '') === (string) $option->huruf; @endphp
                                         <label class="cbt-option-label {{ $isChecked ? 'is-selected' : '' }}" for="q{{ $question->id }}_{{ $option->huruf }}">
@@ -104,7 +113,7 @@
                                     @endforeach
                                 </div>
                             @elseif($question->tipe_soal === 'benar_salah')
-                                <div style="display:flex;gap:14px;padding-left:40px">
+                                <div class="tryout-bool-group tryout-options-indent">
                                     <label class="cbt-option-label" style="flex:1" for="q{{ $question->id }}_benar">
                                         <input type="radio"
                                                name="q_{{ $question->id }}"
@@ -127,7 +136,7 @@
                                     </label>
                                 </div>
                             @elseif($question->tipe_soal === 'isian_singkat')
-                                <div style="padding-left:40px">
+                                <div class="tryout-options-indent">
                                     <input type="text"
                                            class="form-control"
                                            placeholder="Tuliskan jawaban singkat Anda di sini..."
@@ -153,7 +162,7 @@
         <form action="{{ route('tryout.student.complete', $result) }}" method="POST" 
               onsubmit="return confirm('Apakah Anda yakin ingin menyelesaikan tryout ini sekarang? Pastikan seluruh butir soal telah diperiksa.')">
             @csrf
-            <button type="submit" class="btn btn-primary" style="background:var(--ok);border-color:var(--ok);padding:10px 24px">
+            <button type="submit" class="btn btn-primary tryout-complete-btn" style="background:var(--ok);border-color:var(--ok);padding:10px 24px">
                 <i class="fas fa-check-double"></i> Selesaikan Seluruh Tryout
             </button>
         </form>
