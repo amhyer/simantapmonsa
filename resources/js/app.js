@@ -151,9 +151,9 @@ Alpine.start();
             if (!parsed || parsed.value <= 0) return;
             el.dataset.counted = '1';
             const startedAt = performance.now();
-            const duration = 1000;
+            const duration = 350;
             const tick = (now) => {
-                const t = Math.min((now - startedAt) / duration, 1);
+                const t = Math.max(0, Math.min((now - startedAt) / duration, 1));
                 const eased = 1 - Math.pow(1 - t, 3);
                 el.textContent = parsed.prefix
                     + formatNumber(parsed.value * eased, parsed.decimals, parsed.commaDecimal)

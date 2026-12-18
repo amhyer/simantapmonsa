@@ -167,9 +167,9 @@
                 // Chart.js dimuat sebagai modul Vite (deferred), jadi inisialisasi
                 // harus menunggu DOM siap — sama seperti halaman grafik lainnya.
                 document.addEventListener('DOMContentLoaded', function() {
-                const labels = <x-chart-data :value="$allNilai->pluck('tanggal')->reverse()->map(fn($t) => \Carbon\Carbon::parse($t)->translatedFormat('d M'))->toArray()" />;
-                const dataValues = <x-chart-data :value="$allNilai->pluck('nilai')->reverse()->toArray()" />;
-                const types = <x-chart-data :value="$allNilai->pluck('jenis')->reverse()->toArray()" />;
+                const labels = <x-chart-data :value="$allNilai->pluck('tanggal')->reverse()->map(fn($t) => \Carbon\Carbon::parse($t)->translatedFormat('d M'))->values()->toArray()" />;
+                const dataValues = <x-chart-data :value="$allNilai->pluck('nilai')->reverse()->values()->toArray()" />;
+                const types = <x-chart-data :value="$allNilai->pluck('jenis')->reverse()->values()->toArray()" />;
 
                 const typeColors = {
                     'Kuis': '#1F3864',

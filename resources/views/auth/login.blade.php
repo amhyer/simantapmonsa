@@ -80,7 +80,7 @@
                     <label for="kata_sandi">Kata Sandi</label>
                     <div class="password-wrapper">
                         <input type="password" id="kata_sandi" name="kata_sandi" class="form-control" required placeholder="Masukkan kata sandi" autocomplete="current-password">
-                        <button type="button" class="btn-toggle-password" id="btnTogglePassword" aria-label="Tampilkan kata sandi" tabindex="-1">
+                        <button type="button" class="btn-toggle-password" id="btnTogglePassword" aria-label="Lihat atau sembunyikan sandi" aria-pressed="false" tabindex="-1">
                             {{-- Ikon Mata Terbuka (Default saat password tersembunyi) --}}
                             <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -119,7 +119,7 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        (function () {
             const passwordInput = document.getElementById('kata_sandi');
             const toggleBtn = document.getElementById('btnTogglePassword');
             const eyeIcon = document.getElementById('eyeIcon');
@@ -127,9 +127,10 @@
 
             if (toggleBtn && passwordInput) {
                 toggleBtn.addEventListener('click', function () {
-                    const isPassword = passwordInput.getAttribute('type') === 'password';
-                    passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
-                    toggleBtn.setAttribute('aria-label', isPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                    const isPassword = passwordInput.type === 'password';
+                    passwordInput.type = isPassword ? 'text' : 'password';
+                    toggleBtn.setAttribute('aria-label', isPassword ? 'Sembunyikan sandi' : 'Lihat atau sembunyikan sandi');
+                    toggleBtn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
 
                     if (eyeIcon && eyeSlashIcon) {
                         eyeIcon.style.display = isPassword ? 'none' : 'block';
@@ -138,7 +139,7 @@
                     passwordInput.focus();
                 });
             }
-        });
+        })();
     </script>
 </body>
 </html>

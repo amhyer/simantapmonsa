@@ -203,6 +203,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 12px;
             margin-top: 18px;
             padding-top: 16px;
             border-top: 1px solid #F2F4F7;
@@ -212,6 +214,7 @@
             color: var(--navy);
             text-decoration: none;
             font-weight: 600;
+            white-space: nowrap;
             transition: color 0.15s;
         }
         .auth-footer-links a:hover {
