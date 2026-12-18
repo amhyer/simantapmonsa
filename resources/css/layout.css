@@ -1009,6 +1009,39 @@
             .btn:not(.btn-xs):not(.btn-sm),
             .form-control:not(.form-control-sm),
             .form-select { min-height: 44px; }
+            /* Kartu responsif pengganti tabel lebar di layar mobile */
+            .table-wrapper.table-mobile-cards { border: 0; background: transparent; overflow: visible; }
+            .table-wrapper.table-mobile-cards table { min-width: 0 !important; display: block; }
+            .table-wrapper.table-mobile-cards thead { display: none; }
+            .table-wrapper.table-mobile-cards tbody { display: grid; gap: 10px; }
+            .table-wrapper.table-mobile-cards tbody tr {
+                display: block;
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: var(--radius-md);
+                padding: 10px 14px;
+                box-shadow: var(--shadow);
+            }
+            .table-wrapper.table-mobile-cards tbody td {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 6px 0 !important;
+                border-bottom: 1px dashed var(--line);
+                text-align: right !important;
+            }
+            .table-wrapper.table-mobile-cards tbody td:last-child { border-bottom: 0; }
+            .table-wrapper.table-mobile-cards tbody td[data-label]::before {
+                content: attr(data-label);
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+                color: var(--muted);
+                text-align: left;
+                flex-shrink: 0;
+            }
         }
 
         /* Sub-tab navigasi kontekstual dalam halaman (Gelombang C) */

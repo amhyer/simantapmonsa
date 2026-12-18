@@ -52,9 +52,9 @@
                     <button class="btn btn-sm" type="submit">Kirim ke wali kelas</button>
                 </form>
                 @if($pengajuan->isNotEmpty())
-                    <div class="table-wrapper"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Status</th><th>Catatan wali</th></tr></thead><tbody>
+                    <div class="table-wrapper table-mobile-cards"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Status</th><th>Catatan wali</th></tr></thead><tbody>
                     @foreach($pengajuan as $item)
-                        <tr><td>{{ $item->tanggal->format('d/m/Y') }}</td><td>{{ $item->jenis === 'S' ? 'Sakit' : 'Izin' }}</td><td>{{ ucfirst($item->status) }}</td><td>{{ $item->catatan_pemeriksa ?? '—' }}</td></tr>
+                        <tr><td data-label="Tanggal">{{ $item->tanggal->format('d/m/Y') }}</td><td data-label="Jenis">{{ $item->jenis === 'S' ? 'Sakit' : 'Izin' }}</td><td data-label="Status">{{ ucfirst($item->status) }}</td><td data-label="Catatan wali">{{ $item->catatan_pemeriksa ?? '—' }}</td></tr>
                     @endforeach
                     </tbody></table></div>
                 @endif
@@ -123,7 +123,7 @@
                     <span class="tag tag-primary">{{ $total }} hari tercatat</span>
                 </div>
                 <div class="card-body tight">
-                    <div class="table-wrapper">
+                    <div class="table-wrapper table-mobile-cards">
                         <table>
                             <thead>
                                 <tr>
@@ -146,12 +146,12 @@
                                         $hari = \Carbon\Carbon::parse($item->tanggal)->translatedFormat('l');
                                     @endphp
                                     <tr>
-                                        <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d M Y') }}</td>
-                                        <td>{{ $hari }}</td>
-                                        <td style="text-align:center">
+                                        <td data-label="Tanggal">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d M Y') }}</td>
+                                        <td data-label="Hari">{{ $hari }}</td>
+                                        <td data-label="Status" style="text-align:center">
                                             <span class="tag {{ $statusInfo['class'] }}">{{ $statusInfo['label'] }}</span>
                                         </td>
-                                        <td>{{ $item->keterangan ?? '—' }}</td>
+                                        <td data-label="Keterangan">{{ $item->keterangan ?? '—' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

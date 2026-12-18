@@ -73,7 +73,7 @@
     <div class="card-header"><h3>📋 Riwayat Penilaian</h3></div>
     <div class="card-body tight">
         @if($nilai->count())
-            <div class="table-wrapper">
+            <div class="table-wrapper table-mobile-cards">
                 <table style="width:100%;border-collapse:collapse">
                     <thead>
                         <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
@@ -88,12 +88,12 @@
                     <tbody>
                         @foreach($nilai as $n)
                             <tr style="border-bottom:1px solid #F2F4F7">
-                                <td style="padding:8px 12px;font-size:12px">{{ \Carbon\Carbon::parse($n->tanggal)->format('d/m/Y') }}</td>
-                                <td style="padding:8px 12px;font-weight:600;font-size:12px">{{ $n->nama_siswa ?? $n->siswa?->nama_peserta_didik ?? '-' }}</td>
-                                <td style="padding:8px 12px"><span style="background:#EEF2FF;color:#4338CA;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ $n->jenis }}</span></td>
-                                <td style="padding:8px 12px;font-size:12px">{{ $n->judul_penilaian ?? '-' }}</td>
-                                <td style="padding:8px 12px;text-align:center"><span style="background:{{ $n->nilai >= 70 ? '#D1FAE5;color:#065F46' : '#FEE2E2;color:var(--bad)' }};padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ $n->nilai }}</span></td>
-                                <td style="padding:8px 12px;text-align:center">
+                                <td data-label="Tanggal" style="padding:8px 12px;font-size:12px">{{ \Carbon\Carbon::parse($n->tanggal)->format('d/m/Y') }}</td>
+                                <td data-label="Siswa" style="padding:8px 12px;font-weight:600;font-size:12px">{{ $n->nama_siswa ?? $n->siswa?->nama_peserta_didik ?? '-' }}</td>
+                                <td data-label="Jenis" style="padding:8px 12px"><span style="background:#EEF2FF;color:#4338CA;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ $n->jenis }}</span></td>
+                                <td data-label="Judul" style="padding:8px 12px;font-size:12px">{{ $n->judul_penilaian ?? '-' }}</td>
+                                <td data-label="Nilai" style="padding:8px 12px;text-align:center"><span style="background:{{ $n->nilai >= 70 ? '#D1FAE5;color:#065F46' : '#FEE2E2;color:var(--bad)' }};padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ $n->nilai }}</span></td>
+                                <td data-label="Aksi" style="padding:8px 12px;text-align:center">
                                     <a href="{{ route('guru.nilai.edit', $n->id) }}" class="btn btn-ghost btn-sm">✏️</a>
                                     <form action="{{ route('guru.nilai.destroy', $n->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus?')">
                                         @csrf @method('DELETE')
