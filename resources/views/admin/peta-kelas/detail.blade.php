@@ -25,7 +25,7 @@
                     <form action="{{ route('admin.peta-kelas.anggota.hapus-semua', $rombel) }}" method="POST" style="margin:0" onsubmit="return confirm('Hapus semua anggota dari rombel {{ $rombel->nama_rombel }}?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-sm" style="background:#DC2626;border-color:#DC2626;color:#fff">
+                        <button type="submit" class="btn btn-sm" style="background:var(--bad);border-color:var(--bad);color:#fff">
                             <i class="fas fa-trash"></i> Hapus Semua Anggota
                         </button>
                     </form>
@@ -62,7 +62,7 @@
                                         <form action="{{ route('admin.peta-kelas.anggota.hapus', [$rombel, $s]) }}" method="POST" style="margin:0" onsubmit="return confirm('Keluarkan {{ $s->nama_peserta_didik }} dari {{ $rombel->nama_rombel }}?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm" style="background:#DC2626;border-color:#DC2626;color:#fff" title="Hapus dari rombel">
+                                            <button type="submit" class="btn btn-sm" style="background:var(--bad);border-color:var(--bad);color:#fff" title="Hapus dari rombel">
                                                 <i class="fas fa-trash"></i> Hapus
                                             </button>
                                         </form>

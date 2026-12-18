@@ -210,7 +210,7 @@
                 <span>PINTASAN &amp; PANDUAN e-RAPOR</span>
             </div>
             <div class="erapor-link-list">
-                <a href="{{ route('admin.cetak.nilai') }}" class="erapor-link-btn" style="background:linear-gradient(135deg,#EF4444,#F97316)">
+                <a href="{{ route('admin.cetak.nilai') }}" class="erapor-link-btn" style="background:linear-gradient(135deg,var(--bad),#F97316)">
                     <span><i class="fas fa-print" style="margin-right:8px"></i> Cetak Nilai Rapor</span>
                     <i class="fas fa-chevron-right"></i>
                 </a>

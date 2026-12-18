@@ -116,7 +116,7 @@
                 @csrf
                 @method('PUT')
                 <div>
-                    <label class="form-label">Kegiatan Kokurikuler</label>
+                    <label for="editKlpKegiatan" class="form-label">Kegiatan Kokurikuler</label>
                     <select id="editKlpKegiatan" name="kegiatan_id" required class="form-control">
                         @foreach($kegiatan as $k)
                             <option value="{{ $k->id }}">{{ $k->nama }}</option>
@@ -124,11 +124,11 @@
                     </select>
                 </div>
                 <div>
-                    <label class="form-label">Nama Kelompok</label>
+                    <label for="editKlpNama" class="form-label">Nama Kelompok</label>
                     <input type="text" id="editKlpNama" name="nama" required class="form-control">
                 </div>
                 <div>
-                    <label class="form-label">Koordinator</label>
+                    <label for="editKlpKoordinator" class="form-label">Koordinator</label>
                     <select id="editKlpKoordinator" name="koordinator" class="form-control">
                         <option value="">— Pilih Koordinator —</option>
                         @foreach(($guruList ?? collect()) as $g)
@@ -137,7 +137,7 @@
                     </select>
                 </div>
                 <div>
-                    <label class="form-label">Tingkat / Fase / Keterangan</label>
+                    <label for="editKlpKet" class="form-label">Tingkat / Fase / Keterangan</label>
                     <input type="text" id="editKlpKet" name="keterangan" class="form-control">
                 </div>
                 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">

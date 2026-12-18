@@ -284,9 +284,10 @@ class DapodikResetTest extends TestCase
         $this->assertStringContainsString('Mata Pelajaran', $sidebarKosong);
         $this->assertStringContainsString('Data Pembelajaran', $sidebarKosong);
         $this->assertStringContainsString('Laporan Presensi', $sidebarKosong);
-        $this->assertStringContainsString('Daftar Tema', $sidebarKosong);
         $this->assertStringContainsString('Kirim Nilai Ke Dapodik', $sidebarKosong);
         $this->assertStringContainsString('E-Rapor', $tabsKosong);
+        $sidebarEraporKosong = $extractSidebar($this->actingAs($admin)->get(route('admin.erapor.dashboard'))->assertOk()->getContent());
+        $this->assertStringContainsString('Daftar Tema', $sidebarEraporKosong);
 
         // 2. Tarik modul Sekolah (termasuk saat baris SekolahSettings awal sudah ada tanpa NPSN) -> Profil Sekolah & Semester muncul tanpa baris ganda
         TenantContext::set($tenant->id);
@@ -360,8 +361,9 @@ class DapodikResetTest extends TestCase
         $this->assertStringContainsString('Data Siswa', $sidebarLengkap);
         $this->assertStringContainsString('Foto Siswa', $sidebarLengkap);
         $this->assertStringContainsString('Kirim Nilai Ke Dapodik', $sidebarLengkap);
-        $this->assertStringContainsString('Daftar Tema', $sidebarLengkap);
         $this->assertStringContainsString('E-Rapor', $tabsLengkap);
+        $sidebarEraporLengkap = $extractSidebar($this->actingAs($admin)->get(route('admin.erapor.dashboard'))->assertOk()->getContent());
+        $this->assertStringContainsString('Daftar Tema', $sidebarEraporLengkap);
 
         // 6. Kosongkan Data kembali -> menu data TETAP tampil (838ca2c): sekolah
         //    harus bisa langsung menarik ulang data lewat menu yang sama.
