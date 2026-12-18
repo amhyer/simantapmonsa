@@ -6,6 +6,14 @@
 @section('page_subtitle', 'Kop penerbitan transkrip nilai ijazah')
 
 @section('content')
+    @include('admin.partials.subtabs', [
+        'label' => 'Pengaturan Transkrip Ijazah',
+        'items' => [
+            ['route' => 'admin.transkrip.setting', 'label' => 'Setting Transkrip', 'icon' => 'fas fa-cog'],
+            ['route' => 'admin.transkrip.nomor', 'label' => 'Nomor Ijazah', 'icon' => 'fas fa-id-card'],
+            ['route' => 'admin.transkrip.mapping-mapel', 'label' => 'Mapping Mapel Ijazah', 'icon' => 'fas fa-random'],
+        ],
+    ])
     <div class="card">
         <div class="card-header">
             <h3>Setting Transkrip</h3>

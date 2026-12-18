@@ -74,6 +74,15 @@
 @endpush
 
 @section('content')
+@include('admin.partials.subtabs', [
+    'label' => 'Pengaturan Rapor & Cetak',
+    'items' => [
+        ['route' => 'admin.referensi.tanggal-rapor', 'label' => 'Tanggal Rapor', 'icon' => 'fas fa-calendar-alt'],
+        ['route' => 'admin.referensi.logo-ttd', 'label' => 'Logo & TTD', 'icon' => 'fas fa-stamp'],
+        ['route' => 'admin.cetak.pengaturan-rapor', 'label' => 'Pengaturan Cetak Rapor', 'icon' => 'fas fa-sliders-h'],
+        ['route' => 'admin.cetak.modifikasi-tampilan', 'label' => 'Modifikasi Tampilan Rapor', 'icon' => 'fas fa-palette'],
+    ],
+])
 @php
     $logoPemdaUrl = !empty($pengaturan['logo_pemda']) ? asset('storage/' . $pengaturan['logo_pemda']) : null;
     $logoSekolahUrl = !empty($pengaturan['logo_sekolah']) ? asset('storage/' . $pengaturan['logo_sekolah']) : null;
