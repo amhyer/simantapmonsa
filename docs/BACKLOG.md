@@ -11,12 +11,12 @@ Dokumen ini mengelompokkan seluruh item backlog dan tugas lanjutan ke dalam tiga
 - **[SELESAI] Keselarasan versi PHP 8.3 vs 8.4 (`composer.lock`)**: proyek, CI (`.github/workflows/ci.yml`), dan `docs/DEPLOY.md` distandarkan ke **PHP 8.4** (`composer.json`: `^8.4`) selaras dengan `symfony/* v8.1.x` (`>=8.4.1`) di `composer.lock`.
 
 ## 2. Segera Setelah Rilis
-- **Privasi foto pegawai (`User.foto`)**: pindahkan foto pegawai di `app/Services/Presensi/IdentityCardService.php:383` dari `asset('storage/...')` (disk `public`) ke disk `local` + route terotorisasi (logo sekolah/pemda tetap aset publik).
-- **Pemindai rahasia di CI**: integrasikan `gitleaks` ke `.github/workflows/ci.yml` setelah rotasi kredensial selesai.
-- **S6 — Uji TTL nyata & `settings.json` multi-tenant**: tambahkan uji TTL nyata via manipulasi waktu `Carbon` untuk `IdentityCardService::svgQr` (`app/Services/Presensi/IdentityCardService.php:325`), dan pindahkan sumber data `setting()` (`app/helpers.php:19`, `storage/app/settings.json`) ke penyimpanan per-tenant sebelum mengaktifkan multi-tenant.
-- **Evaluasi `set_time_limit(120)` Dapodik**: tinjau `app/Http/Controllers/Api/DapodikController.php:224` (`GET /admin/dapodik/api/semesters`) dan pastikan HTTP timeout eksplisit saat memanggil API Dapodik.
-- **Pindahkan mutasi & render berat cetak kartu massal ke POST/Queue**: ubah `GET /admin/presensi/kartu-siswa/cetak-massal` (`app/Http/Controllers/Admin/PresensiKartuController.php:215`, `set_time_limit(180)`) agar tidak melakukan efek samping (penerbitan QR lazy & update `printed_at`) di request `GET`, dan jadikan unduhan asinkron berbasis queue.
-- **Hashing di luar transaksi `MassPasswordResetService`**: pindahkan `Hash::make()` (bcrypt ±270 ms/akun) di `app/Services/Admin/MassPasswordResetService.php` ke luar `DB::transaction` agar kunci baris tabel `users` tetap singkat.
+- **[SELESAI] Privasi foto pegawai (`User.foto`)**: foto pegawai di `app/Services/Presensi/IdentityCardService.php` sudah dipindahkan dari `asset('storage/...')` ke disk `local` + route terotorisasi `/media/pegawai/{uuid}/foto` (teruji oleh `PegawaiFotoPrivacyTest`).
+- **[SELESAI] Pemindai rahasia di CI**: job `secret-scan` (`gitleaks/gitleaks-action@v2`) ditambahkan ke `.github/workflows/ci.yml` untuk memindai commit baru/PR.
+- **[SELESAI] S6 — Uji TTL nyata & `settings.json` multi-tenant**: uji TTL nyata `IdentityCardService::svgQr` terpasang di `PendingBacklogRemediationTest`, dan `setting()` (`app/helpers.php`) sudah diisolasi per `tenant_id` (`settings-t{id}.json` + `SekolahSettings`).
+- **[SELESAI] Evaluasi `set_time_limit(120)` Dapodik**: `set_time_limit` sudah dihapus dari `DapodikController.php` dan `DapodikClient.php` memakai `Http::timeout(30)` eksplisit.
+- **Pindahkan mutasi & render berat cetak kartu massal ke POST/Queue**: ubah `GET /admin/presensi/kartu-siswa/cetak-massal` (`app/Http/Controllers/Admin/PresensiKartuController.php:214`) agar tidak melakukan efek samping (penerbitan QR lazy & update `printed_at`) di request `GET`, dan jadikan unduhan asinkron berbasis queue.
+- **[SELESAI] Hashing di luar transaksi `MassPasswordResetService`**: `Hash::make()` di `app/Services/Admin/MassPasswordResetService.php` sudah dipindahkan ke luar `DB::transaction`.
 - **Opsi Queue Job untuk reset & generate massal >500 akun**: jika batas `SIMANTAP_RESET_MASSAL_MAX=100` terasa menyulitkan untuk sekolah besar, pindahkan eksekusi hash ke queue job dengan hasil terenkripsi ber-TTL pendek di cache.
 
 ## 3. Nanti
