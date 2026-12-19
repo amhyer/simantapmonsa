@@ -443,9 +443,10 @@ class SiswaController extends Controller
         }
 
         $count = 0;
+        $siswaById = Siswa::whereIn('id', $request->siswa_ids)->get()->keyBy('id');
 
         foreach ($request->siswa_ids as $siswaId) {
-            $asal = Siswa::find($siswaId);
+            $asal = $siswaById->get($siswaId);
             if (! $asal || (int) $asal->guru_id === (int) $guru->id) {
                 continue;
             }

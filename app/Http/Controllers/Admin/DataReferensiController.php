@@ -433,9 +433,10 @@ class DataReferensiController extends Controller
         ]);
 
         $ids = array_keys($validated['ptk']);
-        abort_unless(count($ids) === Ptk::whereIn('id', $ids)->count(), 404);
+        $ptkById = Ptk::whereIn('id', $ids)->get()->keyBy('id');
+        abort_unless(count($ids) === $ptkById->count(), 404);
         foreach ($validated['ptk'] as $id => $row) {
-            $ptkModel = Ptk::find($id);
+            $ptkModel = $ptkById->get($id);
             if (! $ptkModel) {
                 continue;
             }

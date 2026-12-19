@@ -607,12 +607,13 @@ class WaliKelasController extends Controller
         }
 
         $nilaiInput = $validated['nilai'] ?? [];
-        DB::transaction(function () use ($nilaiInput, $siswa) {
+        $mapelById = MataPelajaran::whereIn('id', array_map('intval', array_keys($nilaiInput)))->get()->keyBy('id');
+        DB::transaction(function () use ($nilaiInput, $siswa, $mapelById) {
             foreach ($nilaiInput as $mapelId => $mentah) {
                 if ($mentah === null || $mentah === '') {
                     continue;
                 }
-                $mapel = MataPelajaran::find((int) $mapelId);
+                $mapel = $mapelById->get((int) $mapelId);
                 if (! $mapel) {
                     continue;
                 }
