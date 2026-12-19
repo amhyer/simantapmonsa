@@ -12,6 +12,7 @@ use App\Models\SekolahSettings;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\SemesterAktifService;
 use Illuminate\Support\Facades\Log;
 
 class DapodikPushService
@@ -87,6 +88,46 @@ class DapodikPushService
         }
     }
 
+    /**
+     * Pastikan pengiriman data hanya berlaku untuk semester aktif sekolah.
+     *
+     * @return array{semester: ?Semester, error: ?string}
+     */
+    private function resolveActiveSemester(?string $requestedCode = null): array
+    {
+        $active = app(SemesterAktifService::class)->current();
+        if (! $active) {
+            return ['semester' => null, 'error' => 'Semester aktif belum diatur.'];
+        }
+
+        if ($requestedCode !== null && trim($requestedCode) !== '' && trim($requestedCode) !== (string) $active->semester_id) {
+            return [
+                'semester' => null,
+                'error' => "Pengiriman data hanya diizinkan untuk semester aktif ({$active->semester_id} — {$active->tahun_ajaran} {$active->nama_semester}).",
+            ];
+        }
+
+        return ['semester' => $active, 'error' => null];
+    }
+
+    /**
+     * Rentang tanggal kalender akademik untuk sebuah kode semester Dapodik (YYYY1/YYYY2).
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function semesterDateRange(string $semesterCode): array
+    {
+        $yr = (int) substr($semesterCode, 0, 4);
+        if ($yr < 2000) {
+            $yr = (int) date('Y');
+        }
+        $isGenap = substr($semesterCode, -1) === '2';
+
+        return $isGenap
+            ? [($yr + 1).'-01-01', ($yr + 1).'-06-30']
+            : [$yr.'-07-01', $yr.'-12-31'];
+    }
+
     // ─── PUSH PESERTA DIDIK ───────────────────────────────────────────────
 
     public function pushPesertaDidik(string $semesterId): array
@@ -95,10 +136,13 @@ class DapodikPushService
         $gagal = 0;
         $errors = [];
 
-        $semester = Semester::where('semester_id', $semesterId)->first();
-        $semesterKey = $semester?->id ?? $semesterId;
+        $resolved = $this->resolveActiveSemester($semesterId);
+        if ($resolved['semester'] === null) {
+            return ['berhasil' => 0, 'gagal' => 1, 'errors' => [$resolved['error']]];
+        }
+        $semester = $resolved['semester'];
 
-        $siswaList = Siswa::where('semester_id', $semesterKey)
+        $siswaList = Siswa::where('semester_id', $semester->id)
             ->where('aktif', true)
             ->whereNull('archived_at')
             ->with('guru', 'rombel')
@@ -289,8 +333,15 @@ class DapodikPushService
         $gagal = 0;
         $errors = [];
 
-        $rombels = Rombel::with('guru')
+        $resolved = $this->resolveActiveSemester();
+        if ($resolved['semester'] === null) {
+            return ['berhasil' => 0, 'gagal' => 1, 'errors' => [$resolved['error']]];
+        }
+        $semester = $resolved['semester'];
+
+        $rombels = Rombel::with('guru', 'semester')
             ->whereNotNull('dapodik_id')
+            ->where('semester_id', $semester->id)
             ->get();
 
         if ($rombels->isEmpty()) {
@@ -336,8 +387,15 @@ class DapodikPushService
         $gagal = 0;
         $errors = [];
 
-        $jadwals = JadwalPelajaran::with('guru', 'rombonganBelajar')
+        $resolved = $this->resolveActiveSemester();
+        if ($resolved['semester'] === null) {
+            return ['berhasil' => 0, 'gagal' => 1, 'errors' => [$resolved['error']]];
+        }
+        $semester = $resolved['semester'];
+
+        $jadwals = JadwalPelajaran::with('guru', 'rombel')
             ->whereNotNull('dapodik_id')
+            ->where('semester_id', $semester->id)
             ->get();
 
         if ($jadwals->isEmpty()) {
@@ -348,7 +406,7 @@ class DapodikPushService
             try {
                 $data = [
                     'jadwal_id' => $jadwal->dapodik_id,
-                    'rombongan_belajar_id' => $jadwal->rombonganBelajar?->dapodik_id,
+                    'rombongan_belajar_id' => $jadwal->rombel?->dapodik_id,
                     'guru_id' => $jadwal->guru?->dapodik_id,
                     'mata_pelajaran' => $jadwal->mata_pelajaran,
                     'hari' => $jadwal->hari,
@@ -377,20 +435,31 @@ class DapodikPushService
 
     // ─── PUSH NILAI RAPOR ───────────────────────────────────────────
 
-    public function pushNilaiRapor(string $semesterId): array
+    public function pushNilaiRapor(string $semesterId, ?int $rombelId = null): array
     {
         $berhasil = 0;
         $gagal = 0;
         $errors = [];
 
-        $semester = Semester::where('semester_id', $semesterId)->first();
-        $siswaIds = $semester
-            ? Siswa::where('semester_id', $semester->id)->pluck('id')
-            : collect();
+        $resolved = $this->resolveActiveSemester($semesterId);
+        if ($resolved['semester'] === null) {
+            return ['berhasil' => 0, 'gagal' => 1, 'errors' => [$resolved['error']]];
+        }
+        $semester = $resolved['semester'];
+        $namaSemesterLower = mb_strtolower(trim((string) $semester->nama_semester));
 
-        $nilais = NilaiErapot::with('siswa')
-            ->when($siswaIds->isNotEmpty(), fn ($q) => $q->whereIn('siswa_id', $siswaIds))
-            ->when($semester, fn ($q) => $q->where('tahun_ajaran', $semester->tahun_ajaran))
+        $nilais = NilaiErapot::with(['siswa', 'jadwalPelajaran.rombel'])
+            ->where(function ($q) use ($semester, $namaSemesterLower): void {
+                $q->where('semester_id', $semester->id)
+                    ->orWhere(function ($q2) use ($semester, $namaSemesterLower): void {
+                        $q2->whereNull('semester_id')
+                            ->where('tahun_ajaran', $semester->tahun_ajaran)
+                            ->whereRaw('LOWER(semester) = ?', [$namaSemesterLower]);
+                    });
+            })
+            ->when($rombelId !== null, function ($q) use ($rombelId): void {
+                $q->whereHas('jadwalPelajaran', fn ($jq) => $jq->where('rombel_id', $rombelId));
+            })
             ->get();
 
         if ($nilais->isEmpty()) {
@@ -401,7 +470,8 @@ class DapodikPushService
             try {
                 $data = [
                     'peserta_didik_id' => $nilai->siswa?->dapodik_id,
-                    'semester_id' => $semesterId,
+                    'rombongan_belajar_id' => $nilai->jadwalPelajaran?->rombel?->dapodik_id,
+                    'semester_id' => (string) $semester->semester_id,
                     'mata_pelajaran' => $nilai->mata_pelajaran,
                     'kelas' => $nilai->kelas,
                     'nilai_akhir' => $nilai->nilai_akhir,
@@ -435,13 +505,15 @@ class DapodikPushService
         $gagal = 0;
         $errors = [];
 
-        $semester = Semester::where('semester_id', $semesterId)->first();
-        $siswaIds = $semester
-            ? Siswa::where('semester_id', $semester->id)->pluck('id')
-            : collect();
+        $resolved = $this->resolveActiveSemester($semesterId);
+        if ($resolved['semester'] === null) {
+            return ['berhasil' => 0, 'gagal' => 1, 'errors' => [$resolved['error']]];
+        }
+        $semester = $resolved['semester'];
+        [$startDate, $endDate] = $this->semesterDateRange((string) $semester->semester_id);
 
         $kehadiranList = Kehadiran::with('siswa')
-            ->when($siswaIds->isNotEmpty(), fn ($q) => $q->whereIn('siswa_id', $siswaIds))
+            ->whereBetween('tanggal', [$startDate, $endDate])
             ->get();
 
         if ($kehadiranList->isEmpty()) {
@@ -452,7 +524,7 @@ class DapodikPushService
             try {
                 $data = [
                     'peserta_didik_id' => $hadir->siswa?->dapodik_id,
-                    'semester_id' => $semesterId,
+                    'semester_id' => (string) $semester->semester_id,
                     'tanggal' => $hadir->tanggal?->format('Y-m-d'),
                     'status' => $hadir->status,
                     'keterangan' => $hadir->keterangan,

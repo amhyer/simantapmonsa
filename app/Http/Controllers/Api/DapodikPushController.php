@@ -111,11 +111,22 @@ class DapodikPushController extends Controller
      */
     public function pushNilaiRapor(Request $request): JsonResponse
     {
+        $tenantId = TenantContext::id() ?? $request->user()?->tenant_id;
         $request->validate([
             'semester_id' => $this->semesterIdRule($request),
+            'rombel_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('rombel', 'id')->where(function ($query) use ($tenantId): void {
+                    if ($tenantId !== null) {
+                        $query->where('tenant_id', $tenantId);
+                    }
+                }),
+            ],
         ]);
 
-        $result = $this->pushService->pushNilaiRapor($request->input('semester_id'));
+        $rombelId = $request->filled('rombel_id') ? (int) $request->input('rombel_id') : null;
+        $result = $this->pushService->pushNilaiRapor($request->input('semester_id'), $rombelId);
 
         return response()->json([
             'success' => $result['gagal'] === 0,
