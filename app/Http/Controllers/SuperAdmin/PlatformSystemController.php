@@ -9,6 +9,7 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Services\AktivitasService;
 use App\Support\InitialPassword;
 use App\Support\SessionSecurity;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -167,7 +168,13 @@ class PlatformSystemController extends Controller
 
                 return 'In-Memory';
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            ThrottledFailureLogger::report(
+                'Gagal memeriksa ukuran cache/penyimpanan pada halaman sistem platform.',
+                'platform_system_check_fail:',
+                'cache_size_check',
+                $e,
+            );
         }
 
         return 'Aktif';

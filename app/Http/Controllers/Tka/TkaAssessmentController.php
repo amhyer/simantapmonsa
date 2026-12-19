@@ -14,6 +14,7 @@ use App\Models\Tka\StudentAssessment;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\SemesterGuard;
 use App\Services\Tka\TkaCognitiveAnalyticsService;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -238,8 +239,15 @@ class TkaAssessmentController extends Controller
                         'semester_id' => (int) $validated['semester_id'],
                     ]);
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 // Jangan gagalkan simpan asesmen bila analitik/sinkronisasi opsional belum siap.
+                ThrottledFailureLogger::report(
+                    'Analitik/sinkronisasi opsional pasca simpan asesmen TKA gagal.',
+                    'tka_assessment_post_save_fail:',
+                    'post_save_sync',
+                    $e,
+                    TenantContext::id(),
+                );
             }
         }
 

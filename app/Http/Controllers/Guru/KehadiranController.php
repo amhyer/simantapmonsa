@@ -506,8 +506,15 @@ class KehadiranController extends Controller
 
         try {
             $this->syncToGoogleSheet('kehadiran', $record->fresh('siswa', 'guru'));
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             // Sinkronisasi eksternal tidak boleh menggagalkan pencatatan lokal.
+            ThrottledFailureLogger::report(
+                'Sinkronisasi kehadiran ke Google Sheet gagal.',
+                'kehadiran_gsheet_fail:',
+                'sync_kehadiran',
+                $e,
+                $record->tenant_id !== null ? (int) $record->tenant_id : null,
+            );
         }
 
         if ($request->expectsJson()) {

@@ -18,6 +18,7 @@ use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Services\NilaiErapotAuditService;
 use App\Services\Tenant\TenantQuotaService;
 use App\Support\InitialPassword;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -695,7 +696,14 @@ class EraporXspBackupService
                     $stats['transkrip_nilai']
                 ),
             ]);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            ThrottledFailureLogger::report(
+                'Gagal mencatat log aktivitas restore e-Rapor (.xsp).',
+                'erapor_xsp_log_fail:',
+                'restore_aktivitas',
+                $e,
+                $tenantId,
+            );
         }
 
         return $stats;

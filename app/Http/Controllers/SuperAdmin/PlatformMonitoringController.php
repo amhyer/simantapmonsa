@@ -14,6 +14,7 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\AktivitasService;
 use App\Services\Backup\BackupDirectory;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +104,13 @@ class PlatformMonitoringController extends Controller
                         $lastBackupTs = $ts;
                     }
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
+                ThrottledFailureLogger::report(
+                    'Gagal membaca timestamp backup terakhir pada pemantauan platform.',
+                    'platform_monitoring_backup_fail:',
+                    'last_backup_ts',
+                    $e,
+                );
             }
 
             $poin = 0;
