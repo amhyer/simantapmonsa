@@ -74,10 +74,11 @@
             ]],
         ],
         'cbt' => [
-            ['label' => 'UTAMA', 'items' => [
+            ['label' => 'UTAMA', 'items' => array_values(array_filter([
+                modulAsesmenAktif() ? ['route' => 'admin.cbt.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dashboard CBT/Ujian'] : null,
                 ['route' => 'admin.dashboard', 'icon' => 'lucide-layout-dashboard', 'label' => 'Dasbor Sekolah'],
                 ['route' => 'admin.tryout.statistics', 'icon' => 'lucide-bar-chart-3', 'label' => 'Statistik Ujian'],
-            ]],
+            ]))],
             ['label' => 'MANAJEMEN UJIAN CBT', 'icon' => 'lucide-monitor', 'children' => array_values(array_filter([
                 modulAsesmenAktif() ? ['route' => 'admin.cbt.sessions.index', 'icon' => 'lucide-clipboard-list', 'label' => 'Sesi Ujian CBT'] : null,
                 ['route' => 'admin.cbt.banks.index', 'icon' => 'lucide-database', 'label' => 'Bank Soal CBT'],

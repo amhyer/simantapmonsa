@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\Cbt\CbtBankController;
+use App\Http\Controllers\Admin\Cbt\CbtDashboardController;
 use App\Http\Controllers\Admin\Cbt\CbtSessionController;
 use App\Http\Controllers\Admin\Tka\TkaAdminController;
 use App\Http\Controllers\Admin\Tka\TkaLaporanSekolahController;
@@ -245,6 +246,8 @@ if (config('simantap.cbt_enabled', false)) {
 
 // ==================== ADMIN CBT MANAGEMENT ====================
 Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:admin', 'school.context', 'force.password.change', 'mfa.setup', 'menu.telemetry'])->prefix('admin/cbt')->name('admin.cbt.')->group(function () {
+    Route::get('/', [CbtDashboardController::class, 'index'])->middleware('cbt.enabled')->name('dashboard');
+
     // Question Banks (Bank Soal — dapat disiapkan admin di mode persiapan)
     Route::prefix('banks')->name('banks.')->group(function () {
         Route::get('/', [CbtBankController::class, 'index'])->name('index');
