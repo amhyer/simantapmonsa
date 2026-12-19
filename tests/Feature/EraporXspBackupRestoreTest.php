@@ -2,6 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Catatan;
+use App\Models\Ekstrakurikuler;
+use App\Models\KegiatanKokurikuler;
+use App\Models\KelompokKokurikuler;
 use App\Models\MataPelajaran;
 use App\Models\NilaiErapot;
 use App\Models\Ptk;
@@ -9,11 +13,14 @@ use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\Semester;
 use App\Models\Siswa;
+use App\Models\TanggalRapor;
+use App\Models\TemaKokurikuler;
 use App\Models\TranskripNilai;
 use App\Models\User;
 use App\Services\Backup\EraporXspBackupService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use ZipArchive;
@@ -148,6 +155,83 @@ class EraporXspBackupRestoreTest extends TestCase
                 'semester_id' => '20252',
                 'deskripsi_peng_m' => 'Mencapai kompetensi sangat baik dalam operasi bilangan.',
             ]]],
+            41 => ['nm_tabel' => 'tabel cat wali', 'tabel' => 'public.tabel_cat_wali', 'data' => [[
+                'rombongan_belajar_id' => $rombelUuid,
+                'peserta_didik_id' => $siswaUuid,
+                'semester_id' => '20252',
+                'deskripsi' => 'Pertahankan semangat belajar.',
+            ]]],
+            42 => ['nm_tabel' => 'tabel kehadiran', 'tabel' => 'public.tabel_kehadiran', 'data' => [[
+                'anggota_rombel_id' => $anggotaUuid,
+                'peserta_didik_id' => $siswaUuid,
+                'semester_id' => '20252',
+                'sakit' => 1,
+                'izin' => 1,
+                'tanpa_keterangan' => 0,
+            ]]],
+            43 => ['nm_tabel' => 'tabel kenaikan', 'tabel' => 'public.tabel_kenaikan', 'data' => [[
+                'peserta_didik_id' => $siswaUuid,
+                'semester_id' => '20252',
+                'kenaikan' => '1',
+            ]]],
+            44 => ['nm_tabel' => 'tabel tanggalrapor', 'tabel' => 'public.tabel_tanggalrapor', 'data' => [[
+                'semester_id' => '20252',
+                'tanggal' => '2026-06-20',
+                'tempat_ttd' => 'Makassar',
+                'status_kepsek' => 'Kepala Sekolah',
+            ]]],
+            45 => ['nm_tabel' => 'tabel kelas ekskul', 'tabel' => 'public.tabel_kelas_ekskul', 'data' => [[
+                'id_kelas_ekskul' => 'eks-kelas-1',
+                'id_ekskul' => 'eks-1',
+                'nm_ekskul' => 'Pramuka',
+            ]]],
+            46 => ['nm_tabel' => 'tabel nilai ekstra', 'tabel' => 'public.tabel_nilai_ekstra', 'data' => [[
+                'peserta_didik_id' => $siswaUuid,
+                'id_kelas_ekskul' => 'eks-kelas-1',
+                'nilai_ekstra' => '4',
+                'deskripsi' => 'Aktif mengikuti kegiatan.',
+            ]]],
+            47 => ['nm_tabel' => 'tema kokurikuler', 'tabel' => 'projec.tema_kokurikuler', 'data' => [[
+                'id_tema' => 'tema-1',
+                'nama_tema' => 'Gaya Hidup Berkelanjutan',
+                'status' => '1',
+            ]]],
+            48 => ['nm_tabel' => 'kegiatan kokurikuler', 'tabel' => 'projec.kegiatan_kokurikuler', 'data' => [[
+                'id_kegiatan' => 'keg-1',
+                'id_tema' => 'tema-1',
+                'nama_kegiatan' => 'Bank Sampah',
+                'fase' => 'B',
+            ]]],
+            49 => ['nm_tabel' => 'klp kokurikuler', 'tabel' => 'projec.tabel_klp_kokurikuler', 'data' => [[
+                'kelompok_id' => 'klp-1',
+                'nm_kelompok' => 'Kelompok A',
+                'fase' => 'B',
+            ]]],
+            50 => ['nm_tabel' => 'kokurikuler perklp', 'tabel' => 'projec.tabel_kokurikuler_perklp', 'data' => [[
+                'kelompok_id' => 'klp-1',
+                'id_kegiatan' => 'keg-1',
+            ]]],
+            51 => ['nm_tabel' => 'anggotaklp kokurikuler', 'tabel' => 'projec.tabel_anggotaklp_kokurikuler', 'data' => [[
+                'kelompok_id' => 'klp-1',
+                'peserta_didik_id' => $siswaUuid,
+            ]]],
+            52 => ['nm_tabel' => 'deskripsi kokurikuler', 'tabel' => 'projec.tabel_deskripsikurikuler', 'data' => [[
+                'peserta_didik_id' => $siswaUuid,
+                'semester_id' => '20252',
+                'deskripsi' => 'Mampu bekerja sama dengan baik.',
+            ]]],
+            53 => ['nm_tabel' => 'profil project', 'tabel' => 'projec.profil_project', 'data' => [[
+                'id_project' => 'proj-1',
+                'nama_project' => 'Kebun Sekolah',
+                'fase' => 'B',
+                'deskripsi_project' => 'Proyek berkebun.',
+            ]]],
+            54 => ['nm_tabel' => 'nilai catatanprojek', 'tabel' => 'projec.nilai_catatanprojek', 'data' => [[
+                'peserta_didik_id' => $siswaUuid,
+                'id_project' => 'proj-1',
+                'th_ajaran' => '2025',
+                'deskripsi' => 'Sangat peduli lingkungan.',
+            ]]],
         ];
 
         $innerTmp = tempnam(sys_get_temp_dir(), 't_in_');
@@ -186,7 +270,8 @@ class EraporXspBackupRestoreTest extends TestCase
         }
         $res->assertSessionHas('success');
 
-        $this->assertSame(1, Semester::where('semester_id', '20252')->count());
+        $semester = Semester::where('semester_id', '20252')->first();
+        $this->assertNotNull($semester);
         $this->assertSame('UPT SPF SD NEGERI UNGGULAN MONGISIDI 1', SekolahSettings::first()?->nama_sekolah);
         $this->assertSame(1, Ptk::where('nama', 'HAIRUDDIN')->count());
         $this->assertSame(1, Rombel::where('nama_rombel', '4-B')->count());
@@ -196,12 +281,31 @@ class EraporXspBackupRestoreTest extends TestCase
 
         $nilai = NilaiErapot::first();
         $this->assertNotNull($nilai);
+        $this->assertSame((int) $semester->id, (int) $nilai->semester_id);
         $this->assertEquals(92.0, (float) $nilai->nilai_akhir);
         $this->assertSame('A', $nilai->predikat);
         $this->assertSame('Mencapai kompetensi sangat baik dalam operasi bilangan.', $nilai->deskripsi_capaian);
         $this->assertNotNull($nilai->jadwal_pelajaran_id);
 
         $this->assertSame(1, TranskripNilai::where('nama_mapel', 'Matematika')->count());
+
+        // Catatan wali kelas semester 20252 (2025/2026 Genap) harus bertanggal 2026-06-20, bukan 2025-06-20.
+        $catatan = Catatan::first();
+        $this->assertNotNull($catatan);
+        $this->assertSame('2026-06-20', substr((string) $catatan->tanggal, 0, 10));
+        $this->assertSame('Pertahankan semangat belajar.', $catatan->catatan);
+
+        $this->assertSame(2, DB::table('kehadiran')->count());
+        $this->assertSame(1, DB::table('kenaikan_kelas')->count());
+        $this->assertSame(1, TanggalRapor::count());
+        $this->assertSame(1, Ekstrakurikuler::where('nama', 'Pramuka')->count());
+        $this->assertSame(1, DB::table('siswa_ekstrakurikuler')->count());
+        $this->assertSame(1, TemaKokurikuler::count());
+        $this->assertSame(1, KegiatanKokurikuler::count());
+        $this->assertSame(1, KelompokKokurikuler::count());
+        $this->assertSame(1, DB::table('anggota_kelompok')->count());
+        $this->assertSame(1, DB::table('p5_projek')->count());
+        $this->assertSame(2, DB::table('p5_penilaian')->count());
 
         // Uji juga tombol Backup & Unduh Format e-Rapor (.xsp)
         $exportRes = $this->actingAs($admin)->post(route('admin.backup.export-erapor-xsp'));

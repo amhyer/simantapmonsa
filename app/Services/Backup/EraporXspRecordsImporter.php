@@ -159,6 +159,7 @@ class EraporXspRecordsImporter
                 'mata_pelajaran' => $mapelNama,
                 'semester' => $semMeta['nama_semester'],
                 'tahun_ajaran' => $semMeta['tahun_ajaran'],
+                'semester_id' => $semMeta['semester_id'] ?? $semMeta['id'] ?? null,
                 'guru_id' => $guruId,
                 'jadwal_pelajaran_id' => $jInfo['id'] ?? null,
                 'kelas' => $aInfo['kelas'] ?? '1',
@@ -183,7 +184,7 @@ class EraporXspRecordsImporter
                 $chunk,
                 ['siswa_id', 'mata_pelajaran', 'semester', 'tahun_ajaran'],
                 [
-                    'tenant_id', 'guru_id', 'jadwal_pelajaran_id', 'kelas', 'fase',
+                    'tenant_id', 'semester_id', 'guru_id', 'jadwal_pelajaran_id', 'kelas', 'fase',
                     'nilai_formatif', 'nilai_sumatif', 'nilai_sumatif_akhir', 'nilai_akhir',
                     'predikat', 'deskripsi_capaian', 'capaian_tertinggi', 'capaian_terendah',
                     'terkirim_erapor', 'erapor_synced_at', 'updated_at',
@@ -456,8 +457,9 @@ class EraporXspRecordsImporter
             $guruId = $rInfo['guru_id'] ?? $fallbackGuruId;
             $semCode = trim((string) ($row['semester_id'] ?? '20252'));
             $yr = (int) substr($semCode, 0, 4);
+            $isGenap = substr($semCode, -1) === '2';
             $tanggal = ($yr >= 2000)
-                ? (substr($semCode, -1) === '2' ? "{$yr}-06-20" : "{$yr}-12-20")
+                ? ($isGenap ? ($yr + 1).'-06-20' : "{$yr}-12-20")
                 : now()->toDateString();
 
             Catatan::withoutGlobalScope(TenantScope::class)->withTrashed()->updateOrCreate(
