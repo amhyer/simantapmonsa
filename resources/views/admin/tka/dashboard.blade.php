@@ -69,23 +69,31 @@
                 $totalAssessments = max(1, $stats['total_assessments']);
             @endphp
 
-            <div style="display:flex;flex-direction:column;gap:16px">
-                @foreach($stats['status_distribution'] as $status => $count)
-                    @php
-                        $cfg = $statusBadges[$status] ?? ['tag' => 'tag-secondary', 'fill' => '', 'label' => ucfirst($status)];
-                        $pct = round(($count / $totalAssessments) * 100);
-                    @endphp
-                    <div>
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-                            <span class="tag {{ $cfg['tag'] }}">{{ $cfg['label'] }}</span>
-                            <span style="font-weight:700;font-size:13px">{{ $count }} Siswa <small style="color:var(--muted);font-weight:400">({{ $pct }}%)</small></span>
+            @if(!empty($stats['status_distribution']))
+                <div style="display:flex;flex-direction:column;gap:16px">
+                    @foreach($stats['status_distribution'] as $status => $count)
+                        @php
+                            $cfg = $statusBadges[$status] ?? ['tag' => 'tag-secondary', 'fill' => '', 'label' => ucfirst($status)];
+                            $pct = round(($count / $totalAssessments) * 100);
+                        @endphp
+                        <div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                                <span class="tag {{ $cfg['tag'] }}">{{ $cfg['label'] }}</span>
+                                <span style="font-weight:700;font-size:13px">{{ $count }} Siswa <small style="color:var(--muted);font-weight:400">({{ $pct }}%)</small></span>
+                            </div>
+                            <div class="bar">
+                                <span class="fill {{ $cfg['fill'] }}" style="width:{{ $pct }}%"></span>
+                            </div>
                         </div>
-                        <div class="bar">
-                            <span class="fill {{ $cfg['fill'] }}" style="width:{{ $pct }}%"></span>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="empty-state" style="padding:30px 20px">
+                    <div class="icon">📊</div>
+                    <h4>Belum Ada Distribusi</h4>
+                    <p>Distribusi status kesiapan siswa akan tampil setelah penilaian TKA mulai direkam.</p>
+                </div>
+            @endif
         </div>
     </div>
 
