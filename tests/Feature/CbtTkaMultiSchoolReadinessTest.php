@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\CbtQuestion;
 use App\Models\CbtQuestionBank;
+use App\Models\CbtTestSession;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\Tka\AssessmentItem;
@@ -93,6 +94,72 @@ class CbtTkaMultiSchoolReadinessTest extends TestCase
                 'total_banks' => 1,
                 'total_questions' => 1,
             ]);
+    }
+
+    public function test_dashboard_admin_cbt_hanya_menampilkan_data_sekolah_aktif(): void
+    {
+        config(['simantap.cbt_enabled' => true]);
+
+        $tenantA = $this->createTenant('40340008', 'sdn-dashboard-cbt-a');
+        $tenantB = $this->createTenant('40340009', 'sdn-dashboard-cbt-b');
+        $adminA = $this->createUser($tenantA->id, 'admin', 'admin_dashboard_cbt_a');
+
+        $bankA = TenantContext::run($tenantA->id, fn () => CbtQuestionBank::create([
+            'guru_id' => $adminA->id,
+            'title' => 'Bank Soal Sekolah A',
+            'subject' => 'Matematika',
+        ]));
+        TenantContext::run($tenantA->id, function () use ($bankA) {
+            CbtQuestion::create([
+                'bank_id' => $bankA->id,
+                'prompt' => 'Soal milik Sekolah A',
+                'options' => ['A' => '1', 'B' => '2'],
+                'correct_answer' => 'A',
+            ]);
+            CbtTestSession::create([
+                'guru_id' => $bankA->guru_id,
+                'bank_id' => $bankA->id,
+                'title' => 'Ujian Sekolah A',
+                'kelas' => '4A',
+                'opens_at' => now()->subHour(),
+                'closes_at' => now()->addHour(),
+                'duration_minutes' => 30,
+                'status' => 'running',
+            ]);
+        });
+
+        $bankB = TenantContext::run($tenantB->id, fn () => CbtQuestionBank::create([
+            'guru_id' => $adminA->id,
+            'title' => 'Bank Rahasia Sekolah B',
+            'subject' => 'IPA',
+        ]));
+        TenantContext::run($tenantB->id, function () use ($bankB, $adminA) {
+            CbtQuestion::create([
+                'bank_id' => $bankB->id,
+                'prompt' => 'Soal milik Sekolah B',
+                'options' => ['A' => '3', 'B' => '4'],
+                'correct_answer' => 'A',
+            ]);
+            CbtTestSession::create([
+                'guru_id' => $adminA->id,
+                'bank_id' => $bankB->id,
+                'title' => 'Ujian Rahasia Sekolah B',
+                'kelas' => '6B',
+                'opens_at' => now()->subHour(),
+                'closes_at' => now()->addHour(),
+                'duration_minutes' => 30,
+                'status' => 'running',
+            ]);
+        });
+
+        $this->actingAs($adminA)
+            ->get(route('admin.cbt.dashboard'))
+            ->assertOk()
+            ->assertSee('Bank Soal Sekolah A')
+            ->assertSee('Ujian Sekolah A')
+            ->assertSee('1 soal tersusun')
+            ->assertDontSee('Bank Rahasia Sekolah B')
+            ->assertDontSee('Ujian Rahasia Sekolah B');
     }
 
     public function test_early_warning_tka_terisolasi_antar_dua_sekolah(): void

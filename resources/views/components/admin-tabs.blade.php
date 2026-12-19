@@ -4,7 +4,7 @@
         'erapor' => ['label' => 'E-Rapor', 'route' => 'admin.erapor.dashboard', 'asesmen' => false, 'icon' => 'fas fa-graduation-cap'],
         'cbt' => [
             'label' => modulAsesmenAktif() ? 'CBT/Ujian' : 'Bank Soal CBT (Persiapan)',
-            'route' => modulAsesmenAktif() ? 'admin.cbt.sessions.index' : 'admin.cbt.banks.index',
+            'route' => modulAsesmenAktif() ? 'admin.cbt.dashboard' : 'admin.cbt.banks.index',
             'asesmen' => false,
             'icon' => 'fas fa-laptop-code',
         ],

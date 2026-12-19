@@ -110,6 +110,7 @@ class AllRolesPagesAndFormsAuditTest extends TestCase
             'admin.cetak.leger',
             'admin.cetak.pelengkap',
             'admin.cetak.nilai',
+            'admin.cbt.dashboard',
             'admin.cbt.sessions.index',
             'admin.cbt.banks.index',
             'admin.tryout.statistics',

@@ -98,6 +98,8 @@ class CbtFlagLockTest extends TestCase
         $indexResponse->assertSee('TKA');
         $indexResponse->assertDontSee('Sesi Ujian CBT');
         $indexResponse->assertDontSee('/admin/cbt/sessions');
+        $indexResponse->assertSee('href="'.route('admin.cbt.banks.index').'"', false);
+        $indexResponse->assertDontSee('href="'.route('admin.cbt.dashboard').'"', false);
         $this->actingAs($admin)->get(route('admin.cbt.banks.create'))->assertOk();
         $showResponse = $this->actingAs($admin)->get(route('admin.cbt.banks.show', $bank))->assertOk();
         $showResponse->assertSee('Mode persiapan: CBT belum dibuka untuk siswa.');
@@ -119,6 +121,7 @@ class CbtFlagLockTest extends TestCase
         // Sesi, Hasil, Analisis, Ekspor: terkunci 404 termasuk untuk admin
         $sessionId = E2eFixtureSeeder::CBT_SESSION_ID;
         $sessionUrls = [
+            route('admin.cbt.dashboard'),
             route('admin.cbt.sessions.index'),
             route('admin.cbt.sessions.create'),
             route('admin.cbt.sessions.show', $sessionId),
@@ -181,6 +184,12 @@ class CbtFlagLockTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.cbt.banks.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.cbt.sessions.index'))->assertOk();
+        $this->actingAs($admin)
+            ->get(route('admin.cbt.dashboard'))
+            ->assertOk()
+            ->assertSee('Dashboard CBT/Ujian')
+            ->assertSee('href="'.route('admin.cbt.dashboard').'"', false)
+            ->assertSee('Sesi Ujian Terbaru');
     }
 
     public function test_cbt_bank_rejects_non_guru_or_other_tenant_guru_id(): void
