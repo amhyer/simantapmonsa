@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Concerns\GuardsGoogleSheetTenant;
 use App\Models\SekolahSettings;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\GoogleSheetsService;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Log;
  */
 class SyncGoogleSheetJob implements ShouldQueue
 {
-    use Queueable;
+    use GuardsGoogleSheetTenant, Queueable;
 
     public int $tries = 3;
 
@@ -41,10 +42,31 @@ class SyncGoogleSheetJob implements ShouldQueue
 
     public function handle(): void
     {
+        if (! $this->tenantSiapUntukSheet()) {
+            return;
+        }
+
         TenantContext::run($this->tenantId, function (): void {
             $modelClass = $this->modelClass;
             if (! class_exists($modelClass)) {
                 Log::warning("SyncGoogleSheetJob: kelas model tidak ditemukan {$modelClass}");
+
+                return;
+            }
+
+            $settings = SekolahSettings::first();
+            if (! $settings || ! $this->settingsCocokDenganTenant($settings)) {
+                return;
+            }
+
+            $googleSheet = is_array($settings->pengaturan) ? ($settings->pengaturan['google_sheet'] ?? null) : null;
+            if (! is_array($googleSheet) || empty($googleSheet['terhubung']) || empty($googleSheet['spreadsheet_id'])) {
+                return;
+            }
+
+            $tabName = config("google.sheet_tabs.{$this->type}");
+            if (! $tabName) {
+                Log::warning("SyncGoogleSheetJob: tipe tidak dikenal {$this->type}");
 
                 return;
             }
@@ -56,15 +78,8 @@ class SyncGoogleSheetJob implements ShouldQueue
                 return;
             }
 
-            $settings = SekolahSettings::first();
-            $googleSheet = $settings->pengaturan['google_sheet'] ?? null;
-            if (! $googleSheet || empty($googleSheet['terhubung']) || empty($googleSheet['spreadsheet_id'])) {
-                return;
-            }
-
-            $tabName = config("google.sheet_tabs.{$this->type}");
-            if (! $tabName) {
-                Log::warning("SyncGoogleSheetJob: tipe tidak dikenal {$this->type}");
+            if (! $this->modelMilikTenant($model)) {
+                Log::warning("SyncGoogleSheetJob: model {$modelClass}#{$this->modelKey} bukan milik sekolah #{$this->tenantId}; sinkronisasi dibatalkan.");
 
                 return;
             }

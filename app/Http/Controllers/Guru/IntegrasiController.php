@@ -144,19 +144,9 @@ class IntegrasiController extends Controller
                 $tabName = config("google.sheet_tabs.{$type}");
                 $headers = config("google.headers.{$type}");
                 $data = $models[$type];
+                $rows = $data->map(fn ($model) => $service->buildRow($type, $model))->values()->all();
 
-                $service->getOrCreateTab($spreadsheetId, $tabName);
-                $service->clearSheet($spreadsheetId, $tabName);
-                $service->ensureHeaders($spreadsheetId, $tabName, $headers);
-
-                $rows = $data->map(fn ($model) => $service->buildRow($type, $model))->toArray();
-
-                if (! empty($rows)) {
-                    $chunks = array_chunk($rows, 100);
-                    foreach ($chunks as $chunk) {
-                        $service->syncBatch($spreadsheetId, $tabName, $chunk);
-                    }
-                }
+                $service->replaceSheetRows($spreadsheetId, $tabName, $headers, $rows);
             }
 
             // Log sync history

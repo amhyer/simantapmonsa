@@ -11,10 +11,14 @@ use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\TranskripNilai;
 use App\Models\User;
+use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Models\Tenant;
 use App\Services\Backup\EraporXspBackupService;
+use App\Services\Backup\EraporXspRecordsImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 use ZipArchive;
 
@@ -209,5 +213,158 @@ class EraporXspBackupRestoreTest extends TestCase
 
         @unlink($innerTmp);
         @unlink($outerTmp);
+    }
+
+    public function test_restore_xsp_ditolak_bila_npsn_arsip_tidak_cocok_dengan_sekolah_tujuan(): void
+    {
+        config(['simantap.multi_tenant_enabled' => true]);
+
+        $tenant = $this->buatTenant('40313912', 'erapor-npsn-cocok');
+        $path = $this->buatArsipXsp([
+            1 => ['nm_tabel' => 'semester', 'tabel' => 'public.semester', 'data' => [[
+                'semester_id' => '20252',
+                'tahun_ajaran_id' => '2025',
+                'nama_semester' => '2025/2026 Genap',
+                'semester' => '2',
+                'periode_aktif' => '1',
+            ]]],
+            2 => ['nm_tabel' => 'tabel sekolah', 'tabel' => 'public.tabel_sekolah', 'data' => [[
+                'sekolah_id' => '508de7c4-0d26-e111-afd3-abf2101f474f',
+                'nama' => 'Sekolah Arsip',
+                'npsn' => '99999999',
+            ]]],
+        ]);
+
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('tidak cocok dengan NPSN sekolah tujuan');
+
+            app(EraporXspBackupService::class)->restoreFromXsp($path, $tenant->id);
+        } finally {
+            $this->assertSame(0, Semester::withoutGlobalScopes()->count());
+            $this->assertSame(0, SekolahSettings::withoutGlobalScopes()->count());
+            @unlink($path);
+        }
+    }
+
+    public function test_restore_xsp_ditolak_tanpa_tenant_di_mode_multi_sekolah(): void
+    {
+        config(['simantap.multi_tenant_enabled' => true]);
+        $this->buatTenant('40313912', 'erapor-tanpa-tenant');
+        $path = $this->buatArsipXsp([
+            1 => ['nm_tabel' => 'tabel sekolah', 'tabel' => 'public.tabel_sekolah', 'data' => [[
+                'sekolah_id' => '508de7c4-0d26-e111-afd3-abf2101f474f',
+                'nama' => 'Sekolah Tanpa Tenant',
+                'npsn' => '40313912',
+            ]]],
+        ]);
+
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('konteks sekolah kosong pada mode multi-sekolah');
+
+            app(EraporXspBackupService::class)->restoreFromXsp($path);
+        } finally {
+            $this->assertSame(0, Semester::withoutGlobalScopes()->count());
+            $this->assertSame(0, SekolahSettings::withoutGlobalScopes()->count());
+            @unlink($path);
+        }
+    }
+
+    public function test_restore_xsp_dibatalkan_penuh_saat_importer_gagal(): void
+    {
+        config(['simantap.multi_tenant_enabled' => true]);
+
+        $tenant = $this->buatTenant('40313912', 'erapor-rollback');
+        $path = $this->buatArsipXsp([
+            1 => ['nm_tabel' => 'semester', 'tabel' => 'public.semester', 'data' => [[
+                'semester_id' => '20252',
+                'tahun_ajaran_id' => '2025',
+                'nama_semester' => '2025/2026 Genap',
+                'semester' => '2',
+                'periode_aktif' => '1',
+            ]]],
+            2 => ['nm_tabel' => 'tabel sekolah', 'tabel' => 'public.tabel_sekolah', 'data' => [[
+                'sekolah_id' => '508de7c4-0d26-e111-afd3-abf2101f474f',
+                'nama' => 'Sekolah Rollback',
+                'npsn' => '40313912',
+            ]]],
+        ]);
+
+        $importerGagal = new class extends EraporXspRecordsImporter
+        {
+            public function importAcademicRecords(
+                array $tables,
+                ?int $tenantId,
+                array $ctx,
+                \Closure $resolveSemesterMeta,
+                array &$stats
+            ): void {
+                throw new \RuntimeException('gagal impor uji');
+            }
+        };
+
+        $service = new EraporXspBackupService(null, $importerGagal);
+
+        try {
+            $this->expectException(\RuntimeException::class);
+            $this->expectExceptionMessage('gagal impor uji');
+
+            $service->restoreFromXsp($path, $tenant->id);
+        } finally {
+            $this->assertNull(TenantContext::id());
+            $this->assertSame(0, Semester::withoutGlobalScopes()->count());
+            $this->assertSame(0, SekolahSettings::withoutGlobalScopes()->count());
+            @unlink($path);
+        }
+    }
+
+    private function buatTenant(string $npsn, string $subdomain): Tenant
+    {
+        return Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'npsn' => $npsn,
+            'nama_sekolah' => 'Sekolah '.$npsn,
+            'subdomain' => $subdomain,
+            'aktif' => true,
+        ]);
+    }
+
+    /**
+     * @param  array<int, array{nm_tabel: string, tabel: string, data: array<int, array<string, mixed>>}>  $entries
+     */
+    private function buatArsipXsp(array $entries): string
+    {
+        $svc = app(EraporXspBackupService::class);
+        $key = $svc->keyBinary();
+        $idSekolah = '508de7c4-0d26-e111-afd3-abf2101f474f';
+
+        $inner = tempnam(sys_get_temp_dir(), 't_in_');
+        $outer = tempnam(sys_get_temp_dir(), 't_out_').'.xsp';
+
+        $zIn = new ZipArchive;
+        $zIn->open($inner, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        foreach ($entries as $idx => $spec) {
+            $env = [[
+                'id_sekolah' => $idSekolah,
+                'nm_tabel' => $spec['nm_tabel'],
+                'semester' => '20252',
+                'tahun' => '2025',
+                'tabel' => $spec['tabel'],
+                'jumlah' => count($spec['data']),
+                'data' => $spec['data'],
+            ]];
+            $zIn->addFromString("bcke_{$idx}.enc", $svc->encryptEntry((string) json_encode($env), $key));
+        }
+        $zIn->close();
+
+        $zOut = new ZipArchive;
+        $zOut->open($outer, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+        $zOut->addFile($inner, 'file_hasilbackuprsp.xsp');
+        $zOut->close();
+
+        @unlink($inner);
+
+        return $outer;
     }
 }

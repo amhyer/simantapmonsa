@@ -252,28 +252,95 @@ class GoogleSheetsService
     }
 
     /**
+     * Ganti seluruh isi tab secara aman: baca snapshot lama, kosongkan tab,
+     * pastikan header, lalu tulis baris baru. Bila penulisan gagal di tengah
+     * jalan, isi lama dipulihkan agar tab tidak berakhir kosong/parsial.
+     *
+     * @param  array<int, string>  $headers
+     * @param  array<int, array<int, mixed>>  $rows
+     */
+    public function replaceSheetRows(string $spreadsheetId, string $tabName, array $headers, array $rows): void
+    {
+        $this->getOrCreateTab($spreadsheetId, $tabName);
+        $snapshot = $this->readTabValues($spreadsheetId, $tabName);
+
+        try {
+            $this->clearSheet($spreadsheetId, $tabName);
+            if ($headers !== []) {
+                $this->ensureHeaders($spreadsheetId, $tabName, $headers);
+            }
+            $this->writeRowsStartingAt($spreadsheetId, $tabName, $rows, 2);
+        } catch (\Throwable $e) {
+            Log::error("Gagal menulis ulang tab {$tabName}; memulihkan isi sebelumnya: ".$e->getMessage());
+
+            try {
+                $this->clearSheet($spreadsheetId, $tabName);
+                if ($snapshot !== []) {
+                    $this->writeRowsStartingAt($spreadsheetId, $tabName, $snapshot, 1);
+                } elseif ($headers !== []) {
+                    $this->ensureHeaders($spreadsheetId, $tabName, $headers);
+                }
+            } catch (\Throwable $restoreError) {
+                Log::critical("Gagal memulihkan tab {$tabName} setelah kegagalan tulis: ".$restoreError->getMessage());
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * @return array<int, array<int, mixed>>
+     */
+    private function readTabValues(string $spreadsheetId, string $tabName): array
+    {
+        try {
+            $response = $this->service->spreadsheets_values->get(
+                $spreadsheetId,
+                "'{$tabName}'!A:Z"
+            );
+
+            return $response->getValues() ?? [];
+        } catch (\Throwable $e) {
+            Log::error("Gagal membaca snapshot tab {$tabName}; penulisan ulang dibatalkan: ".$e->getMessage());
+
+            throw new \RuntimeException('Gagal membaca isi tab sebelum penulisan ulang; tab tidak diubah.', 0, $e);
+        }
+    }
+
+    /**
+     * Tulis baris mulai nomor baris tertentu, dipecah per 100 baris agar
+     * setiap chunk mendapat offset baris yang benar (tidak saling menimpa).
+     *
+     * @param  array<int, array<int, mixed>>  $rows
+     */
+    private function writeRowsStartingAt(string $spreadsheetId, string $tabName, array $rows, int $startRow): void
+    {
+        if ($rows === []) {
+            return;
+        }
+
+        foreach (array_chunk($rows, 100) as $index => $chunk) {
+            $rowNumber = $startRow + ($index * 100);
+            $body = new BatchUpdateValuesRequest([
+                'valueInputOption' => 'RAW',
+                'data' => [
+                    [
+                        'range' => "'{$tabName}'!A{$rowNumber}:Z",
+                        'values' => $chunk,
+                    ],
+                ],
+            ]);
+
+            $this->service->spreadsheets_values->batchUpdate($spreadsheetId, $body);
+        }
+    }
+
+    /**
      * Batch sync multiple rows
      */
     public function syncBatch(string $spreadsheetId, string $tabName, array $rows): void
     {
-        if (empty($rows)) {
-            return;
-        }
-
-        $body = new BatchUpdateValuesRequest([
-            'valueInputOption' => 'RAW',
-            'data' => [
-                [
-                    'range' => "'{$tabName}'!A:Z",
-                    'values' => $rows,
-                ],
-            ],
-        ]);
-
-        $this->service->spreadsheets_values->batchUpdate(
-            $spreadsheetId,
-            $body
-        );
+        $this->writeRowsStartingAt($spreadsheetId, $tabName, $rows, 1);
     }
 
     /**
@@ -285,8 +352,10 @@ class GoogleSheetsService
         foreach ($spreadsheet->getSheets() as $sheet) {
             if ($sheet->getProperties()->getTitle() === $tabName) {
                 $sheetId = $sheet->getProperties()->getSheetId();
-                if ($sheetId === null) {
-                    continue;
+                $rowCount = (int) $sheet->getProperties()->getGridProperties()->getRowCount();
+
+                if ($sheetId === null || $rowCount <= 1) {
+                    return;
                 }
 
                 $request = new BatchUpdateSpreadsheetRequest([
@@ -297,18 +366,14 @@ class GoogleSheetsService
                                     'sheetId' => $sheetId,
                                     'dimension' => 'ROWS',
                                     'startIndex' => 1,
-                                    'endIndex' => max(2, $sheet->getProperties()->getGridProperties()->getRowCount()),
+                                    'endIndex' => $rowCount,
                                 ],
                             ],
                         ],
                     ],
                 ]);
 
-                try {
-                    $this->service->spreadsheets->batchUpdate($spreadsheetId, $request);
-                } catch (\Exception $e) {
-                    // Sheet might be empty, ignore
-                }
+                $this->service->spreadsheets->batchUpdate($spreadsheetId, $request);
 
                 return;
             }

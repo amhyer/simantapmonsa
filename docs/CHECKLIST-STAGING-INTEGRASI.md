@@ -45,8 +45,9 @@ atau membuat tab.
 
 - [ ] Exit code `0`.
 - [ ] Spreadsheet staging dapat dibuka oleh service account.
-- [ ] Semua 14 tab wajib ada; jika tidak, jalankan `php artisan sheets:full-sync`
-      di staging lalu ulangi pemeriksaan.
+- [ ] Semua 14 tab wajib ada; jika tidak, jalankan di staging
+      `php artisan sheets:full-sync --tenant=<id-sekolah> --force` (atau
+      `--all-tenants --force` setelah memverifikasi daftar sekolah) lalu ulangi.
 - [ ] Data sekolah tidak bocor ke spreadsheet produksi.
 - [ ] Uji satu perubahan data di staging dan pastikan hanya sheet staging berubah.
 

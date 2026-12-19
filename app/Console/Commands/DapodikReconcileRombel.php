@@ -32,18 +32,29 @@ class DapodikReconcileRombel extends Command
     public function handle(): int
     {
         $tenant = $this->option('tenant');
+        $tenantId = null;
+        if ($tenant !== null) {
+            $nilai = trim((string) $tenant);
+            if ($nilai === '' || ! ctype_digit($nilai) || (int) $nilai < 1) {
+                $this->error('Opsi --tenant harus berupa ID sekolah numerik yang valid.');
+
+                return self::FAILURE;
+            }
+            $tenantId = (int) $nilai;
+        }
 
         return $this->runForTenants(
-            fn (): bool => $this->rekonsiliasi(),
-            is_numeric($tenant) ? (int) $tenant : null,
+            fn (?int $targetTenantId): bool => $this->rekonsiliasi($targetTenantId),
+            $tenantId,
         );
     }
 
-    private function rekonsiliasi(): bool
+    private function rekonsiliasi(?int $tenantId): bool
     {
         $this->info('Memulai rekonsiliasi siswa ke rombel...');
 
         $siswaList = Siswa::withTrashed()
+            ->when($tenantId !== null, fn ($query) => $query->where('tenant_id', $tenantId))
             ->whereNull('rombel_id')
             ->get();
 
@@ -53,6 +64,12 @@ class DapodikReconcileRombel extends Command
         $unmatchedCount = 0;
 
         foreach ($siswaList as $siswa) {
+            if ($tenantId !== null && (int) $siswa->tenant_id !== $tenantId) {
+                $unmatchedCount++;
+
+                continue;
+            }
+
             $rombelDapodikId = $siswa->rekaman['rombongan_belajar_id'] ?? null;
             $rombelName = $siswa->rekaman['nama_rombel'] ?? $siswa->rekaman['rombel'] ?? $siswa->rekaman['kelas'] ?? $siswa->kelas;
 
@@ -61,6 +78,7 @@ class DapodikReconcileRombel extends Command
                 $rombel = Rombel::query()
                     ->where('dapodik_id', $rombelDapodikId)
                     ->where('semester_id', $siswa->semester_id)
+                    ->when($tenantId !== null, fn ($query) => $query->where('tenant_id', $tenantId))
                     ->first();
             }
 
@@ -68,17 +86,25 @@ class DapodikReconcileRombel extends Command
                 $rombel = Rombel::query()
                     ->where('nama_rombel', $rombelName)
                     ->where('semester_id', $siswa->semester_id)
+                    ->when($tenantId !== null, fn ($query) => $query->where('tenant_id', $tenantId))
                     ->first();
 
                 if (! $rombel) {
                     $rombel = Rombel::query()
                         ->where('nama_rombel', 'like', '%'.$rombelName.'%')
                         ->where('semester_id', $siswa->semester_id)
+                        ->when($tenantId !== null, fn ($query) => $query->where('tenant_id', $tenantId))
                         ->first();
                 }
             }
 
             if ($rombel) {
+                if ($tenantId !== null && (int) $rombel->tenant_id !== $tenantId) {
+                    $unmatchedCount++;
+
+                    continue;
+                }
+
                 $siswa->update([
                     'rombel_id' => $rombel->id,
                     'guru_id' => $rombel->guru_id ?? $siswa->guru_id,

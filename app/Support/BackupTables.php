@@ -142,6 +142,7 @@ class BackupTables
             // pencocokan scan presensi mesin (yang memakai NIK sebagai kunci).
             // File backup hanya tersimpan di disk lokal admin, bukan publik.
             'siswa' => ['class' => Siswa::class, 'except' => ['rekaman', 'foto']],
+            'user_siswa' => ['class' => null, 'except' => []],
             'orang_tua_siswa' => ['class' => OrangTuaSiswa::class, 'except' => []],
             'ekstrakurikuler' => ['class' => Ekstrakurikuler::class, 'except' => []],
 

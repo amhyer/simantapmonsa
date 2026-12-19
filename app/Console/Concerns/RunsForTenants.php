@@ -4,6 +4,7 @@ namespace App\Console\Concerns;
 
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Jalankan perintah console yang menyentuh data sekolah untuk setiap tenant.
@@ -26,9 +27,10 @@ trait RunsForTenants
             return [$onlyTenantId];
         }
 
-        // Samakan dengan IdentifyTenant: saat mode multi-sekolah mati,
-        // instalasi berjalan sebagai satu sekolah tanpa konteks tenant.
-        if (! config('simantap.multi_tenant_enabled', false)) {
+        // Samakan dengan IdentifyTenant, tetapi juga fail-safe bila tabel
+        // tenants sudah berisi data meskipun flag env belum dinyalakan.
+        if (! config('simantap.multi_tenant_enabled', false)
+            && ! (Schema::hasTable('tenants') && Tenant::hasAnyTenant())) {
             return [null];
         }
 
@@ -45,6 +47,20 @@ trait RunsForTenants
      */
     protected function runForTenants(callable $callback, ?int $onlyTenantId = null): int
     {
+        if ($onlyTenantId !== null) {
+            $tenantAktif = Schema::hasTable('tenants')
+                && Tenant::query()
+                    ->whereKey($onlyTenantId)
+                    ->where('aktif', true)
+                    ->exists();
+
+            if (! $tenantAktif) {
+                $this->error("Sekolah #{$onlyTenantId} tidak ditemukan atau tidak aktif.");
+
+                return self::FAILURE;
+            }
+        }
+
         $targets = $this->tenantTargets($onlyTenantId);
 
         if ($targets === []) {

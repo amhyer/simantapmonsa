@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Concerns\GuardsGoogleSheetTenant;
 use App\Models\SekolahSettings;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\GoogleSheetsService;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Log;
  */
 class SyncGoogleSheetBatchJob implements ShouldQueue
 {
-    use Queueable;
+    use GuardsGoogleSheetTenant, Queueable;
 
     public int $tries = 3;
 
@@ -44,6 +45,10 @@ class SyncGoogleSheetBatchJob implements ShouldQueue
             return;
         }
 
+        if (! $this->tenantSiapUntukSheet()) {
+            return;
+        }
+
         TenantContext::run($this->tenantId, function (): void {
             $modelClass = $this->modelClass;
             if (! class_exists($modelClass)) {
@@ -53,8 +58,12 @@ class SyncGoogleSheetBatchJob implements ShouldQueue
             }
 
             $settings = SekolahSettings::first();
-            $googleSheet = $settings->pengaturan['google_sheet'] ?? null;
-            if (! $googleSheet || empty($googleSheet['terhubung']) || empty($googleSheet['spreadsheet_id'])) {
+            if (! $settings || ! $this->settingsCocokDenganTenant($settings)) {
+                return;
+            }
+
+            $googleSheet = is_array($settings->pengaturan) ? ($settings->pengaturan['google_sheet'] ?? null) : null;
+            if (! is_array($googleSheet) || empty($googleSheet['terhubung']) || empty($googleSheet['spreadsheet_id'])) {
                 return;
             }
 
@@ -66,7 +75,9 @@ class SyncGoogleSheetBatchJob implements ShouldQueue
             }
 
             $spreadsheetId = (string) $googleSheet['spreadsheet_id'];
-            $models = $modelClass::whereKey($this->modelKeys)->get();
+            $models = $modelClass::whereKey($this->modelKeys)->get()
+                ->filter(fn ($model): bool => $this->modelMilikTenant($model));
+
             if ($models->isEmpty()) {
                 return;
             }
