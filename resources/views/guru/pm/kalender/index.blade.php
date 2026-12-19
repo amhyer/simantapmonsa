@@ -13,7 +13,7 @@
 @section('header_actions')
     @if($canEdit ?? false)
         <form method="POST" action="{{ route('admin.pm.kalender.default') }}" style="display:inline"
-              onsubmit="return confirm('Muat ulang kalender pendidikan standar untuk tahun ajaran {{ $tahunAjaran }}?');">
+              data-confirm="Muat ulang kalender pendidikan standar untuk tahun ajaran {{ $tahunAjaran }}?">
             @csrf
             <input type="hidden" name="tahun_ajaran" value="{{ $tahunAjaran }}">
             <button type="submit" class="btn btn-ghost btn-sm">
@@ -229,7 +229,7 @@
                                         @if($canEdit ?? false)
                                             <td style="text-align:right">
                                                 <form method="POST" action="{{ route('admin.pm.kalender.libur.destroy', $hl) }}"
-                                                      onsubmit="return confirm('Hapus hari libur ini?');" style="display:inline">
+                                                      data-confirm="Hapus hari libur ini?" style="display:inline">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)" aria-label="Hapus"><i class="fas fa-trash"></i></button>

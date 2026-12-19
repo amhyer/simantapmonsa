@@ -212,7 +212,7 @@
     <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
         <h3><i class="fas fa-school" style="margin-right:8px;color:#4338CA"></i>Daftar Sekolah &amp; Status Resource</h3>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <form method="POST" action="{{ route('superadmin.tenants.bulk-destroy-expired') }}" style="margin:0" onsubmit="return confirm('PERINGATAN: Seluruh sekolah yang telah melewati masa aktif langganan hosting atau nonaktif akan DIHAPUS PERMANEN dari sistem beserta seluruh data akun dan nilainya. Lanjutkan?')">
+            <form method="POST" action="{{ route('superadmin.tenants.bulk-destroy-expired') }}" style="margin:0" data-confirm="PERINGATAN: Seluruh sekolah yang telah melewati masa aktif langganan hosting atau nonaktif akan DIHAPUS PERMANEN dari sistem beserta seluruh data akun dan nilainya. Lanjutkan?">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-outline-danger" style="display:inline-flex;align-items:center;gap:6px">
                     <i class="fas fa-calendar-times"></i> Hapus Sekolah Expired Hosting
@@ -361,7 +361,7 @@
                                                 <i class="fas {{ $tenant->aktif ? 'fa-pause' : 'fa-play' }}"></i>
                                             </button>
                                         </form>
-                                        <form method="POST" action="{{ route('superadmin.tenants.destroy', $tenant->uuid) }}" style="display:inline" onsubmit="return confirm('PERINGATAN: Yakin ingin menghapus permanen sekolah {{ addslashes($tenant->nama_sekolah) }}? Seluruh akun pengguna, data siswa, rombel, dan nilainya akan dihapus permanen.')">
+                                        <form method="POST" action="{{ route('superadmin.tenants.destroy', $tenant->uuid) }}" style="display:inline" data-confirm="PERINGATAN: Yakin ingin menghapus permanen sekolah {{ $tenant->nama_sekolah }}? Seluruh akun pengguna, data siswa, rombel, dan nilainya akan dihapus permanen.">
                                             @csrf
                                             @method('DELETE')
                                             <input type="hidden" name="force" value="1">

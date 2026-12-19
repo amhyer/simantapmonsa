@@ -236,7 +236,7 @@
                                         @endif
                                     </td>
                                     <td style="text-align:right">
-                                        <form method="POST" action="{{ route('guru.perangkat.jurnal.destroy', $j) }}" onsubmit="return confirm('Hapus jurnal ini?')">
+                                        <form method="POST" action="{{ route('guru.perangkat.jurnal.destroy', $j) }}" data-confirm="Hapus jurnal ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--bad)" aria-label="Hapus"><i class="fas fa-trash"></i></button>

@@ -45,7 +45,7 @@
 
                 @if($preview['ttd_kepsek_uri'])
                     <form method="POST" action="{{ route('kepsek.ttd.hapus') }}" style="margin-top:10px"
-                          onsubmit="return confirm('Hapus gambar tanda tangan digital Kepala Sekolah?');">
+                          data-confirm="Hapus gambar tanda tangan digital Kepala Sekolah?">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)">

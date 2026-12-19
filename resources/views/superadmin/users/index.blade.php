@@ -304,7 +304,7 @@
     @endif
 
     {{-- Tabel Pengguna --}}
-    <form method="POST" action="{{ route('superadmin.users.bulk-destroy') }}" id="bulkDeleteForm" onsubmit="return confirm('PERINGATAN: Yakin ingin menghapus seluruh akun yang dipilih secara permanen?')">
+    <form method="POST" action="{{ route('superadmin.users.bulk-destroy') }}" id="bulkDeleteForm" data-confirm="PERINGATAN: Yakin ingin menghapus seluruh akun yang dipilih secara permanen?">
         @csrf
         <div class="card">
             <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:10px">

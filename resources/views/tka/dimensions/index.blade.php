@@ -52,7 +52,7 @@
                                     <td style="text-align:right;white-space:nowrap">
                                         <a href="{{ route('tka.dimensions.show', $dimension) }}" class="btn btn-ghost btn-sm" title="Lihat rubrik">Detail</a>
                                         <a href="{{ route('tka.dimensions.edit', $dimension) }}" class="btn btn-ghost btn-sm" title="Ubah">Ubah</a>
-                                        <form action="{{ route('tka.dimensions.destroy', $dimension) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus dimensi &quot;{{ $dimension->nama_dimensi }}&quot;? Item penilaian di dalamnya ikut terhapus.')">
+                                        <form action="{{ route('tka.dimensions.destroy', $dimension) }}" method="POST" style="display:inline" data-confirm="Hapus dimensi &quot;{{ $dimension->nama_dimensi }}&quot;? Item penilaian di dalamnya ikut terhapus.">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-ghost btn-sm" title="Hapus" style="color:var(--bad)">Hapus</button>

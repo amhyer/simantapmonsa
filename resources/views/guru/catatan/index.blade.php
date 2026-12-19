@@ -75,7 +75,7 @@
                         </div>
                         <div style="font-size:13px;color:#333;line-height:1.5">{{ $c->catatan }}</div>
                     </div>
-                    <form action="{{ route('guru.catatan.destroy', $c->id) }}" method="POST" onsubmit="return confirm('Hapus?')">
+                    <form action="{{ route('guru.catatan.destroy', $c->id) }}" method="POST" data-confirm="Hapus?">
                         @csrf @method('DELETE')
                         <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus">🗑</button>
                     </form>

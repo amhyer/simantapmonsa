@@ -53,7 +53,7 @@
                                     <td style="text-align:right;white-space:nowrap">
                                         <a href="{{ route('tryout.packages.show', $package) }}" class="btn btn-ghost btn-sm" title="Detail">Detail</a>
                                         <a href="{{ route('tryout.packages.edit', $package) }}" class="btn btn-ghost btn-sm" title="Ubah">Ubah</a>
-                                        <form action="{{ route('tryout.packages.destroy', $package) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus paket tryout &quot;{{ $package->nama_paket }}&quot;? Seluruh sesi dan hasil di dalamnya ikut terhapus.')">
+                                        <form action="{{ route('tryout.packages.destroy', $package) }}" method="POST" style="display:inline" data-confirm="Hapus paket tryout &quot;{{ $package->nama_paket }}&quot;? Seluruh sesi dan hasil di dalamnya ikut terhapus.">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-ghost btn-sm" title="Hapus" style="color:var(--bad)">Hapus</button>

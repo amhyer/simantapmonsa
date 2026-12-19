@@ -73,7 +73,7 @@
                 @endif
                 @if($session->status === 'ongoing')
                     <form action="{{ route('tryout.sessions.complete', $session) }}" method="POST"
-                          onsubmit="return confirm('Yakin ingin menyelesaikan sesi ini?')">
+                          data-confirm="Yakin ingin menyelesaikan sesi ini?">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-danger">Selesaikan Sesi</button>
                     </form>

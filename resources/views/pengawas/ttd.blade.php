@@ -57,7 +57,7 @@
 
             @if(!empty($pengSekolah['ttd_pengawas']))
                 <form method="POST" action="{{ route('pengawas.ttd.hapus') }}" style="margin-top:10px;display:flex;justify-content:flex-end"
-                      onsubmit="return confirm('Hapus tanda tangan digital Pengawas?')">
+                      data-confirm="Hapus tanda tangan digital Pengawas?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)">

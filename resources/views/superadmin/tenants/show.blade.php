@@ -492,7 +492,7 @@
                     <b>Tindakan Permanen:</b> Menghapus sekolah ini akan menghapus permanen sekolah beserta seluruh data siswa, rombel, akun pengguna yang terikat pada sekolah ini. Tindakan ini tidak dapat dibatalkan.
                 </div>
             </div>
-            <form method="POST" action="{{ route('superadmin.tenants.destroy', $tenant->uuid) }}" onsubmit="return confirm('PERINGATAN: Apakah Anda yakin ingin menghapus permanen sekolah {{ $tenant->nama_sekolah }} beserta seluruh data di dalamnya? Tindakan ini tidak dapat dibatalkan!')">
+            <form method="POST" action="{{ route('superadmin.tenants.destroy', $tenant->uuid) }}" data-confirm="PERINGATAN: Apakah Anda yakin ingin menghapus permanen sekolah {{ $tenant->nama_sekolah }} beserta seluruh data di dalamnya? Tindakan ini tidak dapat dibatalkan!">
                 @csrf
                 @method('DELETE')
                 <input type="hidden" name="force" value="1">

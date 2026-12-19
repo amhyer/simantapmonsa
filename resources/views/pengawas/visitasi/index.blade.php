@@ -145,7 +145,7 @@
                                             <i class="fas fa-file-pdf"></i> Berita Acara PDF
                                         </a>
                                         <form method="POST" action="{{ route('pengawas.visitasi.destroy', $v->uuid) }}" style="display:inline"
-                                              onsubmit="return confirm('Hapus catatan visitasi ini?')">
+                                              data-confirm="Hapus catatan visitasi ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)" aria-label="Hapus">

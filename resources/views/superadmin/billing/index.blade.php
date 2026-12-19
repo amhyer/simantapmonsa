@@ -194,7 +194,7 @@
                                         <i class="fas fa-file-pdf" style="color:var(--bad)"></i> PDF
                                     </a>
                                     @if($inv->status !== 'paid' && $inv->status !== 'cancelled')
-                                        <form method="POST" action="{{ route('superadmin.billing.verify', $inv->uuid) }}" style="margin:0;display:inline" onsubmit="return confirm('Setujui pelunasan {{ $inv->nomor_invoice }} dan otomatis perpanjang masa aktif sekolah +{{ $inv->durasi_bulan }} bulan?')">
+                                        <form method="POST" action="{{ route('superadmin.billing.verify', $inv->uuid) }}" style="margin:0;display:inline" data-confirm="Setujui pelunasan {{ $inv->nomor_invoice }} dan otomatis perpanjang masa aktif sekolah +{{ $inv->durasi_bulan }} bulan?">
                                             @csrf
                                             <input type="hidden" name="keputusan" value="approve">
                                             <button type="submit" class="btn btn-xs" style="background:#059669;color:#fff;font-weight:700">
@@ -203,7 +203,7 @@
                                         </form>
                                     @endif
                                     @if($inv->status === 'waiting_verification')
-                                        <form method="POST" action="{{ route('superadmin.billing.verify', $inv->uuid) }}" style="margin:0;display:inline" onsubmit="return confirm('Kembalikan bukti pembayaran ini agar diunggah ulang oleh sekolah?')">
+                                        <form method="POST" action="{{ route('superadmin.billing.verify', $inv->uuid) }}" style="margin:0;display:inline" data-confirm="Kembalikan bukti pembayaran ini agar diunggah ulang oleh sekolah?">
                                             @csrf
                                             <input type="hidden" name="keputusan" value="reject">
                                             <button type="submit" class="btn btn-xs btn-warn">Tolak Bukti</button>

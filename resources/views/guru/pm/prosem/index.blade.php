@@ -227,7 +227,7 @@
                                         <td style="text-align:center;font-weight:600">{{ $ps->alokasi_jp }}</td>
                                         <td style="text-align:right">
                                             <form method="POST" action="{{ route('guru.pm.prosem.destroy', $ps) }}"
-                                                  onsubmit="return confirm('Hapus slot ini?');" style="display:inline">
+                                                  data-confirm="Hapus slot ini?" style="display:inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)" aria-label="Hapus"><i class="fas fa-trash"></i></button>

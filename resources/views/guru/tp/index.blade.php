@@ -96,7 +96,7 @@
                                     <td>{{ $tp['fase'] ?? '-' }} &bull; {{ $tp['semester'] ?? '-' }}</td>
                                     <td>{{ $tp['deskripsi'] ?? '-' }}</td>
                                     <td style="text-align:center">
-                                        <form method="POST" action="{{ route('guru.tp.destroy', $tp['id']) }}" onsubmit="return confirm('Hapus butir TP ini?')">
+                                        <form method="POST" action="{{ route('guru.tp.destroy', $tp['id']) }}" data-confirm="Hapus butir TP ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)" aria-label="Hapus">

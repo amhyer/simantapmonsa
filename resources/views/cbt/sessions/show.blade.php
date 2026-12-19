@@ -116,7 +116,7 @@
                 <div class="note note-warn" style="font-size:12px;margin:0">
                     Sesi masih draf. Klik tombol di bawah untuk membekukan snapshot soal dan peserta ujian.
                 </div>
-                <form method="POST" action="{{ route('cbt.sessions.publish', $session) }}" onsubmit="return confirm('Publikasikan sesi ini? Soal dan peserta akan dibekukan.')">
+                <form method="POST" action="{{ route('cbt.sessions.publish', $session) }}" data-confirm="Publikasikan sesi ini? Soal dan peserta akan dibekukan.">
                     @csrf
                     <button type="submit" class="btn btn-primary btn-block">
                         <i class="fas fa-lock"></i> Publikasikan Sesi
@@ -128,7 +128,7 @@
                 <div class="note note-ok" style="font-size:12px;margin:0">
                     Sesi telah dipublikasikan. Klik Buka Sesi saat waktu ujian tiba agar siswa dapat mulai mengerjakan.
                 </div>
-                <form method="POST" action="{{ route('cbt.sessions.start', $session) }}" onsubmit="return confirm('Buka sesi ujian sekarang?')">
+                <form method="POST" action="{{ route('cbt.sessions.start', $session) }}" data-confirm="Buka sesi ujian sekarang?">
                     @csrf
                     <button type="submit" class="btn btn-primary btn-block" style="background:var(--ok);border-color:var(--ok)">
                         <i class="fas fa-play"></i> Buka Sesi Ujian
@@ -143,7 +143,7 @@
                 <a href="{{ route('cbt.sessions.monitoring', $session) }}" class="btn btn-primary btn-block">
                     <i class="fas fa-chart-line"></i> Buka Layar Monitoring
                 </a>
-                <form method="POST" action="{{ route('cbt.sessions.complete', $session) }}" onsubmit="return confirm('Akhiri sesi sekarang? Semua jawaban tersimpan akan langsung dinilai server.')">
+                <form method="POST" action="{{ route('cbt.sessions.complete', $session) }}" data-confirm="Akhiri sesi sekarang? Semua jawaban tersimpan akan langsung dinilai server.">
                     @csrf
                     <button type="submit" class="btn btn-danger btn-block">
                         <i class="fas fa-stop"></i> Akhiri Sesi Ujian

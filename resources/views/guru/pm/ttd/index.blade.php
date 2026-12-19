@@ -59,7 +59,7 @@
 
                 @if($preview['ttd_guru_uri'])
                     <form method="POST" action="{{ route('guru.pm.ttd.hapus') }}" style="margin-top:10px"
-                          onsubmit="return confirm('Hapus gambar tanda tangan digital Anda?');">
+                          data-confirm="Hapus gambar tanda tangan digital Anda?">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)">

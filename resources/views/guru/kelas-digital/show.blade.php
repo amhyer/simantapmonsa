@@ -35,7 +35,7 @@
     <div class="page-actions" style="display:flex;gap:.45rem;flex-wrap:wrap">
         <a href="{{ route('guru.kelas-digital.index') }}" class="btn btn-outline btn-sm">Semua Kelas</a>
         <a href="{{ route('guru.kelas-digital.edit', $kelasDigital) }}" class="btn btn-outline btn-sm">Pengaturan</a>
-        <form method="POST" action="{{ route('guru.kelas-digital.destroy', $kelasDigital) }}" onsubmit="return confirm('Hapus kelas digital ini?')">
+        <form method="POST" action="{{ route('guru.kelas-digital.destroy', $kelasDigital) }}" data-confirm="Hapus kelas digital ini?">
             @csrf @method('DELETE')
             <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
         </form>
@@ -154,7 +154,7 @@
                     <p style="font-size:.82rem;color:#475569;margin:.3rem 0 0"><strong>TP:</strong> {{ $modul->tujuan_pembelajaran }}</p>
                 @endif
             </div>
-            <form method="POST" action="{{ route('guru.kelas-digital.modul.destroy', [$kelasDigital, $modul]) }}" onsubmit="return confirm('Hapus modul beserta pertemuan di dalamnya?')">
+            <form method="POST" action="{{ route('guru.kelas-digital.modul.destroy', [$kelasDigital, $modul]) }}" data-confirm="Hapus modul beserta pertemuan di dalamnya?">
                 @csrf @method('DELETE')
                 <button type="submit" class="btn btn-outline btn-sm" style="color:var(--bad)">Hapus Modul</button>
             </form>
@@ -182,7 +182,7 @@
                                 <p style="font-size:.82rem;color:#64748b;margin:.25rem 0 0">{{ $pertemuan->deskripsi }}</p>
                             @endif
                         </div>
-                        <form method="POST" action="{{ route('guru.kelas-digital.pertemuan.destroy', [$kelasDigital, $pertemuan]) }}" onsubmit="return confirm('Hapus pertemuan ini?')">
+                        <form method="POST" action="{{ route('guru.kelas-digital.pertemuan.destroy', [$kelasDigital, $pertemuan]) }}" data-confirm="Hapus pertemuan ini?">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-outline btn-sm" style="color:var(--bad)">Hapus</button>
                         </form>
@@ -204,7 +204,7 @@
                                                 <a href="{{ $item->tautan }}" target="_blank" rel="noopener noreferrer" style="margin-left:.5rem;color:#2563eb;font-size:.8rem">Buka Tautan</a>
                                             @endif
                                         </div>
-                                        <form method="POST" action="{{ route('guru.kelas-digital.item.destroy', [$kelasDigital, $item]) }}" onsubmit="return confirm('Hapus konten ini?')">
+                                        <form method="POST" action="{{ route('guru.kelas-digital.item.destroy', [$kelasDigital, $item]) }}" data-confirm="Hapus konten ini?">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="btn btn-outline btn-sm">Hapus</button>
                                         </form>
@@ -232,7 +232,7 @@
                                         </div>
                                         <div style="display:flex;gap:.35rem;flex-wrap:wrap">
                                             <a href="{{ route('guru.kelas-digital.tugas.pengumpulan', [$kelasDigital, $tugas]) }}" class="btn btn-primary btn-sm">Periksa &amp; Nilai</a>
-                                            <form method="POST" action="{{ route('guru.kelas-digital.tugas.destroy', [$kelasDigital, $tugas]) }}" onsubmit="return confirm('Hapus tugas ini?')">
+                                            <form method="POST" action="{{ route('guru.kelas-digital.tugas.destroy', [$kelasDigital, $tugas]) }}" data-confirm="Hapus tugas ini?">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="btn btn-outline btn-sm" style="color:var(--bad)">Hapus</button>
                                             </form>

@@ -16,7 +16,7 @@
     </a>
     @if($canEdit ?? false)
         <form method="POST" action="{{ route('admin.pm.alokasi.standar') }}" style="display:inline"
-              onsubmit="return confirm('Isi seluruh tabel sesuai standar Permendikdasmen No. 13 Tahun 2025?');">
+              data-confirm="Isi seluruh tabel sesuai standar Permendikdasmen No. 13 Tahun 2025?">
             @csrf
             <input type="hidden" name="tahun_ajaran" value="{{ $tahunAjaran }}">
             <button type="submit" class="btn btn-sm">

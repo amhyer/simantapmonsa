@@ -189,7 +189,7 @@
                                             <i class="fas fa-edit"></i>
                                         </button>
                                         <form method="POST" action="{{ route('guru.pm.kokurikuler.destroy', $item) }}"
-                                              onsubmit="return confirm('Hapus kegiatan ini?');" style="display:inline">
+                                              data-confirm="Hapus kegiatan ini?" style="display:inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)" aria-label="Hapus"><i class="fas fa-trash"></i></button>

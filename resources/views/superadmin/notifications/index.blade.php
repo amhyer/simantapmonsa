@@ -232,7 +232,7 @@
                                             {{ $n->aktif ? 'Tarik' : 'Aktifkan' }}
                                         </button>
                                     </form>
-                                    <form method="POST" action="{{ route('superadmin.notifications.destroy', $n->uuid) }}" style="display:inline" onsubmit="return confirm('Hapus pemberitahuan ini?')">
+                                    <form method="POST" action="{{ route('superadmin.notifications.destroy', $n->uuid) }}" style="display:inline" data-confirm="Hapus pemberitahuan ini?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-xs btn-ghost" style="color:var(--bad)" aria-label="Hapus pemberitahuan">

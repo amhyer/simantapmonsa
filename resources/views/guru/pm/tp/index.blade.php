@@ -10,7 +10,7 @@
 
 @section('header_actions')
     <form method="POST" action="{{ route('guru.pm.tp.sinkron-erapor') }}" style="display:inline"
-          onsubmit="return confirm('Sinkronkan daftar TP ini ke modul TP e-Rapor Anda?');">
+          data-confirm="Sinkronkan daftar TP ini ke modul TP e-Rapor Anda?">
         @csrf
         <input type="hidden" name="mapel" value="{{ $mapelFilter }}">
         <input type="hidden" name="fase" value="{{ $faseFilter }}">
@@ -229,7 +229,7 @@
                                             <i class="fas fa-edit"></i>
                                         </button>
                                         <form method="POST" action="{{ route('guru.pm.tp.destroy', $tp) }}"
-                                              onsubmit="return confirm('Hapus TP ini?');" style="display:inline">
+                                              data-confirm="Hapus TP ini?" style="display:inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)" aria-label="Hapus">

@@ -92,7 +92,7 @@
                                 <td style="padding:8px 12px;text-align:center;font-size:12px;font-weight:600">{{ $d->predikat ?? '-' }}</td>
                                 <td style="padding:8px 12px;font-size:12px;color:#667085">{{ $d->catatan ?? '-' }}</td>
                                 <td style="padding:8px 12px;text-align:center">
-                                    <form action="{{ route('guru.dimensi.destroy', $d->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus?')">
+                                    <form action="{{ route('guru.dimensi.destroy', $d->id) }}" method="POST" style="display:inline" data-confirm="Hapus?">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus">🗑</button>
                                     </form>

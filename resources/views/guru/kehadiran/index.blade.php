@@ -132,7 +132,7 @@
                                 <td style="padding:8px 12px;text-align:center"><span style="background:{{ $bg }};color:{{ $fg }};padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ $label }}</span></td>
                                 <td style="padding:8px 12px;font-size:12px;color:#667085">{{ $k->keterangan ?? '-' }}</td>
                                 <td style="padding:8px 12px;text-align:center">
-                                    <form action="{{ route('guru.kehadiran.destroy', $k->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus?')">
+                                    <form action="{{ route('guru.kehadiran.destroy', $k->id) }}" method="POST" style="display:inline" data-confirm="Hapus?">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus">🗑</button>
                                     </form>

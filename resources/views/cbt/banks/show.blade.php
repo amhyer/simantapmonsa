@@ -41,7 +41,7 @@
         </div>
 
         <div style="display:flex;align-items:center;gap:8px">
-            <form method="POST" action="{{ route('cbt.question-banks.destroy', $bank) }}" onsubmit="return confirm('Hapus seluruh bank soal ini? Bank yang telah digunakan oleh sesi ujian tidak dapat dihapus.')">
+            <form method="POST" action="{{ route('cbt.question-banks.destroy', $bank) }}" data-confirm="Hapus seluruh bank soal ini? Bank yang telah digunakan oleh sesi ujian tidak dapat dihapus.">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger btn-sm">
@@ -110,7 +110,7 @@
                         onclick="const f = document.getElementById('edit-box-{{ $question->id }}'); f.style.display = f.style.display === 'none' ? 'block' : 'none'">
                     <i class="fas fa-edit"></i> Edit Soal
                 </button>
-                <form method="POST" action="{{ route('cbt.questions.destroy', $question) }}" onsubmit="return confirm('Hapus butir soal #{{ $globalIndex }} ini?')">
+                <form method="POST" action="{{ route('cbt.questions.destroy', $question) }}" data-confirm="Hapus butir soal #{{ $globalIndex }} ini?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-secondary btn-sm" style="color:var(--bad)" title="Hapus soal">

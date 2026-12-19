@@ -10,7 +10,7 @@
 
 @section('header_actions')
     <form method="POST" action="{{ route('guru.pm.cp.standar') }}" style="display:inline"
-          onsubmit="return confirm('Muat CP standar Kurikulum Merdeka SD (BSKAP 2025) ke bank CP?');">
+          data-confirm="Muat CP standar Kurikulum Merdeka SD (BSKAP 2025) ke bank CP?">
         @csrf
         <button type="submit" class="btn btn-sm">
             <i class="fas fa-book-open"></i> Muat CP BSKAP 2025
@@ -202,7 +202,7 @@
                                             <i class="fas fa-edit"></i>
                                         </button>
                                         <form method="POST" action="{{ route('guru.pm.cp.destroy', $cp) }}"
-                                              onsubmit="return confirm('Hapus CP ini?');" style="display:inline">
+                                              data-confirm="Hapus CP ini?" style="display:inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)" aria-label="Hapus">

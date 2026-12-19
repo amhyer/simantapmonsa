@@ -78,7 +78,7 @@
     <div class="card" style="margin-bottom:16px">
         <div class="card-body" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
             <form method="POST" action="{{ route('guru.pm.prota.ambil-atp') }}" style="display:inline"
-                  onsubmit="return confirm('Ganti daftar Prota mapel ini dengan data dari ATP?');">
+                  data-confirm="Ganti daftar Prota mapel ini dengan data dari ATP?">
                 @csrf
                 <input type="hidden" name="tahun_ajaran" value="{{ $tahunAjaran }}">
                 <input type="hidden" name="tingkat" value="{{ $tingkat }}">
