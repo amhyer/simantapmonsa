@@ -180,11 +180,19 @@ class EraporXspBackupRestoreTest extends TestCase
                 'tempat_ttd' => 'Makassar',
                 'status_kepsek' => 'Kepala Sekolah',
             ]]],
-            45 => ['nm_tabel' => 'tabel kelas ekskul', 'tabel' => 'public.tabel_kelas_ekskul', 'data' => [[
-                'id_kelas_ekskul' => 'eks-kelas-1',
-                'id_ekskul' => 'eks-1',
-                'nm_ekskul' => 'Pramuka',
-            ]]],
+            45 => ['nm_tabel' => 'tabel kelas ekskul', 'tabel' => 'public.tabel_kelas_ekskul', 'data' => [
+                [
+                    'id_kelas_ekskul' => 'eks-kelas-1',
+                    'id_ekskul' => 'eks-1',
+                    'nm_ekskul' => 'Pramuka',
+                ],
+                [
+                    // Variasi huruf besar/kecil tidak boleh membuat baris ekstrakurikuler duplikat.
+                    'id_kelas_ekskul' => 'eks-kelas-2',
+                    'id_ekskul' => 'eks-2',
+                    'nm_ekskul' => 'PRAMUKA',
+                ],
+            ]],
             46 => ['nm_tabel' => 'tabel nilai ekstra', 'tabel' => 'public.tabel_nilai_ekstra', 'data' => [[
                 'peserta_didik_id' => $siswaUuid,
                 'id_kelas_ekskul' => 'eks-kelas-1',
@@ -298,6 +306,7 @@ class EraporXspBackupRestoreTest extends TestCase
         $this->assertSame(2, DB::table('kehadiran')->count());
         $this->assertSame(1, DB::table('kenaikan_kelas')->count());
         $this->assertSame(1, TanggalRapor::count());
+        $this->assertSame(1, Ekstrakurikuler::count());
         $this->assertSame(1, Ekstrakurikuler::where('nama', 'Pramuka')->count());
         $this->assertSame(1, DB::table('siswa_ekstrakurikuler')->count());
         $this->assertSame(1, TemaKokurikuler::count());

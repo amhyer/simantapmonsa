@@ -238,17 +238,37 @@ class EraporXspRecordsImporter
 
         // 12. Ekstrakurikuler (`public.tabel_kelas_ekskul` + `public.tabel_nilai_ekstra`)
         $ekskulKeyToModelId = [];
+        $ekskulByLowerName = [];
+        foreach (Ekstrakurikuler::withoutGlobalScope('schoolOwnership')
+            ->where('tenant_id', $tenantId)
+            ->orderBy('id')
+            ->get(['id', 'nama']) as $existingEks) {
+            $norm = mb_strtolower(trim((string) $existingEks->nama));
+            if ($norm !== '' && ! isset($ekskulByLowerName[$norm])) {
+                $ekskulByLowerName[$norm] = (int) $existingEks->id;
+            }
+        }
         foreach ($tables['public.tabel_kelas_ekskul']['rows'] ?? [] as $row) {
             $nmEkskul = trim((string) ($row['nm_ekskul'] ?? ''));
             if ($nmEkskul === '') {
                 continue;
             }
-            $eks = Ekstrakurikuler::withoutGlobalScope('schoolOwnership')->firstOrCreate(
-                ['tenant_id' => $tenantId, 'nama' => $nmEkskul],
-                ['tenant_owned' => $tenantId !== null, 'aktif' => true, 'deskripsi' => $row['sk_ekskul'] ?? null]
-            );
-            $ekskulKeyToModelId[(string) ($row['id_kelas_ekskul'] ?? '')] = $eks->id;
-            $ekskulKeyToModelId[(string) ($row['id_ekskul'] ?? '')] = $eks->id;
+            $norm = mb_strtolower($nmEkskul);
+            if (isset($ekskulByLowerName[$norm])) {
+                $eksId = $ekskulByLowerName[$norm];
+            } else {
+                $eks = Ekstrakurikuler::withoutGlobalScope('schoolOwnership')->create([
+                    'tenant_id' => $tenantId,
+                    'nama' => $nmEkskul,
+                    'tenant_owned' => $tenantId !== null,
+                    'aktif' => true,
+                    'deskripsi' => $row['sk_ekskul'] ?? null,
+                ]);
+                $eksId = (int) $eks->id;
+                $ekskulByLowerName[$norm] = $eksId;
+            }
+            $ekskulKeyToModelId[(string) ($row['id_kelas_ekskul'] ?? '')] = $eksId;
+            $ekskulKeyToModelId[(string) ($row['id_ekskul'] ?? '')] = $eksId;
             $stats['ekstrakurikuler']++;
         }
 
