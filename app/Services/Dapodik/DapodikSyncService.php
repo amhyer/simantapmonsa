@@ -605,13 +605,10 @@ class DapodikSyncService
         $year = (int) mb_substr($semesterId, 0, 4);
         $semesterDigit = (int) mb_substr($semesterId, -1);
 
-        if ($semesterDigit === 2) {
-            $tahunAjaran = ($year - 1).'/'.$year;
-            $namaSemester = 'genap';
-        } else {
-            $tahunAjaran = $year.'/'.($year + 1);
-            $namaSemester = 'ganjil';
-        }
+        // Konvensi kode semester Dapodik/e-Rapor Indonesia: 4 digit pertama adalah
+        // tahun awal ajaran (mis. 20251 = 2025/2026 ganjil, 20252 = 2025/2026 genap).
+        $tahunAjaran = $year.'/'.($year + 1);
+        $namaSemester = $semesterDigit === 2 ? 'genap' : 'ganjil';
 
         return Semester::firstOrCreate(
             ['semester_id' => $semesterId],
