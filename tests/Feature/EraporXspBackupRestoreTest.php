@@ -304,6 +304,23 @@ class EraporXspBackupRestoreTest extends TestCase
         $this->assertSame('Pertahankan semangat belajar.', $catatan->catatan);
 
         $this->assertSame(2, DB::table('kehadiran')->count());
+
+        // Restore ulang dengan semester 20252 tidak boleh menghapus rekap .xsp semester lain (20241).
+        $siswa = Siswa::where('nisn', '3134143823')->first();
+        DB::table('kehadiran')->insert([
+            'uuid' => '00000000-0000-4000-8000-000000002410',
+            'tenant_id' => $admin->tenant_id,
+            'guru_id' => $admin->id,
+            'siswa_id' => $siswa->id,
+            'tanggal' => '2024-07-02',
+            'status' => 'S',
+            'keterangan' => 'Rekap e-Rapor (.xsp) 20241',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $svc->restoreFromXsp($outerTmp, $admin->tenant_id);
+        $this->assertSame(1, DB::table('kehadiran')->where('keterangan', 'Rekap e-Rapor (.xsp) 20241')->count());
+        $this->assertSame(2, DB::table('kehadiran')->where('keterangan', 'Rekap e-Rapor (.xsp) 20252')->count());
         $this->assertSame(1, DB::table('kenaikan_kelas')->count());
         $this->assertSame(1, TanggalRapor::count());
         $this->assertSame(1, Ekstrakurikuler::count());

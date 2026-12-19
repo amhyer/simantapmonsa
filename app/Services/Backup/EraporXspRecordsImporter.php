@@ -383,22 +383,11 @@ class EraporXspRecordsImporter
         // 13b. Ketidakhadiran Rapor (`public.tabel_kehadiran` -> `kehadiran`)
         if (Schema::hasTable('kehadiran') && ! empty($tables['public.tabel_kehadiran']['rows'])) {
             $kehadiranHasTenant = Schema::hasColumn('kehadiran', 'tenant_id');
-            $hapusQ = DB::table('kehadiran')->where('keterangan', 'like', 'Rekap e-Rapor (.xsp)%');
-            if ($kehadiranHasTenant && $tenantId !== null) {
-                $hapusQ->where('tenant_id', $tenantId);
-            }
-            $hapusQ->delete();
-
-            $usedAttendanceDates = [];
-            $existingAttQ = DB::table('kehadiran')->select(['siswa_id', 'tanggal']);
-            if ($kehadiranHasTenant && $tenantId !== null) {
-                $existingAttQ->where('tenant_id', $tenantId);
-            }
-            foreach ($existingAttQ->cursor() as $attRow) {
-                $usedAttendanceDates[(int) $attRow->siswa_id][(string) $attRow->tanggal] = true;
-            }
-
-            $kehadiranBatch = [];
+            // Hanya hapus ulang rekap kehadiran untuk semester yang benar-benar ada
+            // di dalam file .xsp ini, agar restore parsial 1 semester tidak menghapus
+            // rekap .xsp semester lain milik tenant yang sama.
+            $validKehadiranRows = [];
+            $semCodesToReplace = [];
             foreach ($tables['public.tabel_kehadiran']['rows'] as $row) {
                 $pdUuid = trim((string) ($row['peserta_didik_id'] ?? ''));
                 $aUuid = trim((string) ($row['anggota_rombel_id'] ?? ''));
@@ -410,8 +399,30 @@ class EraporXspRecordsImporter
                 if (! $siswaId) {
                     continue;
                 }
-
                 $semCode = trim((string) ($row['semester_id'] ?? ($aInfo['semester_code'] ?? '20252')));
+                $validKehadiranRows[] = [$row, $aInfo, $siswaId, $semCode];
+                $semCodesToReplace[$semCode] = 'Rekap e-Rapor (.xsp) '.$semCode;
+            }
+
+            if ($semCodesToReplace !== []) {
+                $hapusQ = DB::table('kehadiran')->whereIn('keterangan', array_values($semCodesToReplace));
+                if ($kehadiranHasTenant && $tenantId !== null) {
+                    $hapusQ->where('tenant_id', $tenantId);
+                }
+                $hapusQ->delete();
+            }
+
+            $usedAttendanceDates = [];
+            $existingAttQ = DB::table('kehadiran')->select(['siswa_id', 'tanggal']);
+            if ($kehadiranHasTenant && $tenantId !== null) {
+                $existingAttQ->where('tenant_id', $tenantId);
+            }
+            foreach ($existingAttQ->cursor() as $attRow) {
+                $usedAttendanceDates[(int) $attRow->siswa_id][(string) $attRow->tanggal] = true;
+            }
+
+            $kehadiranBatch = [];
+            foreach ($validKehadiranRows as [$row, $aInfo, $siswaId, $semCode]) {
                 $yr = (int) substr($semCode, 0, 4);
                 if ($yr < 2000) {
                     $yr = (int) date('Y');
