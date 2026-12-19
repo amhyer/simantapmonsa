@@ -286,7 +286,6 @@ class DapodikResetTest extends TestCase
         $this->assertStringContainsString('Laporan Presensi', $sidebarKosong);
         $this->assertStringContainsString('Kirim Nilai Ke Dapodik', $sidebarKosong);
         $this->assertStringContainsString('E-Rapor', $tabsKosong);
-
         $sidebarEraporKosong = $extractSidebar($this->actingAs($admin)->get(route('admin.erapor.dashboard'))->assertOk()->getContent());
         $this->assertStringContainsString('Daftar Tema', $sidebarEraporKosong);
 
@@ -363,7 +362,6 @@ class DapodikResetTest extends TestCase
         $this->assertStringContainsString('Foto Siswa', $sidebarLengkap);
         $this->assertStringContainsString('Kirim Nilai Ke Dapodik', $sidebarLengkap);
         $this->assertStringContainsString('E-Rapor', $tabsLengkap);
-
         $sidebarEraporLengkap = $extractSidebar($this->actingAs($admin)->get(route('admin.erapor.dashboard'))->assertOk()->getContent());
         $this->assertStringContainsString('Daftar Tema', $sidebarEraporLengkap);
 

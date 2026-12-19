@@ -50,7 +50,7 @@ class EraporDashboardController extends Controller
             'kelompok' => KelompokKokurikuler::count(),
         ];
 
-        $statusKerja = app(StatusKerjaAdminService::class)->build($activeSemesterId, null, true);
+        $statusKerja = app(StatusKerjaAdminService::class)->build($activeSemesterId);
         $checklistRapor = $statusKerja['items'];
         $progresChecklist = $statusKerja['progres'];
 

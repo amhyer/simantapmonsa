@@ -97,7 +97,7 @@
             <div class="card-body" style="display:grid;gap:8px">
                 <a href="{{ route('ortu.kebiasaan.index') }}" class="btn btn-ghost btn-block"><i class="fas fa-clipboard-list"></i> Isi 7 Kebiasaan</a>
                 <a href="{{ route('ortu.nilai.index') }}" class="btn btn-ghost btn-block"><i class="fas fa-chart-bar"></i> Lihat Perkembangan Nilai</a>
-                <a href="{{ route('tka.parent.index') }}" class="btn btn-ghost btn-block"><i class="fas fa-award"></i> Laporan Karakter & TKA Anak</a>
+                <a href="{{ modulAsesmenAktif() ? route('tka.parent.index') : route('ortu.tka-riwayat.index') }}" class="btn btn-ghost btn-block"><i class="fas fa-award"></i> Laporan Karakter & TKA Anak</a>
             </div>
         </div>
     </div>
@@ -106,7 +106,7 @@
         <div class="card" style="margin-top:16px;border-left:4px solid #D97706">
             <div class="card-header">
                 <h3><i class="fas fa-award" style="color:#D97706;margin-right:8px"></i>Perkembangan Profil Karakter & TKA Anak</h3>
-                <a href="{{ route('tka.parent.index') }}" class="btn btn-ghost btn-sm">Lihat Detail Laporan &rarr;</a>
+                <a href="{{ modulAsesmenAktif() ? route('tka.parent.index') : route('ortu.tka-riwayat.index') }}" class="btn btn-ghost btn-sm">Lihat Detail Laporan &rarr;</a>
             </div>
             <div class="card-body">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">

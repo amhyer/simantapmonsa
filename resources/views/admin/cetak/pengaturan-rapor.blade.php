@@ -5,6 +5,15 @@
 @section('page_subtitle', 'Atur kop kementerian, ukuran kertas, format nilai, tanda tangan digital, dan pratinjau langsung')
 
 @section('content')
+@include('admin.partials.subtabs', [
+    'label' => 'Pengaturan Rapor & Cetak',
+    'items' => [
+        ['route' => 'admin.referensi.tanggal-rapor', 'label' => 'Tanggal Rapor', 'icon' => 'fas fa-calendar-alt'],
+        ['route' => 'admin.referensi.logo-ttd', 'label' => 'Logo & TTD', 'icon' => 'fas fa-stamp'],
+        ['route' => 'admin.cetak.pengaturan-rapor', 'label' => 'Pengaturan Cetak Rapor', 'icon' => 'fas fa-sliders-h'],
+        ['route' => 'admin.cetak.modifikasi-tampilan', 'label' => 'Modifikasi Tampilan Rapor', 'icon' => 'fas fa-palette'],
+    ],
+])
 <div class="grid grid-2" style="gap:20px;align-items:start">
     {{-- Form Pengaturan --}}
     <div class="card">

@@ -6,6 +6,17 @@
 @section('page_subtitle', 'Atur mata pelajaran, kelompok, dan urutan tampil pada Transkrip Nilai Ijazah')
 
 @section('content')
+    @include('admin.partials.subtabs', [
+        'label' => 'Pengaturan Transkrip Ijazah',
+        'items' => [
+            ['route' => 'admin.transkrip.setting', 'label' => 'Setting Transkrip', 'icon' => 'fas fa-cog'],
+            ['route' => 'admin.transkrip.nomor', 'label' => 'Nomor Ijazah', 'icon' => 'fas fa-id-card'],
+            ['route' => 'admin.transkrip.mapping-mapel', 'label' => 'Mapping Mapel Ijazah', 'icon' => 'fas fa-random'],
+            ['route' => 'admin.transkrip.input', 'label' => 'Input Nilai', 'icon' => 'fas fa-edit'],
+            ['route' => 'admin.transkrip.import', 'label' => 'Import Nilai', 'icon' => 'fas fa-file-upload'],
+            ['route' => 'admin.transkrip.cetak', 'label' => 'Cetak Transkrip', 'icon' => 'fas fa-print'],
+        ],
+    ])
     <div style="margin-bottom:16px;padding:12px 16px;border-radius:10px;background:#EEF4FF;border:1px solid #C7D7FE;color:#1E3A8A;font-size:13px">
         <i class="fas fa-info-circle" style="margin-right:6px"></i>
         Silakan aktifkan dan tentukan <strong>Mapel Transkrip (Ya)</strong> untuk mata pelajaran yang ditampilkan pada Transkrip Nilai Ijazah. Pengaktifan mapel dapat dilakukan melalui <a href="{{ route('admin.mapel.index') }}" style="font-weight:700;text-decoration:underline">Data Mata Pelajaran</a>.

@@ -6,6 +6,15 @@
 @section('page_subtitle', 'Atur tanggal pembagian rapor per tahun ajaran dan semester')
 
 @section('content')
+    @include('admin.partials.subtabs', [
+        'label' => 'Pengaturan Rapor & Cetak',
+        'items' => [
+            ['route' => 'admin.referensi.tanggal-rapor', 'label' => 'Tanggal Rapor', 'icon' => 'fas fa-calendar-alt'],
+            ['route' => 'admin.referensi.logo-ttd', 'label' => 'Logo & TTD', 'icon' => 'fas fa-stamp'],
+            ['route' => 'admin.cetak.pengaturan-rapor', 'label' => 'Pengaturan Cetak Rapor', 'icon' => 'fas fa-sliders-h'],
+            ['route' => 'admin.cetak.modifikasi-tampilan', 'label' => 'Modifikasi Tampilan Rapor', 'icon' => 'fas fa-palette'],
+        ],
+    ])
     <div class="card" style="margin-bottom:16px">
         <div class="card-header">
             <h3>Tambah / Perbarui Tanggal</h3>

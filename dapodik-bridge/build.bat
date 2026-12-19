@@ -5,7 +5,7 @@ REM  Run this to create the EXE file
 REM ============================================
 
 echo [1/3] Installing dependencies...
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.lock
 
 echo [2/3] Building EXE with PyInstaller...
 pyinstaller --onefile --windowed --name "SIMANTAP-Bridge" ^

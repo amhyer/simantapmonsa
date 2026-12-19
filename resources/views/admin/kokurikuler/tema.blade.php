@@ -6,6 +6,14 @@
 @section('page_subtitle', 'Daftar tema kegiatan kokurikuler / projek penguatan profil lulusan')
 
 @section('content')
+    @include('admin.partials.subtabs', [
+        'label' => 'Kokurikuler',
+        'items' => [
+            ['route' => 'admin.kokurikuler.tema', 'label' => 'Daftar Tema', 'icon' => 'fas fa-bullseye'],
+            ['route' => 'admin.kokurikuler.kegiatan', 'label' => 'Kegiatan Kokurikuler', 'icon' => 'fas fa-tasks'],
+            ['route' => 'admin.kokurikuler.kelompok', 'label' => 'Kelompok Kokurikuler', 'icon' => 'fas fa-users'],
+        ],
+    ])
     <div class="card" style="margin-bottom:16px">
         <div class="card-header">
             <h3>Tambah Tema</h3>

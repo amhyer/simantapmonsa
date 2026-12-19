@@ -109,7 +109,7 @@
                 <span class="tag tag-mut">{{ $totalPenilaian }} total</span>
             </div>
             <div class="card-body tight">
-                <div class="table-wrapper">
+                <div class="table-wrapper table-mobile-cards">
                     <table style="width:100%;border-collapse:collapse">
                         <thead>
                             <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
@@ -123,10 +123,10 @@
                         <tbody>
                             @foreach($allNilai as $n)
                                 <tr>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;font-size:13px">
+                                    <td data-label="Tanggal" style="padding:11px 14px;border-bottom:1px solid #E4E7EC;font-size:13px">
                                         {{ \Carbon\Carbon::parse($n->tanggal)->translatedFormat('d M Y') }}
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
+                                    <td data-label="Jenis" style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
                                         @php
                                             $tagClass = match($n->jenis) {
                                                 'Kuis' => 'tag-primary',
@@ -139,13 +139,13 @@
                                         @endphp
                                         <span class="tag {{ $tagClass }}">{{ $n->jenis }}</span>
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;font-size:13px">
+                                    <td data-label="Judul" style="padding:11px 14px;border-bottom:1px solid #E4E7EC;font-size:13px">
                                         {{ $n->judul_penilaian ?? '-' }}
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;font-size:13px;color:var(--muted)">
+                                    <td data-label="Mapel" style="padding:11px 14px;border-bottom:1px solid #E4E7EC;font-size:13px;color:var(--muted)">
                                         {{ $n->mata_pelajaran ?? '-' }}
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
+                                    <td data-label="Nilai" style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
                                         @php
                                             $skor = $n->nilai;
                                         @endphp
@@ -167,9 +167,9 @@
                 // Chart.js dimuat sebagai modul Vite (deferred), jadi inisialisasi
                 // harus menunggu DOM siap — sama seperti halaman grafik lainnya.
                 document.addEventListener('DOMContentLoaded', function() {
-                const labels = <x-chart-data :value="$allNilai->pluck('tanggal')->reverse()->map(fn($t) => \Carbon\Carbon::parse($t)->translatedFormat('d M'))->toArray()" />;
-                const dataValues = <x-chart-data :value="$allNilai->pluck('nilai')->reverse()->toArray()" />;
-                const types = <x-chart-data :value="$allNilai->pluck('jenis')->reverse()->toArray()" />;
+                const labels = <x-chart-data :value="$allNilai->pluck('tanggal')->reverse()->map(fn($t) => \Carbon\Carbon::parse($t)->translatedFormat('d M'))->values()->toArray()" />;
+                const dataValues = <x-chart-data :value="$allNilai->pluck('nilai')->reverse()->values()->toArray()" />;
+                const types = <x-chart-data :value="$allNilai->pluck('jenis')->reverse()->values()->toArray()" />;
 
                 const typeColors = {
                     'Kuis': '#1F3864',
