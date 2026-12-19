@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\ThrottledFailureLogger;
 use Google\Client;
 use Google\Service\Sheets;
 use Google\Service\Sheets\BatchUpdateSpreadsheetRequest;
@@ -307,7 +308,13 @@ class GoogleSheetsService
                 try {
                     $this->service->spreadsheets->batchUpdate($spreadsheetId, $request);
                 } catch (\Exception $e) {
-                    // Sheet might be empty, ignore
+                    // Sheet mungkin kosong atau rentang baris tidak valid.
+                    ThrottledFailureLogger::report(
+                        'Gagal menjalankan batchUpdate Google Sheets.',
+                        'gsheets_batch_update_fail:',
+                        'batch_update',
+                        $e,
+                    );
                 }
 
                 return;

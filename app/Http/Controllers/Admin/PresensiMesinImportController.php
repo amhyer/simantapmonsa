@@ -16,6 +16,7 @@ use App\Services\MesinPresensi\PresensiMesinFileParser;
 use App\Services\MesinPresensi\PresensiMesinKaryawanService;
 use App\Services\MesinPresensi\PresensiMesinPullService;
 use App\Services\PresensiMesinService;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -303,8 +304,14 @@ class PresensiMesinImportController extends Controller
                 if ($rentang['maks'] !== null) {
                     $status['terakhir_scan'] = $rentang['maks']->toDateTimeString();
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 // Lewati informasi rentang waktu bila pembacaan gagal.
+                ThrottledFailureLogger::report(
+                    'Gagal membaca rentang waktu scan presensi mesin.',
+                    'presensi_import_range_fail:',
+                    'scan_time_range',
+                    $e,
+                );
             }
         }
 

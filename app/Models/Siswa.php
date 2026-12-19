@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenant;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -113,8 +114,15 @@ class Siswa extends Model
             try {
                 $linked = User::whereJsonContains('terhubung_dengan', $siswa->id)->pluck('id');
                 $ids = $ids->merge($linked);
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 // Driver DB tanpa dukungan JSON contains (abaikan relasi ortu di sini).
+                ThrottledFailureLogger::report(
+                    'Gagal mencari akun orang tua terkait saat membersihkan cache foto siswa.',
+                    'siswa_foto_cache_fail:',
+                    'linked_parent_lookup',
+                    $e,
+                    $siswa->tenant_id !== null ? (int) $siswa->tenant_id : null,
+                );
             }
             foreach ($ids as $id) {
                 Cache::forget('layout-foto-v2-'.$id);

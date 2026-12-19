@@ -6,6 +6,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\MesinPresensi\AttendanceDatabaseReader;
 use App\Services\PresensiMesinService;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -156,8 +157,14 @@ class PresensiMesinSyncCommand extends Command
                 $mulai = Carbon::parse($terakhir, config('app.timezone'))->startOfDay()->subDay();
 
                 return $mulai->lt($batasMundur) ? $batasMundur : $mulai;
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 // Abaikan nilai cache yang rusak dan pakai default di bawah.
+                ThrottledFailureLogger::report(
+                    'Nilai cache tanggal sinkron terakhir presensi mesin tidak valid.',
+                    'presensi_sync_cache_fail:',
+                    'parse_last_sync',
+                    $e,
+                );
             }
         }
 

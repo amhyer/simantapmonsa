@@ -3,6 +3,7 @@
 namespace App\Services\Elearning;
 
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -129,8 +130,14 @@ class ElearningFileService
             if (Storage::disk(self::DISK)->exists($path)) {
                 Storage::disk(self::DISK)->delete($path);
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             // Jangan gagal-total saat pembersihan berkas lama.
+            ThrottledFailureLogger::report(
+                'Gagal menghapus berkas lama e-learning dari penyimpanan.',
+                'elearning_file_delete_fail:',
+                'delete_old_file',
+                $e,
+            );
         }
     }
 

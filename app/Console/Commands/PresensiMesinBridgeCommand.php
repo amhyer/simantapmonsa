@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\MesinPresensi\AttendanceDatabaseReader;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -229,8 +230,14 @@ class PresensiMesinBridgeCommand extends Command
                 $mulai = Carbon::parse($terakhir, config('app.timezone'))->startOfDay()->subDay();
 
                 return $mulai->lt($batasMundur) ? $batasMundur : $mulai;
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 // State rusak: pakai default di bawah.
+                ThrottledFailureLogger::report(
+                    'State tanggal terakhir bridge presensi mesin tidak valid.',
+                    'presensi_bridge_state_fail:',
+                    'parse_last_sync',
+                    $e,
+                );
             }
         }
 
