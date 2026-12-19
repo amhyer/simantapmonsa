@@ -93,7 +93,7 @@
                                     </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right;white-space:nowrap">
                                         <button type="button" class="btn btn-sm btn-ghost" onclick="bukaEditKelompok({{ $k->id }}, {{ $k->kegiatan_id }}, @js($k->nama), @js($k->kegiatan?->koordinator ?? ''), @js($k->keterangan ?? ''))">Edit</button>
-                                        <form action="{{ route('admin.kokurikuler.kelompok.destroy', $k) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus kelompok ini?')">
+                                        <form action="{{ route('admin.kokurikuler.kelompok.destroy', $k) }}" method="POST" style="display:inline" data-confirm="Hapus kelompok ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)">Hapus</button>

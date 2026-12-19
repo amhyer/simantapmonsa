@@ -45,7 +45,7 @@
                 <div style="font-size:13px;color:#344054">
                     Daftar nama/PIN dari mesin absensi yang belum terhubung ke akun pegawai sekolah ini:
                 </div>
-                <form action="{{ route('admin.presensi.mesin.pemetaan.buat-semua') }}" method="POST" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" onsubmit="return confirm('Buat akun baru otomatis untuk seluruh PIN mesin yang belum terhubung di bawah ini?')">
+                <form action="{{ route('admin.presensi.mesin.pemetaan.buat-semua') }}" method="POST" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" data-confirm="Buat akun baru otomatis untuk seluruh PIN mesin yang belum terhubung di bawah ini?">
                     @csrf
                     <select name="peran" class="form-control" style="width:auto;padding:4px 8px;font-size:13px" aria-label="Peran untuk buat semua akun">
                         <option value="tendik" {{ ($opsiAutoAkun['peran'] ?? 'tendik') === 'tendik' ? 'selected' : '' }}>Sebagai Tendik</option>
@@ -115,7 +115,7 @@
                                     </form>
                                 </td>
                                 <td style="text-align:center">
-                                    <form action="{{ route('admin.presensi.mesin.pemetaan.hapus') }}" method="POST" onsubmit="return confirm('Hapus PIN {{ $item['nik'] }} dari daftar antrean pemetaan?')">
+                                    <form action="{{ route('admin.presensi.mesin.pemetaan.hapus') }}" method="POST" data-confirm="Hapus PIN {{ $item['nik'] }} dari daftar antrean pemetaan?">
                                         @csrf
                                         @method('DELETE')
                                         <input type="hidden" name="nik" value="{{ $item['nik'] }}">

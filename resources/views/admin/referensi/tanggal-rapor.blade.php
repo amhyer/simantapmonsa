@@ -79,7 +79,7 @@
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $d->tanggal ? $d->tanggal->translatedFormat('d M Y') : '-' }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $d->tempat ?? '-' }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
-                                        <form action="{{ route('admin.referensi.tanggal-rapor.destroy', $d) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus tanggal rapor ini?')">
+                                        <form action="{{ route('admin.referensi.tanggal-rapor.destroy', $d) }}" method="POST" style="display:inline" data-confirm="Hapus tanggal rapor ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)">Hapus</button>

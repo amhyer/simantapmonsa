@@ -10,7 +10,7 @@
         <i class="fas fa-upload"></i> Reset dan Upload Masal Foto Siswa
     </button>
     @if($denganFoto > 0)
-        <form action="{{ route('admin.referensi.foto-siswa.reset-semua') }}" method="POST" style="display:inline" onsubmit="return confirm('Reset / hapus seluruh foto siswa ({{ $denganFoto }} foto)?')">
+        <form action="{{ route('admin.referensi.foto-siswa.reset-semua') }}" method="POST" style="display:inline" data-confirm="Reset / hapus seluruh foto siswa ({{ $denganFoto }} foto)?">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad);border:1px solid #FECDCA">
@@ -112,7 +112,7 @@
                                                 </button>
                                             </form>
                                             @if($s->foto)
-                                                <form action="{{ route('admin.referensi.foto-siswa.destroy', $s) }}" method="POST" onsubmit="return confirm('Hapus foto {{ $s->nama_peserta_didik }}?')">
+                                                <form action="{{ route('admin.referensi.foto-siswa.destroy', $s) }}" method="POST" data-confirm="Hapus foto {{ $s->nama_peserta_didik }}?">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad);border:1px solid #FECDCA" title="Hapus Foto">

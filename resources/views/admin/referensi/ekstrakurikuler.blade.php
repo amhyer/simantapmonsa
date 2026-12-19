@@ -59,7 +59,7 @@
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC"><b>{{ $e->nama }}</b><div style="font-size:12px;color:#667085">{{ $e->deskripsi ?? '-' }}</div></td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $e->pembina?->nama_lengkap ?? '-' }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
-                                        <form action="{{ route('admin.referensi.ekstrakurikuler.destroy', $e) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus ekstrakurikuler ini?')">
+                                        <form action="{{ route('admin.referensi.ekstrakurikuler.destroy', $e) }}" method="POST" style="display:inline" data-confirm="Hapus ekstrakurikuler ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)">Hapus</button>

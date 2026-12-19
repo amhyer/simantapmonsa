@@ -226,7 +226,7 @@
                                 @if($session->status === 'ongoing')
                                 <form action="{{ route('admin.tryout.sessions.force-complete', $session) }}" 
                                       method="POST" style="display:inline"
-                                      onsubmit="return confirm('Yakin ingin memaksa menyelesaikan semua sesi yang sedang berjalan?')">
+                                      data-confirm="Yakin ingin memaksa menyelesaikan semua sesi yang sedang berjalan?">
                                     @csrf
                                     <button type="submit" class="btn btn-sm btn-warning" title="Force Complete">
                                         <i class="fas fa-stop"></i>
@@ -236,7 +236,7 @@
                                 @if($session->results->count() == 0 && $session->status === 'draft')
                                 <form action="{{ route('admin.tryout.sessions.destroy', $session) }}" 
                                       method="POST" style="display:inline"
-                                      onsubmit="return confirm('Yakin ingin menghapus sesi ini?')">
+                                      data-confirm="Yakin ingin menghapus sesi ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-danger" title="Hapus">

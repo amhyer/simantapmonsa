@@ -14,7 +14,7 @@
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <h3>Data Anggota Kelompok ({{ count($anggotaIds) }} siswa terpilih)</h3>
             @if(count($anggotaIds) > 0)
-                <form action="{{ route('admin.kokurikuler.anggota.update', $kelompok) }}" method="POST" style="margin:0" onsubmit="return confirm('Hapus semua anggota dari kelompok ini?')">
+                <form action="{{ route('admin.kokurikuler.anggota.update', $kelompok) }}" method="POST" style="margin:0" data-confirm="Hapus semua anggota dari kelompok ini?">
                     @csrf
                     @method('PUT')
                     <button type="submit" class="btn btn-sm" style="background:var(--bad);border-color:var(--bad);color:#fff">

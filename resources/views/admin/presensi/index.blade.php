@@ -480,7 +480,7 @@
                                     </span>
                                 </td>
                                 <td style="padding:12px 14px;text-align:right">
-                                    <form action="{{ route('admin.presensi.lokasi.destroy', $zone) }}" method="POST" style="display:inline-block" onsubmit="return confirm('Hapus titik lokasi {{ addslashes($zone->nama) }}?')">
+                                    <form action="{{ route('admin.presensi.lokasi.destroy', $zone) }}" method="POST" style="display:inline-block" data-confirm="Hapus titik lokasi {{ $zone->nama }}?">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-ghost btn-sm" style="color:var(--bad);padding:4px 8px" type="submit">
                                             <i class="fas fa-trash-alt"></i> Hapus

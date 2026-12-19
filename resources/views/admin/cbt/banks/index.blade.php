@@ -117,7 +117,7 @@
                                         <a href="{{ route('admin.cbt.banks.edit', $bank) }}" class="btn btn-secondary btn-sm" title="Ubah Bank">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <form method="POST" action="{{ route('admin.cbt.banks.destroy', $bank) }}" onsubmit="return confirm('Hapus bank soal ini?')" style="display:inline">
+                                        <form method="POST" action="{{ route('admin.cbt.banks.destroy', $bank) }}" data-confirm="Hapus bank soal ini?" style="display:inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-secondary btn-sm" style="color:var(--bad)" title="Hapus Bank">

@@ -74,7 +74,7 @@
                                     </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right;white-space:nowrap">
                                         <button type="button" class="btn btn-sm btn-ghost" onclick="bukaEditTema({{ $t->id }}, @js($t->nama), @js($t->deskripsi ?? ''), {{ $t->aktif ? 'true' : 'false' }})">Edit</button>
-                                        <form action="{{ route('admin.kokurikuler.tema.destroy', $t) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus tema beserta kegiatannya?')">
+                                        <form action="{{ route('admin.kokurikuler.tema.destroy', $t) }}" method="POST" style="display:inline" data-confirm="Hapus tema beserta kegiatannya?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)">Hapus</button>

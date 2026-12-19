@@ -47,7 +47,7 @@
             <a href="{{ route('admin.cbt.sessions.export', ['session' => $session, 'format' => 'csv']) }}" class="btn btn-secondary btn-sm" title="Export CSV">
                 <i class="fas fa-file-csv" style="color:var(--navy)"></i> Export CSV
             </a>
-            <form method="POST" action="{{ route('admin.cbt.sessions.destroy', $session) }}" onsubmit="return confirm('Hapus seluruh sesi ujian ini?')" style="display:inline">
+            <form method="POST" action="{{ route('admin.cbt.sessions.destroy', $session) }}" data-confirm="Hapus seluruh sesi ujian ini?" style="display:inline">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-secondary btn-sm" style="color:var(--bad)" title="Hapus Sesi">
@@ -93,7 +93,7 @@
             <p style="font-size:12px;color:var(--muted);margin:0 0 12px">
                 Paksa finalisasi semua siswa yang belum mengumpulkan dan akhiri sesi ujian ini secara instan.
             </p>
-            <form method="POST" action="{{ route('admin.cbt.sessions.force-complete', $session) }}" onsubmit="return confirm('Peringatan: Tindakan ini akan mengakhiri ujian bagi seluruh siswa dan menilai jawaban yang ada.')">
+            <form method="POST" action="{{ route('admin.cbt.sessions.force-complete', $session) }}" data-confirm="Peringatan: Tindakan ini akan mengakhiri ujian bagi seluruh siswa dan menilai jawaban yang ada.">
                 @csrf
                 <button type="submit" class="btn btn-danger btn-block btn-sm">
                     <i class="fas fa-flag-checkered"></i> Paksa Selesai Semua

@@ -125,7 +125,7 @@
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $k->kelompok->count() }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right;white-space:nowrap">
                                         <button type="button" class="btn btn-sm btn-ghost" onclick="bukaEditKegiatan({{ $k->id }}, {{ $k->tema_id }}, @js($k->nama), @js($k->kelas ?? ''), @js($k->deskripsi ?? ''))">Edit / DPL</button>
-                                        <form action="{{ route('admin.kokurikuler.kegiatan.destroy', $k) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus kegiatan beserta kelompoknya?')">
+                                        <form action="{{ route('admin.kokurikuler.kegiatan.destroy', $k) }}" method="POST" style="display:inline" data-confirm="Hapus kegiatan beserta kelompoknya?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)">Hapus</button>

@@ -197,7 +197,7 @@
 
                 @foreach($ptk as $p)
                     @if(!$p->dapodik_id)
-                        <form id="form-delete-ptk-{{ $p->id }}" action="{{ route('admin.referensi.guru.destroy', $p) }}" method="POST" style="display:none" onsubmit="return confirm('Hapus data non-Dapodik {{ $p->nama }}?')">
+                        <form id="form-delete-ptk-{{ $p->id }}" action="{{ route('admin.referensi.guru.destroy', $p) }}" method="POST" style="display:none" data-confirm="Hapus data non-Dapodik {{ $p->nama }}?">
                             @csrf
                             @method('DELETE')
                         </form>

@@ -116,7 +116,7 @@
                                         @endif
                                     </td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
-                                        <form action="{{ route('admin.referensi.pembelajaran.destroy', $j) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus jadwal {{ $j->mata_pelajaran }} ({{ $j->kelas }})? Data Dapodik dapat ditarik ulang bila dibutuhkan.')">
+                                        <form action="{{ route('admin.referensi.pembelajaran.destroy', $j) }}" method="POST" style="display:inline" data-confirm="Hapus jadwal {{ $j->mata_pelajaran }} ({{ $j->kelas }})? Data Dapodik dapat ditarik ulang bila dibutuhkan.">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger">Hapus</button>

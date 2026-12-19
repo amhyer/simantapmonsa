@@ -208,7 +208,7 @@
                                 @if($package->sessions->count() == 0)
                                 <form action="{{ route('admin.tryout.packages.destroy', $package) }}" 
                                       method="POST" style="display:inline"
-                                      onsubmit="return confirm('Yakin ingin menghapus paket ini?')">
+                                      data-confirm="Yakin ingin menghapus paket ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-danger" title="Hapus">

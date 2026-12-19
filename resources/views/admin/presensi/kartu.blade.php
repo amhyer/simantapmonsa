@@ -120,14 +120,14 @@
                             <td style="white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap">
                                 <a href="{{ route('admin.presensi.kartu.pegawai.cetak', $person) }}" class="btn btn-sm">🖨️ Cetak Kartu</a>
                                 @if($isDiscrepant)
-                                    <form method="POST" action="{{ route('admin.presensi.kartu.pegawai.rollback', $person) }}" style="display:inline" onsubmit="return confirm('Kembalikan QR kartu {{ addslashes($person->nama_lengkap) }} ke versi tercetak (v{{ $person->printed_version }})? Kartu fisik lama akan kembali 100% sinkron tanpa perlu cetak ulang.')">
+                                    <form method="POST" action="{{ route('admin.presensi.kartu.pegawai.rollback', $person) }}" style="display:inline" data-confirm="Kembalikan QR kartu {{ $person->nama_lengkap }} ke versi tercetak (v{{ $person->printed_version }})? Kartu fisik lama akan kembali 100% sinkron tanpa perlu cetak ulang.">
                                         @csrf
                                         <button type="submit" class="btn btn-sm" style="background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412;font-weight:600" title="Pulihkan QR ke versi cetak kartu fisik">↩️ Pulihkan Cetak (v{{ $person->printed_version }})</button>
                                     </form>
                                 @endif
                                 <form method="POST" action="{{ route('admin.presensi.kartu.pegawai.issue', $person) }}" style="display:inline"
                                       @if((int) $person->printed_version > 0)
-                                          onsubmit="return confirm('PERHATIAN: Kartu identitas {{ addslashes($person->nama_lengkap) }} sudah pernah dicetak (v{{ $person->printed_version }}).\n\nJika Anda mengganti QR sekarang, versi sistem akan naik ke v{{ $person->qr_card_version + 1 }}. Kartu fisik lama masih bisa dipakai sementara, namun disarankan cetak ulang setelah diganti, atau Anda bisa memulihkannya nanti dengan tombol Pulihkan Cetak.\n\nLanjutkan ganti QR?')"
+                                          data-confirm="PERHATIAN: Kartu identitas {{ $person->nama_lengkap }} sudah pernah dicetak (v{{ $person->printed_version }}).&#10;&#10;Jika Anda mengganti QR sekarang, versi sistem akan naik ke v{{ $person->qr_card_version + 1 }}. Kartu fisik lama masih bisa dipakai sementara, namun disarankan cetak ulang setelah diganti, atau Anda bisa memulihkannya nanti dengan tombol Pulihkan Cetak.&#10;&#10;Lanjutkan ganti QR?"
                                       @endif
                                 >
                                     @csrf
@@ -135,7 +135,7 @@
                                 </form>
                                 <button type="button" class="btn btn-ghost btn-sm" data-qr-select-staff="{{ $person->uuid }}" data-staff-name="{{ $person->nama_lengkap }}">Kartu Fisik</button>
                                 @if($person->qr_token_hash)
-                                    <form method="POST" action="{{ route('admin.presensi.kartu.pegawai.reset', $person) }}" style="display:inline" onsubmit="return confirm('Lepaskan QR kartu {{ addslashes($person->nama_lengkap) }}?')">
+                                    <form method="POST" action="{{ route('admin.presensi.kartu.pegawai.reset', $person) }}" style="display:inline" data-confirm="Lepaskan QR kartu {{ $person->nama_lengkap }}?">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit">Lepaskan</button>
                                     </form>
@@ -235,14 +235,14 @@
                             <td style="white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap">
                                 <a href="{{ route('admin.presensi.kartu.siswa.cetak', $student) }}" class="btn btn-sm">🖨️ Cetak Kartu</a>
                                 @if($isDiscrepant)
-                                    <form method="POST" action="{{ route('admin.presensi.kartu.siswa.rollback', $student) }}" style="display:inline" onsubmit="return confirm('Kembalikan QR kartu {{ addslashes($student->nama_peserta_didik) }} ke versi tercetak (v{{ $student->printed_version }})? Kartu fisik lama akan kembali 100% sinkron tanpa perlu cetak ulang.')">
+                                    <form method="POST" action="{{ route('admin.presensi.kartu.siswa.rollback', $student) }}" style="display:inline" data-confirm="Kembalikan QR kartu {{ $student->nama_peserta_didik }} ke versi tercetak (v{{ $student->printed_version }})? Kartu fisik lama akan kembali 100% sinkron tanpa perlu cetak ulang.">
                                         @csrf
                                         <button type="submit" class="btn btn-sm" style="background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412;font-weight:600" title="Pulihkan QR ke versi cetak kartu fisik">↩️ Pulihkan Cetak (v{{ $student->printed_version }})</button>
                                     </form>
                                 @endif
                                 <form method="POST" action="{{ route('admin.presensi.kartu.siswa.issue', $student) }}" style="display:inline"
                                       @if((int) $student->printed_version > 0)
-                                          onsubmit="return confirm('PERHATIAN: Kartu identitas {{ addslashes($student->nama_peserta_didik) }} sudah pernah dicetak (v{{ $student->printed_version }}).\n\nJika Anda mengganti QR sekarang, versi sistem akan naik ke v{{ $student->qr_card_version + 1 }}. Kartu fisik lama masih bisa dipakai sementara, namun disarankan cetak ulang setelah diganti, atau Anda bisa memulihkannya nanti dengan tombol Pulihkan Cetak.\n\nLanjutkan ganti QR?')"
+                                          data-confirm="PERHATIAN: Kartu identitas {{ $student->nama_peserta_didik }} sudah pernah dicetak (v{{ $student->printed_version }}).&#10;&#10;Jika Anda mengganti QR sekarang, versi sistem akan naik ke v{{ $student->qr_card_version + 1 }}. Kartu fisik lama masih bisa dipakai sementara, namun disarankan cetak ulang setelah diganti, atau Anda bisa memulihkannya nanti dengan tombol Pulihkan Cetak.&#10;&#10;Lanjutkan ganti QR?"
                                       @endif
                                 >
                                     @csrf
@@ -250,7 +250,7 @@
                                 </form>
                                 <button type="button" class="btn btn-ghost btn-sm" data-qr-select-student="{{ $student->id }}" data-student-name="{{ $student->nama_peserta_didik }}">Kartu Fisik</button>
                                 @if($student->qr_token_hash)
-                                    <form method="POST" action="{{ route('admin.presensi.kartu.reset', $student) }}" style="display:inline" onsubmit="return confirm('Lepaskan QR kartu {{ addslashes($student->nama_peserta_didik) }}? Kartu tidak dapat dipindai sampai diterbitkan atau dihubungkan lagi.')">
+                                    <form method="POST" action="{{ route('admin.presensi.kartu.reset', $student) }}" style="display:inline" data-confirm="Lepaskan QR kartu {{ $student->nama_peserta_didik }}? Kartu tidak dapat dipindai sampai diterbitkan atau dihubungkan lagi.">
                                         @csrf @method('DELETE')
                                         <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit">Lepaskan</button>
                                     </form>

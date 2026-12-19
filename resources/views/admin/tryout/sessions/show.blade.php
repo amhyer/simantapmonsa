@@ -58,7 +58,7 @@
 
             @if($session->status === 'ongoing')
                 <form action="{{ route('admin.tryout.sessions.force-complete', $session) }}" method="POST" style="margin-top:16px"
-                      onsubmit="return confirm('Yakin ingin memaksa menyelesaikan sesi ini?')">
+                      data-confirm="Yakin ingin memaksa menyelesaikan sesi ini?">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-danger">Paksa Selesai</button>
                 </form>

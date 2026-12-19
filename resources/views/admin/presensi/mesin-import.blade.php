@@ -180,7 +180,7 @@
                 @unless($directDisabled)
                 <div style="border-top:1px dashed #D0D5DD;margin:12px 0;padding-top:12px">
                     <p style="font-size:13px;color:#344054;margin:0 0 8px">Atau ambil daftar <code>NIK</code> dan <code>Nama</code> langsung dari tabel <code>USERINFO</code> pada database mesin yang sedang terhubung.</p>
-                    <form action="{{ route('admin.presensi.mesin.karyawan.tarik') }}" method="POST" onsubmit="return confirm('Tarik NIK karyawan dari database mesin sekarang?')">
+                    <form action="{{ route('admin.presensi.mesin.karyawan.tarik') }}" method="POST" data-confirm="Tarik NIK karyawan dari database mesin sekarang?">
                         @csrf
                         <button type="submit" class="btn btn-sm" style="background:#1F3864;color:#fff">Tarik NIK dari Database Mesin</button>
                     </form>
