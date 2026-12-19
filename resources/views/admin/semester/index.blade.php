@@ -109,7 +109,7 @@
                                     </form>
                                 @endif
                                 @if(! $s->isTerkunci())
-                                    <form action="{{ route('admin.semester.close', $s->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Tutup semester {{ $s->label }}? Jalur tulis nilai untuk semester ini akan dikunci.')">
+                                    <form action="{{ route('admin.semester.close', $s->id) }}" method="POST" style="display:inline" data-confirm="Tutup semester {{ $s->label }}? Jalur tulis nilai untuk semester ini akan dikunci.">
                                         @csrf
                                         <button class="btn btn-ghost btn-sm" style="color:#B45309" type="submit"><i class="fas fa-lock"></i> Tutup</button>
                                     </form>
@@ -124,7 +124,7 @@
                                         </form>
                                     </details>
                                 @endif
-                                <form action="{{ route('admin.semester.destroy', $s->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus semester ini?')">
+                                <form action="{{ route('admin.semester.destroy', $s->id) }}" method="POST" style="display:inline" data-confirm="Hapus semester ini?">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus"><i class="fas fa-trash"></i></button>
                                 </form>

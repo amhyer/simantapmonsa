@@ -29,7 +29,7 @@
                     <div style="font-size:13px;color:#334155;margin:4px 0;line-height:1.5">{{ $post['pesan'] ?? '' }}</div>
                     <div style="font-size:11.5px;color:var(--muted)">Oleh <strong>{{ $post['penulis'] ?? 'Operator' }}</strong> &bull; {{ $post['created_at'] ?? '' }}</div>
                 </div>
-                <form method="POST" action="{{ route('admin.forum.hapus', $post['id'] ?? '0') }}" onsubmit="return confirm('Hapus pengumuman ini?')" style="margin:0">
+                <form method="POST" action="{{ route('admin.forum.hapus', $post['id'] ?? '0') }}" data-confirm="Hapus pengumuman ini?" style="margin:0">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-ghost" style="color:var(--bad)" title="Hapus"><i class="fas fa-trash"></i></button>

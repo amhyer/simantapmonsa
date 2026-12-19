@@ -9,7 +9,7 @@
     <div class="card" style="max-width:600px">
         <div class="card-header">
             <h3><i class="fas fa-edit" style="margin-right:8px;color:var(--navy)"></i>Edit Mata Pelajaran</h3>
-            <form action="{{ route('admin.mapel.destroy', $mapel) }}" method="POST" onsubmit="return confirm('Hapus mata pelajaran ini?')">
+            <form action="{{ route('admin.mapel.destroy', $mapel) }}" method="POST" data-confirm="Hapus mata pelajaran ini?">
                 @csrf @method('DELETE')
                 <button type="submit" class="btn btn-sm btn-danger">
                     <i class="fas fa-trash"></i> Hapus

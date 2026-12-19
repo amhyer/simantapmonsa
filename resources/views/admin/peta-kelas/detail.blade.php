@@ -22,7 +22,7 @@
             <h3>Data Anggota Rombel</h3>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                 @if($rombel->siswa->count())
-                    <form action="{{ route('admin.peta-kelas.anggota.hapus-semua', $rombel) }}" method="POST" style="margin:0" onsubmit="return confirm('Hapus semua anggota dari rombel {{ $rombel->nama_rombel }}?')">
+                    <form action="{{ route('admin.peta-kelas.anggota.hapus-semua', $rombel) }}" method="POST" style="margin:0" data-confirm="Hapus semua anggota dari rombel {{ $rombel->nama_rombel }}?">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-sm" style="background:var(--bad);border-color:var(--bad);color:#fff">
@@ -59,7 +59,7 @@
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $s->nisn ?? '-' }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $rombel->nama_rombel }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
-                                        <form action="{{ route('admin.peta-kelas.anggota.hapus', [$rombel, $s]) }}" method="POST" style="margin:0" onsubmit="return confirm('Keluarkan {{ $s->nama_peserta_didik }} dari {{ $rombel->nama_rombel }}?')">
+                                        <form action="{{ route('admin.peta-kelas.anggota.hapus', [$rombel, $s]) }}" method="POST" style="margin:0" data-confirm="Keluarkan {{ $s->nama_peserta_didik }} dari {{ $rombel->nama_rombel }}?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm" style="background:var(--bad);border-color:var(--bad);color:#fff" title="Hapus dari rombel">

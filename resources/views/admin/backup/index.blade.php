@@ -26,7 +26,7 @@
                     <i class="fas fa-info-circle"></i> Backup JSON disimpan ke daftar Riwayat Backup di bawah dan dapat diunduh kapan saja, sedangkan Backup <code>.xsp</code> langsung mengunduh arsip terenkripsi AES-256-CTR.
                 </div>
                 <div style="display:flex;flex-direction:column;gap:10px">
-                    <form action="{{ route('admin.backup.export') }}" method="POST" onsubmit="return confirm('Buat backup seluruh data sekolah Anda (JSON)?')">
+                    <form action="{{ route('admin.backup.export') }}" method="POST" data-confirm="Buat backup seluruh data sekolah Anda (JSON)?">
                         @csrf
                         <button type="submit" class="btn btn-primary btn-block" id="btnBackupJson">
                             <i class="fas fa-database"></i> Backup Data SIMANTAP (.json)
@@ -139,7 +139,7 @@
             <div class="note note-warn" style="margin-bottom:16px">
                 <i class="fas fa-exclamation-triangle"></i> Wajib <b>unduh backup dulu</b> (tombol Ekspor di atas). Tindakan ini <b>tidak bisa dibatalkan</b>.
             </div>
-            <form action="{{ route('admin.backup.wipe') }}" method="POST" onsubmit="return confirm('YAKIN menghapus SEMUA data? Tindakan ini permanen!')">
+            <form action="{{ route('admin.backup.wipe') }}" method="POST" data-confirm="YAKIN menghapus SEMUA data? Tindakan ini permanen!">
                 @csrf
                 <div style="margin-bottom:12px">
                     <label for="fld-admin-backup-konfirmasi" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Ketik persis: <code>HAPUS SEMUA DATA</code></label>

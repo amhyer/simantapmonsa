@@ -64,7 +64,7 @@
                                         </td>
                                         <td style="padding:10px 14px;text-align:center">
                                             <form action="{{ route('admin.api-keys.toggle', $key) }}" method="POST" style="display:inline">@csrf<button class="btn btn-ghost btn-sm" title="Toggle" type="submit">{{ $key->active ? '⏸' : '▶️' }}</button></form>
-                                            <form action="{{ route('admin.api-keys.destroy', $key) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus?')">@csrf @method('DELETE')<button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus">🗑</button></form>
+                                            <form action="{{ route('admin.api-keys.destroy', $key) }}" method="POST" style="display:inline" data-confirm="Hapus?">@csrf @method('DELETE')<button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus">🗑</button></form>
                                         </td>
                                     </tr>
                                 @endforeach

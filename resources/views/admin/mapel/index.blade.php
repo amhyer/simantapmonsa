@@ -13,19 +13,19 @@
                 <a href="{{ route('admin.mapel.create') }}" class="btn btn-sm" style="background:var(--navy);color:#fff">
                     <i class="fas fa-plus"></i> Tambah Manual
                 </a>
-                <form action="{{ route('admin.mapel.seed') }}" method="POST" style="display:inline" onsubmit="return confirm('Tambahkan mata pelajaran default {{ $jenjangSekolah }}?')">
+                <form action="{{ route('admin.mapel.seed') }}" method="POST" style="display:inline" data-confirm="Tambahkan mata pelajaran default {{ $jenjangSekolah }}?">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-gold">
                         <i class="fas fa-list"></i> Default {{ $jenjangSekolah }}
                     </button>
                 </form>
-                <form action="{{ route('admin.mapel.import-dapodik') }}" method="POST" style="display:inline" onsubmit="return confirm('Import mata pelajaran {{ $jenjangSekolah }} dari Dapodik?')">
+                <form action="{{ route('admin.mapel.import-dapodik') }}" method="POST" style="display:inline" data-confirm="Import mata pelajaran {{ $jenjangSekolah }} dari Dapodik?">
                     @csrf
                     <button type="submit" class="btn btn-sm" style="background:#0f766e;color:#fff">
                         <i class="fas fa-cloud-download-alt"></i> Impor Dapodik
                     </button>
                 </form>
-                <form action="{{ route('admin.mapel.import-lokal') }}" method="POST" style="display:inline" onsubmit="return confirm('Import dari data lokal?')">
+                <form action="{{ route('admin.mapel.import-lokal') }}" method="POST" style="display:inline" data-confirm="Import dari data lokal?">
                     @csrf
                     <button type="submit" class="btn btn-sm btn-ghost">
                         <i class="fas fa-database"></i> Import Lokal
@@ -104,7 +104,7 @@
                                                 <a href="{{ route('admin.mapel.edit', $m) }}" class="btn btn-sm btn-ghost" title="Edit">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                <form action="{{ route('admin.mapel.destroy', $m) }}" method="POST" onsubmit="return confirm('Hapus mata pelajaran ini?')">
+                                                <form action="{{ route('admin.mapel.destroy', $m) }}" method="POST" data-confirm="Hapus mata pelajaran ini?">
                                                     @csrf @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-danger" title="Hapus">
                                                         <i class="fas fa-trash"></i>

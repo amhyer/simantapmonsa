@@ -320,7 +320,7 @@
                                     <td style="padding:8px 12px;text-align:center"><span class="tag {{ $log->gagal > 0 ? 'tag-bad' : 'tag-mut' }}">{{ $log->gagal }}</span></td>
                                     <td style="padding:8px 12px;text-align:center">
                                         <a href="{{ route('admin.dapodik.log-detail', $log->id) }}" class="btn btn-ghost btn-sm" aria-label="Lihat detail"><i class="fas fa-eye"></i></a>
-                                        <form action="{{ route('admin.dapodik.log-destroy', $log->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus log ini?')">
+                                        <form action="{{ route('admin.dapodik.log-destroy', $log->id) }}" method="POST" style="display:inline" data-confirm="Hapus log ini?">
                                             @csrf @method('DELETE')
                                             <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus"><i class="fas fa-trash"></i></button>
                                         </form>
