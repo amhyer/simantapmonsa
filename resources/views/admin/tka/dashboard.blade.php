@@ -69,7 +69,7 @@
                 $totalAssessments = max(1, $stats['total_assessments']);
             @endphp
 
-            @if(!empty($stats['status_distribution']))
+            @if(collect($stats['status_distribution'] ?? [])->isNotEmpty())
                 <div style="display:flex;flex-direction:column;gap:16px">
                     @foreach($stats['status_distribution'] as $status => $count)
                         @php
