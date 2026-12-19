@@ -94,10 +94,13 @@ class NilaiController extends Controller
             return back()->with('error', "Input nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
 
-        app(SemesterGuard::class)->assertTerbuka();
+        // Semester ditentukan dari TANGGAL nilai (bukan semester aktif), sehingga nilai
+        // bertanggal mundur tidak bisa menembus semester lama yang sudah dikunci.
+        $semester = app(SemesterGuard::class)->assertTerbukaUntukTanggal($validated['tanggal']);
 
         $nilai = Nilai::create([
             'uuid' => Str::uuid(),
+            'semester_id' => $semester?->id,
             'guru_id' => $guru->id,
             'siswa_id' => $validated['siswa_id'],
             'nama_guru' => $guru->nama_lengkap,
@@ -133,7 +136,8 @@ class NilaiController extends Controller
             abort(403);
         }
 
-        app(SemesterGuard::class)->assertTerbuka();
+        // Baris yang sudah ada tidak boleh diubah bila semester asalnya terkunci.
+        app(SemesterGuard::class)->assertTerbukaUntukBaris($nilai->semester_id, $nilai->tanggal);
 
         $guru = auth()->user();
         $tenantId = TenantContext::id() ?? $guru?->tenant_id;
@@ -161,8 +165,10 @@ class NilaiController extends Controller
             return back()->with('error', "Input nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
 
-        app(SemesterGuard::class)->assertTerbuka();
+        // Tanggal baru juga tidak boleh dipindahkan ke semester yang terkunci.
+        $semester = app(SemesterGuard::class)->assertTerbukaUntukTanggal($validated['tanggal']);
         $nilai->update([
+            'semester_id' => $semester?->id,
             'siswa_id' => $validated['siswa_id'],
             'nama_siswa' => $siswa->nama_peserta_didik,
             'tanggal' => $validated['tanggal'],
@@ -180,7 +186,7 @@ class NilaiController extends Controller
         if ($nilai->guru_id !== auth()->id()) {
             abort(403);
         }
-        app(SemesterGuard::class)->assertTerbuka();
+        app(SemesterGuard::class)->assertTerbukaUntukBaris($nilai->semester_id, $nilai->tanggal);
         $siswa = Siswa::find($nilai->siswa_id);
         if ($siswa && $siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
             return back()->with('error', "Penghapusan nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.");

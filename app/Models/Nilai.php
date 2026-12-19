@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Traits\BelongsToTenant;
+use App\Services\SemesterGuard;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
@@ -26,6 +28,7 @@ class Nilai extends Model
         'mata_pelajaran',
         'nilai',
         'kuis_id',
+        'semester_id',
         'rekaman',
     ];
 
@@ -46,6 +49,24 @@ class Nilai extends Model
                 $model->uuid = Str::uuid();
             }
         });
+        // Pisahkan data per semester: bila pemanggil tidak menyebut semester_id,
+        // turunkan dari tanggal nilai (fallback semester aktif tenant).
+        static::creating(function (self $model): void {
+            if ($model->semester_id !== null) {
+                return;
+            }
+
+            $tenantId = $model->tenant_id !== null ? (int) $model->tenant_id : TenantContext::id();
+            $semester = app(SemesterGuard::class)->resolveByTanggal($model->tanggal, $tenantId);
+            if ($semester !== null) {
+                $model->semester_id = (int) $semester->id;
+            }
+        });
+    }
+
+    public function semester()
+    {
+        return $this->belongsTo(Semester::class, 'semester_id');
     }
 
     public function guru()

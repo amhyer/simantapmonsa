@@ -10,6 +10,7 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\NilaiService;
+use App\Services\SemesterAktifService;
 use App\Services\SemesterGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -81,7 +82,7 @@ class InputNilaiController extends Controller
             $siswa = Siswa::where('guru_id', $user->id)->orderBy('nama_peserta_didik')->get();
         }
 
-        $nilaiData = Nilai::where('guru_id', $user->id)
+        $nilaiData = app(SemesterAktifService::class)->scope(Nilai::where('guru_id', $user->id), 'nilai')
             ->where('jenis', $jenis)
             ->when($judul, fn ($q) => $q->where('judul_penilaian', $judul))
             ->get()
@@ -132,7 +133,10 @@ class InputNilaiController extends Controller
             ], 423);
         }
 
+        // Nilai masuk ke semester AKTIF dan dicek kuncinya terhadap semester itu.
+        $semesterTarget = app(SemesterGuard::class)->resolveSemester();
         app(SemesterGuard::class)->assertTerbuka();
+        $semesterTargetId = $semesterTarget?->id !== null ? (int) $semesterTarget->id : null;
 
         $jenis = $validated['jenis'] === 'UH' ? 'Ulangan Harian' : $validated['jenis'];
 
@@ -159,7 +163,7 @@ class InputNilaiController extends Controller
             }
         }
 
-        DB::transaction(function () use ($validated, $user, $ownedSiswaIds, $namaBySiswa, $jenis, &$saved) {
+        DB::transaction(function () use ($validated, $user, $ownedSiswaIds, $namaBySiswa, $jenis, $semesterTargetId, &$saved) {
             foreach ($validated['nilai'] as $item) {
                 if ($item['nilai'] === null || $item['nilai'] === '') {
                     continue;
@@ -168,21 +172,33 @@ class InputNilaiController extends Controller
                     continue;
                 }
 
-                Nilai::updateOrCreate(
-                    [
-                        'guru_id' => $user->id,
-                        'siswa_id' => $item['siswa_id'],
-                        'jenis' => $jenis,
-                        'judul_penilaian' => $validated['judul_penilaian'] ?? '',
-                    ],
-                    [
-                        'nilai' => $item['nilai'],
-                        'mata_pelajaran' => $user->kelas_mata_pelajaran ?? 'Umum',
-                        'nama_guru' => $user->nama_lengkap,
-                        'nama_siswa' => $namaBySiswa[$item['siswa_id']] ?? '',
-                        'tanggal' => now()->toDateString(),
-                    ]
-                );
+                $kunci = [
+                    'guru_id' => $user->id,
+                    'siswa_id' => $item['siswa_id'],
+                    'jenis' => $jenis,
+                    'judul_penilaian' => $validated['judul_penilaian'] ?? '',
+                ];
+                $nilaiBaru = [
+                    'nilai' => $item['nilai'],
+                    'mata_pelajaran' => $user->kelas_mata_pelajaran ?? 'Umum',
+                    'nama_guru' => $user->nama_lengkap,
+                    'nama_siswa' => $namaBySiswa[$item['siswa_id']] ?? '',
+                    'tanggal' => now()->toDateString(),
+                    'semester_id' => $semesterTargetId,
+                ];
+
+                // Baris dicocokkan per semester; baris lama tanpa semester_id (belum
+                // di-backfill) diadopsi ke semester aktif alih-alih diduplikasi.
+                $existing = ($semesterTargetId !== null
+                    ? Nilai::where($kunci)->where('semester_id', $semesterTargetId)->first()
+                    : null)
+                    ?? Nilai::where($kunci)->whereNull('semester_id')->first();
+
+                if ($existing !== null) {
+                    $existing->update($nilaiBaru);
+                } else {
+                    Nilai::create($kunci + $nilaiBaru);
+                }
                 $saved++;
             }
         });
