@@ -267,17 +267,22 @@ class KelasDigitalAccessService
         $nilaiRecord = $pengumpulan->nilai_id ? Nilai::find($pengumpulan->nilai_id) : null;
 
         if ($nilaiRecord) {
-            $nilaiRecord->update([
+            $payloadUpdate = [
                 'tanggal' => now()->toDateString(),
                 'judul_penilaian' => $judulPenilaian,
                 'mata_pelajaran' => $kelas->mata_pelajaran,
                 'nilai' => $skala,
                 'nama_guru' => $guru->nama_lengkap,
                 'nama_siswa' => $siswa->nama_peserta_didik,
-            ]);
+            ];
+            if ($nilaiRecord->semester_id === null && $kelas->semester_id !== null) {
+                $payloadUpdate['semester_id'] = $kelas->semester_id;
+            }
+            $nilaiRecord->update($payloadUpdate);
         } else {
             $nilaiRecord = Nilai::create([
                 'tenant_id' => $kelas->tenant_id,
+                'semester_id' => $kelas->semester_id,
                 'uuid' => (string) Str::uuid(),
                 'guru_id' => $guru->id,
                 'siswa_id' => $siswa->id,

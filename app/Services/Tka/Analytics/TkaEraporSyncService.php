@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\AktivitasService;
 use App\Services\JadwalPelajaranResolver;
 use App\Services\SemesterAktifService;
+use App\Services\SemesterGuard;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -51,6 +52,12 @@ class TkaEraporSyncService
         $tahunAjaran = $options['tahun_ajaran']
             ?? ($semesterModel->tahun_ajaran ?? null)
             ?? ($pengaturan->tahun_pelajaran ?? (date('Y').'/'.(date('Y') + 1)));
+
+        app(SemesterGuard::class)->assertTerbuka(
+            (string) $tahunAjaran,
+            (string) $semesterLabel,
+            $semesterModel?->id !== null ? (int) $semesterModel->id : null,
+        );
 
         $kkm = (int) ($pengaturan->kkm ?? getKKM());
         $bobot = ($pengaturan->pengaturan ?? [])['bobot_erapor']
@@ -101,31 +108,43 @@ class TkaEraporSyncService
                 default => 'Ulangan Harian',
             };
 
-            $nilaiRow = Nilai::query()->updateOrCreate(
-                [
-                    'siswa_id' => $siswa->id,
-                    'guru_id' => $guru->id,
-                    'mata_pelajaran' => $mapel,
-                    // `nilai.jenis` adalah enum (Tugas/Ulangan Harian/Praktik/PTS/PAS):
-                    // nilai di luar daftar itu melanggar check constraint PostgreSQL
-                    // (nilai_jenis_check) dan membuat sinkronisasi gagal diam-diam.
-                    'jenis' => $jenisNilai,
-                    'judul_penilaian' => $judulPenilaian,
+            $semesterTargetId = $semesterModel?->id !== null ? (int) $semesterModel->id : null;
+            $kunciNilai = [
+                'siswa_id' => $siswa->id,
+                'guru_id' => $guru->id,
+                'mata_pelajaran' => $mapel,
+                // `nilai.jenis` adalah enum (Tugas/Ulangan Harian/Praktik/PTS/PAS):
+                // nilai di luar daftar itu melanggar check constraint PostgreSQL
+                // (nilai_jenis_check) dan membuat sinkronisasi gagal diam-diam.
+                'jenis' => $jenisNilai,
+                'judul_penilaian' => $judulPenilaian,
+            ];
+            $payloadNilai = [
+                'tenant_id' => $siswa->tenant_id,
+                'semester_id' => $semesterTargetId,
+                'nama_guru' => $guru->nama_lengkap,
+                'nama_siswa' => $siswa->nama_peserta_didik,
+                'tanggal' => now()->toDateString(),
+                'nilai' => $skorKonversi,
+                'rekaman' => [
+                    'sumber' => 'tka_kognitif',
+                    'komponen_target' => $komponen,
+                    'zona_kemampuan' => $profile['zona_kemampuan'],
+                    'jumlah_pengujian' => $profile['jumlah_pengujian'],
                 ],
-                [
-                    'tenant_id' => $siswa->tenant_id,
-                    'nama_guru' => $guru->nama_lengkap,
-                    'nama_siswa' => $siswa->nama_peserta_didik,
-                    'tanggal' => now()->toDateString(),
-                    'nilai' => $skorKonversi,
-                    'rekaman' => [
-                        'sumber' => 'tka_kognitif',
-                        'komponen_target' => $komponen,
-                        'zona_kemampuan' => $profile['zona_kemampuan'],
-                        'jumlah_pengujian' => $profile['jumlah_pengujian'],
-                    ],
-                ]
-            );
+            ];
+
+            $existingNilai = ($semesterTargetId !== null
+                ? Nilai::query()->where($kunciNilai)->where('semester_id', $semesterTargetId)->first()
+                : null)
+                ?? Nilai::query()->where($kunciNilai)->whereNull('semester_id')->first();
+
+            if ($existingNilai !== null) {
+                $existingNilai->update($payloadNilai);
+                $nilaiRow = $existingNilai;
+            } else {
+                $nilaiRow = Nilai::query()->create($kunciNilai + $payloadNilai);
+            }
 
             $erapor = NilaiErapot::query()
                 ->where('siswa_id', $siswa->id)

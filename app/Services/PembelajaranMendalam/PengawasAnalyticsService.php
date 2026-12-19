@@ -12,10 +12,14 @@ use App\Models\PembelajaranMendalam\VisitasiPengawas;
 use App\Models\PengaturanGuru;
 use App\Models\Perangkat\JurnalMengajar;
 use App\Models\Rombel;
+use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Modules\Tenant\Scopes\TenantScope;
+use App\Services\SemesterAktifService;
 use App\Support\SchoolLevel;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 class PengawasAnalyticsService
 {
@@ -136,6 +140,24 @@ class PengawasAnalyticsService
             ->get(['id', 'uuid', 'nama_lengkap', 'kelas_mata_pelajaran', 'is_wali_kelas']);
 
         $guruIds = $gurus->pluck('id')->all();
+        $semesterService = app(SemesterAktifService::class);
+        $smtNorm = $semester === 2 ? 'genap' : 'ganjil';
+        $targetSemesterId = null;
+        if (Schema::hasTable('semesters') && trim($tahunAjaran) !== '') {
+            $semQuery = Semester::withoutGlobalScope(TenantScope::class)
+                ->where('tahun_ajaran', trim($tahunAjaran))
+                ->whereRaw('LOWER(nama_semester) = ?', [$smtNorm]);
+            if ($tenantId !== null) {
+                $semQuery->where('tenant_id', $tenantId);
+            } else {
+                $semQuery->whereNull('tenant_id');
+            }
+            $matchedSem = $semQuery->value('id');
+            if ($matchedSem !== null) {
+                $targetSemesterId = (int) $matchedSem;
+            }
+        }
+        $targetSemesterId ??= $semesterService->currentId($tenantId);
 
         $tpCounts = empty($guruIds) ? [] : TujuanPembelajaranPm::query()
             ->whereIn('guru_id', $guruIds)
@@ -155,7 +177,7 @@ class PengawasAnalyticsService
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->get();
 
-        $nilaiCounts = empty($guruIds) ? [] : Nilai::query()
+        $nilaiCounts = empty($guruIds) ? [] : $semesterService->scope(Nilai::query(), 'nilai', $targetSemesterId)
             ->whereIn('guru_id', $guruIds)
             ->selectRaw('guru_id, COUNT(*) as total')
             ->groupBy('guru_id')
@@ -163,7 +185,7 @@ class PengawasAnalyticsService
             ->map(fn ($v) => (int) $v)
             ->all();
 
-        $nilaiEraporCounts = empty($guruIds) ? [] : NilaiErapot::query()
+        $nilaiEraporCounts = empty($guruIds) ? [] : $semesterService->scope(NilaiErapot::query(), 'nilai_erapor', $targetSemesterId)
             ->whereIn('guru_id', $guruIds)
             ->selectRaw('guru_id, COUNT(*) as total')
             ->groupBy('guru_id')
@@ -234,11 +256,15 @@ class PengawasAnalyticsService
                 // Kolom yang benar adalah `nilai_akhir`; `nilai_rapor` tidak pernah ada.
                 // SQLite diam-diam memperlakukan identifier tak dikenal sebagai string,
                 // PostgreSQL melempar SQLSTATE 42703 (undefined column).
-                $avgErapor = NilaiErapot::query()->whereIn('siswa_id', $siswaIds)->avg('nilai_akhir');
+                $avgErapor = $semesterService->scope(NilaiErapot::query(), 'nilai_erapor', $targetSemesterId)
+                    ->whereIn('siswa_id', $siswaIds)
+                    ->avg('nilai_akhir');
                 if ($avgErapor !== null) {
                     $rataNilai = round((float) $avgErapor, 1);
                 } else {
-                    $avgHarian = Nilai::query()->whereIn('siswa_id', $siswaIds)->avg('nilai');
+                    $avgHarian = $semesterService->scope(Nilai::query(), 'nilai', $targetSemesterId)
+                        ->whereIn('siswa_id', $siswaIds)
+                        ->avg('nilai');
                     $rataNilai = $avgHarian !== null ? round((float) $avgHarian, 1) : 0.0;
                 }
             }

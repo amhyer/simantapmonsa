@@ -20,6 +20,7 @@ use App\Models\Siswa;
 use App\Models\TanggalRapor;
 use App\Services\Exam\CbtDashboardProvider;
 use App\Services\NilaiService;
+use App\Services\SemesterAktifService;
 use Illuminate\Support\Facades\Route;
 
 class DashboardController extends Controller
@@ -38,7 +39,11 @@ class DashboardController extends Controller
         $siswa = Siswa::where('guru_id', $guruId)->where('aktif', true)->get();
         $siswaIds = $siswa->pluck('id');
 
-        $allNilai = Nilai::whereIn('siswa_id', $siswaIds)->get()->groupBy('siswa_id');
+        $semesterService = app(SemesterAktifService::class);
+        $activeSemesterId = $semesterService->currentId();
+        $allNilai = $semesterService->scope(Nilai::whereIn('siswa_id', $siswaIds), 'nilai', $activeSemesterId)
+            ->get()
+            ->groupBy('siswa_id');
         $allKehadiran = Kehadiran::whereIn('siswa_id', $siswaIds)
             ->selectRaw('siswa_id, status, count(*) as jumlah')
             ->groupBy('siswa_id', 'status')
@@ -122,7 +127,7 @@ class DashboardController extends Controller
         // Chart data: trend by jenis (1 query agregat, bukan 1 per jenis).
         $jenisList = ['Tugas', 'Ulangan Harian', 'Praktik', 'PTS', 'PAS'];
         $trendLabels = $jenisList;
-        $rataPerJenis = Nilai::whereIn('siswa_id', $siswaIds)
+        $rataPerJenis = $semesterService->scope(Nilai::whereIn('siswa_id', $siswaIds), 'nilai', $activeSemesterId)
             ->selectRaw('jenis, avg(nilai) as rata')
             ->groupBy('jenis')
             ->pluck('rata', 'jenis');

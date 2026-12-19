@@ -17,6 +17,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\Elearning\ElearningFileService;
 use App\Services\Elearning\KelasDigitalAccessService;
 use App\Services\SemesterAktifService;
+use App\Services\SemesterGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -513,6 +514,9 @@ class KelasDigitalController extends Controller
         $this->access->authorizeGuruKelas($guru, $kelasDigital);
         abort_unless((int) $tugas->kelas_digital_id === (int) $kelasDigital->id, 404);
         abort_unless((int) $pengumpulan->tugas_id === (int) $tugas->id, 404);
+        app(SemesterGuard::class)->assertTerbuka(
+            semesterId: $kelasDigital->semester_id !== null ? (int) $kelasDigital->semester_id : null,
+        );
 
         $maks = max(1, (int) $tugas->nilai_maksimal);
 

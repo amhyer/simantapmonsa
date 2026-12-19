@@ -8,6 +8,7 @@ use App\Models\PengaturanGuru;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Services\SemesterAktifService;
 use App\Services\SemesterGuard;
 use App\Traits\SyncableToSheet;
 use Illuminate\Http\Request;
@@ -21,7 +22,14 @@ class NilaiController extends Controller
     public function index(Request $request)
     {
         $guruId = auth()->id();
-        $nilai = Nilai::where('guru_id', $guruId)->latest('tanggal')->get();
+        $semesterService = app(SemesterAktifService::class);
+        $requestedSemesterId = $request->input('semester_id');
+        $filterSemesterId = is_numeric($requestedSemesterId) && (int) $requestedSemesterId > 0
+            ? $semesterService->findForTenant((int) $requestedSemesterId)?->id
+            : $semesterService->currentId();
+        $nilai = $semesterService->scope(Nilai::where('guru_id', $guruId), 'nilai', $filterSemesterId)
+            ->latest('tanggal')
+            ->get();
 
         $kelasList = Siswa::where('aktif', true)->whereNull('archived_at')
             ->distinct()->orderBy('kelas')->pluck('kelas')->filter()->values();
