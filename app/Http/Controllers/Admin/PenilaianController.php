@@ -12,6 +12,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class PenilaianController extends Controller
 {
@@ -48,7 +49,7 @@ class PenilaianController extends Controller
                     'kuis' => (int) ($kuisCounts[$g->id] ?? 0),
                     'nilai' => (int) ($nilaiCounts[$g->id] ?? 0),
                     'erapor' => (int) ($eraporCounts[$g->id] ?? 0),
-                    'terakhir' => $terakhirByGuru[$g->id] ?? null,
+                    'terakhir' => ! empty($terakhirByGuru[$g->id]) ? Carbon::parse($terakhirByGuru[$g->id]) : null,
                 ];
             });
 
