@@ -7,6 +7,7 @@ use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
 use App\Models\SekolahSettings;
+use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
@@ -34,11 +35,20 @@ class PetaKelasController extends Controller
 
         $semesterService = app(SemesterAktifService::class);
         $activeSemesterId = $semesterService->currentId();
+        $semesters = Semester::query()
+            ->orderByDesc('semester_id')
+            ->orderByDesc('id')
+            ->get();
+
+        $requestedSemesterId = $request->input('semester_id');
+        $selectedSemesterId = is_numeric($requestedSemesterId) && (int) $requestedSemesterId > 0
+            ? ($semesters->firstWhere('id', (int) $requestedSemesterId)?->id ?? $activeSemesterId)
+            : $activeSemesterId;
 
         $query = $semesterService->scope(
             Rombel::with(['guru', 'semester'])->withCount('siswa'),
             null,
-            $activeSemesterId
+            $selectedSemesterId
         )->orderBy('nama_rombel');
         if ($jenis) {
             $kodeJenis = match ($jenis) {
@@ -62,7 +72,7 @@ class PetaKelasController extends Controller
                 ->map(fn ($items) => $items->pluck('id')->all());
 
             $nilaiIdsByKelas = NilaiErapot::query()
-                ->when($activeSemesterId !== null, fn ($q) => $q->where(fn ($sub) => $sub->where('semester_id', $activeSemesterId)->orWhereNull('semester_id')))
+                ->when($selectedSemesterId !== null, fn ($q) => $q->where('semester_id', $selectedSemesterId))
                 ->whereIn('kelas', $rombelNames)
                 ->select(['kelas', 'siswa_id'])
                 ->distinct()
@@ -77,7 +87,7 @@ class PetaKelasController extends Controller
             }
         }
 
-        return view('admin.peta-kelas.daftar', compact('rombel', 'jenis', 'jenisList'));
+        return view('admin.peta-kelas.daftar', compact('rombel', 'jenis', 'jenisList', 'semesters', 'selectedSemesterId'));
     }
 
     public function detail(Rombel $rombel)

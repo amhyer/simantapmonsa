@@ -12,11 +12,28 @@
             <span class="tag tag-mut">{{ $rombel->count() }} rombel</span>
         </div>
         <div class="card-body tight">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 16px 12px">
-                <a href="{{ route('admin.peta-kelas.daftar') }}" class="btn btn-sm {{ !$jenis ? '' : 'btn-ghost' }}">Semua</a>
-                @foreach($jenisList as $j)
-                    <a href="{{ route('admin.peta-kelas.daftar', ['jenis' => $j]) }}" class="btn btn-sm {{ $jenis === $j ? '' : 'btn-ghost' }}">{{ $j }}</a>
-                @endforeach
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 16px 12px">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <a href="{{ route('admin.peta-kelas.daftar', array_filter(['semester_id' => $selectedSemesterId])) }}" class="btn btn-sm {{ !$jenis ? '' : 'btn-ghost' }}">Semua</a>
+                    @foreach($jenisList as $j)
+                        <a href="{{ route('admin.peta-kelas.daftar', array_filter(['jenis' => $j, 'semester_id' => $selectedSemesterId])) }}" class="btn btn-sm {{ $jenis === $j ? '' : 'btn-ghost' }}">{{ $j }}</a>
+                    @endforeach
+                </div>
+                @if(isset($semesters) && $semesters->count() > 1)
+                    <form method="GET" action="{{ route('admin.peta-kelas.daftar') }}" style="display:flex;gap:8px;align-items:center">
+                        @if($jenis)
+                            <input type="hidden" name="jenis" value="{{ $jenis }}">
+                        @endif
+                        <label for="filter_semester_rombel" style="font-size:12.5px;color:#667085;font-weight:600">Semester:</label>
+                        <select id="filter_semester_rombel" name="semester_id" class="form-control" style="min-width:200px;padding:6px 10px;font-size:13px" onchange="this.form.submit()">
+                            @foreach($semesters as $sem)
+                                <option value="{{ $sem->id }}" {{ (int) $selectedSemesterId === (int) $sem->id ? 'selected' : '' }}>
+                                    {{ $sem->tahun_ajaran }} {{ ucfirst($sem->nama_semester) }} ({{ $sem->semester_id }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
+                @endif
             </div>
             @if($rombel->count())
                 <div class="table-wrapper">
