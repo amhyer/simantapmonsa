@@ -17,11 +17,10 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Dapodik\SidebarSyncStatus;
 use App\Services\Elearning\SiswaMateriVisibilityService;
+use App\Support\ThrottledFailureLogger;
 use Carbon\Carbon;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
@@ -44,6 +43,11 @@ class RoleTaskSummaryService
     private function hasTable(string $table): bool
     {
         return self::$schemaMemo[$table] ??= Schema::hasTable($table);
+    }
+
+    public static function flushSchemaMemo(): void
+    {
+        self::$schemaMemo = [];
     }
 
     /**
@@ -142,8 +146,9 @@ class RoleTaskSummaryService
                     ];
                 }
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             // Aman saat migrasi awal.
+            $this->logSummaryFailure('super_admin', $e);
         }
 
         return $notifs;
@@ -187,8 +192,9 @@ class RoleTaskSummaryService
                     ];
                 }
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             // Aman saat migrasi awal.
+            $this->logSummaryFailure('admin_platform_notifications', $e, $tenantId);
         }
 
         $last = SidebarSyncStatus::latest();
@@ -224,8 +230,9 @@ class RoleTaskSummaryService
                     ];
                 }
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             // Jangan gagalkan render layout jika tabel belum siap saat migrasi awal.
+            $this->logSummaryFailure('admin_validasi_data', $e, $tenantId);
         }
 
         if ($tenantId === null && ! TenantContext::check()
@@ -317,13 +324,7 @@ class RoleTaskSummaryService
                 }
             }
         } catch (\Throwable $e) {
-            Log::warning('Gagal memuat ringkasan tugas guru.', [
-                'exception' => $e::class,
-                'file' => basename($e->getFile()),
-                'line' => $e->getLine(),
-                'sqlstate' => $e instanceof QueryException ? ($e->errorInfo[0] ?? null) : null,
-                'tenant_id' => $tenantId,
-            ]);
+            $this->logSummaryFailure('guru', $e, $tenantId);
         }
 
         return $notifs;
@@ -374,13 +375,7 @@ class RoleTaskSummaryService
                 ];
             }
         } catch (\Throwable $e) {
-            Log::warning('Gagal memuat ringkasan tugas siswa.', [
-                'exception' => $e::class,
-                'file' => basename($e->getFile()),
-                'line' => $e->getLine(),
-                'sqlstate' => $e instanceof QueryException ? ($e->errorInfo[0] ?? null) : null,
-                'tenant_id' => $tenantId,
-            ]);
+            $this->logSummaryFailure('siswa', $e, $tenantId);
         }
 
         return $notifs;
@@ -410,15 +405,20 @@ class RoleTaskSummaryService
                 }
             }
         } catch (\Throwable $e) {
-            Log::warning('Gagal memuat ringkasan tugas kepala sekolah.', [
-                'exception' => $e::class,
-                'file' => basename($e->getFile()),
-                'line' => $e->getLine(),
-                'sqlstate' => $e instanceof QueryException ? ($e->errorInfo[0] ?? null) : null,
-                'tenant_id' => $tenantId,
-            ]);
+            $this->logSummaryFailure('kepsek', $e, $tenantId);
         }
 
         return $notifs;
+    }
+
+    private function logSummaryFailure(string $bagian, \Throwable $e, ?int $tenantId = null): void
+    {
+        ThrottledFailureLogger::report(
+            'Gagal memuat ringkasan tugas navigasi.',
+            'role-task-summary:log:',
+            $bagian,
+            $e,
+            $tenantId,
+        );
     }
 }

@@ -9,6 +9,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -207,7 +208,7 @@ class TenantQuotaService
         $total = 0;
         $seen = [];
 
-        $addFile = function (string $diskName, string $path) use (&$total, &$seen): void {
+        $addFile = function (string $diskName, string $path) use (&$total, &$seen, $tenantId): void {
             $clean = ltrim(trim($path), '/');
             if ($clean === '') {
                 return;
@@ -223,8 +224,15 @@ class TenantQuotaService
                 if ($disk->exists($clean)) {
                     $total += max(0, (int) $disk->size($clean));
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 // Abaikan berkas yang tidak dapat diakses pada sistem file sementara.
+                ThrottledFailureLogger::report(
+                    'Gagal mengukur ukuran berkas penyimpanan sekolah.',
+                    'tenant-quota:log:',
+                    'storage_file_size',
+                    $e,
+                    $tenantId,
+                );
             }
         };
 
@@ -238,8 +246,15 @@ class TenantQuotaService
                             $addFile($diskName, $filePath);
                         }
                     }
-                } catch (\Throwable) {
+                } catch (\Throwable $e) {
                     // Abaikan bila direktori belum ada.
+                    ThrottledFailureLogger::report(
+                        'Gagal memindai direktori penyimpanan sekolah.',
+                        'tenant-quota:log:',
+                        'storage_dir_scan',
+                        $e,
+                        $tenantId,
+                    );
                 }
             }
         }

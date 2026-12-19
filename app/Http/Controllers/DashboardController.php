@@ -4,23 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Ortu\HasAnakLookup;
 use App\Models\Aktivitas;
-use App\Models\DapodikConfig;
 use App\Models\DapodikSyncLog;
-use App\Models\Ekstrakurikuler;
 use App\Models\JadwalPelajaran;
-use App\Models\KegiatanKokurikuler;
 use App\Models\Kehadiran;
-use App\Models\KelompokKokurikuler;
 use App\Models\Kuis;
-use App\Models\MataPelajaran;
 use App\Models\Materi;
 use App\Models\NilaiErapot;
-use App\Models\Ptk;
 use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
-use App\Models\TanggalRapor;
-use App\Models\TemaKokurikuler;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
@@ -30,6 +22,7 @@ use App\Services\Admin\InputProgressService;
 use App\Services\Admin\StatusKerjaAdminService;
 use App\Services\Backup\BackupDirectory;
 use App\Services\SemesterAktifService;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -236,8 +229,19 @@ class DashboardController extends Controller
 
                 return $row && $row->size !== null ? (int) $row->size : null;
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             // Abaikan: ukuran DB bersifat informatif.
+            $rawTenantId = auth()->user()?->tenant_id;
+            $tenantId = TenantContext::check()
+                ? (int) TenantContext::id()
+                : ($rawTenantId !== null ? (int) $rawTenantId : null);
+            ThrottledFailureLogger::report(
+                'Gagal mengukur ukuran database pada dasbor admin.',
+                'dashboard:log:',
+                'ukuran_database',
+                $e,
+                $tenantId,
+            );
         }
 
         return null;

@@ -9,6 +9,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
+/**
+ * @property int|null $tenant_id
+ * @property int|null $semester_id
+ * @property int|null $kuis_id
+ */
 class Nilai extends Model
 {
     use BelongsToTenant, SoftDeletes;

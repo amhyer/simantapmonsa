@@ -9,10 +9,12 @@ use App\Models\KehadiranMapel;
 use App\Models\PengajuanIzinPresensi;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\AktivitasService;
 use App\Services\Presensi\IdentityCardService;
 use App\Services\Presensi\MapelAttendancePolicy;
 use App\Services\Presensi\StudentQrHasher;
+use App\Support\ThrottledFailureLogger;
 use App\Traits\SyncableToSheet;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
@@ -61,11 +63,11 @@ class KehadiranController extends Controller
         }
 
         // Batch query untuk jadwal non-mapel (kehadiran reguler)
-        $nonMapelJadwalIds = $jadwalHariIni->filter(fn($j) => !$j->presensi_mapel_terpisah)->pluck('id')->all();
-        if (!empty($nonMapelJadwalIds)) {
+        $nonMapelJadwalIds = $jadwalHariIni->filter(fn ($j) => ! $j->presensi_mapel_terpisah)->pluck('id')->all();
+        if (! empty($nonMapelJadwalIds)) {
             $allEligibleIds = collect();
             foreach ($jadwalHariIni as $jadwal) {
-                if (!$jadwal->presensi_mapel_terpisah) {
+                if (! $jadwal->presensi_mapel_terpisah) {
                     $ids = ($jadwal->rombel_id || filled($jadwal->kelas))
                         ? $this->siswaUntukJadwal($jadwal, $policy)->pluck('id') : collect();
                     $allEligibleIds = $allEligibleIds->merge($ids);
@@ -93,11 +95,11 @@ class KehadiranController extends Controller
                     ->flip();
 
                 foreach ($jadwalHariIni as $jadwal) {
-                    if (!$jadwal->presensi_mapel_terpisah && isset($jadwal->_eligibleIds)) {
+                    if (! $jadwal->presensi_mapel_terpisah && isset($jadwal->_eligibleIds)) {
                         $jadwal->jumlah_hadir_hari_ini = $jadwal->_eligibleIds
-                            ->sum(fn($id) => $hadirCounts->get($id)?->total ?? 0);
+                            ->sum(fn ($id) => $hadirCounts->get($id)?->total ?? 0);
                         $tercatat = $jadwal->_eligibleIds
-                            ->filter(fn($id) => $tercatatCounts->has($id))
+                            ->filter(fn ($id) => $tercatatCounts->has($id))
                             ->count();
                         $jadwal->jumlah_belum_dicatat = max(0, $jadwal->_eligibleCount - $tercatat);
                         unset($jadwal->_eligibleIds, $jadwal->_eligibleCount);
@@ -324,8 +326,19 @@ class KehadiranController extends Controller
         // di tabel terpisah agar tidak menabrak batas satu absensi harian per siswa.
         try {
             $this->syncToGoogleSheet('kehadiran', $result['daily']->fresh('siswa', 'guru'));
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             // Kegagalan Google Sheets tidak boleh membatalkan scan yang sudah tercatat.
+            $rawTenantId = $jadwal->tenant_id ?? auth()->user()?->tenant_id;
+            $tenantId = TenantContext::check()
+                ? (int) TenantContext::id()
+                : (is_numeric($rawTenantId) ? (int) $rawTenantId : null);
+            ThrottledFailureLogger::report(
+                'Gagal menyinkronkan scan kehadiran ke Google Sheets.',
+                'kehadiran-sync:log:',
+                'scan_google_sheet',
+                $e,
+                $tenantId,
+            );
         }
 
         $message = $result['mapel']

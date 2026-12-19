@@ -5,6 +5,7 @@ namespace App\Services\Navigation;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Support\TenantMode;
+use App\Support\ThrottledFailureLogger;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
@@ -91,7 +92,13 @@ class CommandPaletteService
                         'keywords' => strtolower('sekolah tenant kelola '.$t->nama_sekolah.' '.$t->npsn.' '.($t->wilayah ?? '')),
                     ];
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
+                ThrottledFailureLogger::report(
+                    'Gagal memuat daftar sekolah pada Command Palette Super Admin.',
+                    'command-palette:log:',
+                    'superadmin_tenants',
+                    $e,
+                );
             }
         }
 

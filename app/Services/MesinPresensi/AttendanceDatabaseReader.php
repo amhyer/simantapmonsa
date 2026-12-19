@@ -187,7 +187,6 @@ class AttendanceDatabaseReader
                 'path' => $tcpHost.':'.$tcpPort,
                 'engine' => $engine,
                 'jumlah_pegawai' => 0,
-                'jumlah_scan' => null,
             ];
         }
 
