@@ -7,6 +7,8 @@ use App\Models\Materi;
 use App\Models\Nilai;
 use App\Models\NilaiErapot;
 use App\Models\Siswa;
+use App\Services\SemesterAktifService;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Progres input data guru untuk kartu "Progres Input Data" di Dasbor Sekolah.
@@ -39,8 +41,8 @@ class InputProgressService
             'Data siswa terisi' => $this->hitung(Siswa::class, $guruIds),
             'Upload materi' => $this->hitung(Materi::class, $guruIds),
             'Membuat kuis' => $this->hitung(Kuis::class, $guruIds),
-            'Input nilai' => $this->hitung(Nilai::class, $guruIds),
-            'Isi e-Rapor' => $this->hitung(NilaiErapot::class, $guruIds),
+            'Input nilai' => $this->hitung(Nilai::class, $guruIds, true),
+            'Isi e-Rapor' => $this->hitung(NilaiErapot::class, $guruIds, true),
         ];
 
         $item = [];
@@ -65,15 +67,20 @@ class InputProgressService
     /**
      * Hitung berapa guru unik (dari daftar id) yang punya baris di tabel konten.
      *
-     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $model
+     * @param  class-string<Model>  $model
      * @param  list<int|string>  $guruIds
      */
-    private function hitung(string $model, array $guruIds): int
+    private function hitung(string $model, array $guruIds, bool $scopeSemester = false): int
     {
         if ($guruIds === []) {
             return 0;
         }
 
-        return $model::whereIn('guru_id', $guruIds)->distinct()->count('guru_id');
+        $query = $model::whereIn('guru_id', $guruIds);
+        if ($scopeSemester) {
+            $query = app(SemesterAktifService::class)->scope($query);
+        }
+
+        return $query->distinct()->count('guru_id');
     }
 }

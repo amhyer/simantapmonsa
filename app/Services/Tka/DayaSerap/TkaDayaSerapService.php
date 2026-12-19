@@ -8,6 +8,7 @@ use App\Models\Siswa;
 use App\Models\Tka\AdaptiveSimulation;
 use App\Models\Tka\StudentAssessment;
 use App\Services\Platform\PlatformSettingService;
+use App\Services\SemesterAktifService;
 use App\Support\SchoolLevel;
 use Illuminate\Support\Collection;
 
@@ -314,7 +315,8 @@ class TkaDayaSerapService
         }
 
         // 3. Nilai e-Rapor (Bahasa Indonesia / Matematika)
-        $eraporRows = NilaiErapot::query()
+        $semesterService = app(SemesterAktifService::class);
+        $eraporRows = $semesterService->scope(NilaiErapot::query(), 'nilai_erapor')
             ->whereIn('siswa_id', $siswaIds)
             ->whereNotNull('nilai_akhir')
             ->get(['siswa_id', 'mata_pelajaran', 'nilai_akhir']);
@@ -331,7 +333,7 @@ class TkaDayaSerapService
         }
 
         // 4. Nilai Harian / Sumatif Guru (fallback jika belum ada e-Rapor)
-        $nilaiRows = Nilai::query()
+        $nilaiRows = $semesterService->scope(Nilai::query(), 'nilai')
             ->whereIn('siswa_id', $siswaIds)
             ->whereNotNull('nilai')
             ->get(['siswa_id', 'mata_pelajaran', 'nilai']);

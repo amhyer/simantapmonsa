@@ -21,27 +21,34 @@ class PenilaianController extends Controller
         $activeSemesterId = $semesterService->currentId();
         $guruList = User::forSchool()->where('peran', 'guru')->where('aktif', true)->orderBy('id')->get();
 
+        $guruIds = $guruList->pluck('id')->all();
+        $siswaCounts = $guruIds === [] ? [] : $semesterService->scopeSiswa(Siswa::whereIn('guru_id', $guruIds), $activeSemesterId)
+            ->selectRaw('guru_id, COUNT(*) as total')->groupBy('guru_id')->pluck('total', 'guru_id')->all();
+        $materiCounts = $guruIds === [] ? [] : Materi::whereIn('guru_id', $guruIds)
+            ->selectRaw('guru_id, COUNT(*) as total')->groupBy('guru_id')->pluck('total', 'guru_id')->all();
+        $kuisCounts = $guruIds === [] ? [] : Kuis::whereIn('guru_id', $guruIds)
+            ->selectRaw('guru_id, COUNT(*) as total')->groupBy('guru_id')->pluck('total', 'guru_id')->all();
+        $nilaiCounts = $guruIds === [] ? [] : $semesterService->scope(Nilai::whereIn('guru_id', $guruIds), 'nilai', $activeSemesterId)
+            ->selectRaw('guru_id, COUNT(*) as total')->groupBy('guru_id')->pluck('total', 'guru_id')->all();
+        $eraporCounts = $guruIds === [] ? [] : $semesterService->scope(NilaiErapot::whereIn('guru_id', $guruIds), 'nilai_erapor', $activeSemesterId)
+            ->selectRaw('guru_id, COUNT(*) as total')->groupBy('guru_id')->pluck('total', 'guru_id')->all();
+        $terakhirByGuru = $guruIds === [] ? [] : Aktivitas::whereIn('guru_id', $guruIds)
+            ->selectRaw('guru_id, MAX(created_at) as terakhir')->groupBy('guru_id')->pluck('terakhir', 'guru_id')->all();
+
         // Jika terdapat lebih dari satu akun dengan dapodik_id yang sama (misal akun impor .1),
         // gabungkan metriknya agar satu guru hanya muncul satu kali di Status Penilaian.
         $grouped = $guruList->groupBy(fn (User $g) => ! empty($g->dapodik_id) ? 'dapodik:'.$g->dapodik_id : 'id:'.$g->id);
 
-        $rows = $grouped->map(function ($accounts) use ($semesterService, $activeSemesterId) {
-            $perAccount = $accounts->map(function (User $g) use ($semesterService, $activeSemesterId) {
-                $jmlSiswa = $semesterService->scopeSiswa(Siswa::where('guru_id', $g->id), $activeSemesterId)->count();
-                $jmlMateri = Materi::where('guru_id', $g->id)->count();
-                $jmlKuis = Kuis::where('guru_id', $g->id)->count();
-                $jmlNilai = Nilai::where('guru_id', $g->id)->count();
-                $jmlErapot = $semesterService->scope(NilaiErapot::where('guru_id', $g->id), null, $activeSemesterId)->count();
-                $terakhir = Aktivitas::where('guru_id', $g->id)->latest('created_at')->value('created_at');
-
+        $rows = $grouped->map(function ($accounts) use ($siswaCounts, $materiCounts, $kuisCounts, $nilaiCounts, $eraporCounts, $terakhirByGuru) {
+            $perAccount = $accounts->map(function (User $g) use ($siswaCounts, $materiCounts, $kuisCounts, $nilaiCounts, $eraporCounts, $terakhirByGuru) {
                 return [
                     'guru' => $g,
-                    'siswa' => $jmlSiswa,
-                    'materi' => $jmlMateri,
-                    'kuis' => $jmlKuis,
-                    'nilai' => $jmlNilai,
-                    'erapor' => $jmlErapot,
-                    'terakhir' => $terakhir,
+                    'siswa' => (int) ($siswaCounts[$g->id] ?? 0),
+                    'materi' => (int) ($materiCounts[$g->id] ?? 0),
+                    'kuis' => (int) ($kuisCounts[$g->id] ?? 0),
+                    'nilai' => (int) ($nilaiCounts[$g->id] ?? 0),
+                    'erapor' => (int) ($eraporCounts[$g->id] ?? 0),
+                    'terakhir' => $terakhirByGuru[$g->id] ?? null,
                 ];
             });
 

@@ -11,9 +11,11 @@ class NilaiService
 {
     private $kuisCache = [];
 
-    public function hitungNilaiAkhir($siswaId)
+    public function hitungNilaiAkhir($siswaId, ?int $semesterId = null)
     {
-        $nilai = Nilai::where('siswa_id', $siswaId)->get();
+        $nilai = app(SemesterAktifService::class)
+            ->scope(Nilai::where('siswa_id', $siswaId), 'nilai', $semesterId)
+            ->get();
         $hasilKuis = HasilKuis::where('siswa_id', $siswaId)->get();
 
         return $this->hitungNilaiAkhirBatch($nilai, $hasilKuis);
@@ -47,11 +49,21 @@ class NilaiService
             $rataPerJenis['Praktik'] = $praktik->avg('nilai');
         }
 
-        $kuisLokal = $hasilKuisCollection->filter(function ($hk) {
-            if (! isset($this->kuisCache[$hk->kuis_id])) {
-                $this->kuisCache[$hk->kuis_id] = Kuis::find($hk->kuis_id);
+        $missingKuisIds = $hasilKuisCollection
+            ->pluck('kuis_id')
+            ->filter(fn ($id) => $id !== null && ! array_key_exists($id, $this->kuisCache))
+            ->unique()
+            ->values()
+            ->all();
+        if ($missingKuisIds !== []) {
+            $loaded = Kuis::whereIn('id', $missingKuisIds)->get()->keyBy('id');
+            foreach ($missingKuisIds as $kid) {
+                $this->kuisCache[$kid] = $loaded->get($kid);
             }
-            $kuis = $this->kuisCache[$hk->kuis_id];
+        }
+
+        $kuisLokal = $hasilKuisCollection->filter(function ($hk) {
+            $kuis = $this->kuisCache[$hk->kuis_id] ?? null;
 
             return $kuis && $kuis->sumber === 'lokal' && $kuis->cara_nilai === 'guru';
         });
