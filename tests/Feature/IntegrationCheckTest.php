@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\DapodikConfig;
 use App\Models\SekolahSettings;
 use App\Models\User;
+use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
@@ -96,6 +98,53 @@ class IntegrationCheckTest extends TestCase
         $this->artisan('integrasi:sheets:cek')
             ->expectsOutputToContain('private_key service account tidak valid')
             ->assertFailed();
+    }
+
+    public function test_dapodik_cek_menolak_tanpa_opsi_tenant_bila_banyak_sekolah_aktif(): void
+    {
+        Tenant::create(['npsn' => '40404041', 'nama_sekolah' => 'Sekolah Satu', 'subdomain' => 'cek-satu', 'aktif' => true]);
+        Tenant::create(['npsn' => '40404042', 'nama_sekolah' => 'Sekolah Dua', 'subdomain' => 'cek-dua', 'aktif' => true]);
+
+        $this->artisan('integrasi:dapodik:cek')
+            ->expectsOutputToContain('Ada lebih dari satu sekolah aktif')
+            ->assertFailed();
+    }
+
+    public function test_dapodik_cek_mengisolasi_konfigurasi_berdasarkan_opsi_tenant(): void
+    {
+        $tenantA = Tenant::create(['npsn' => '40404051', 'nama_sekolah' => 'Sekolah Alfa', 'subdomain' => 'cek-alfa', 'aktif' => true]);
+        $tenantB = Tenant::create(['npsn' => '40404052', 'nama_sekolah' => 'Sekolah Beta', 'subdomain' => 'cek-beta', 'aktif' => true]);
+
+        TenantContext::run((int) $tenantA->id, function (): void {
+            DapodikConfig::getInstance()->update([
+                'npsn' => '40404051',
+                'token' => null,
+                'host' => 'localhost',
+                'port' => 5774,
+                'protocol' => 'http',
+            ]);
+        });
+
+        TenantContext::run((int) $tenantB->id, function (): void {
+            DapodikConfig::getInstance()->update([
+                'npsn' => '40404052',
+                'token' => 'token-tenant-b',
+                'host' => 'dapodik-b.test',
+                'port' => 5774,
+                'protocol' => 'http',
+            ]);
+        });
+
+        $exit = Artisan::call('integrasi:dapodik:cek', [
+            '--tenant' => (string) $tenantB->id,
+            '--json' => true,
+        ]);
+        $laporan = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertSame(0, $exit);
+        $this->assertTrue($laporan['ok']);
+        $this->assertSame('40404052', $laporan['npsn']);
+        $this->assertSame('dapodik-b.test', $laporan['host']);
     }
 
     private function buatSekolahDenganSheet(): void
