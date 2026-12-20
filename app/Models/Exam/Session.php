@@ -34,27 +34,31 @@ class Session extends Model
 
     protected $hidden = ['soal_snapshot', 'peserta_ids'];
 
+    /** @return BelongsTo<Bank, $this> */
     public function bank(): BelongsTo
     {
         return $this->belongsTo(Bank::class, 'bank_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
     }
 
+    /** @return BelongsTo<Semester, $this> */
     public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class, 'semester_id');
     }
 
+    /** @return BelongsTo<Rombel, $this> */
     public function rombel(): BelongsTo
     {
         return $this->belongsTo(Rombel::class, 'rombel_id');
     }
 
-    /** @return HasMany<Attempt> */
+    /** @return HasMany<Attempt, $this> */
     public function attempts(): HasMany
     {
         return $this->hasMany(Attempt::class, 'session_id');

@@ -37,6 +37,9 @@ class Bank extends Model
         return $this->hasMany(Section::class, 'bank_id')->orderBy('urutan');
     }
 
+    /**
+     * @return HasMany<Question, $this>
+     */
     public function questions(): HasMany
     {
         return $this->hasMany(Question::class, 'bank_id')->orderBy('urutan');

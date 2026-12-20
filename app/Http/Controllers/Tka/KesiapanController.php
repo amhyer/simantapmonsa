@@ -15,6 +15,7 @@ use App\Services\Tka\Kesiapan\KesiapanPengaturanService;
 use App\Services\Tka\Kesiapan\KesiapanPeriode;
 use App\Services\Tka\Kesiapan\KesiapanService;
 use App\Services\Tka\Kesiapan\RekomendasiService;
+use App\Support\InitialPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -190,7 +191,7 @@ class KesiapanController extends Controller
                     $row[] = $i['keyakinan'] ?? '';
                     $row[] = $i['tren']['arah'];
                 }
-                fputcsv($out, $row);
+                fputcsv($out, array_map(static fn ($c): string => InitialPassword::sanitizeCsvCell((string) ($c ?? '')), $row));
             }
             fclose($out);
         }, 'kesiapan-tka-kelas-'.now()->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
@@ -240,7 +241,7 @@ class KesiapanController extends Controller
                     $row[] = $c ? $c['cukup_mantap'] : '-';
                     $row[] = $c ? $c['belum_cukup'] : '-';
                 }
-                fputcsv($out, $row);
+                fputcsv($out, array_map(static fn ($c): string => InitialPassword::sanitizeCsvCell((string) ($c ?? '')), $row));
             }
             fclose($out);
         }, 'kesiapan-tka-agregat-'.now()->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

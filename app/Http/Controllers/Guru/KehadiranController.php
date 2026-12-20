@@ -541,62 +541,71 @@ class KehadiranController extends Controller
         $now = now();
         $updatedCount = 0;
         $changedDaily = [];
+        $studentIds = $students->pluck('id')->all();
 
-        foreach ($students as $siswa) {
-            $record = Kehadiran::withTrashed()
-                ->where('siswa_id', $siswa->id)
-                ->whereDate('tanggal', $today)
-                ->first();
+        $dailyBySiswa = $studentIds === [] ? collect() : Kehadiran::withTrashed()
+            ->whereIn('siswa_id', $studentIds)
+            ->whereDate('tanggal', $today)
+            ->get()
+            ->keyBy('siswa_id');
 
-            if (! $record || $record->trashed() || empty($record->status)) {
-                if ($record && $record->trashed()) {
-                    $record->restore();
-                }
-                $record = $record ?? new Kehadiran([
-                    'siswa_id' => $siswa->id,
-                    'tanggal' => $today,
-                ]);
+        $mapelBySiswa = (! $presensiMapelTerpisah || $studentIds === []) ? collect() : KehadiranMapel::where('jadwal_pelajaran_id', $jadwal->id)
+            ->whereIn('siswa_id', $studentIds)
+            ->whereDate('tanggal', $today)
+            ->get()
+            ->keyBy('siswa_id');
 
-                $record->fill([
-                    'guru_id' => auth()->id(),
-                    'status' => 'H',
-                    'waktu_masuk' => $record->waktu_masuk ?? $now,
-                    'jadwal_pelajaran_id' => $record->jadwal_pelajaran_id ?: $jadwal->id,
-                    'dicatat_oleh' => auth()->id(),
-                    'metode' => 'manual',
-                    'keterangan' => 'Tandai hadir serentak',
-                ]);
-                $record->save();
-                $updatedCount++;
-                $changedDaily[] = $record;
-            }
+        DB::transaction(function () use ($students, $dailyBySiswa, $mapelBySiswa, $presensiMapelTerpisah, $jadwal, $today, $now, &$updatedCount, &$changedDaily): void {
+            foreach ($students as $siswa) {
+                $record = $dailyBySiswa->get($siswa->id);
 
-            if ($presensiMapelTerpisah) {
-                $recordMapel = KehadiranMapel::where('jadwal_pelajaran_id', $jadwal->id)
-                    ->where('siswa_id', $siswa->id)
-                    ->whereDate('tanggal', $today)
-                    ->first();
-
-                if (! $recordMapel || empty($recordMapel->status)) {
-                    $recordMapel = $recordMapel ?? new KehadiranMapel([
-                        'jadwal_pelajaran_id' => $jadwal->id,
+                if (! $record || $record->trashed() || empty($record->status)) {
+                    if ($record && $record->trashed()) {
+                        $record->restore();
+                    }
+                    $record = $record ?? new Kehadiran([
                         'siswa_id' => $siswa->id,
                         'tanggal' => $today,
                     ]);
 
-                    $recordMapel->fill([
+                    $record->fill([
                         'guru_id' => auth()->id(),
-                        'mata_pelajaran' => $jadwal->mata_pelajaran,
                         'status' => 'H',
-                        'waktu_hadir' => $recordMapel->waktu_hadir ?? $now,
-                        'kelas' => $jadwal->kelas,
+                        'waktu_masuk' => $record->waktu_masuk ?? $now,
+                        'jadwal_pelajaran_id' => $record->jadwal_pelajaran_id ?: $jadwal->id,
+                        'dicatat_oleh' => auth()->id(),
                         'metode' => 'manual',
                         'keterangan' => 'Tandai hadir serentak',
                     ]);
-                    $recordMapel->save();
+                    $record->save();
+                    $updatedCount++;
+                    $changedDaily[] = $record;
+                }
+
+                if ($presensiMapelTerpisah) {
+                    $recordMapel = $mapelBySiswa->get($siswa->id);
+
+                    if (! $recordMapel || empty($recordMapel->status)) {
+                        $recordMapel = $recordMapel ?? new KehadiranMapel([
+                            'jadwal_pelajaran_id' => $jadwal->id,
+                            'siswa_id' => $siswa->id,
+                            'tanggal' => $today,
+                        ]);
+
+                        $recordMapel->fill([
+                            'guru_id' => auth()->id(),
+                            'mata_pelajaran' => $jadwal->mata_pelajaran,
+                            'status' => 'H',
+                            'waktu_hadir' => $recordMapel->waktu_hadir ?? $now,
+                            'kelas' => $jadwal->kelas,
+                            'metode' => 'manual',
+                            'keterangan' => 'Tandai hadir serentak',
+                        ]);
+                        $recordMapel->save();
+                    }
                 }
             }
-        }
+        });
 
         AktivitasService::log('kehadiran', 'Tandai hadir serentak', null, 'jadwal_pelajaran', $jadwal->id, null, ['jumlah' => $updatedCount, 'tanggal' => $today]);
         if ($changedDaily !== []) {

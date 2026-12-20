@@ -16,6 +16,7 @@ use App\Services\MesinPresensi\PresensiMesinFileParser;
 use App\Services\MesinPresensi\PresensiMesinKaryawanService;
 use App\Services\MesinPresensi\PresensiMesinPullService;
 use App\Services\PresensiMesinService;
+use App\Support\InitialPassword;
 use App\Support\ThrottledFailureLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -516,7 +517,7 @@ class PresensiMesinImportController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, $header);
             foreach ($rows as $row) {
-                fputcsv($out, $row);
+                fputcsv($out, array_map(static fn (string $c): string => InitialPassword::sanitizeCsvCell($c), $row));
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);

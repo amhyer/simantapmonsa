@@ -42,7 +42,7 @@ class PetaKelasController extends Controller
 
         $requestedSemesterId = $request->input('semester_id');
         $selectedSemesterId = is_numeric($requestedSemesterId) && (int) $requestedSemesterId > 0
-            ? ($semesters->firstWhere('id', (int) $requestedSemesterId)?->id ?? $activeSemesterId)
+            ? ($semesters->firstWhere('id', (int) $requestedSemesterId)->id ?? $activeSemesterId)
             : $activeSemesterId;
 
         $query = $semesterService->scope(

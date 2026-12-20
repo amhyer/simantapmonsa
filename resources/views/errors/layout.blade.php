@@ -72,7 +72,7 @@
             @elseif ($tombol)
                 <a class="btn kedua" href="{{ $tombol['url'] }}">{{ $tombol['label'] }}</a>
             @else
-                <a class="btn kedua" href="javascript:history.back()">Kembali</a>
+                <a class="btn kedua" href="{{ url()->previous() !== url()->current() ? url()->previous() : url('/') }}">Kembali</a>
             @endif
         </div>
 

@@ -294,17 +294,6 @@ class RoleTaskSummaryLoggingTest extends TestCase
      * @var array<string, string>
      */
     private const ALLOWLIST_CATCH_KOSONG = [
-        'app/Console/Commands/PresensiMesinBridgeCommand.php:mulaiDefault' => 'Kelas B (menunggu 2b-B): Carbon\Exceptions\InvalidFormatException saat state tanggal bridge rusak.',
-        'app/Console/Commands/PresensiMesinSyncCommand.php:mulaiDefault' => 'Kelas B (menunggu 2b-B): Carbon\Exceptions\InvalidFormatException saat nilai cache sinkron terakhir rusak.',
-        'app/Http/Controllers/Admin/PresensiMesinImportController.php:tesKoneksi' => 'Kelas B (menunggu 2b-B): RuntimeException atau Throwable saat pembacaan rentang waktu mesin gagal.',
-        'app/Http/Controllers/Guru/KehadiranController.php:store' => 'Kelas B (menunggu 2b-B): Google\Service\Exception atau RuntimeException saat sinkronisasi Google Sheets gagal.',
-        'app/Http/Controllers/SuperAdmin/PlatformMonitoringController.php:index' => 'Kelas B (menunggu 2b-B): League\Flysystem\FilesystemException atau RuntimeException saat membaca disk backup tenant.',
-        'app/Http/Controllers/SuperAdmin/PlatformSystemController.php:resolveDatabaseSizeLabel' => 'Kelas B (menunggu 2b-B): Illuminate\Database\QueryException atau ErrorException saat mengukur ukuran database.',
-        'app/Http/Controllers/Tka/TkaAssessmentController.php:store' => 'Kelas B (menunggu 2b-B): Illuminate\Database\QueryException atau RuntimeException pada analitik opsional TKA.',
-        'app/Models/Siswa.php:booted' => 'Kelas C: RuntimeException dari Grammar::compileJsonContains atau Illuminate\Database\QueryException saat JSON tidak didukung.',
-        'app/Services/Backup/EraporXspBackupService.php:restoreFromXsp' => 'Kelas B (menunggu 2b-B): Illuminate\Database\QueryException saat pencatatan log aktivitas pasca-restore gagal.',
-        'app/Services/Elearning/ElearningFileService.php:deleteQuietly' => 'Kelas B (menunggu 2b-B): League\Flysystem\FilesystemException atau RuntimeException saat menghapus berkas lama.',
-        'app/Services/GoogleSheetsService.php:clearSheet' => 'Kelas C: Google\Service\Exception atau Exception saat batchUpdate dipanggil pada sheet kosong.',
         'app/Services/MesinPresensi/AttendanceDatabaseReader.php:parseWaktu' => 'Kelas C: Carbon\Exceptions\InvalidFormatException saat mencoba daftar format tanggal mesin secara berurutan.',
         'app/Services/MesinPresensi/PresensiMesinFileParser.php:parseDateTimeCell' => 'Kelas C: Carbon\Exceptions\InvalidFormatException saat mencoba daftar format tanggal sel berkas secara berurutan.',
         'app/Services/MesinPresensi/TcpAttendanceReader.php:abaikanBalasanTcp' => 'Kelas C: RuntimeException saat balasan paket TCP best-effort tidak tersedia atau timeout.',
@@ -484,7 +473,7 @@ class RoleTaskSummaryLoggingTest extends TestCase
         $masalah = self::validasiAllowlistCatchKosong(self::ALLOWLIST_CATCH_KOSONG, $temuanPerKunci);
 
         $this->assertSame([], $masalah, implode("\n", $masalah));
-        $this->assertCount(14, $temuanPerKunci);
+        $this->assertCount(3, $temuanPerKunci);
     }
 
     public function test_validator_allowlist_menolak_entri_basi_dan_alasan_tanpa_jenis_eksepsi(): void

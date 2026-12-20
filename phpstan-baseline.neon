@@ -637,31 +637,7 @@ parameters:
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$question_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sumber_tabel\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
@@ -669,12 +645,6 @@ parameters:
 		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.expr
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Tryout\\Result\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
 
@@ -1657,12 +1627,6 @@ parameters:
 			path: app/Http/Controllers/Tka/TkaParentController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Tryout/TryoutSessionController.php
-
-		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 1
@@ -1759,18 +1723,6 @@ parameters:
 			path: app/Models/Elearning/KelasDigitalPengumpulan.php
 
 		-
-			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Exam\\Attempt\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
-			identifier: generics.lessTypes
-			count: 1
-			path: app/Models/Exam/Session.php
-
-		-
-			message: '#^Method App\\Models\\Exam\\Session\:\:attempts\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Exam\\Attempt\> but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Exam\\Attempt, \$this\(App\\Models\\Exam\\Session\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Exam/Session.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:forSchool\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -1811,12 +1763,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Models/Tryout/Package.php
-
-		-
-			message: '#^Method App\\Models\\Tryout\\Result\:\:session\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Tryout\\Session, App\\Models\\Tryout\\Result\> but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<App\\Models\\Tryout\\Session, \$this\(App\\Models\\Tryout\\Result\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Tryout/Result.php
 
 		-
 			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
@@ -1865,12 +1811,6 @@ parameters:
 			identifier: property.notFound
 			count: 3
 			path: app/Policies/CbtResultPolicy.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Policies/SiswaFotoPolicy.php
 
 		-
 			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
@@ -2173,12 +2113,6 @@ parameters:
 			path: app/Services/CbtEngineBridge.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/CbtEngineBridge.php
-
-		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -2293,12 +2227,6 @@ parameters:
 			path: app/Services/Dapodik/DapodikClient.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$rombonganBelajar\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Kehadiran\:\:\$siswa\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2323,12 +2251,6 @@ parameters:
 			path: app/Services/Dapodik/DapodikPushService.php
 
 		-
-			message: '#^Relation ''rombonganBelajar'' is not found in App\\Models\\JadwalPelajaran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
 			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -2348,12 +2270,6 @@ parameters:
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>dapodik_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Dapodik/DapodikPushService.php
@@ -2413,30 +2329,6 @@ parameters:
 			path: app/Services/Elearning/ElearningFileService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Elearning/KelasDigitalAccessService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 6
-			path: app/Services/Elearning/SiswaMateriVisibilityService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mata_pelajaran\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/CbtDashboardProvider.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\Exam\\Session\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/Exam/CbtDashboardProvider.php
-
-		-
 			message: '#^Relation ''session'' is not found in App\\Models\\CbtResult model\.$#'
 			identifier: larastan.relationExistence
 			count: 2
@@ -2467,12 +2359,6 @@ parameters:
 			path: app/Services/Exam/ExamAnswerBuffer.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$adalah_benar\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/ExamItemAnalysisService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
 			identifier: property.notFound
 			count: 2
@@ -2481,30 +2367,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$isi_opsi\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/ExamItemAnalysisService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$jawaban\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/ExamItemAnalysisService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_total\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/ExamItemAnalysisService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$question_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/ExamItemAnalysisService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:questions\(\)\.$#'
-			identifier: method.notFound
 			count: 1
 			path: app/Services/Exam/ExamItemAnalysisService.php
 
@@ -2519,60 +2381,6 @@ parameters:
 			identifier: property.notFound
 			count: 2
 			path: app/Services/Exam/ExamReconciliationService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$detail_per_section\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/ExamReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lulus\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/ExamReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/ExamReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_maksimal\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/ExamReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_total\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/ExamReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/ExamReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$peringkat\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/ExamReportService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$persentase\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/ExamReportService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Exam\\Attempt\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 2
-			path: app/Services/Exam/ExamReportService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>detail_per_section" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -2657,84 +2465,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$analisis_kelemahan\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$detail_per_section\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lulus\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_maksimal\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nilai_total\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$peringkat\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$persentase\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rekomendasi\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
 
 		-
 			message: '#^Right side of && is always true\.$#'
@@ -2827,42 +2557,6 @@ parameters:
 			path: app/Services/Exam/TryoutResultProvider.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lulus\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$meta\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$peringkat\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$persentase\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/TryoutStudentReader.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>durasi_total_menit" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -2899,12 +2593,6 @@ parameters:
 			path: app/Services/Exam/TryoutStudentReader.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ExamAttemptService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$mata_pelajaran_id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2921,48 +2609,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/ExamAttemptService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ExamDashboardService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$lulus\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ExamDashboardService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ExamDashboardService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$persentase\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Services/ExamDashboardService.php
-
-		-
-			message: '#^Method App\\Services\\ExamDashboardService\:\:hasilCbtTerbaru\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{judul\: mixed, mata_pelajaran\: mixed, submitted_at\: Carbon\\Carbon\|null, score\: float, lulus\: bool\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/ExamDashboardService.php
-
-		-
-			message: '#^Method App\\Services\\ExamDashboardService\:\:hasilTryoutSiswa\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{nama_ujian\: mixed, persentase\: float, lulus\: bool\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/ExamDashboardService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Exam\\Attempt\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 2
-			path: app/Services/ExamDashboardService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>lulus" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -3421,22 +3067,10 @@ parameters:
 			path: app/Services/Tka/Analytics/TkaClassHeatmapBuilder.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Services/Tka/Analytics/TkaEraporSyncService.php
-
-		-
 			message: '#^Offset ''mata_pelajaran'' on array\{mata_pelajaran\: string, komponen_target\?\: string, semester\?\: string, tahun_ajaran\?\: string, semester_id\?\: int\|null\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Tka/Analytics/TkaEraporSyncService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tka/DayaSerap/TkaDayaSerapService.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$assessmentItem\.$#'
@@ -3517,24 +3151,6 @@ parameters:
 			path: app/Services/Tka/Kesiapan/KesiapanPengaturanService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tka/Kesiapan/RekomendasiService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Tka/TkaAdaptiveBankService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$assessmentItem\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3601,39 +3217,9 @@ parameters:
 			path: app/Services/Tryout/TryoutItemAnalysisService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$adalah_benar\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/TryoutEngineBridge.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$bank_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/TryoutEngineBridge.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$dijawab_at\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/TryoutEngineBridge.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$jawaban\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/TryoutEngineBridge.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$poin_diperoleh\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/TryoutEngineBridge.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sumber_id\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 1
 			path: app/Services/TryoutEngineBridge.php
 
 		-
@@ -3677,12 +3263,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/TryoutEngineBridge.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$detail_per_section\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/TryoutResultDetailService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>nama" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'

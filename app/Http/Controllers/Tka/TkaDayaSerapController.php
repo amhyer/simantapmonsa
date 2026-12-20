@@ -8,6 +8,7 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\Tka\DayaSerap\TkaDayaSerapService;
+use App\Support\InitialPassword;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -112,7 +113,7 @@ class TkaDayaSerapController extends Controller
             foreach ($report['groups'] as $grp) {
                 foreach ($grp['subgroups'] as $sub) {
                     foreach ($sub['items'] as $item) {
-                        fputcsv($out, [
+                        fputcsv($out, array_map(static fn ($c): string => InitialPassword::sanitizeCsvCell((string) ($c ?? '')), [
                             $report['jenjang'],
                             $report['nama_mapel'],
                             $grp['nama'],
@@ -125,7 +126,7 @@ class TkaDayaSerapController extends Controller
                             number_format((float) $item['nas'], 2, '.', ''),
                             $item['selisih_kab'] !== null ? (($item['selisih_kab'] >= 0 ? '+' : '').number_format((float) $item['selisih_kab'], 2, '.', '')) : '-',
                             $item['perlu_penguatan'] ? 'Perlu Penguatan' : 'Memadai/Unggul',
-                        ]);
+                        ]));
                     }
                 }
             }

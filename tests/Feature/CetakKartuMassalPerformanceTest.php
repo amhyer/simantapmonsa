@@ -55,13 +55,18 @@ class CetakKartuMassalPerformanceTest extends TestCase
         // Budget ketat <= 20 query (aktual 6 query; sebelumnya 320-406 query)
         $this->assertLessThanOrEqual(20, $queries, "Query cetakSiswaMassal terlalu tinggi: {$queries}");
 
-        // Pastikan HTML kartu tetap lengkap dan token TIDAK dirotasi saat cetak ulang
+        // Pastikan HTML kartu tetap lengkap, token TIDAK dirotasi, dan GET bebas efek samping printed_at
         $res->assertSee('Cetak Kartu Identitas Siswa')
             ->assertSee('Siswa Cetak 1')
             ->assertSee('KARTU IDENTITAS SISWA');
         $this->assertSame($firstTokenHash, $siswas[0]->fresh()->qr_token_hash);
+        $this->assertSame(0, Siswa::where('kelas', '6C')->whereNotNull('printed_at')->count());
 
-        // Semua 80 siswa pada batch 1 memiliki printed_at terisi
+        // Mutasi printed_at hanya terjadi lewat POST eksplisit lalu redirect ke GET cetak
+        $this->actingAs($admin)
+            ->post(route('admin.presensi.kartu.siswa.cetak-massal.terbitkan'))
+            ->assertRedirect(route('admin.presensi.kartu.siswa.cetak-massal', ['page' => 1]));
+
         $printedCount = Siswa::where('kelas', '6C')->whereNotNull('printed_at')->count();
         $this->assertSame(80, $printedCount);
 

@@ -7,6 +7,7 @@ use App\Models\Exam\Bank as ExamBank;
 use App\Models\Exam\Session as ExamSession;
 use App\Models\Siswa;
 use App\Services\Exam\LegacyExamMapper;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -41,7 +42,7 @@ class ExamDashboardService
     /**
      * Hasil CBT terbaru seorang siswa (dasbor siswa & dasbor ortu).
      *
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, array{judul: string, mata_pelajaran: string, submitted_at: Carbon|null, score: float, lulus: bool}>
      */
     public function hasilCbtTerbaru(int $siswaId, int $limit = 5): Collection
     {
@@ -112,7 +113,7 @@ class ExamDashboardService
     /**
      * Nilai Tryout yang ditampilkan dasbor siswa (semua hasil).
      *
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, array{nama_ujian: string, persentase: float, lulus: bool}>
      */
     public function hasilTryoutSiswa(int $siswaId): Collection
     {
