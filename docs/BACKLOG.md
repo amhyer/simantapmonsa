@@ -15,7 +15,7 @@ Dokumen ini mengelompokkan seluruh item backlog dan tugas lanjutan ke dalam tiga
 - **[SELESAI] Pemindai rahasia di CI**: job `secret-scan` (`gitleaks/gitleaks-action@v2`) ditambahkan ke `.github/workflows/ci.yml` untuk memindai commit baru/PR.
 - **[SELESAI] S6 — Uji TTL nyata & `settings.json` multi-tenant**: uji TTL nyata `IdentityCardService::svgQr` terpasang di `PendingBacklogRemediationTest`, dan `setting()` (`app/helpers.php`) sudah diisolasi per `tenant_id` (`settings-t{id}.json` + `SekolahSettings`).
 - **[SELESAI] Evaluasi `set_time_limit(120)` Dapodik**: `set_time_limit` sudah dihapus dari `DapodikController.php` dan `DapodikClient.php` memakai `Http::timeout(30)` eksplisit.
-- **Pindahkan mutasi & render berat cetak kartu massal ke POST/Queue**: ubah `GET /admin/presensi/kartu-siswa/cetak-massal` (`app/Http/Controllers/Admin/PresensiKartuController.php:214`) agar tidak melakukan efek samping (penerbitan QR lazy & update `printed_at`) di request `GET`, dan jadikan unduhan asinkron berbasis queue.
+- **[SELESAI sebagian] Pindahkan mutasi & render berat cetak kartu massal ke POST/Queue**: mutasi `printed_at` & penerbitan QR di `PresensiKartuController` sudah dipisah dari `GET` ke `POST /admin/presensi/kartu-siswa/cetak-massal/terbitkan` (`a9649a8`); tersisa opsi unduhan PDF asinkron berbasis queue bila diperlukan.
 - **[SELESAI] Hashing di luar transaksi `MassPasswordResetService`**: `Hash::make()` di `app/Services/Admin/MassPasswordResetService.php` sudah dipindahkan ke luar `DB::transaction`.
 - **Opsi Queue Job untuk reset & generate massal >500 akun**: jika batas `SIMANTAP_RESET_MASSAL_MAX=100` terasa menyulitkan untuk sekolah besar, pindahkan eksekusi hash ke queue job dengan hasil terenkripsi ber-TTL pendek di cache.
 
