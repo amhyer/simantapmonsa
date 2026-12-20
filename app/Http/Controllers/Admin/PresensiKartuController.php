@@ -12,6 +12,7 @@ use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\AktivitasService;
 use App\Services\Presensi\IdentityCardService;
 use App\Services\Presensi\StudentQrHasher;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -240,16 +241,7 @@ class PresensiKartuController extends Controller
             $list = $query->orderBy('kelas')->orderBy('nama_peserta_didik')->get();
         }
 
-        $printedSiswas = [];
-        $cardItems = $list->map(function (Siswa $s) use ($cards, $sekolah, &$printedSiswas) {
-            $card = $cards->buildSiswaCardViewModel($s, $sekolah, true);
-            if ($card['qr_svg']) {
-                $printedSiswas[] = $s;
-            }
-
-            return $card;
-        })->all();
-        $cards->markManySiswaAsPrinted($printedSiswas);
+        $cardItems = $list->map(fn (Siswa $s) => $cards->buildSiswaCardViewModel($s, $sekolah, false))->all();
         $rombels = Rombel::query()->orderBy('tingkat')->orderBy('nama_rombel')->get(['id', 'nama_rombel']);
 
         return view('presensi.kartu-cetak', [
@@ -270,6 +262,47 @@ class PresensiKartuController extends Controller
             'rombels' => $rombels,
             'current_rombel_id' => $request->query('rombel_id'),
         ]);
+    }
+
+    /**
+     * Terbitkan QR lazy dan tandai `printed_at` secara eksplisit melalui POST
+     * sebelum diarahkan ke halaman cetak baca-saja (`GET cetak-massal`).
+     */
+    public function terbitkanDanCetakSiswaMassal(Request $request, IdentityCardService $cards): RedirectResponse
+    {
+        $query = Siswa::query()->with('rombel')->where('aktif', true);
+        $params = [];
+
+        if ($request->filled('rombel_id')) {
+            $currentRombel = Rombel::findOrFail((int) $request->input('rombel_id'));
+            $query->where('rombel_id', $currentRombel->id);
+            $params['rombel_id'] = $currentRombel->id;
+        }
+
+        $sekolah = SekolahSettings::query()->first() ?? new SekolahSettings;
+        $totalSiswa = (clone $query)->count();
+        $perPage = 80;
+        $page = max(1, (int) $request->input('page', 1));
+
+        if (! $request->filled('rombel_id') && $totalSiswa > $perPage) {
+            $list = $query->orderBy('kelas')->orderBy('nama_peserta_didik')
+                ->forPage($page, $perPage)
+                ->get();
+            $params['page'] = $page;
+        } else {
+            $list = $query->orderBy('kelas')->orderBy('nama_peserta_didik')->get();
+        }
+
+        $printedSiswas = [];
+        foreach ($list as $s) {
+            $card = $cards->buildSiswaCardViewModel($s, $sekolah, true);
+            if ($card['qr_svg']) {
+                $printedSiswas[] = $s;
+            }
+        }
+        $cards->markManySiswaAsPrinted($printedSiswas);
+
+        return redirect()->route('admin.presensi.kartu.siswa.cetak-massal', $params);
     }
 
     public function rollbackSiswa(Siswa $siswa, IdentityCardService $cards)

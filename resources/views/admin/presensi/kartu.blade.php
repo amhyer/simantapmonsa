@@ -162,9 +162,15 @@
                     <input type="hidden" name="rombel_id" value="{{ request('rombel_id') }}">
                     <button type="submit" class="btn btn-sm">Terbitkan Kartu yang Belum Ada</button>
                 </form>
-                <a href="{{ route('admin.presensi.kartu.siswa.cetak-massal', array_filter(['rombel_id' => request('rombel_id')])) }}" class="btn btn-ghost btn-sm">
-                    🖨️ Cetak Kartu {{ request('rombel_id') ? 'Kelas Terpilih' : 'Semua Siswa' }}
-                </a>
+                <form method="POST" action="{{ route('admin.presensi.kartu.siswa.cetak-massal.terbitkan') }}" style="display:inline;margin:0">
+                    @csrf
+                    @if(request('rombel_id'))
+                        <input type="hidden" name="rombel_id" value="{{ request('rombel_id') }}">
+                    @endif
+                    <button type="submit" class="btn btn-ghost btn-sm">
+                        🖨️ Cetak Kartu {{ request('rombel_id') ? 'Kelas Terpilih' : 'Semua Siswa' }}
+                    </button>
+                </form>
             </div>
             <div class="card-body">
                 <details>

@@ -88,6 +88,7 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
         Route::get('/kartu-siswa', [PresensiKartuController::class, 'index'])->name('kartu.index');
         Route::post('/kartu-siswa/terbitkan-massal', [PresensiKartuController::class, 'issueSiswaMassal'])->middleware('throttle:10,1')->name('kartu.siswa.issue-massal');
         Route::get('/kartu-siswa/cetak-massal', [PresensiKartuController::class, 'cetakSiswaMassal'])->name('kartu.siswa.cetak-massal');
+        Route::post('/kartu-siswa/cetak-massal/terbitkan', [PresensiKartuController::class, 'terbitkanDanCetakSiswaMassal'])->middleware('throttle:10,1')->name('kartu.siswa.cetak-massal.terbitkan');
         Route::post('/kartu-siswa/{siswa:uuid}/terbitkan', [PresensiKartuController::class, 'issueSiswa'])->middleware('throttle:60,1')->name('kartu.siswa.issue');
         Route::post('/kartu-siswa/{siswa:uuid}/kembalikan', [PresensiKartuController::class, 'rollbackSiswa'])->middleware('throttle:60,1')->name('kartu.siswa.rollback');
         Route::get('/kartu-siswa/{siswa:uuid}/cetak', [PresensiKartuController::class, 'cetakSiswa'])->name('kartu.siswa.cetak');
