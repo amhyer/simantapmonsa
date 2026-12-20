@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
+/**
+ * @property int|null $tenant_id
+ */
 class Siswa extends Model
 {
     use BelongsToTenant, HasFactory, SoftDeletes;

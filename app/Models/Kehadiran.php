@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
+/**
+ * @property int|null $tenant_id
+ */
 class Kehadiran extends Model
 {
     use BelongsToTenant, SoftDeletes;

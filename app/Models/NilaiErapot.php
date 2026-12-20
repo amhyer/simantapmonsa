@@ -8,6 +8,7 @@ use App\Modules\Tenant\Traits\BelongsToTenant;
 use App\Services\NilaiService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -106,8 +107,10 @@ class NilaiErapot extends Model
     /**
      * Pembelajaran resmi (Dapodik) yang menjadi sumber nilai ini.
      * Nullable: nilai lama/belum terpetakan mengembalikan null (bukan error).
+     *
+     * @return BelongsTo<JadwalPelajaran, $this>
      */
-    public function jadwalPelajaran()
+    public function jadwalPelajaran(): BelongsTo
     {
         return $this->belongsTo(JadwalPelajaran::class);
     }
