@@ -65,7 +65,7 @@ class CetakKartuMassalPerformanceTest extends TestCase
         // Mutasi printed_at hanya terjadi lewat POST eksplisit lalu redirect ke GET cetak
         $this->actingAs($admin)
             ->post(route('admin.presensi.kartu.siswa.cetak-massal.terbitkan'))
-            ->assertRedirect(route('admin.presensi.kartu.siswa.cetak-massal'));
+            ->assertRedirect(route('admin.presensi.kartu.siswa.cetak-massal', ['page' => 1]));
 
         $printedCount = Siswa::where('kelas', '6C')->whereNotNull('printed_at')->count();
         $this->assertSame(80, $printedCount);

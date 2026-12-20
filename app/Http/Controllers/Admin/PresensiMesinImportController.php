@@ -517,7 +517,7 @@ class PresensiMesinImportController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, $header);
             foreach ($rows as $row) {
-                fputcsv($out, array_map(static fn ($c): string => InitialPassword::sanitizeCsvCell((string) ($c ?? '')), $row));
+                fputcsv($out, array_map(static fn (string $c): string => InitialPassword::sanitizeCsvCell($c), $row));
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
