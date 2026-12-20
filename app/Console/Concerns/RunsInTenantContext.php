@@ -20,7 +20,7 @@ trait RunsInTenantContext
             return (int) $callback();
         }
 
-        $pilihanTenant = $this->hasOption('tenant') ? trim((string) $this->option('tenant')) : '';
+        $pilihanTenant = trim((string) $this->option('tenant'));
 
         if ($pilihanTenant !== '') {
             if (! ctype_digit($pilihanTenant)) {
