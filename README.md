@@ -139,16 +139,16 @@ Laporkan celah keamanan secara pribadi ke pengelola proyek — jangan lewat issu
 
 ```
 app/
-  Http/Controllers/   128 controller (Admin, Guru, Siswa, Ortu, Kepsek, Pegawai, Pengawas, Cbt, Tka, Tryout, Api, Auth)
-  Models/             102 model Eloquent (termasuk Exam/Tryout/Tka/Elearning/Perangkat)
+  Http/Controllers/   143 file PHP / 140 controller (Admin, Guru, Siswa, Ortu, Kepsek, Pegawai, Pengawas, Cbt, Tka, Tryout, Api, Auth)
+  Models/             107 model Eloquent (termasuk Exam/Tryout/Tka/Elearning/Perangkat)
   Services/           Dapodik, Nilai, Google Sheets, CBT/Exam engine, Presensi
   Support/            BackupTables (satu sumber kebenaran cakupan backup/restore)
 database/
-  migrations/         119 migrasi
+  migrations/         132 migrasi
   seeders/            DatabaseSeeder, DemoDataSeeder, ApiKeySeeder (+ Support/SeedGuard)
 dapodik-bridge/       Bridge Python yang berjalan di komputer operator sekolah
 docs/                 Audit, rencana perbaikan, desain CBT/Tryout/TKA
-routes/web.php        649 definisi route (700 panggilan Route:: termasuk grup) + 7 di routes/api.php
+routes/web.php        721 definisi route web (termasuk routes/web/ & roles_and_assessments.php; 784 panggilan Route:: termasuk grup) + 7 di routes/api.php
 tools/                Skrip verifikasi statis & pemeriksaan runtime
 ```
 
