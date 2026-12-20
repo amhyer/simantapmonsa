@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Concerns\RunsInTenantContext;
 use App\Models\Aktivitas;
 use App\Models\Catatan;
 use App\Models\Dimensi;
@@ -21,11 +22,19 @@ use Illuminate\Console\Command;
 
 class FullSyncSheet extends Command
 {
-    protected $signature = 'sheets:full-sync';
+    use RunsInTenantContext;
+
+    protected $signature = 'sheets:full-sync
+                            {--tenant= : ID sekolah (tenant) yang disinkronkan}';
 
     protected $description = 'Full sync semua data SIMANTAP ke Google Sheets (14 tabel sesuai GAS v4.2)';
 
-    public function handle()
+    public function handle(): int
+    {
+        return $this->runInTenantContext(fn (): int => $this->jalankanSinkron());
+    }
+
+    private function jalankanSinkron(): int
     {
         $settings = SekolahSettings::first();
         $googleSheet = $settings->pengaturan['google_sheet'] ?? null;
