@@ -37,26 +37,31 @@ class Attempt extends Model
         'meta' => 'array',
     ];
 
+    /** @return BelongsTo<Session, $this> */
     public function session(): BelongsTo
     {
         return $this->belongsTo(Session::class, 'session_id');
     }
 
+    /** @return BelongsTo<Siswa, $this> */
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class, 'siswa_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** @return HasMany<Answer, $this> */
     public function answers(): HasMany
     {
         return $this->hasMany(Answer::class, 'attempt_id');
     }
 
+    /** @return HasOne<Result, $this> */
     public function result(): HasOne
     {
         return $this->hasOne(Result::class, 'attempt_id');

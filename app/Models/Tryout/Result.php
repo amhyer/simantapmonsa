@@ -45,12 +45,13 @@ class Result extends Model
         });
     }
 
-    /** @return BelongsTo<Session, Result> */
+    /** @return BelongsTo<Session, $this> */
     public function session(): BelongsTo
     {
         return $this->belongsTo(Session::class, 'tryout_session_id');
     }
 
+    /** @return BelongsTo<Siswa, $this> */
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
