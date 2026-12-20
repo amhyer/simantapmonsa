@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Kepsek;
 
 use App\Http\Controllers\Controller;
 use App\Services\Tka\TkaCognitiveAnalyticsService;
+use App\Support\InitialPassword;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -46,7 +47,7 @@ class TkaLaporanController extends Controller
                 ['Kelas', 'Jenjang/Tingkat', 'Jumlah Siswa', 'Siswa Terukur', 'Rata-rata Kognitif', 'Selisih Target ('.$heatmap['target_skor'].')'],
                 $heatmap['indikator_columns']
             );
-            fputcsv($out, $headers);
+            fputcsv($out, array_map(static fn ($c): string => InitialPassword::sanitizeCsvCell((string) ($c ?? '')), $headers));
 
             foreach ($heatmap['kelas_rows'] as $row) {
                 $line = [
@@ -68,7 +69,7 @@ class TkaLaporanController extends Controller
                     }
                 }
 
-                fputcsv($out, $line);
+                fputcsv($out, array_map(static fn ($c): string => InitialPassword::sanitizeCsvCell((string) ($c ?? '')), $line));
             }
 
             fclose($out);

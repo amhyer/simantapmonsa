@@ -15,6 +15,7 @@ use App\Services\CbtExamService;
 use App\Services\Exam\ExamItemAnalysisService;
 use App\Services\Exam\ExamReportService;
 use App\Services\Exam\LegacyExamMapper;
+use App\Support\InitialPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -150,7 +151,7 @@ class CbtSessionController extends Controller
         $handle = fopen('php://temp', 'r+');
         fputcsv($handle, ['Sesi', 'Peserta', 'NIS', 'Mulai', 'Selesai', 'Benar', 'Skor', 'Pelanggaran']);
         foreach ($results as $r) {
-            fputcsv($handle, [
+            fputcsv($handle, array_map(static fn ($c): string => InitialPassword::sanitizeCsvCell((string) ($c ?? '')), [
                 $session->title,
                 $r->siswa?->nama_peserta_didik ?? 'Siswa dihapus',
                 $r->siswa?->nis ?? '-',
@@ -159,7 +160,7 @@ class CbtSessionController extends Controller
                 $r->correct_count,
                 $r->score ?? '-',
                 $r->violations_count,
-            ]);
+            ]));
         }
         rewind($handle);
 
@@ -185,7 +186,7 @@ class CbtSessionController extends Controller
         $handle = fopen('php://temp', 'r+');
         fputcsv($handle, ['Sesi', 'Peserta', 'NIS', 'Mulai', 'Selesai', 'Benar', 'Skor', 'Pelanggaran']);
         foreach ($rows as $r) {
-            fputcsv($handle, [
+            fputcsv($handle, array_map(static fn ($c): string => InitialPassword::sanitizeCsvCell((string) ($c ?? '')), [
                 $session->title,
                 $r['peserta'],
                 $r['nis'],
@@ -194,7 +195,7 @@ class CbtSessionController extends Controller
                 $r['benar'],
                 $r['skor'] ?? '-',
                 $r['pelanggaran'],
-            ]);
+            ]));
         }
         rewind($handle);
 

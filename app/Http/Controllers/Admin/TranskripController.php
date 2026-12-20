@@ -8,8 +8,9 @@ use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Models\TranskripNilai;
-use App\Services\SemesterAktifService;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Services\SemesterAktifService;
+use App\Support\InitialPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -276,7 +277,7 @@ class TranskripController extends Controller
             $out = fopen('php://output', 'w');
             fputcsv($out, ['nisn', 'kode_mapel', 'nilai_akhir']);
             foreach ($mapel as $m) {
-                fputcsv($out, ['', $m->kode ?? $m->nama, '']);
+                fputcsv($out, ['', InitialPassword::sanitizeCsvCell((string) ($m->kode ?? $m->nama)), '']);
             }
             fclose($out);
         }, 'template-transkrip.csv', ['Content-Type' => 'text/csv']);

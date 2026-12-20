@@ -7,6 +7,7 @@ use App\Models\Siswa;
 use App\Models\Tka\AdaptiveSimulation;
 use App\Models\Tka\EraporSyncLog;
 use App\Services\Tka\TkaCognitiveAnalyticsService;
+use App\Support\InitialPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -145,7 +146,7 @@ class TkaLaporanSekolahController extends Controller
                     }
                 }
 
-                fputcsv($out, $line);
+                fputcsv($out, array_map(static fn ($c): string => InitialPassword::sanitizeCsvCell((string) ($c ?? '')), $line));
             }
 
             fclose($out);
