@@ -62,9 +62,19 @@
         [data-theme="dark"] .btn-hero-secondary { background: rgba(255,255,255,0.08); color: #f8fafc; border-color: rgba(255,255,255,0.22); }
         [data-theme="dark"] .btn-hero-secondary:hover { background: rgba(255,255,255,0.16); color: #ffffff; border-color: #f8fafc; }
         [data-theme="dark"] .section-title { color: #f8fafc; }
+        [data-theme="dark"] .features, [data-theme="dark"] .how-it-works, [data-theme="dark"] .testimonials { background: #121224; }
+        [data-theme="dark"] .quiz-section { background: linear-gradient(135deg, #101325 0%, #1a1829 100%); }
         [data-theme="dark"] .feature-card, [data-theme="dark"] .testimonial-card, [data-theme="dark"] .module-card,
         [data-theme="dark"] .step-card, [data-theme="dark"] .faq-item, [data-theme="dark"] .blog-card,
-        [data-theme="dark"] .demo-card, [data-theme="dark"] .quiz-container { background: #1a1a2e !important; border-color: #2a2a42 !important; }
+        [data-theme="dark"] .demo-card, [data-theme="dark"] .quiz-container,
+        [data-theme="dark"] .hero-image .mockup, [data-theme="dark"] .hero-image .floating-badge { background: #1a1a2e !important; border-color: #2a2a42 !important; }
+        [data-theme="dark"] .feature-card h3, [data-theme="dark"] .step-card h3, [data-theme="dark"] .module-card .content h4,
+        [data-theme="dark"] .demo-card h3, [data-theme="dark"] .blog-card .blog-content h4,
+        [data-theme="dark"] .quiz-question .question-text, [data-theme="dark"] .quiz-result h3,
+        [data-theme="dark"] .hero-image .floating-badge .text .title { color: #f8fafc; }
+        [data-theme="dark"] .quiz-option { background: #141426; color: #e8e8f0; border-color: #2a2a42; }
+        [data-theme="dark"] .quiz-option:hover { border-color: var(--gold-light); }
+        [data-theme="dark"] .quiz-option.selected { background: rgba(184, 134, 11, 0.22); border-color: var(--gold-light); }
         [data-theme="dark"] .hero { background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #1a1a2e 100%); }
         [data-theme="dark"] .hero-content h1 { color: #f0f0f0; }
 

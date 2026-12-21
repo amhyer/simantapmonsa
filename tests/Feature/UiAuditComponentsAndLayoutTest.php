@@ -161,5 +161,7 @@ class UiAuditComponentsAndLayoutTest extends TestCase
         $this->assertStringContainsString('[data-theme="dark"] .navbar .logo-text', $landingHtml);
         $this->assertStringContainsString('[data-theme="dark"] .btn-nav-outline', $landingHtml);
         $this->assertStringContainsString('[data-theme="dark"] .navbar .nav-links.open', $landingHtml);
+        $this->assertStringContainsString('[data-theme="dark"] .features, [data-theme="dark"] .how-it-works, [data-theme="dark"] .testimonials', $landingHtml);
+        $this->assertStringContainsString('[data-theme="dark"] .quiz-section', $landingHtml);
     }
 }
