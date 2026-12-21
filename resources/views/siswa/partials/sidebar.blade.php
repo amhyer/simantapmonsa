@@ -34,13 +34,22 @@
 @endphp
 
 @foreach($menuSiswa as $group)
+    @continue(($group['label'] ?? '') === 'UJIAN & ASESMEN TKA' && !tenantFeatureEnabled('cbt'))
     <x-sidebar-label>{{ $group['label'] }}</x-sidebar-label>
     @foreach($group['items'] as $item)
         @continue(($item['asesmen'] ?? false) && !modulAsesmenAktif())
         @continue(($item['kesiapan_tka'] ?? false) && !kesiapanTkaAktif())
         @if(isset($item['children']))
             @php
-                $children = array_values(array_filter($item['children'], fn($c) => \Illuminate\Support\Facades\Route::has($c['route'])));
+                $children = array_values(array_filter($item['children'], function ($c) {
+                    if (!\Illuminate\Support\Facades\Route::has($c['route'])) {
+                        return false;
+                    }
+                    if (!tenantFeatureEnabled('erapor') && str_starts_with((string) $c['route'], 'siswa.rapor.')) {
+                        return false;
+                    }
+                    return true;
+                }));
                 $childActive = collect($children)->contains(fn($c) => $isActive($c['route']));
             @endphp
             @continue($children === [])

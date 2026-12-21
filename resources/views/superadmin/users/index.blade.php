@@ -17,11 +17,6 @@
 
 @section('content')
 <style>
-    :root {
-        --navy: #4338CA;
-        --navy-light: #6366F1;
-        --navy-dark: #312E81;
-    }
     .user-tab-nav {
         display: flex;
         gap: 8px;
@@ -57,23 +52,26 @@
 </style>
 
 {{-- Tab Navigasi Pemisahan --}}
-<div class="user-tab-nav">
-    <a href="{{ route('superadmin.users.index', array_merge(request()->except('tab'), ['tab' => 'semua'])) }}" 
+<nav class="user-tab-nav" aria-label="Tab Pemisahan Pengguna">
+    <a href="{{ route('superadmin.users.index', array_merge(request()->except('tab'), ['tab' => 'semua'])) }}"
+       @if($tab === 'semua') aria-current="page" @endif
        class="user-tab-btn {{ $tab === 'semua' ? 'active' : '' }}">
-        <i class="fas fa-list"></i> Semua Akun Pengguna
+        <i class="fas fa-list" aria-hidden="true"></i> Semua Akun Pengguna
         <span class="tag" style="background:#E0E7FF;color:#3730A3;font-size:11px;padding:2px 8px;border-radius:99px">{{ $totalUsersPlatform }}</span>
     </a>
-    <a href="{{ route('superadmin.users.index', array_merge(request()->except('tab'), ['tab' => 'per_sekolah'])) }}" 
+    <a href="{{ route('superadmin.users.index', array_merge(request()->except('tab'), ['tab' => 'per_sekolah'])) }}"
+       @if($tab === 'per_sekolah') aria-current="page" @endif
        class="user-tab-btn {{ $tab === 'per_sekolah' ? 'active' : '' }}">
-        <i class="fas fa-school"></i> Pemisahan Per-Sekolah
+        <i class="fas fa-school" aria-hidden="true"></i> Pemisahan Per-Sekolah
         <span class="tag" style="background:#E0E7FF;color:#3730A3;font-size:11px;padding:2px 8px;border-radius:99px">{{ $rekapSekolah->count() }} Sekolah</span>
     </a>
-    <a href="{{ route('superadmin.users.index', array_merge(request()->except('tab'), ['tab' => 'per_wilayah'])) }}" 
+    <a href="{{ route('superadmin.users.index', array_merge(request()->except('tab'), ['tab' => 'per_wilayah'])) }}"
+       @if($tab === 'per_wilayah') aria-current="page" @endif
        class="user-tab-btn {{ $tab === 'per_wilayah' ? 'active' : '' }}">
-        <i class="fas fa-map-marked-alt"></i> Pemisahan Per-Wilayah
+        <i class="fas fa-map-marked-alt" aria-hidden="true"></i> Pemisahan Per-Wilayah
         <span class="tag" style="background:#E0E7FF;color:#3730A3;font-size:11px;padding:2px 8px;border-radius:99px">{{ $rekapWilayah->count() }} Wilayah</span>
     </a>
-</div>
+</nav>
 
 @if($tab === 'per_sekolah')
     {{-- TAB 2: PEMISAHAN PER-SEKOLAH --}}

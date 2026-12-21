@@ -85,24 +85,30 @@
     </div>
 
     {{-- Navigasi Tab Role (Administrator, Guru, Siswa, dll.) --}}
-    <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
-        <button onclick="switchTab('all')" id="tab-all" class="btn btn-sm tab-btn active-tab">Semua ({{ $users->count() }})</button>
-        <button onclick="switchTab('admin')" id="tab-admin" class="btn btn-sm btn-ghost tab-btn">Administrator ({{ $adminUsers->count() }})</button>
-        <button onclick="switchTab('guru')" id="tab-guru" class="btn btn-sm btn-ghost tab-btn">Guru ({{ $guruUsers->count() }})</button>
-        <button onclick="switchTab('siswa')" id="tab-siswa" class="btn btn-sm btn-ghost tab-btn">Siswa ({{ $siswaUsers->count() }})</button>
-        <button onclick="switchTab('ortu')" id="tab-ortu" class="btn btn-sm btn-ghost tab-btn">Orang Tua ({{ $ortuUsers->count() }})</button>
-        <button onclick="switchTab('kepsek')" id="tab-kepsek" class="btn btn-sm btn-ghost tab-btn">Kepala Sekolah ({{ $kepsekUsers->count() }})</button>
-        <button onclick="switchTab('tendik')" id="tab-tendik" class="btn btn-sm btn-ghost tab-btn">Tendik ({{ $tendikUsers->count() }})</button>
-        <button onclick="switchTab('tanpa-akun')" id="tab-tanpa-akun" class="btn btn-sm btn-ghost tab-btn" style="border:1px dashed #B8860B;color:#B8860B">Belum Punya Akun ({{ $siswaWithoutUser->count() }})</button>
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <div class="tab-strip" role="tablist" aria-label="Filter Peran Pengguna">
+            <button type="button" role="tab" aria-selected="true" onclick="switchTab('all')" id="tab-all" class="btn btn-sm tab-btn active-tab">Semua ({{ $users->count() }})</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchTab('admin')" id="tab-admin" class="btn btn-sm btn-ghost tab-btn">Administrator ({{ $adminUsers->count() }})</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchTab('guru')" id="tab-guru" class="btn btn-sm btn-ghost tab-btn">Guru ({{ $guruUsers->count() }})</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchTab('siswa')" id="tab-siswa" class="btn btn-sm btn-ghost tab-btn">Siswa ({{ $siswaUsers->count() }})</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchTab('ortu')" id="tab-ortu" class="btn btn-sm btn-ghost tab-btn">Orang Tua ({{ $ortuUsers->count() }})</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchTab('kepsek')" id="tab-kepsek" class="btn btn-sm btn-ghost tab-btn">Kepala Sekolah ({{ $kepsekUsers->count() }})</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchTab('tendik')" id="tab-tendik" class="btn btn-sm btn-ghost tab-btn">Tendik ({{ $tendikUsers->count() }})</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchTab('tanpa-akun')" id="tab-tanpa-akun" class="btn btn-sm btn-ghost tab-btn" style="border:1px dashed #B8860B;color:#B8860B">Belum Punya Akun ({{ $siswaWithoutUser->count() }})</button>
+        </div>
 
-        @if($guruUsers->count() && !\App\Modules\Tenant\Contexts\TenantContext::check())
-            <button onclick="hapusSemua('guru', {{ $guruUsers->count() }})" class="btn btn-sm btn-ghost" style="color:var(--bad);border:1px solid var(--bad);margin-left:auto">Hapus Semua Guru</button>
-        @endif
-        @if($siswaUsers->count() && !\App\Modules\Tenant\Contexts\TenantContext::check())
-            <button onclick="hapusSemua('siswa', {{ $siswaUsers->count() }})" class="btn btn-sm btn-ghost" style="color:var(--bad);border:1px solid var(--bad)">Hapus Semua Siswa</button>
-        @endif
-        @if($ortuUsers->count() && !\App\Modules\Tenant\Contexts\TenantContext::check())
-            <button onclick="hapusSemua('ortu', {{ $ortuUsers->count() }})" class="btn btn-sm btn-ghost" style="color:var(--bad);border:1px solid var(--bad)">Hapus Semua Orang Tua</button>
+        @if(!\App\Modules\Tenant\Contexts\TenantContext::check() && ($guruUsers->count() || $siswaUsers->count() || $ortuUsers->count()))
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                @if($guruUsers->count())
+                    <button type="button" onclick="hapusSemua('guru', {{ $guruUsers->count() }})" class="btn btn-sm btn-outline-danger">Hapus Semua Guru</button>
+                @endif
+                @if($siswaUsers->count())
+                    <button type="button" onclick="hapusSemua('siswa', {{ $siswaUsers->count() }})" class="btn btn-sm btn-outline-danger">Hapus Semua Siswa</button>
+                @endif
+                @if($ortuUsers->count())
+                    <button type="button" onclick="hapusSemua('ortu', {{ $ortuUsers->count() }})" class="btn btn-sm btn-outline-danger">Hapus Semua Orang Tua</button>
+                @endif
+            </div>
         @endif
     </div>
 
@@ -519,11 +525,13 @@
         document.querySelectorAll('.tab-btn').forEach(b => {
             b.classList.remove('active-tab');
             b.classList.add('btn-ghost');
+            b.setAttribute('aria-selected', 'false');
         });
         const activeBtn = document.getElementById('tab-' + tab);
         if (activeBtn) {
             activeBtn.classList.add('active-tab');
             activeBtn.classList.remove('btn-ghost');
+            activeBtn.setAttribute('aria-selected', 'true');
         }
 
         document.getElementById('tableTitle').textContent = tabTitles[tab] || 'Semua Akun';

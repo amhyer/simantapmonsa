@@ -47,81 +47,12 @@
 @if(count($tabs) > 1)
 <div class="admin-tabs" role="navigation" aria-label="Tab Modul Admin">
     @foreach($tabs as $tabKey => $tabData)
-        <a href="{{ route($tabData['route']) }}" 
-           class="admin-tab-button {{ $activeTab === $tabKey ? 'active' : '' }}">
-            <i class="{{ $tabData['icon'] }} tab-icon"></i>
+        <a href="{{ route($tabData['route']) }}"
+           class="admin-tab-button {{ $activeTab === $tabKey ? 'active' : '' }}"
+           @if($activeTab === $tabKey) aria-current="page" @endif>
+            <i class="{{ $tabData['icon'] }} tab-icon" aria-hidden="true"></i>
             <span>{{ $tabData['label'] }}</span>
         </a>
     @endforeach
 </div>
 @endif
-
-<style>
-.admin-tabs {
-    display: flex;
-    gap: 8px;
-    padding: 6px 24px;
-    background: #FFFFFF;
-    overflow-x: auto;
-    white-space: nowrap;
-    border-bottom: 1px solid var(--line, #E2E8F0);
-    min-height: 48px;
-    align-items: center;
-    box-sizing: border-box;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-}
-
-.admin-tab-button {
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--muted, #64748B);
-    text-decoration: none;
-    border: 1px solid transparent;
-    border-radius: 99px;
-    background: transparent;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.admin-tab-button .tab-icon {
-    font-size: 13px;
-    opacity: 0.75;
-}
-
-.admin-tab-button:hover {
-    color: var(--navy, #1F3864);
-    background: #F1F5F9;
-}
-
-.admin-tab-button.active {
-    color: #065F46;
-    background: #ECFDF5;
-    border-color: #A7F3D0;
-    font-weight: 700;
-}
-
-.admin-tab-button.active .tab-icon {
-    color: #059669;
-    opacity: 1;
-}
-
-@media (max-width: 768px) {
-    .admin-tabs {
-        padding: 6px 12px;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-    
-    .admin-tab-button {
-        padding: 6px 12px;
-        font-size: 12px;
-        gap: 6px;
-    }
-}
-</style>

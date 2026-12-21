@@ -11,7 +11,7 @@
             <span class="badge badge-purple">{{ $kelasDigital->mata_pelajaran }}</span>
             <span class="badge badge-gray">{{ $kelasDigital->rombel?->nama_rombel ?? $kelasDigital->kelas }}</span>
         </div>
-        <h1 class="page-title">{{ $kelasDigital->nama_kelas }}</h1>
+        <h2 class="page-title">{{ $kelasDigital->nama_kelas }}</h2>
         <p class="page-subtitle">Pengampu: {{ $kelasDigital->guru?->nama_lengkap ?? 'Guru Mapel' }}</p>
     </div>
     <div class="page-actions">

@@ -14,7 +14,7 @@
                 <span class="badge badge-green">Sinkron ke Daftar Nilai (Tugas)</span>
             @endif
         </div>
-        <h1 class="page-title">{{ $tugas->judul }}</h1>
+        <h2 class="page-title">{{ $tugas->judul }}</h2>
         <p class="page-subtitle">
             {{ $tugas->pertemuan?->modul?->judul }} · {{ $tugas->pertemuan?->judul }}
             @if($tugas->batas_waktu) · Tenggat: {{ $tugas->batas_waktu->format('d M Y H:i') }} @endif

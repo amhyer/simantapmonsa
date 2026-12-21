@@ -2,20 +2,16 @@
 
 @section('title', 'Kelas Digital')
 @section('page_title', 'Kelas Digital (E-Learning)')
+@section('page_subtitle', 'Susun modul Pembelajaran Mendalam, pertemuan, konten multimedia, tugas, dan pantau progress belajar siswa.')
 @section('sidebar') @include('guru.partials.sidebar') @endsection
 
+@section('header_actions')
+    <a href="{{ route('guru.materi.index') }}" class="btn btn-outline btn-sm">Materi Ajar</a>
+    <a href="{{ route('guru.kuis.index') }}" class="btn btn-outline btn-sm">Kuis &amp; Soal</a>
+    <a href="{{ route('guru.kelas-digital.create') }}" class="btn btn-primary btn-sm">+ Buat Kelas Digital</a>
+@endsection
+
 @section('content')
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Kelas Digital (E-Learning)</h1>
-        <p class="page-subtitle">Susun modul Pembelajaran Mendalam, pertemuan, konten multimedia, tugas, dan pantau progress belajar siswa.</p>
-    </div>
-    <div class="page-actions" style="display:flex;gap:.5rem;flex-wrap:wrap">
-        <a href="{{ route('guru.materi.index') }}" class="btn btn-outline btn-sm">Materi Ajar</a>
-        <a href="{{ route('guru.kuis.index') }}" class="btn btn-outline btn-sm">Kuis &amp; Soal</a>
-        <a href="{{ route('guru.kelas-digital.create') }}" class="btn btn-primary btn-sm">+ Buat Kelas Digital</a>
-    </div>
-</div>
 
 @if($kelasList->isEmpty())
     <div class="card">

@@ -35,12 +35,6 @@
 
 @section('content')
 <style>
-    /* Identitas Visual Emerald khas Administrator Sekolah */
-    :root {
-        --navy: #065F46;
-        --navy-light: #059669;
-        --navy-dark: #064E3B;
-    }
     .wizard-grid {
         display: grid;
         grid-template-columns: repeat(5, 1fr);

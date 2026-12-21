@@ -33,13 +33,6 @@
 @endsection
 
 @section('content')
-<style>
-    :root {
-        --navy: #4338CA;
-        --navy-light: #6366F1;
-        --navy-dark: #312E81;
-    }
-</style>
 
 @php
     $kuotaSiswa = $tenant->kuota_siswa ?: 500;

@@ -27,7 +27,7 @@
             <span class="badge badge-gray">{{ $kelasDigital->rombel?->nama_rombel ?? $kelasDigital->kelas }}</span>
             <span class="badge {{ $kelasDigital->aktif ? 'badge-green' : 'badge-amber' }}">{{ $kelasDigital->aktif ? 'Aktif' : 'Arsip' }}</span>
         </div>
-        <h1 class="page-title">{{ $kelasDigital->nama_kelas }}</h1>
+        <h2 class="page-title">{{ $kelasDigital->nama_kelas }}</h2>
         @if($kelasDigital->deskripsi)
             <p class="page-subtitle">{{ $kelasDigital->deskripsi }}</p>
         @endif

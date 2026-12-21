@@ -2,18 +2,14 @@
 
 @section('title', 'Buat Kelas Digital')
 @section('page_title', 'Buat Kelas Digital Baru')
+@section('page_subtitle', 'Tautkan kelas digital ke rombel dan mata pelajaran agar siswa otomatis melihat materi dan tugas yang sesuai.')
 @section('sidebar') @include('guru.partials.sidebar') @endsection
 
+@section('header_actions')
+    <a href="{{ route('guru.kelas-digital.index') }}" class="btn btn-outline btn-sm">Kembali</a>
+@endsection
+
 @section('content')
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Buat Kelas Digital Baru</h1>
-        <p class="page-subtitle">Tautkan kelas digital ke rombel dan mata pelajaran agar siswa otomatis melihat materi dan tugas yang sesuai.</p>
-    </div>
-    <div class="page-actions">
-        <a href="{{ route('guru.kelas-digital.index') }}" class="btn btn-outline btn-sm">Kembali</a>
-    </div>
-</div>
 
 <div class="card" style="max-width:760px">
     <div class="card-body">

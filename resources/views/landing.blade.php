@@ -50,8 +50,18 @@
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
 
         /* DARK MODE */
-        [data-theme="dark"] { --bg: #0f0f1a; --text: #e8e8f0; --text-muted: #8a8aa0; --line: #2a2a42; --white: #1a1a2e; }
+        [data-theme="dark"] { --bg: #0f0f1a; --text: #e8e8f0; --text-muted: #9ca3af; --line: #2a2a42; --white: #1a1a2e; }
         [data-theme="dark"] .navbar.scrolled { background: rgba(26, 26, 46, 0.95); }
+        [data-theme="dark"] .navbar .logo-text { color: #f8fafc; }
+        [data-theme="dark"] .navbar .nav-links a { color: #cbd5e1; }
+        [data-theme="dark"] .navbar .nav-links a:hover { color: #ffffff; }
+        [data-theme="dark"] .navbar .nav-links.open { background: #1a1a2e; border-bottom-color: var(--gold); }
+        [data-theme="dark"] .btn-nav-outline { border-color: #94a3b8; color: #f8fafc; }
+        [data-theme="dark"] .btn-nav-outline:hover { background: #f8fafc; color: #0f172a; border-color: #f8fafc; }
+        [data-theme="dark"] .hamburger span { background: #f8fafc; }
+        [data-theme="dark"] .btn-hero-secondary { background: rgba(255,255,255,0.08); color: #f8fafc; border-color: rgba(255,255,255,0.22); }
+        [data-theme="dark"] .btn-hero-secondary:hover { background: rgba(255,255,255,0.16); color: #ffffff; border-color: #f8fafc; }
+        [data-theme="dark"] .section-title { color: #f8fafc; }
         [data-theme="dark"] .feature-card, [data-theme="dark"] .testimonial-card, [data-theme="dark"] .module-card,
         [data-theme="dark"] .step-card, [data-theme="dark"] .faq-item, [data-theme="dark"] .blog-card,
         [data-theme="dark"] .demo-card, [data-theme="dark"] .quiz-container { background: #1a1a2e !important; border-color: #2a2a42 !important; }

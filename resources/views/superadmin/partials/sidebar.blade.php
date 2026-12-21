@@ -39,13 +39,13 @@
         @php
             $href = isset($item['route']) ? route($item['route']) : ($item['href'] ?? '#');
         @endphp
-        <x-sidebar-link 
-            :href="$href" 
-            :icon="$item['icon']" 
-            :label="$item['label']" 
-            :active="$isActive($item)" 
-            :badge="$item['badge'] ?? null" 
-            :badgeType="$item['badgeType'] ?? null" 
+        <x-sidebar-link
+            :href="$href"
+            :icon="$item['icon']"
+            :label="$item['label']"
+            :active="$isActive($item)"
+            :badge="$item['badge'] ?? null"
+            :badge-type="$item['badgeType'] ?? null"
         />
     @endforeach
 @endforeach

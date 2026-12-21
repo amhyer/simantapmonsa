@@ -31,18 +31,17 @@
             --navy-dark: #312E81;
         }
     </style>
+    @elseif(auth()->check() && auth()->user()->peran === 'admin')
+    <style>
+        :root {
+            --navy: #065F46;
+            --navy-light: #059669;
+            --navy-dark: #064E3B;
+        }
+    </style>
     @endif
     <style>
-        .badge { white-space: nowrap; }
-        .badge-success { background: #E6F5F0; color: var(--ok); }
-        .badge-warning { background: #FEF3E2; color: var(--warn); }
-        .badge-danger { background: #FEE9E7; color: var(--bad); }
-        .badge-info { background: #EEF2F9; color: var(--navy); }
-        .badge-secondary { background: #F2F4F7; color: var(--muted); }
-        .table-wrapper table.table-compact th,
-        .table-wrapper table.table-compact td { padding: 8px 8px; }
         @media (max-width: 768px) {
-            .topbar { padding: 0 12px; gap: 8px; }
             .topbar-left { min-width: 0; flex: 1; overflow: hidden; }
             .topbar-title { min-width: 0; flex: 1; }
             .topbar-title h1 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -101,7 +100,10 @@
         </div>
     </aside>
     
-    <div class="main-content">
+    @php
+        $isImpersonating = session()->has('impersonator_id') || session()->has('admin_impersonator_id');
+    @endphp
+    <div class="main-content{{ $isImpersonating ? ' has-impersonate-banner' : '' }}">
         @if(session()->has('impersonator_id'))
             <div class="impersonate-banner" style="background:linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%);color:#fff;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;box-shadow:0 3px 12px rgba(67,56,202,0.3);position:sticky;top:0;z-index:999">
                 <div style="display:flex;align-items:center;gap:10px;font-size:13px;flex:1 1 260px;min-width:0;flex-wrap:wrap">
@@ -285,27 +287,46 @@
         @yield('after_topbar')
         
         <main class="page-content" id="main-content" tabindex="-1">
+            @if(session('info'))
+                <div class="note note-dismissible" role="status" style="margin-bottom:16px">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    <div>{{ session('info') }}</div>
+                    <button type="button" class="note-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </div>
+            @endif
             @if(session('warning'))
-                <div class="alert alert-warning" role="alert">{{ session('warning') }}</div>
+                <div class="note note-warn note-dismissible" role="alert" style="margin-bottom:16px">
+                    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                    <div>{{ session('warning') }}</div>
+                    <button type="button" class="note-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </div>
             @endif
             @if(session('success'))
-                <div class="note note-ok" style="margin-bottom:16px">
-                    <i class="fas fa-check-circle"></i> {{ session('success') }}
+                <div class="note note-ok note-dismissible" role="status" style="margin-bottom:16px">
+                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                    <div>{{ session('success') }}</div>
+                    <button type="button" class="note-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
             @endif
             @if(session('error'))
-                <div class="note note-warn" style="margin-bottom:16px">
-                    <i class="fas fa-exclamation-triangle"></i> {{ session('error') }}
+                <div class="note note-bad note-dismissible" role="alert" style="margin-bottom:16px">
+                    <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                    <div>{{ session('error') }}</div>
+                    <button type="button" class="note-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
             @endif
             @if(isset($errors) && $errors->any())
-                <div class="note note-bad" style="margin-bottom:16px">
-                    <i class="fas fa-exclamation-circle"></i> Periksa kembali isian berikut:
-                    <ul>
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <div class="note note-bad note-dismissible" role="alert" style="margin-bottom:16px">
+                    <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                    <div>
+                        Periksa kembali isian berikut:
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <button type="button" class="note-close" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
             @endif
             @yield('content')

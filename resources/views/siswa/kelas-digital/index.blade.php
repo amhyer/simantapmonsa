@@ -2,18 +2,14 @@
 
 @section('title', 'Kelas Digital')
 @section('page_title', 'Kelas Digital Saya')
+@section('page_subtitle', 'Akses modul belajar, video, berkas materi, kuis, dan kumpulkan tugas sesuai mata pelajaran kelasmu.')
 @section('sidebar') @include('siswa.partials.sidebar') @endsection
 
+@section('header_actions')
+    <a href="{{ route('siswa.materi.index') }}" class="btn btn-outline btn-sm">Semua Materi Ajar</a>
+@endsection
+
 @section('content')
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Kelas Digital Saya</h1>
-        <p class="page-subtitle">Akses modul belajar, video, berkas materi, kuis, dan kumpulkan tugas sesuai mata pelajaran kelasmu.</p>
-    </div>
-    <div class="page-actions">
-        <a href="{{ route('siswa.materi.index') }}" class="btn btn-outline btn-sm">Semua Materi Ajar</a>
-    </div>
-</div>
 
 @if(!$siswa)
     <div class="card">

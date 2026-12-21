@@ -140,11 +140,12 @@
             background: var(--muted); color: #fff;
             white-space: nowrap;
         }
-        .badge-success { background: #E6F5F0; color: var(--ok); }
-        .badge-warning { background: #FEF3E2; color: var(--warn); }
-        .badge-danger { background: #FEE9E7; color: var(--bad); }
-        .badge-info { background: #EEF2F9; color: var(--navy); }
-        .badge-secondary { background: #F2F4F7; color: var(--muted); }
+        .badge-success, .badge-green, .badge-ok { background: #E6F5F0; color: var(--ok); }
+        .badge-warning, .badge-amber, .badge-warn { background: #FEF3E2; color: var(--warn); }
+        .badge-danger, .badge-red, .badge-bad { background: #FEE9E7; color: var(--bad); }
+        .badge-info, .badge-blue { background: #EEF2F9; color: var(--navy); }
+        .badge-purple { background: #F5F3FF; color: var(--violet); }
+        .badge-secondary, .badge-gray, .badge-mut, .badge-neutral { background: #F2F4F7; color: var(--muted); }
 
 /* ------------------------------------------------- varian tombol lain */
         .btn-success { background: var(--ok); color: #fff; border-color: var(--ok); }

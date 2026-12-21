@@ -127,8 +127,8 @@ html { scroll-behavior: smooth; }
 .btn {
     transition: transform .12s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
 }
-.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(31, 56, 100, .18); }
-.btn:active { transform: translateY(0) scale(.97); box-shadow: none; }
+.btn:hover:not(:disabled):not([aria-disabled="true"]) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(31, 56, 100, .18); }
+.btn:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(0) scale(.97); box-shadow: none; }
 
 /* --- Kartu statistik: hidup saat hover --- */
 .stat-card, .card { transition: transform .18s ease, box-shadow .18s ease; }

@@ -44,6 +44,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
@@ -75,6 +76,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(Schedule $schedule): void
     {
+        Paginator::defaultView('vendor.pagination.simantap');
+        Paginator::defaultSimpleView('vendor.pagination.simantap');
+
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
         }

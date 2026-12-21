@@ -233,29 +233,105 @@
         .demo-box b {
             color: var(--navy);
         }
-
-/* Daftar Sekolah */
-        :root {
-            --navy: #1F3864;
-            --navy-light: #2B4A80;
-            --gold: #B8860B;
-            --bad: #B42318;
-            --bg: #F5F7FB;
-            --border: #E4E7EC;
-            --text-dark: #1D2939;
-            --text-muted: #667085;
+        .auth-hint {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin-bottom: 18px;
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
-            color: var(--text-dark);
-            min-height: 100vh;
-            display: flex;
+        .auth-warning {
+            background: #FBF4E4;
+            border-left: 3px solid var(--gold);
+            color: #714B00;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            margin-bottom: 16px;
+        }
+        .auth-info {
+            background: #EEF2F9;
+            border-left: 3px solid var(--navy);
+            color: var(--navy);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            line-height: 1.55;
+        }
+        .auth-info ul {
+            margin: 6px 0 0 18px;
+            font-size: 12px;
+        }
+        .otp-input {
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-align: center;
+            font-weight: 700;
+        }
+        .auth-back-center {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: var(--navy);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .auth-back-center:hover {
+            text-decoration: underline;
+            color: var(--navy-light);
+        }
+        .status-card {
+            width: 100%;
+            max-width: 540px;
+            background: #fff;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(31,56,100,.10);
+            padding: 32px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .badge-pending { background: #FEF3E2; color: #B54708; }
+        .badge-approved { background: #ECFDF5; color: #067647; }
+        .badge-rejected { background: #FEE9E7; color: var(--bad); }
+        .step-box {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #F9FAFB;
+            font-size: 13.5px;
+            line-height: 1.6;
+        }
+        .btn-outline-auth {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 32px 16px;
+            gap: 6px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            background: #fff;
+            color: var(--navy);
+            border: 1px solid var(--border);
+            transition: all 0.15s ease;
         }
+        .btn-outline-auth:hover {
+            background: #EEF2F9;
+            border-color: var(--navy);
+        }
+
+/* Daftar Sekolah */
         .register-container {
             width: 100%;
             max-width: 680px;

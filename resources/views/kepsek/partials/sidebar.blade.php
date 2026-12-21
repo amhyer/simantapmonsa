@@ -35,12 +35,15 @@
 @foreach($menuKepsek as $group)
     <x-sidebar-label>{{ $group['label'] }}</x-sidebar-label>
     @foreach($group['items'] as $item)
+        @continue(($item['route'] ?? '') === 'presensi.pegawai.index' && !tenantFeatureEnabled('presensi'))
+        @continue(($item['label'] ?? '') === 'TKA' && !tenantFeatureEnabled('cbt'))
         @continue(($item['kesiapan_tka'] ?? false) && !kesiapanTkaAktif())
         @if(isset($item['children']))
             @php
                 $item['children'] = array_values(array_filter($item['children'], fn($c) => !(($c['kesiapan_tka'] ?? false) && !kesiapanTkaAktif())));
                 $childActive = collect($item['children'])->contains(fn($c) => $isActive($c['route']));
             @endphp
+            @continue($item['children'] === [])
             <x-sidebar-submenu :icon="$item['icon']" :label="$item['label']" :open="$childActive || ($item['open'] ?? false)" :active="$childActive">
                 @foreach($item['children'] as $child)
                     <x-sidebar-link :href="route($child['route'])" :icon="$child['icon']" :label="$child['label']" :active="$isActive($child['route'])" :sub="true" />

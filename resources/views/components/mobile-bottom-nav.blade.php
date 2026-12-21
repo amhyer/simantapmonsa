@@ -13,13 +13,13 @@
 
     $tabs = [];
     if ($role === 'guru') {
-        $tabs = [
+        $tabs = array_values(array_filter([
             ['title' => 'Beranda', 'route' => route('guru.dashboard'), 'active' => $isActive('guru.dashboard'), 'icon' => 'fas fa-home'],
             ['title' => 'Presensi Siswa', 'route' => route('guru.kehadiran.index'), 'active' => $isActive('guru.kehadiran.*'), 'icon' => 'fas fa-qrcode'],
-            ['title' => 'Presensi Saya', 'route' => route('presensi.pegawai.index'), 'active' => $isActive('presensi.pegawai.*'), 'icon' => 'fas fa-user-clock'],
+            tenantFeatureEnabled('presensi') ? ['title' => 'Presensi Saya', 'route' => route('presensi.pegawai.index'), 'active' => $isActive('presensi.pegawai.*'), 'icon' => 'fas fa-user-clock'] : null,
             ['title' => 'Input Nilai', 'route' => route('guru.input-nilai.index'), 'active' => $isActive('guru.input-nilai.*'), 'icon' => 'fas fa-pen-fancy'],
             ['title' => 'Menu', 'route' => '#', 'onclick' => 'toggleSidebar(); return false;', 'active' => false, 'icon' => 'fas fa-bars'],
-        ];
+        ]));
     } elseif ($role === 'siswa') {
         $tabs = [
             ['title' => 'Beranda', 'route' => route('siswa.dashboard'), 'active' => $isActive('siswa.dashboard'), 'icon' => 'fas fa-home'],
@@ -29,13 +29,13 @@
             ['title' => 'Profil', 'route' => route('siswa.profil.show'), 'active' => $isActive('siswa.profil.*'), 'icon' => 'fas fa-user'],
         ];
     } elseif ($role === 'kepsek') {
-        $tabs = [
+        $tabs = array_values(array_filter([
             ['title' => 'Dashboard', 'route' => route('kepsek.dashboard'), 'active' => $isActive('kepsek.dashboard'), 'icon' => 'fas fa-tachometer-alt'],
-            ['title' => 'Presensi', 'route' => route('presensi.pegawai.index'), 'active' => $isActive('presensi.pegawai.*'), 'icon' => 'fas fa-user-clock'],
+            tenantFeatureEnabled('presensi') ? ['title' => 'Presensi', 'route' => route('presensi.pegawai.index'), 'active' => $isActive('presensi.pegawai.*'), 'icon' => 'fas fa-user-clock'] : null,
             ['title' => 'Rekap', 'route' => route('kepsek.rekap.index'), 'active' => $isActive('kepsek.rekap.*'), 'icon' => 'fas fa-school'],
             ['title' => 'Pantau', 'route' => route('kepsek.pantau.index'), 'active' => $isActive('kepsek.pantau.*'), 'icon' => 'fas fa-chart-bar'],
             ['title' => 'Menu', 'route' => '#', 'onclick' => 'toggleSidebar(); return false;', 'active' => false, 'icon' => 'fas fa-bars'],
-        ];
+        ]));
     } elseif ($role === 'ortu') {
         $tabs = [
             ['title' => 'Ringkasan', 'route' => route('ortu.dashboard'), 'active' => $isActive('ortu.dashboard'), 'icon' => 'fas fa-home'],
@@ -52,13 +52,13 @@
         if (!($adminAvail['has_presensi'] ?? false) || !($adminAvail['has_siswa'] ?? false)) {
             $tabs[] = ['title' => 'Dapodik', 'route' => route('admin.dapodik.index'), 'active' => $isActive('admin.dapodik.*'), 'icon' => 'fas fa-sync-alt'];
         }
-        if ($adminAvail['has_presensi'] ?? false) {
+        if (tenantFeatureEnabled('presensi') && ($adminAvail['has_presensi'] ?? false)) {
             $tabs[] = ['title' => 'Presensi', 'route' => route('admin.presensi.index'), 'active' => $isActive('admin.presensi.*'), 'icon' => 'fas fa-map-marker-alt'];
         }
         if ($adminAvail['has_siswa'] ?? false) {
             $tabs[] = ['title' => 'Siswa', 'route' => route('admin.users.siswa'), 'active' => $isActive('admin.users.siswa'), 'icon' => 'fas fa-user-graduate'];
         }
-        if ($adminAvail['has_cbt'] ?? false) {
+        if (tenantFeatureEnabled('cbt') && ($adminAvail['has_cbt'] ?? false)) {
             $tabs[] = ['title' => 'CBT', 'route' => route(modulAsesmenAktif() ? 'admin.cbt.sessions.index' : 'admin.cbt.banks.index'), 'active' => $isActive('admin.cbt.*'), 'icon' => 'fas fa-laptop-code'];
         }
         $tabs = array_slice($tabs, 0, 4);
@@ -97,14 +97,15 @@
                         @if(isset($tab['onclick'])) onclick="{{ $tab['onclick'] }}" @endif
                         aria-label="Buka {{ $tab['title'] }} Navigasi"
                         class="mbn-item {{ $tab['active'] ? 'active' : '' }}">
-                    <div class="mbn-icon"><i class="{{ $tab['icon'] }}"></i></div>
+                    <div class="mbn-icon"><i class="{{ $tab['icon'] }}" aria-hidden="true"></i></div>
                     <div class="mbn-label">{{ $tab['title'] }}</div>
                 </button>
             @else
                 <a href="{{ $tab['route'] }}"
                    @if(isset($tab['onclick'])) onclick="{{ $tab['onclick'] }}" @endif
+                   @if($tab['active']) aria-current="page" @endif
                    class="mbn-item {{ $tab['active'] ? 'active' : '' }}">
-                    <div class="mbn-icon"><i class="{{ $tab['icon'] }}"></i></div>
+                    <div class="mbn-icon"><i class="{{ $tab['icon'] }}" aria-hidden="true"></i></div>
                     <div class="mbn-label">{{ $tab['title'] }}</div>
                 </a>
             @endif

@@ -35,6 +35,8 @@
                          (route-nya dijawab 404 oleh middleware module.asesmen). --}}
                     @continue(($child['asesmen'] ?? false) && !modulAsesmenAktif())
                     @continue(($child['kesiapan_tka'] ?? false) && !kesiapanTkaAktif())
+                    @continue(!tenantFeatureEnabled('cbt') && str_contains((string) $child['route'], 'tka'))
+                    @continue(!tenantFeatureEnabled('erapor') && ($child['route'] ?? '') === 'ortu.laporan.index')
                     <x-sidebar-link :href="route($child['route'])" :icon="$child['icon']" :label="$child['label']" :active="$isActive($child['route'])" :sub="true" />
                 @endforeach
             </x-sidebar-submenu>

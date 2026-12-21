@@ -41,8 +41,14 @@ class CommandPaletteService
         $asesmenAktif = modulAsesmenAktif();
         $tkaAktif = kesiapanTkaAktif();
         $multiSchool = TenantMode::isMultiSchool();
+        $tenantId = $user->tenant_id !== null ? (int) $user->tenant_id : null;
+        $tenantFeatures = [
+            'erapor' => tenantFeatureEnabled('erapor', $tenantId),
+            'cbt' => tenantFeatureEnabled('cbt', $tenantId),
+            'presensi' => tenantFeatureEnabled('presensi', $tenantId),
+        ];
         $adminAvail = $user->peran === 'admin'
-            ? SchoolDataAvailabilityService::status($user->tenant_id !== null ? (int) $user->tenant_id : null)
+            ? SchoolDataAvailabilityService::status($tenantId)
             : null;
         $seenRoutes = [];
         $result = [];
@@ -56,6 +62,10 @@ class CommandPaletteService
                 continue;
             }
             if (($item['kesiapan_tka'] ?? false) && ! $tkaAktif) {
+                continue;
+            }
+            $featureKey = $item['feature'] ?? null;
+            if (is_string($featureKey) && array_key_exists($featureKey, $tenantFeatures) && ! $tenantFeatures[$featureKey]) {
                 continue;
             }
             if (($item['single_school_only'] ?? false) && $multiSchool) {
@@ -169,20 +179,20 @@ class CommandPaletteService
             ['title' => 'Mata Pelajaran', 'category' => 'Kelas', 'route' => 'admin.mapel.index', 'icon' => 'fas fa-book', 'keywords' => 'mapel kurikulum'],
             ['title' => 'Data Pembelajaran', 'category' => 'Kelas', 'route' => 'admin.referensi.pembelajaran', 'icon' => 'fas fa-calendar-alt', 'keywords' => 'jadwal guru mapel'],
             ['title' => 'Manajemen Akun & Wali Kelas', 'category' => 'Akun', 'route' => 'admin.users.index', 'icon' => 'fas fa-users-cog', 'keywords' => 'pengguna user reset sandi wali kelas'],
-            ['title' => 'Status Penilaian per Guru', 'category' => 'e-Rapor', 'route' => 'admin.penilaian.status', 'icon' => 'fas fa-check-circle', 'keywords' => 'progres nilai rapor'],
-            ['title' => 'Statistik Nilai Rapor', 'category' => 'e-Rapor', 'route' => 'admin.penilaian.statistik', 'icon' => 'fas fa-chart-bar', 'keywords' => 'rekap nilai'],
-            ['title' => 'Cetak Leger Rapor', 'category' => 'Cetak Rapor', 'route' => 'admin.cetak.leger', 'icon' => 'fas fa-table', 'keywords' => 'leger kelas'],
-            ['title' => 'Cetak Nilai Rapor', 'category' => 'Cetak Rapor', 'route' => 'admin.cetak.nilai', 'icon' => 'fas fa-print', 'keywords' => 'print rapor pdf'],
-            ['title' => 'Cetak Transkrip Nilai', 'category' => 'Transkrip', 'route' => 'admin.transkrip.cetak', 'icon' => 'fas fa-graduation-cap', 'keywords' => 'ijazah kelulusan'],
-            ['title' => 'Sesi Ujian CBT', 'category' => 'CBT & Tryout', 'route' => 'admin.cbt.sessions.index', 'icon' => 'fas fa-laptop-code', 'asesmen' => true, 'keywords' => 'ujian token pengawas'],
-            ['title' => modulAsesmenAktif() ? 'Bank Soal CBT' : 'Bank Soal CBT (Persiapan)', 'category' => 'CBT & Tryout', 'route' => 'admin.cbt.banks.index', 'icon' => 'fas fa-database', 'keywords' => 'soal pilihan ganda persiapan'],
-            ['title' => 'Paket Tryout Sekolah', 'category' => 'CBT & Tryout', 'route' => 'admin.tryout.packages.index', 'icon' => 'fas fa-box-open', 'keywords' => 'latihan ujian'],
-            ['title' => 'Daya Serap & Benchmark Resmi TKA', 'category' => 'TKA', 'route' => 'admin.tka.daya-serap.index', 'icon' => 'fas fa-chart-column', 'keywords' => 'daya serap tka kemendikdasmen makassar sulsel nasional kompetensi elemen'],
-            ['title' => 'Dashboard Kesiapan TKA', 'category' => 'TKA', 'route' => 'admin.tka.dashboard', 'icon' => 'fas fa-award', 'keywords' => 'tes kemampuan akademik'],
-            ['title' => 'Pemantauan Kesiapan TKA', 'category' => 'TKA', 'route' => 'admin.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'keywords' => 'siap tka'],
-            ['title' => 'Presensi Pegawai & Lokasi', 'category' => 'Presensi', 'route' => 'admin.presensi.index', 'icon' => 'fas fa-map-marker-alt', 'keywords' => 'absensi gps'],
-            ['title' => 'Laporan Presensi', 'category' => 'Presensi', 'route' => 'admin.presensi.laporan', 'icon' => 'fas fa-file-alt', 'keywords' => 'rekap absen'],
-            ['title' => 'Kartu QR Siswa & Pegawai', 'category' => 'Presensi', 'route' => 'admin.presensi.kartu.index', 'icon' => 'fas fa-qrcode', 'keywords' => 'cetak kartu qr'],
+            ['title' => 'Status Penilaian per Guru', 'category' => 'e-Rapor', 'route' => 'admin.penilaian.status', 'icon' => 'fas fa-check-circle', 'feature' => 'erapor', 'keywords' => 'progres nilai rapor'],
+            ['title' => 'Statistik Nilai Rapor', 'category' => 'e-Rapor', 'route' => 'admin.penilaian.statistik', 'icon' => 'fas fa-chart-bar', 'feature' => 'erapor', 'keywords' => 'rekap nilai'],
+            ['title' => 'Cetak Leger Rapor', 'category' => 'Cetak Rapor', 'route' => 'admin.cetak.leger', 'icon' => 'fas fa-table', 'feature' => 'erapor', 'keywords' => 'leger kelas'],
+            ['title' => 'Cetak Nilai Rapor', 'category' => 'Cetak Rapor', 'route' => 'admin.cetak.nilai', 'icon' => 'fas fa-print', 'feature' => 'erapor', 'keywords' => 'print rapor pdf'],
+            ['title' => 'Cetak Transkrip Nilai', 'category' => 'Transkrip', 'route' => 'admin.transkrip.cetak', 'icon' => 'fas fa-graduation-cap', 'feature' => 'erapor', 'keywords' => 'ijazah kelulusan'],
+            ['title' => 'Sesi Ujian CBT', 'category' => 'CBT & Tryout', 'route' => 'admin.cbt.sessions.index', 'icon' => 'fas fa-laptop-code', 'asesmen' => true, 'feature' => 'cbt', 'keywords' => 'ujian token pengawas'],
+            ['title' => modulAsesmenAktif() ? 'Bank Soal CBT' : 'Bank Soal CBT (Persiapan)', 'category' => 'CBT & Tryout', 'route' => 'admin.cbt.banks.index', 'icon' => 'fas fa-database', 'feature' => 'cbt', 'keywords' => 'soal pilihan ganda persiapan'],
+            ['title' => 'Paket Tryout Sekolah', 'category' => 'CBT & Tryout', 'route' => 'admin.tryout.packages.index', 'icon' => 'fas fa-box-open', 'feature' => 'cbt', 'keywords' => 'latihan ujian'],
+            ['title' => 'Daya Serap & Benchmark Resmi TKA', 'category' => 'TKA', 'route' => 'admin.tka.daya-serap.index', 'icon' => 'fas fa-chart-column', 'feature' => 'cbt', 'keywords' => 'daya serap tka kemendikdasmen makassar sulsel nasional kompetensi elemen'],
+            ['title' => 'Dashboard Kesiapan TKA', 'category' => 'TKA', 'route' => 'admin.tka.dashboard', 'icon' => 'fas fa-award', 'feature' => 'cbt', 'keywords' => 'tes kemampuan akademik'],
+            ['title' => 'Pemantauan Kesiapan TKA', 'category' => 'TKA', 'route' => 'admin.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'feature' => 'cbt', 'keywords' => 'siap tka'],
+            ['title' => 'Presensi Pegawai & Lokasi', 'category' => 'Presensi', 'route' => 'admin.presensi.index', 'icon' => 'fas fa-map-marker-alt', 'feature' => 'presensi', 'keywords' => 'absensi gps'],
+            ['title' => 'Laporan Presensi', 'category' => 'Presensi', 'route' => 'admin.presensi.laporan', 'icon' => 'fas fa-file-alt', 'feature' => 'presensi', 'keywords' => 'rekap absen'],
+            ['title' => 'Kartu QR Siswa & Pegawai', 'category' => 'Presensi', 'route' => 'admin.presensi.kartu.index', 'icon' => 'fas fa-qrcode', 'feature' => 'presensi', 'keywords' => 'cetak kartu qr'],
             ['title' => 'Modul & Tampilan', 'category' => 'Sistem', 'route' => 'admin.modul.index', 'icon' => 'fas fa-sliders-h', 'keywords' => 'fitur aktif nonaktif'],
             ['title' => 'Backup & Restore', 'category' => 'Sistem', 'route' => 'admin.backup.index', 'icon' => 'fas fa-database', 'keywords' => 'cadangan data'],
             ['title' => 'Log Aktivitas', 'category' => 'Sistem', 'route' => 'admin.log.index', 'icon' => 'fas fa-history', 'keywords' => 'audit riwayat'],
@@ -202,34 +212,34 @@ class CommandPaletteService
             ['title' => 'Materi Ajar', 'category' => 'Pembelajaran', 'route' => 'guru.materi.index', 'icon' => 'fas fa-book-open', 'keywords' => 'bahan ajar modul'],
             ['title' => 'Profil Lulusan', 'category' => 'Pembelajaran', 'route' => 'guru.dimensi.index', 'icon' => 'fas fa-seedling', 'keywords' => 'dimensi p5 pembelajaran mendalam'],
             ['title' => 'Input Nilai Cepat', 'category' => 'Asesmen', 'route' => 'guru.input-nilai.index', 'icon' => 'fas fa-keyboard', 'keywords' => 'nilai formatif sumatif'],
-            ['title' => 'Input Nilai e-Rapor', 'category' => 'Asesmen', 'route' => 'guru.nilai-erapor.index', 'icon' => 'fas fa-file-signature', 'keywords' => 'nilai rapor akhir'],
-            ['title' => 'Input Projek P5', 'category' => 'Asesmen', 'route' => 'guru.p5.index', 'icon' => 'fas fa-star', 'keywords' => 'kokurikuler p5'],
-            ['title' => 'Cek Penilaian & Deskripsi', 'category' => 'Asesmen', 'route' => 'guru.cek-penilaian.index', 'icon' => 'fas fa-check-double', 'keywords' => 'validasi deskripsi nilai'],
+            ['title' => 'Input Nilai e-Rapor', 'category' => 'Asesmen', 'route' => 'guru.nilai-erapor.index', 'icon' => 'fas fa-file-signature', 'feature' => 'erapor', 'keywords' => 'nilai rapor akhir'],
+            ['title' => 'Input Projek P5', 'category' => 'Asesmen', 'route' => 'guru.p5.index', 'icon' => 'fas fa-star', 'feature' => 'erapor', 'keywords' => 'kokurikuler p5'],
+            ['title' => 'Cek Penilaian & Deskripsi', 'category' => 'Asesmen', 'route' => 'guru.cek-penilaian.index', 'icon' => 'fas fa-check-double', 'feature' => 'erapor', 'keywords' => 'validasi deskripsi nilai'],
             ['title' => 'Kuis & Soal', 'category' => 'Asesmen', 'route' => 'guru.kuis.index', 'icon' => 'fas fa-clipboard-list', 'keywords' => 'latihan soal online'],
             ['title' => 'Daftar Nilai', 'category' => 'Asesmen', 'route' => 'guru.nilai.index', 'icon' => 'fas fa-calculator', 'keywords' => 'rekap nilai'],
             ['title' => 'Analisis Belajar', 'category' => 'Asesmen', 'route' => 'guru.analisis.index', 'icon' => 'fas fa-chart-line', 'keywords' => 'ketuntasan remedial'],
-            ['title' => 'Sesi Ujian CBT', 'category' => 'CBT & Tryout', 'route' => 'cbt.sessions.index', 'icon' => 'fas fa-desktop', 'asesmen' => true, 'keywords' => 'ujian cbt'],
-            ['title' => 'Bank Soal CBT', 'category' => 'CBT & Tryout', 'route' => 'cbt.question-banks.index', 'icon' => 'fas fa-database', 'asesmen' => true, 'keywords' => 'bank soal'],
-            ['title' => 'Paket Tryout', 'category' => 'CBT & Tryout', 'route' => 'tryout.packages.index', 'icon' => 'fas fa-box', 'asesmen' => true, 'keywords' => 'tryout'],
-            ['title' => 'Monitoring Kesiapan TKA', 'category' => 'TKA', 'route' => 'guru.tka.index', 'icon' => 'fas fa-award', 'keywords' => 'tka kognitif'],
-            ['title' => 'Pemantauan Kesiapan TKA', 'category' => 'TKA', 'route' => 'guru.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'keywords' => 'tka'],
-            ['title' => 'Presensi Saya', 'category' => 'Pemantauan', 'route' => 'presensi.pegawai.index', 'icon' => 'fas fa-map-pin', 'keywords' => 'absen guru'],
+            ['title' => 'Sesi Ujian CBT', 'category' => 'CBT & Tryout', 'route' => 'cbt.sessions.index', 'icon' => 'fas fa-desktop', 'asesmen' => true, 'feature' => 'cbt', 'keywords' => 'ujian cbt'],
+            ['title' => 'Bank Soal CBT', 'category' => 'CBT & Tryout', 'route' => 'cbt.question-banks.index', 'icon' => 'fas fa-database', 'asesmen' => true, 'feature' => 'cbt', 'keywords' => 'bank soal'],
+            ['title' => 'Paket Tryout', 'category' => 'CBT & Tryout', 'route' => 'tryout.packages.index', 'icon' => 'fas fa-box', 'asesmen' => true, 'feature' => 'cbt', 'keywords' => 'tryout'],
+            ['title' => 'Monitoring Kesiapan TKA', 'category' => 'TKA', 'route' => 'guru.tka.index', 'icon' => 'fas fa-award', 'feature' => 'cbt', 'keywords' => 'tka kognitif'],
+            ['title' => 'Pemantauan Kesiapan TKA', 'category' => 'TKA', 'route' => 'guru.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'feature' => 'cbt', 'keywords' => 'tka'],
+            ['title' => 'Presensi Saya', 'category' => 'Pemantauan', 'route' => 'presensi.pegawai.index', 'icon' => 'fas fa-map-pin', 'feature' => 'presensi', 'keywords' => 'absen guru'],
             ['title' => 'Kehadiran Siswa', 'category' => 'Pemantauan', 'route' => 'guru.kehadiran.index', 'icon' => 'fas fa-calendar-check', 'keywords' => 'absensi siswa'],
             ['title' => 'Catatan Siswa', 'category' => 'Pemantauan', 'route' => 'guru.catatan.index', 'icon' => 'fas fa-sticky-note', 'keywords' => 'sikap perkembangan'],
             ['title' => '7 Kebiasaan Anak Indonesia Hebat', 'category' => 'Pemantauan', 'route' => 'guru.kebiasaan.index', 'icon' => 'fas fa-sun', 'keywords' => 'karakter kebiasaan'],
             ['title' => 'Data Siswa', 'category' => 'Pemantauan', 'route' => 'guru.siswa.index', 'icon' => 'fas fa-users', 'keywords' => 'daftar peserta didik'],
             ['title' => 'Laporan & Rapor', 'category' => 'Pelaporan', 'route' => 'guru.laporan.index', 'icon' => 'fas fa-print', 'keywords' => 'cetak laporan pdf'],
-            ['title' => 'Generate e-Rapor', 'category' => 'Pelaporan', 'route' => 'guru.erapor.index', 'icon' => 'fas fa-file-pdf', 'keywords' => 'unduh rapor'],
+            ['title' => 'Generate e-Rapor', 'category' => 'Pelaporan', 'route' => 'guru.erapor.index', 'icon' => 'fas fa-file-pdf', 'feature' => 'erapor', 'keywords' => 'unduh rapor'],
             ['title' => 'Pengaturan Guru', 'category' => 'Pengaturan', 'route' => 'guru.pengaturan.index', 'icon' => 'fas fa-cog', 'keywords' => 'profil sandi'],
         ];
 
         // Menu khusus Wali Kelas HANYA disertakan jika guru benar-benar Wali Kelas.
         if (guruAdalahWaliKelas($guru)) {
-            $items[] = ['title' => 'Input Nilai Ekskul (Wali Kelas)', 'category' => 'Menu Wali Kelas', 'route' => 'guru.walas.ekskul', 'icon' => 'fas fa-running', 'keywords' => 'ekstrakurikuler walas'];
-            $items[] = ['title' => 'Input Kenaikan Kelas (Wali Kelas)', 'category' => 'Menu Wali Kelas', 'route' => 'guru.walas.naik-kelas', 'icon' => 'fas fa-level-up-alt', 'keywords' => 'naik kelas lulus walas'];
-            $items[] = ['title' => 'Status & Statistik Penilaian Kelas', 'category' => 'Menu Wali Kelas', 'route' => 'guru.walas.status-penilaian', 'icon' => 'fas fa-chart-pie', 'keywords' => 'progres kelas walas'];
-            $items[] = ['title' => 'Leger & Rapor P5 Kelas', 'category' => 'Menu Wali Kelas', 'route' => 'guru.walas.leger', 'icon' => 'fas fa-table', 'keywords' => 'leger walas p5'];
-            $items[] = ['title' => 'Transkrip Ijazah (Wali Kelas)', 'category' => 'Menu Wali Kelas', 'route' => 'guru.walas.transkrip', 'icon' => 'fas fa-graduation-cap', 'keywords' => 'ijazah walas'];
+            $items[] = ['title' => 'Input Nilai Ekskul (Wali Kelas)', 'category' => 'Menu Wali Kelas', 'route' => 'guru.walas.ekskul', 'icon' => 'fas fa-running', 'feature' => 'erapor', 'keywords' => 'ekstrakurikuler walas'];
+            $items[] = ['title' => 'Input Kenaikan Kelas (Wali Kelas)', 'category' => 'Menu Wali Kelas', 'route' => 'guru.walas.naik-kelas', 'icon' => 'fas fa-level-up-alt', 'feature' => 'erapor', 'keywords' => 'naik kelas lulus walas'];
+            $items[] = ['title' => 'Status & Statistik Penilaian Kelas', 'category' => 'Menu Wali Kelas', 'route' => 'guru.walas.status-penilaian', 'icon' => 'fas fa-chart-pie', 'feature' => 'erapor', 'keywords' => 'progres kelas walas'];
+            $items[] = ['title' => 'Leger & Rapor P5 Kelas', 'category' => 'Menu Wali Kelas', 'route' => 'guru.walas.leger', 'icon' => 'fas fa-table', 'feature' => 'erapor', 'keywords' => 'leger walas p5'];
+            $items[] = ['title' => 'Transkrip Ijazah (Wali Kelas)', 'category' => 'Menu Wali Kelas', 'route' => 'guru.walas.transkrip', 'icon' => 'fas fa-graduation-cap', 'feature' => 'erapor', 'keywords' => 'ijazah walas'];
         }
 
         return $items;
@@ -244,15 +254,15 @@ class CommandPaletteService
             ['title' => 'Materi Pelajaran', 'category' => 'Belajar', 'route' => 'siswa.materi.index', 'icon' => 'fas fa-book-open', 'keywords' => 'modul bacaan'],
             ['title' => 'Kuis Online', 'category' => 'Belajar', 'route' => 'siswa.kuis.index', 'icon' => 'fas fa-clipboard-list', 'keywords' => 'latihan soal'],
             ['title' => 'Nilaiku', 'category' => 'Capaian', 'route' => 'siswa.nilai.index', 'icon' => 'fas fa-chart-line', 'keywords' => 'hasil belajar'],
-            ['title' => 'Rekap Capaian Rapor', 'category' => 'Capaian', 'route' => 'siswa.rapor.capaian', 'icon' => 'fas fa-award', 'keywords' => 'capaian rapor'],
-            ['title' => 'Download Rapor', 'category' => 'Capaian', 'route' => 'siswa.rapor.unduh', 'icon' => 'fas fa-file-download', 'keywords' => 'unduh pdf rapor'],
+            ['title' => 'Rekap Capaian Rapor', 'category' => 'Capaian', 'route' => 'siswa.rapor.capaian', 'icon' => 'fas fa-award', 'feature' => 'erapor', 'keywords' => 'capaian rapor'],
+            ['title' => 'Download Rapor', 'category' => 'Capaian', 'route' => 'siswa.rapor.unduh', 'icon' => 'fas fa-file-download', 'feature' => 'erapor', 'keywords' => 'unduh pdf rapor'],
             ['title' => 'Kartu Pelajarku', 'category' => 'Profil', 'route' => 'siswa.kartu.cetak', 'icon' => 'fas fa-id-card', 'keywords' => 'kartu qr'],
             ['title' => 'Profil Saya', 'category' => 'Profil', 'route' => 'siswa.profil.show', 'icon' => 'fas fa-user', 'keywords' => 'biodata'],
-            ['title' => 'Ujian CBT', 'category' => 'Ujian & TKA', 'route' => 'cbt.student.index', 'icon' => 'fas fa-laptop', 'asesmen' => true, 'keywords' => 'ujian sekolah'],
-            ['title' => 'Tryout Sekolah', 'category' => 'Ujian & TKA', 'route' => 'tryout.student.index', 'icon' => 'fas fa-box', 'asesmen' => true, 'keywords' => 'latihan tryout'],
-            ['title' => 'Kesiapan Belajarku (TKA)', 'category' => 'Ujian & TKA', 'route' => 'siswa.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'keywords' => 'tka'],
-            ['title' => 'Simulasi TKA Pusmendik', 'category' => 'Ujian & TKA', 'route' => 'siswa.tka-simulasi.index', 'icon' => 'fas fa-brain', 'keywords' => 'simulasi literasi numerasi'],
-            ['title' => 'Profil Kognitif & Latihanku', 'category' => 'Ujian & TKA', 'route' => 'siswa.tka-simulasi.kognitif', 'icon' => 'fas fa-chart-bar', 'keywords' => 'rekomendasi belajar'],
+            ['title' => 'Ujian CBT', 'category' => 'Ujian & TKA', 'route' => 'cbt.student.index', 'icon' => 'fas fa-laptop', 'asesmen' => true, 'feature' => 'cbt', 'keywords' => 'ujian sekolah'],
+            ['title' => 'Tryout Sekolah', 'category' => 'Ujian & TKA', 'route' => 'tryout.student.index', 'icon' => 'fas fa-box', 'asesmen' => true, 'feature' => 'cbt', 'keywords' => 'latihan tryout'],
+            ['title' => 'Kesiapan Belajarku (TKA)', 'category' => 'Ujian & TKA', 'route' => 'siswa.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'feature' => 'cbt', 'keywords' => 'tka'],
+            ['title' => 'Simulasi TKA Pusmendik', 'category' => 'Ujian & TKA', 'route' => 'siswa.tka-simulasi.index', 'icon' => 'fas fa-brain', 'feature' => 'cbt', 'keywords' => 'simulasi literasi numerasi'],
+            ['title' => 'Profil Kognitif & Latihanku', 'category' => 'Ujian & TKA', 'route' => 'siswa.tka-simulasi.kognitif', 'icon' => 'fas fa-chart-bar', 'feature' => 'cbt', 'keywords' => 'rekomendasi belajar'],
         ];
     }
 
@@ -268,9 +278,9 @@ class CommandPaletteService
             ['title' => 'Hasil Belajar Siswa', 'category' => 'Pemantauan', 'route' => 'kepsek.hasil-belajar.index', 'icon' => 'fas fa-chart-bar', 'keywords' => 'nilai rapor siswa'],
             ['title' => '7 Kebiasaan Anak Indonesia Hebat', 'category' => 'Pemantauan', 'route' => 'kepsek.kebiasaan.index', 'icon' => 'fas fa-sun', 'keywords' => 'karakter'],
             ['title' => 'Log Aktivitas Sekolah', 'category' => 'Pemantauan', 'route' => 'kepsek.aktivitas.index', 'icon' => 'fas fa-history', 'keywords' => 'riwayat'],
-            ['title' => 'Laporan TKA Sekolah', 'category' => 'Pemantauan', 'route' => 'kepsek.tka-laporan.index', 'icon' => 'fas fa-award', 'keywords' => 'tka kognitif'],
-            ['title' => 'Pemantauan Kesiapan TKA', 'category' => 'Pemantauan', 'route' => 'kepsek.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'keywords' => 'tka'],
-            ['title' => 'Presensi Saya', 'category' => 'Presensi', 'route' => 'presensi.pegawai.index', 'icon' => 'fas fa-map-pin', 'keywords' => 'absensi'],
+            ['title' => 'Laporan TKA Sekolah', 'category' => 'Pemantauan', 'route' => 'kepsek.tka-laporan.index', 'icon' => 'fas fa-award', 'feature' => 'cbt', 'keywords' => 'tka kognitif'],
+            ['title' => 'Pemantauan Kesiapan TKA', 'category' => 'Pemantauan', 'route' => 'kepsek.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'feature' => 'cbt', 'keywords' => 'tka'],
+            ['title' => 'Presensi Saya', 'category' => 'Presensi', 'route' => 'presensi.pegawai.index', 'icon' => 'fas fa-map-pin', 'feature' => 'presensi', 'keywords' => 'absensi'],
         ];
     }
 
@@ -284,9 +294,9 @@ class CommandPaletteService
             ['title' => 'Rekap Belajar Anak', 'category' => 'Pemantauan', 'route' => 'ortu.rekap.index', 'icon' => 'fas fa-award', 'keywords' => 'rekap capaian'],
             ['title' => 'Kehadiran & Izin Anak', 'category' => 'Pemantauan', 'route' => 'ortu.kehadiran.index', 'icon' => 'fas fa-calendar-check', 'keywords' => 'absensi izin'],
             ['title' => 'Catatan Guru', 'category' => 'Pemantauan', 'route' => 'ortu.catatan.index', 'icon' => 'fas fa-sticky-note', 'keywords' => 'perkembangan'],
-            ['title' => 'Laporan & Rapor Anak', 'category' => 'Pemantauan', 'route' => 'ortu.laporan.index', 'icon' => 'fas fa-file-alt', 'keywords' => 'rapor'],
-            ['title' => 'Riwayat Simulasi TKA Anak', 'category' => 'Pemantauan', 'route' => 'ortu.tka-riwayat.index', 'icon' => 'fas fa-brain', 'keywords' => 'tka'],
-            ['title' => 'Kesiapan TKA Anak', 'category' => 'Pemantauan', 'route' => 'ortu.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'keywords' => 'tka'],
+            ['title' => 'Laporan & Rapor Anak', 'category' => 'Pemantauan', 'route' => 'ortu.laporan.index', 'icon' => 'fas fa-file-alt', 'feature' => 'erapor', 'keywords' => 'rapor'],
+            ['title' => 'Riwayat Simulasi TKA Anak', 'category' => 'Pemantauan', 'route' => 'ortu.tka-riwayat.index', 'icon' => 'fas fa-brain', 'feature' => 'cbt', 'keywords' => 'tka'],
+            ['title' => 'Kesiapan TKA Anak', 'category' => 'Pemantauan', 'route' => 'ortu.tka-kesiapan.index', 'icon' => 'fas fa-compass', 'kesiapan_tka' => true, 'feature' => 'cbt', 'keywords' => 'tka'],
         ];
     }
 
@@ -294,8 +304,8 @@ class CommandPaletteService
     private function tendikItems(): array
     {
         return [
-            ['title' => 'Presensi Mandiri Saya', 'category' => 'Presensi', 'route' => 'presensi.pegawai.index', 'icon' => 'fas fa-map-pin', 'keywords' => 'absen kehadiran beranda'],
-            ['title' => 'Kartu Identitas Presensi', 'category' => 'Identitas', 'route' => 'presensi.pegawai.kartu', 'icon' => 'fas fa-id-card', 'keywords' => 'kartu qr pegawai'],
+            ['title' => 'Presensi Mandiri Saya', 'category' => 'Presensi', 'route' => 'presensi.pegawai.index', 'icon' => 'fas fa-map-pin', 'feature' => 'presensi', 'keywords' => 'absen kehadiran beranda'],
+            ['title' => 'Kartu Identitas Presensi', 'category' => 'Identitas', 'route' => 'presensi.pegawai.kartu', 'icon' => 'fas fa-id-card', 'feature' => 'presensi', 'keywords' => 'kartu qr pegawai'],
         ];
     }
 }

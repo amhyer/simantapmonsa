@@ -56,6 +56,9 @@ Alpine.start();
         initBackToTop(prefersReducedMotion);
         initTableSearch();
         initSidebarAccordion();
+        initSidebarScroll();
+        initImpersonateOffset();
+        initCustomModalEscape();
 
         // Kelompok motion: animasi dekoratif saja, lewati saat reduced-motion.
         if (!prefersReducedMotion) {
@@ -249,6 +252,59 @@ Alpine.start();
             });
         });
     }
+    function initSidebarScroll() {
+        const sidebar = document.getElementById('sidebar');
+        if (!sidebar) return;
+        const key = 'simantap:sidebar-scroll';
+        try {
+            const saved = sessionStorage.getItem(key);
+            if (saved !== null) {
+                const pos = parseInt(saved, 10);
+                if (Number.isFinite(pos) && pos > 0) sidebar.scrollTop = pos;
+            }
+            const activeItem = sidebar.querySelector('.nav-item.active');
+            if (activeItem && saved === null) {
+                activeItem.scrollIntoView({ block: 'nearest' });
+            }
+            sidebar.addEventListener('scroll', () => {
+                try { sessionStorage.setItem(key, String(sidebar.scrollTop)); } catch { /* ignore */ }
+            }, { passive: true });
+        } catch { /* abaikan mode privasi tanpa sessionStorage */ }
+    }
+
+    function initImpersonateOffset() {
+        const banner = document.querySelector('.impersonate-banner');
+        const main = document.querySelector('.main-content.has-impersonate-banner');
+        if (!banner || !main) return;
+        const sync = () => {
+            const h = Math.ceil(banner.getBoundingClientRect().height);
+            if (h > 0) main.style.setProperty('--impersonate-offset', `${h}px`);
+        };
+        sync();
+        window.addEventListener('resize', sync, { passive: true });
+    }
+
+    function initCustomModalEscape() {
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const confirmBackdrop = document.getElementById('simantapConfirmModal');
+            if (confirmBackdrop && !confirmBackdrop.hidden) return;
+            const cp = document.getElementById('commandPaletteModal');
+            if (cp && cp.style.display === 'flex') return;
+            const overlays = [...document.querySelectorAll('[id^="modal"], .modal-backdrop, .modal-overlay')];
+            for (let i = overlays.length - 1; i >= 0; i--) {
+                const el = overlays[i];
+                if (el.id === 'simantapConfirmModal' || el.id === 'commandPaletteModal') continue;
+                const style = window.getComputedStyle(el);
+                if (style.position === 'fixed' && style.display !== 'none' && !el.hidden) {
+                    el.style.display = 'none';
+                    el.classList.remove('show', 'open', 'active');
+                    break;
+                }
+            }
+        });
+    }
+
     // --- Pencarian instan otomatis di setiap tabel data besar ---
     // Menyuntikkan kotak "Cari" ke card-header (atau atas tabel) TANPA
     // mengubah Blade. Melewati tabel kecil (<5 baris), tabel yang sudah
@@ -296,7 +352,7 @@ Alpine.start();
 
     function buildTableSearch(table, bodies, rows, scope, card) {
         const total = rows.length;
-        const paged = !!scope.querySelector('.pagination');
+        const paged = !!scope.querySelector('.pagination, .simantap-pagination, nav[aria-label*="Halaman"], nav[aria-label*="Pagination"]');
 
         const bar = document.createElement('div');
         bar.className = 'table-search';
@@ -488,13 +544,22 @@ window.konfirmasiKetik = function (form, frasa, keterangan) {
     }
 
     const upgradeForms = () => {
+        const confirmPattern = /^return\s+confirm\(\s*(['"])([\s\S]*)\1\s*\)\s*;?$/;
         document.querySelectorAll('form[onsubmit]').forEach((form) => {
             const raw = (form.getAttribute('onsubmit') || '').trim();
-            const match = raw.match(/^return\s+confirm\(\s*(['"])([\s\S]*)\1\s*\)\s*;?$/);
+            const match = raw.match(confirmPattern);
             if (!match) return;
             const msg = match[2].replace(/\\n/g, '\n').replace(/\\'/g, "'").replace(/\\"/g, '"');
             form.dataset.confirm = msg;
             form.removeAttribute('onsubmit');
+        });
+        document.querySelectorAll('form button[onclick], form input[type="submit"][onclick]').forEach((btn) => {
+            const raw = (btn.getAttribute('onclick') || '').trim();
+            const match = raw.match(confirmPattern);
+            if (!match) return;
+            const msg = match[2].replace(/\\n/g, '\n').replace(/\\'/g, "'").replace(/\\"/g, '"');
+            btn.dataset.confirm = msg;
+            btn.removeAttribute('onclick');
         });
     };
 
@@ -506,15 +571,19 @@ window.konfirmasiKetik = function (form, frasa, keterangan) {
 
     document.addEventListener('submit', (event) => {
         const form = event.target;
-        if (!(form instanceof HTMLFormElement) || !form.dataset.confirm || form.dataset.confirmAccepted === '1') {
+        if (!(form instanceof HTMLFormElement) || form.dataset.confirmAccepted === '1') {
+            return;
+        }
+        const submitter = event.submitter;
+        const confirmMsg = (submitter && submitter.dataset && submitter.dataset.confirm) || form.dataset.confirm;
+        if (!confirmMsg) {
             return;
         }
         if (typeof window.simantapConfirm !== 'function') {
             return;
         }
-        const submitter = event.submitter;
         event.preventDefault();
-        window.simantapConfirm(form.dataset.confirm).then((ok) => {
+        window.simantapConfirm(confirmMsg).then((ok) => {
             if (!ok) return;
             form.dataset.confirmAccepted = '1';
             try {

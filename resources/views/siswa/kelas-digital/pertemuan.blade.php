@@ -16,7 +16,7 @@
                 <span class="badge badge-green">Selesai Dibaca</span>
             @endif
         </div>
-        <h1 class="page-title">{{ $pertemuan->judul }}</h1>
+        <h2 class="page-title">{{ $pertemuan->judul }}</h2>
         @if($pertemuan->deskripsi)
             <p class="page-subtitle">{{ $pertemuan->deskripsi }}</p>
         @endif
