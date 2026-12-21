@@ -26,7 +26,7 @@
     <div style="font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:4px;color:#1E3A8A">
         <i class="fas fa-info-circle"></i> Integrasi Dapodik Sekolah:
     </div>
-    Gunakan aplikasi desktop <b>SIMANTAP Bridge</b> di bawah ini untuk menghubungkan Dapodik lokal sekolah Anda ke server SIMANTAP MONSA menggunakan <b>API Key</b> sekolah, atau gunakan opsi <b>Kelola Langsung</b> untuk impor berkas siswa dan rombel. (Dengan API Key sekolah Anda, data Dapodik sekolah Anda tersimpan terpisah dari sekolah lain.)
+    Gunakan aplikasi desktop <b>SIMANTAP Bridge</b> di bawah ini untuk menghubungkan Dapodik lokal sekolah Anda ke server {{ platformBrandName() }} menggunakan <b>API Key</b> sekolah, atau gunakan opsi <b>Kelola Langsung</b> untuk impor berkas siswa dan rombel. (Dengan API Key sekolah Anda, data Dapodik sekolah Anda tersimpan terpisah dari sekolah lain.)
 </div>
 @endif
 <div id="globalAlert" style="display:none;padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:16px"></div>
@@ -52,7 +52,7 @@
             <img src="{{ asset('images/logo-128.png') }}" alt="SIMANTAP Bridge" style="width:68px;height:68px;border-radius:12px;object-fit:cover;border:2px solid var(--gold);box-shadow:0 4px 12px rgba(31,56,100,0.12);flex-shrink:0">
             <div style="flex:1;min-width:260px">
                 <p style="font-size:14px;color:#334155;margin:0 0 10px 0;line-height:1.55">
-                    Aplikasi desktop <b>SIMANTAP Bridge</b> berjalan di laptop/komputer operator sekolah tempat aplikasi <b>Dapodik lokal</b> terpasang. Bridge bertugas membaca data Dapodik dan mengirimkannya secara aman ke server SIMANTAP MONSA.
+                    Aplikasi desktop <b>SIMANTAP Bridge</b> berjalan di laptop/komputer operator sekolah tempat aplikasi <b>Dapodik lokal</b> terpasang. Bridge bertugas membaca data Dapodik dan mengirimkannya secara aman ke server {{ platformBrandName() }}.
                 </p>
 
                 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">

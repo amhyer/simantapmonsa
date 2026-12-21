@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', config('app.name', 'SIMANTAP'))</title>
+    <title>@yield('title', platformBrandName())</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
@@ -67,9 +67,9 @@
         @endphp
         <div class="sidebar-brand">
             <a href="{{ $brandHref }}" style="display:flex;align-items:center;gap:10px;text-decoration:none">
-                <img src="{{ asset('images/logo-128.png') }}" alt="Logo {{ config('app.name', 'SIMANTAP') }}" style="width:38px;height:38px;border-radius:10px;object-fit:cover;border:1.5px solid #B8860B;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.15)">
+                <img src="{{ asset('images/logo-128.png') }}" alt="Logo {{ platformBrandName() }}" style="width:38px;height:38px;border-radius:10px;object-fit:cover;border:1.5px solid #B8860B;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.15)">
                 <div>
-                    <div class="brand-text">{{ config('app.name', 'SIMANTAP') }}</div>
+                    <div class="brand-text">{{ platformBrandName() }}</div>
                     <div class="brand-sub" title="{{ $layoutNamaSekolah ?: 'Satuan Pendidikan' }}">{{ $layoutNamaSekolah ?: 'Satuan Pendidikan' }}</div>
                 </div>
             </a>

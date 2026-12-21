@@ -318,5 +318,53 @@ sudo supervisorctl start simantap-worker:*
 - [ ] Rotasi seluruh kredensial lama (token Dapodik, password akun bawaan, dan kunci lain yang pernah ada di riwayat Git atau skrip lama).
 - [ ] Bangun ulang `SIMANTAP-Bridge.exe` dan isi `DAPODIK_BRIDGE_DOWNLOAD_URL` (HTTPS) serta `DAPODIK_BRIDGE_SHA256` di `.env` produksi.
 - [ ] Jalankan pemindaian rahasia (`gitleaks`) sebelum menjadikan repositori publik.
-- [ ] Verifikasi prasyarat mode satu sekolah pada DB produksi: `SELECT count(*) FROM tenants;` (= `0`) dan `SELECT count(*) FROM users WHERE tenant_id IS NOT NULL;` (= `0`).
+- [ ] Verifikasi prasyarat mode satu sekolah pada DB produksi (jika mode tunggal): `SELECT count(*) FROM tenants;` (= `0`) dan `SELECT count(*) FROM users WHERE tenant_id IS NOT NULL;` (= `0`).
 - [ ] Jalankan cutover foto siswa sesuai `docs/CUTOVER-FOTO.md`, pastikan `hanya_public = 0`, set `SIMANTAP_FOTO_FALLBACK_PUBLIC=false`, dan pastikan Nginx memblokir `/storage/foto-siswa/`.
+
+---
+
+## 9. Konfigurasi Produksi Multi-Sekolah (SaaS Multi-Tenant)
+
+Gunakan panduan ini apabila satu instalasi SIMANTAP melayani **banyak sekolah** secara bersamaan dengan isolasi data per `tenant_id`.
+
+### A. Pengaturan `.env` Wajib Multi-Sekolah (lihat `.env.production.example`)
+| Kunci ENV | Nilai Disarankan | Keterangan |
+|---|---|---|
+| `APP_NAME` | `SIMANTAP` | Nama platform netral (dapat juga diatur lewat Super Admin → Pengaturan Platform `platform_name`) |
+| `APP_URL` | `https://simantap.sch.id` | Domain pusat; subdomain sekolah otomatis menjadi `https://<subdomain>.simantap.sch.id` |
+| `SIMANTAP_MULTI_TENANT` | `true` | Mengaktifkan resolusi subdomain, domain kustom, dan isolasi tenant ketat |
+| `SIMANTAP_ALLOW_TENANT_HEADERS` | `false` | **Wajib `false`** di produksi agar klien publik tidak bisa memalsukan header `X-Tenant-*` |
+| `SIMANTAP_SCHOOL_REGISTRATION` | `true` | Membuka halaman pendaftaran sekolah `/daftar-sekolah` |
+| `SIMANTAP_SCHOOL_REGISTRATION_REQUIRE_APPROVAL` | `true` | Mencegah sekolah palsu langsung aktif sebelum verifikasi & persetujuan Super Admin |
+| `SESSION_DOMAIN` | `.simantap.sch.id` | Memungkinkan sesi tetap aktif saat redirect dari domain pusat ke subdomain sekolah (kosongkan jika setiap subdomain ingin sesi terpisah) |
+| `SESSION_DRIVER` / `CACHE_STORE` / `QUEUE_CONNECTION` | `redis` | Sangat disarankan untuk banyak sekolah serentak (terutama saat ujian CBT/Tryout & pengisian rapor) |
+| `MAIL_MAILER` | `smtp` | **Wajib SMTP nyata** untuk verifikasi pendaftaran sekolah, notifikasi persetujuan, pengingat langganan, dan reset sandi |
+| `SIMANTAP_MFA_ENFORCED_ROLES` | `super_admin,admin` | Disarankan mewajibkan MFA TOTP tidak hanya bagi Super Admin, tetapi juga Admin Sekolah |
+
+### B. Wildcard DNS, Subdomain, & Domain Kustom (TLS Otomatis)
+1. **DNS:** Tambahkan record `A`/`AAAA` untuk domain pusat (`simantap.sch.id`) dan wildcard (`*.simantap.sch.id`) ke IP server.
+2. **TLS Wildcard (Nginx + Certbot DNS-01):** Terbitkan sertifikat wildcard `*.simantap.sch.id` dan pasang `server_name simantap.sch.id *.simantap.sch.id;`.
+3. **Domain Kustom Sekolah (`tenants.domain_kustom`):**
+   - Arahkan sekolah membuat record `CNAME` dari domain kustomnya (mis. `portal.smpn1.sch.id`) ke domain pusat `simantap.sch.id`.
+   - Middleware `TrustHosts` otomatis mengizinkan setiap `domain_kustom` milik tenant aktif (di-cache 60 detik dan otomatis dibersihkan saat tenant disimpan).
+   - Untuk penerbitan SSL otomatis per domain kustom tanpa reload manual, gunakan reverse proxy dengan **On-Demand TLS** (mis. Caddy) atau otomasi Certbot pasca-aktivasi domain.
+
+### C. Backup Terjadwal Multi-Sekolah
+- Tetap jalankan `pg_dump` harian level PostgreSQL untuk pemulihan bencana (*disaster recovery*) penuh.
+- Untuk cadangan JSON terisolasi per sekolah (mudah dipulihkan parsial 1 sekolah tanpa mengganggu sekolah lain), jadwalkan:
+  ```cron
+  0 2 * * * cd /var/www/simantap && php artisan simantap:backup --per-tenant >> /dev/null 2>&1
+  ```
+- Backup 1 sekolah spesifik: `php artisan simantap:backup --tenant=<ID>`.
+
+### D. Integrasi Dapodik & Mesin Presensi pada Mode Multi-Sekolah
+- **Dapodik:** Setiap sekolah menggunakan **SIMANTAP Bridge** di PC operator dengan **API Key** miliknya (`/api/dapodik/sync/*`), sehingga data terisolasi otomatis ke `tenant_id` pemilik API Key.
+- **Mesin Presensi Fingerprint:** Tarik langsung LAN/MDB dinonaktifkan di mode multi-sekolah (`EnsureSingleSchoolData`); sekolah mengirim log scan secara aman lewat **Presensi Bridge** ke endpoint `/api/presensi/mesin/sinkron` menggunakan API Key berizin `presensi:import`.
+
+### E. Smoke Test Wajib Multi-Sekolah
+1. Buka `https://simantap.sch.id/login` (portal pusat → HTTP 200) dan `https://<subdomain-aktif>.simantap.sch.id/login` (menampilkan nama sekolah terkait).
+2. Buka `https://tidak-terdaftar.simantap.sch.id/login` → wajib HTTP `404`.
+3. Kirim request dengan header palsu `X-Tenant-Subdomain: <subdomain-aktif>` ke domain pusat → wajib diabaikan (tidak menampilkan identitas sekolah target).
+4. Pastikan akun Sekolah A tidak bisa mengakses portal Sekolah B (wajib HTTP `403`).
+5. Pastikan penghapusan tenant uji di Super Admin membersihkan baris DB sekaligus folder penyimpanan (`elearning/tenant-{id}`, `backups/tenant-{id}`, `private/identitas/tenant-{id}`).
+

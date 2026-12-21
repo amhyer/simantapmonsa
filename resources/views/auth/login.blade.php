@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Masuk - SIMANTAP_MONSA</title>
+    <title>Masuk - {{ platformBrandName() }}</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
@@ -25,11 +25,11 @@
 
         <div class="login-card">
             <div class="brand">
-                <img src="{{ asset('images/logo-128.png') }}" alt="Logo SIMANTAP_MONSA">
-                <h1><span class="dot"></span>SIMANTAP_MONSA</h1>
+                <img src="{{ asset('images/logo-128.png') }}" alt="Logo {{ platformBrandName() }}">
+                <h1><span class="dot"></span>{{ platformBrandName() }}</h1>
                 <p>
                     Situs Mandiri Terintegrasi Aplikasi Pembelajaran
-                    <span class="sub-sch">{{ $layoutNamaSekolah ?? config('app.name', 'SIMANTAP') }}</span>
+                    <span class="sub-sch">{{ $layoutNamaSekolah ?? platformBrandName() }}</span>
                 </p>
             </div>
 

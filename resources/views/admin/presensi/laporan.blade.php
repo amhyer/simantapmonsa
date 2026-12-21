@@ -1,6 +1,6 @@
 @extends('layouts.admin-with-tabs')
 
-@section('title', 'Laporan Presensi - SIMANTAP_MONSA')
+@section('title', 'Laporan Presensi - ' . platformBrandName())
 @section('page_title', 'Laporan Presensi')
 @section('page_subtitle', 'Rekapitulasi kehadiran harian, bulanan, dan tahunan untuk Guru, Tenaga Kependidikan, dan Siswa')
 

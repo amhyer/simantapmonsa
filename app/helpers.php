@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
+use App\Modules\Tenant\Support\TenantMode;
+use App\Services\Platform\PlatformSettingService;
 use App\Services\SemesterAktifService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -482,6 +484,35 @@ if (! function_exists('formatAngka')) {
         if ($decimals > 0) {
             return number_format($num, $decimals, ',', '.');
         }
+
         return number_format($num, 0, ',', '.');
+    }
+}
+
+if (! function_exists('platformBrandName')) {
+    /**
+     * Nama merek platform yang aman untuk instalasi banyak sekolah (multi-tenant).
+     * Memprioritaskan pengaturan platform Super Admin (`platform_name`), lalu `APP_NAME`,
+     * dan otomatis menormalkan nama warisan sekolah tunggal `SIMANTAP_MONSA` menjadi
+     * `SIMANTAP` saat mode multi-sekolah aktif.
+     */
+    function platformBrandName(): string
+    {
+        $configured = trim(PlatformSettingService::get('platform_name'));
+        if ($configured !== '') {
+            return $configured;
+        }
+
+        $appName = trim((string) config('app.name', 'SIMANTAP'));
+        if ($appName === '' || $appName === 'Laravel') {
+            return 'SIMANTAP';
+        }
+
+        if (TenantMode::isMultiSchool()
+            && in_array(strtoupper($appName), ['SIMANTAP_MONSA', 'SIMANTAP MONSA'], true)) {
+            return 'SIMANTAP';
+        }
+
+        return $appName;
     }
 }

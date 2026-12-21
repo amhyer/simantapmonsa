@@ -21,13 +21,14 @@ class SchoolRegistrationStatusMail extends Mailable
     {
         $namaSekolah = e($this->tenant->nama_sekolah);
         $npsn = e((string) $this->tenant->npsn);
+        $brand = e(platformBrandName());
 
         if ($this->status === 'approved') {
             $loginUrl = e($this->tenant->portalUrl('/login'));
             $subject = "Pendaftaran Sekolah Disetujui - {$this->tenant->nama_sekolah}";
             $body = <<<HTML
 <h2 style="color:#067647;margin-top:0">Pendaftaran Sekolah Disetujui</h2>
-<p>Selamat! Pendaftaran <strong>{$namaSekolah}</strong> (NPSN: <strong>{$npsn}</strong>) di <strong>SIMANTAP_MONSA</strong> telah disetujui dan diaktifkan oleh Super Administrator.</p>
+<p>Selamat! Pendaftaran <strong>{$namaSekolah}</strong> (NPSN: <strong>{$npsn}</strong>) di <strong>{$brand}</strong> telah disetujui dan diaktifkan oleh Super Administrator.</p>
 <p style="margin:24px 0">
     <a href="{$loginUrl}" style="background:#067647;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;display:inline-block">
         Masuk ke Dashboard Sekolah
@@ -52,7 +53,7 @@ HTML;
             $subject = "Masa Aktif Layanan Diperbarui - {$this->tenant->nama_sekolah}";
             $body = <<<HTML
 <h2 style="color:#067647;margin-top:0">Masa Aktif Layanan Sekolah Diperbarui</h2>
-<p>Layanan platform <strong>SIMANTAP_MONSA</strong> untuk <strong>{$namaSekolah}</strong> (NPSN: <strong>{$npsn}</strong>) telah diperbarui:</p>
+<p>Layanan platform <strong>{$brand}</strong> untuk <strong>{$namaSekolah}</strong> (NPSN: <strong>{$npsn}</strong>) telah diperbarui:</p>
 <ul>
     <li><strong>Paket Layanan:</strong> {$paketLabel}</li>
     <li><strong>Masa Aktif Sampai:</strong> {$jatuhTempo}</li>
@@ -74,7 +75,7 @@ HTML;
             $subject = "Pengingat Masa Aktif Layanan ({$sisaHari} Hari Lagi) - {$this->tenant->nama_sekolah}";
             $body = <<<HTML
 <h2 style="color:#B54708;margin-top:0">Pengingat Masa Aktif Layanan Sekolah</h2>
-<p>Masa aktif paket layanan <strong>SIMANTAP_MONSA</strong> untuk <strong>{$namaSekolah}</strong> (NPSN: <strong>{$npsn}</strong>) akan berakhir dalam <strong>{$sisaHari} hari</strong> (jatuh tempo: <strong>{$jatuhTempo}</strong>).</p>
+<p>Masa aktif paket layanan <strong>{$brand}</strong> untuk <strong>{$namaSekolah}</strong> (NPSN: <strong>{$npsn}</strong>) akan berakhir dalam <strong>{$sisaHari} hari</strong> (jatuh tempo: <strong>{$jatuhTempo}</strong>).</p>
 <p>Silakan hubungi Pengelola Platform (Super Administrator) untuk konfirmasi perpanjangan agar akses guru dan peserta didik tetap berjalan tanpa gangguan.</p>
 HTML;
         } else {
@@ -82,7 +83,7 @@ HTML;
             $subject = "[Super Admin] Pendaftaran Sekolah Baru: {$this->tenant->nama_sekolah} ({$this->tenant->npsn})";
             $body = <<<HTML
 <h2 style="color:#1F3864;margin-top:0">Pengajuan Pendaftaran Sekolah Baru</h2>
-<p>Sekolah baru telah mendaftar di platform <strong>SIMANTAP_MONSA</strong> dan menunggu peninjauan:</p>
+<p>Sekolah baru telah mendaftar di platform <strong>{$brand}</strong> dan menunggu peninjauan:</p>
 <ul>
     <li><strong>Nama Sekolah:</strong> {$namaSekolah}</li>
     <li><strong>NPSN:</strong> {$npsn}</li>

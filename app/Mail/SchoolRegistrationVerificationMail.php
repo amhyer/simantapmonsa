@@ -24,8 +24,9 @@ class SchoolRegistrationVerificationMail extends Mailable
         $npsn = e((string) $this->tenant->npsn);
         $operator = e($this->namaOperator);
         $url = e($this->verifyUrl);
+        $brand = e(platformBrandName());
         $infoApproval = $this->requireApproval
-            ? '<p>Setelah email terverifikasi, pendaftaran sekolah Anda akan ditinjau dan diaktifkan oleh Super Administrator SIMANTAP.</p>'
+            ? "<p>Setelah email terverifikasi, pendaftaran sekolah Anda akan ditinjau dan diaktifkan oleh Super Administrator {$brand}.</p>"
             : '<p>Silakan klik tombol di bawah untuk memverifikasi alamat email operator sekolah Anda.</p>';
 
         $html = <<<HTML
@@ -36,7 +37,7 @@ class SchoolRegistrationVerificationMail extends Mailable
     <div style="max-width:560px;margin:0 auto;border:1px solid #E4E7EC;border-radius:12px;padding:24px">
         <h2 style="color:#1F3864;margin-top:0">Verifikasi Email Pendaftaran Sekolah</h2>
         <p>Halo <strong>{$operator}</strong>,</p>
-        <p>Terima kasih telah mendaftarkan <strong>{$namaSekolah}</strong> (NPSN: <strong>{$npsn}</strong>) di platform <strong>SIMANTAP_MONSA</strong>.</p>
+        <p>Terima kasih telah mendaftarkan <strong>{$namaSekolah}</strong> (NPSN: <strong>{$npsn}</strong>) di platform <strong>{$brand}</strong>.</p>
         {$infoApproval}
         <p style="margin:24px 0">
             <a href="{$url}" style="background:#1F3864;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;display:inline-block">

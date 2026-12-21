@@ -188,7 +188,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             // Nama sekolah dinamis sesuai tenant sekolah yang sedang aktif/login
-            $defaultNamaSekolah = config('app.name', 'SIMANTAP');
+            $defaultNamaSekolah = platformBrandName();
             $namaSekolah = $defaultNamaSekolah;
             $activeTenantId = TenantContext::check()
                 ? (int) TenantContext::id()
@@ -248,7 +248,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Nama sekolah dinamis di halaman login (terutama saat diakses via subdomain sekolah)
         View::composer('auth.login', function ($view) {
-            $defaultNamaSekolah = config('app.name', 'SIMANTAP');
+            $defaultNamaSekolah = platformBrandName();
             $namaSekolah = $defaultNamaSekolah;
             if (TenantContext::check()) {
                 $tenantId = TenantContext::id();

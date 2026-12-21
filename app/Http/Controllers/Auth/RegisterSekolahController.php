@@ -85,14 +85,14 @@ class RegisterSekolahController extends Controller
         ], [
             'npsn.digits' => 'NPSN harus terdiri dari 8 digit angka.',
             'npsn.regex' => 'Format NPSN tidak valid menurut standar referensi Kemendikdasmen.',
-            'npsn.unique' => 'NPSN sekolah ini sudah terdaftar di SIMANTAP_MONSA.',
+            'npsn.unique' => 'NPSN sekolah ini sudah terdaftar di '.platformBrandName().'.',
             'kepala_sekolah.required' => 'Nama Kepala Sekolah wajib diisi.',
             'subdomain.regex' => 'Subdomain hanya boleh berupa huruf kecil, angka, dan tanda hubung (-) serta tidak boleh diawali/diakhiri tanda hubung.',
             'subdomain.not_in' => 'Subdomain ini dicadangkan untuk sistem. Pilih nama subdomain sekolah yang lain.',
             'subdomain.unique' => 'Subdomain ini sudah digunakan sekolah lain. Pilih subdomain lain.',
             'nama_pengguna.unique' => 'Nama pengguna operator ini sudah dipakai. Gunakan nama pengguna lain.',
             'nama_pengguna.regex' => 'Nama pengguna hanya boleh mengandung huruf, angka, titik, atau garis bawah.',
-            'email.unique' => 'Email ini sudah terdaftar di SIMANTAP_MONSA.',
+            'email.unique' => 'Email ini sudah terdaftar di '.platformBrandName().'.',
             'kata_sandi.min' => 'Kata sandi minimal 8 karakter.',
             'kata_sandi.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);

@@ -236,23 +236,10 @@ class TenantQuotaService
             }
         };
 
-        // 1. Direktori khusus tenant (E-Learning, identitas, & direktori tenant generik)
-        $tenantDirsByDisk = [
-            'local' => [
-                "elearning/tenant-{$tenantId}",
-                "tenants/{$tenantId}",
-                "private/identitas/tenant-{$tenantId}",
-                "private/identitas/ttd-guru/tenant-{$tenantId}",
-                "private/identitas/ttd_pengawas/tenant-{$tenantId}",
-            ],
-            'public' => [
-                "elearning/tenant-{$tenantId}",
-                "tenants/{$tenantId}",
-                "identitas/tenant-{$tenantId}",
-            ],
-        ];
-        foreach ($tenantDirsByDisk as $diskName => $dirs) {
-            foreach ($dirs as $dir) {
+        // 1. Direktori khusus tenant (E-Learning & direktori tenant generik).
+        // Berkas identitas/TTD dihitung langsung dari daftar path pada langkah 3 di bawah.
+        foreach (['local', 'public'] as $diskName) {
+            foreach (["elearning/tenant-{$tenantId}", "tenants/{$tenantId}"] as $dir) {
                 try {
                     $disk = Storage::disk($diskName);
                     if ($disk->exists($dir)) {

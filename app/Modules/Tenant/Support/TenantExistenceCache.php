@@ -3,6 +3,7 @@
 namespace App\Modules\Tenant\Support;
 
 use App\Modules\Tenant\Models\Tenant;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Memoize hasil `Tenant::query()->exists()` per siklus request/container
@@ -15,7 +16,11 @@ class TenantExistenceCache
     public function hasAny(): bool
     {
         if ($this->exists === null) {
-            $this->exists = Tenant::query()->exists();
+            try {
+                $this->exists = Schema::hasTable('tenants') && Tenant::query()->exists();
+            } catch (\Throwable) {
+                $this->exists = false;
+            }
         }
 
         return $this->exists;

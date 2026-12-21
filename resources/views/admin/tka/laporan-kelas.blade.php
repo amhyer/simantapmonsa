@@ -1,6 +1,6 @@
 @extends('layouts.admin-with-tabs')
 
-@section('title', 'Laporan Kelas & Heatmap TKA - SIMANTAP_MONSA')
+@section('title', 'Laporan Kelas & Heatmap TKA - ' . platformBrandName())
 
 @section('sidebar')
     @include('admin.partials.sidebar')

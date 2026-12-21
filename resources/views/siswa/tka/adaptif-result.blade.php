@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Hasil Simulasi Adaptif TKA - SIMANTAP_MONSA')
+@section('title', 'Hasil Simulasi Adaptif TKA - ' . platformBrandName())
 
 @section('sidebar')
     @include('siswa.partials.sidebar')

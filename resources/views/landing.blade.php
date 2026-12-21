@@ -1,23 +1,30 @@
+@php
+    $brandName = platformBrandName();
+    $isMultiSchoolLanding = \App\Modules\Tenant\Support\TenantMode::isMultiSchool();
+    $landingSubtitle = $isMultiSchoolLanding
+        ? 'Platform Pembelajaran & Manajemen Multi-Sekolah'
+        : 'UPTD SD Negeri Unggulan Mongisidi 1';
+@endphp
 <!DOCTYPE html>
 <html lang="id" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="SIMANTAP_MONSA - Platform pembelajaran terintegrasi untuk guru, siswa, orang tua, dan kepala sekolah. TKA, Pembelajaran Mendalam, dan Manajemen Kelas dalam satu aplikasi. Dikembangkan oleh UPTD SD Negeri Unggulan Mongisidi 1 dari hasil Bimtek BBGTK Sulawesi Selatan.">
-    <meta name="keywords" content="SIMANTAP_MONSA, SIMANTAP, Mongisidi 1, BBGTK Sulsel, pembelajaran, TKA, sekolah, guru, siswa, orang tua, kurikulum merdeka">
+    <meta name="description" content="{{ $brandName }} - Platform pembelajaran dan manajemen sekolah terintegrasi untuk guru, siswa, orang tua, dan kepala sekolah. TKA, Pembelajaran Mendalam, e-Rapor, CBT, dan Manajemen Kelas dalam satu aplikasi.">
+    <meta name="keywords" content="{{ $brandName }}, SIMANTAP, pembelajaran, TKA, e-Rapor, CBT, sekolah, guru, siswa, orang tua, kurikulum merdeka">
     
     <!-- Open Graph -->
-    <meta property="og:title" content="SIMANTAP_MONSA - Platform Pembelajaran Terintegrasi">
-    <meta property="og:description" content="Satu ekosistem untuk tiga agenda sekolah: TKA, Pembelajaran Mendalam, dan Manajemen Kelas. Karya UPTD SDN Unggulan Mongisidi 1 dari inspirasi Bimtek BBGTK.">
+    <meta property="og:title" content="{{ $brandName }} - Platform Pembelajaran Terintegrasi">
+    <meta property="og:description" content="Satu ekosistem untuk tiga agenda sekolah: TKA, Pembelajaran Mendalam, dan Manajemen Kelas untuk seluruh jenjang pendidikan.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url('/') }}">
     
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="SIMANTAP_MONSA - Platform Pembelajaran Terintegrasi">
-    <meta name="twitter:description" content="Satu ekosistem untuk tiga agenda sekolah. Karya spektakuler UPTD SDN Unggulan Mongisidi 1 dari Bimtek BBGTK.">
+    <meta name="twitter:title" content="{{ $brandName }} - Platform Pembelajaran Terintegrasi">
+    <meta name="twitter:description" content="Satu ekosistem untuk tiga agenda sekolah: TKA, Pembelajaran Mendalam, dan Manajemen Kelas.">
     
-    <title>SIMANTAP_MONSA - Situs Mandiri Terintegrasi Aplikasi Pembelajaran | UPTD SD Negeri Unggulan Mongisidi 1</title>
+    <title>{{ $brandName }} - Situs Mandiri Terintegrasi Aplikasi Pembelajaran | {{ $landingSubtitle }}</title>
     
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
@@ -404,8 +411,13 @@
 <nav class="navbar" id="navbar">
     <div class="container">
         <a href="{{ route('landing') }}" class="logo">
-            <img src="{{ asset('images/logo-128.png') }}" alt="Logo SIMANTAP_MONSA" style="width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 3px 10px rgba(0,0,0,0.12);border:1.5px solid var(--gold);">
-            <span class="logo-text">SIMANTAP_<span>MONSA</span></span>
+            <img src="{{ asset('images/logo-128.png') }}" alt="Logo {{ $brandName }}" style="width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 3px 10px rgba(0,0,0,0.12);border:1.5px solid var(--gold);">
+            @if(str_contains($brandName, '_'))
+                @php [$brandPrefix, $brandSuffix] = explode('_', $brandName, 2); @endphp
+                <span class="logo-text">{{ $brandPrefix }}_<span>{{ $brandSuffix }}</span></span>
+            @else
+                <span class="logo-text">{{ $brandName }}</span>
+            @endif
         </a>
         <ul class="nav-links" id="navLinks">
             <li><a href="#features">Fitur</a></li>
@@ -442,9 +454,13 @@
 <section class="hero" id="hero">
     <div class="container">
         <div class="hero-content" data-aos="fade-up" data-aos-duration="800">
-            <div class="badge"><span class="dot"></span>Inspirasi Bimtek BBGTK · Inovasi Spektakuler UPTD SDN Unggulan Mongisidi 1</div>
+            <div class="badge"><span class="dot"></span>{{ $isMultiSchoolLanding ? 'Platform Terpadu Multi-Sekolah · SD/MI · SMP/MTs · SMA/MA · SMK · SLB' : 'Inspirasi Bimtek BBGTK · Inovasi Spektakuler UPTD SDN Unggulan Mongisidi 1' }}</div>
             <h1>Satu Ekosistem untuk <br><span class="highlight">Tiga Agenda</span> Sekolah</h1>
-            <p><strong>SIMANTAP_MONSA</strong> menyatukan <strong>Tes Kemampuan Akademik (TKA)</strong>, <strong>Pembelajaran Mendalam</strong>, dan <strong>Manajemen Kelas</strong>. Inovasi spektakuler yang berakar dari hasil gagasan Bimtek BBGTK dan dikembangkan oleh <strong>UPTD SD NEGERI UNGGULAN MONGISIDI 1</strong> sebagai solusi masa depan bagi pendidikan di Sulawesi Selatan.</p>
+            @if($isMultiSchoolLanding)
+                <p><strong>{{ $brandName }}</strong> menyatukan <strong>Tes Kemampuan Akademik (TKA)</strong>, <strong>Pembelajaran Mendalam</strong>, dan <strong>Manajemen Kelas &amp; e-Rapor</strong> dalam satu platform multi-sekolah berisolasi data ketat untuk seluruh jenjang pendidikan di Indonesia.</p>
+            @else
+                <p><strong>{{ $brandName }}</strong> menyatukan <strong>Tes Kemampuan Akademik (TKA)</strong>, <strong>Pembelajaran Mendalam</strong>, dan <strong>Manajemen Kelas</strong>. Inovasi spektakuler yang berakar dari hasil gagasan Bimtek BBGTK dan dikembangkan oleh <strong>UPTD SD NEGERI UNGGULAN MONGISIDI 1</strong> sebagai solusi masa depan bagi pendidikan di Sulawesi Selatan.</p>
+            @endif
             <div class="cta-group">
                 @auth
                     <a href="{{ route('home') }}" class="btn-hero btn-hero-primary"><i class="fas fa-th-large"></i> Lanjut ke Dashboard ({{ auth()->user()->nama_pengguna }})</a>
@@ -465,20 +481,20 @@
             </div>
             <div class="trust">
                 <span class="item"><i class="fas fa-check-circle"></i> Modul untuk kebutuhan sekolah</span>
-                <span class="item"><i class="fas fa-check-circle"></i> Integrasi Google Sheet opsional</span>
-                <span class="item"><i class="fas fa-check-circle"></i> Akses berbasis peran</span>
+                <span class="item"><i class="fas fa-check-circle"></i> Integrasi Dapodik &amp; Google Sheet</span>
+                <span class="item"><i class="fas fa-check-circle"></i> Isolasi data per sekolah</span>
             </div>
         </div>
         <div class="hero-image" data-aos="fade-left" data-aos-duration="800" data-aos-delay="200">
             <div class="mockup" style="padding:12px;background:linear-gradient(145deg,#ffffff,#f8fafc);border:2px solid rgba(184,134,11,0.35);box-shadow:var(--shadow-lg)">
                 <div style="position:relative;border-radius:12px;overflow:hidden">
-                    <img src="{{ asset('images/logo.png') }}" alt="SIMANTAP_MONSA - UPTD SD Negeri Unggulan Mongisidi 1" style="width:100%;height:auto;display:block;border-radius:12px">
+                    <img src="{{ asset('images/logo.png') }}" alt="{{ $brandName }} - {{ $landingSubtitle }}" style="width:100%;height:auto;display:block;border-radius:12px">
                     <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top, rgba(21,42,74,0.92) 0%, rgba(21,42,74,0.65) 70%, transparent 100%);padding:22px 16px 14px;color:#fff;display:flex;align-items:flex-end;justify-content:space-between">
                         <div>
-                            <div style="font-size:14px;font-weight:800;color:var(--gold);letter-spacing:0.5px">SIMANTAP_MONSA</div>
-                            <div style="font-size:11px;color:rgba(255,255,255,0.85)">UPTD SD Negeri Unggulan Mongisidi 1</div>
+                            <div style="font-size:14px;font-weight:800;color:var(--gold);letter-spacing:0.5px">{{ $brandName }}</div>
+                            <div style="font-size:11px;color:rgba(255,255,255,0.85)">{{ $landingSubtitle }}</div>
                         </div>
-                        <span style="font-size:10px;background:var(--gold-gradient);padding:4px 10px;border-radius:99px;font-weight:700;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.2)">Bimtek BBGTK</span>
+                        <span style="font-size:10px;background:var(--gold-gradient);padding:4px 10px;border-radius:99px;font-weight:700;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.2)">{{ $isMultiSchoolLanding ? 'Multi-Sekolah' : 'Bimtek BBGTK' }}</span>
                     </div>
                 </div>
             </div>
@@ -680,7 +696,7 @@
                 </span>
             </div>
             <p class="dedikasi-quote">
-                &ldquo;SIMANTAP_MONSA berawal dari percikan ide berharga pada kegiatan Bimbingan Teknis BBGTK yang kemudian dikembangkan dengan penuh dedikasi oleh UPTD SD NEGERI UNGGULAN MONGISIDI 1 menjadi sebuah karya inovasi spektakuler &mdash; hadir membawa harapan besar untuk menjadi solusi digital bagi seluruh sekolah di Sulawesi Selatan dalam memajukan Pendidik dan Tenaga Kependidikan.&rdquo;
+                &ldquo;{{ $brandName }} berawal dari percikan ide berharga pada kegiatan Bimbingan Teknis BBGTK yang kemudian dikembangkan dengan penuh dedikasi oleh UPTD SD NEGERI UNGGULAN MONGISIDI 1 menjadi sebuah karya inovasi spektakuler &mdash; hadir membawa harapan besar untuk menjadi solusi digital bagi seluruh sekolah dalam memajukan Pendidik dan Tenaga Kependidikan.&rdquo;
             </p>
         </div>
 
@@ -710,12 +726,12 @@
             <div class="dedikasi-card" data-aos="fade-up" data-aos-delay="350">
                 <div>
                     <span class="card-badge badge-sulsel"><i class="fas fa-map-marked-alt"></i> Visi Masa Depan</span>
-                    <h3>Solusi bagi Sekolah se-Sulawesi Selatan</h3>
+                    <h3>Solusi bagi Sekolah se-Indonesia</h3>
                     <p>
-                        Harapan luhur kami ke depan, <strong>SIMANTAP_MONSA</strong> dapat diadaptasi dan menjadi solusi terdepan bagi sekolah-sekolah di seluruh kabupaten/kota di <strong>Sulawesi Selatan</strong> dalam meningkatkan mutu, kompetensi, dan tata kelola <strong>Pendidik dan Tenaga Kependidikan (PTK)</strong> secara berkelanjutan.
+                        Harapan luhur kami ke depan, <strong>{{ $brandName }}</strong> dapat diadaptasi dan menjadi solusi terdepan bagi sekolah-sekolah di seluruh kabupaten/kota dalam meningkatkan mutu, kompetensi, dan tata kelola <strong>Pendidik dan Tenaga Kependidikan (PTK)</strong> secara berkelanjutan.
                     </p>
                 </div>
-                <div class="footer-tag"><i class="fas fa-rocket"></i> Bersama Memajukan PTK Sulsel</div>
+                <div class="footer-tag"><i class="fas fa-rocket"></i> Bersama Memajukan PTK</div>
             </div>
         </div>
     </div>
@@ -725,7 +741,7 @@
 <section class="cta-section" id="cta">
     <div class="container">
         <h2 data-aos="fade-up">Siap Mewujudkan <span class="highlight">Pembelajaran</span> yang Terintegrasi?</h2>
-        <p data-aos="fade-up" data-aos-delay="100">Mulai gunakan SIMANTAP_MONSA di sekolah Anda. Solusi terpadu bagi Pendidik dan Tenaga Kependidikan.</p>
+        <p data-aos="fade-up" data-aos-delay="100">Mulai gunakan {{ $brandName }} di sekolah Anda. Solusi terpadu bagi Pendidik dan Tenaga Kependidikan.</p>
         <div class="cta-buttons" data-aos="fade-up" data-aos-delay="200">
             <a href="{{ route('login') }}" class="btn-cta btn-cta-primary"><i class="fas fa-sign-in-alt"></i> Masuk ke Aplikasi</a>
             <a href="#features" class="btn-cta btn-cta-secondary"><i class="fas fa-star"></i> Lihat Fitur</a>
@@ -981,7 +997,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Share
     window.sharePage = function(platform) {
-        var url = encodeURIComponent(window.location.href), text = encodeURIComponent('SIMANTAP_MONSA - Platform Pembelajaran Terintegrasi');
+        var url = encodeURIComponent(window.location.href), text = encodeURIComponent(@json($brandName.' - Platform Pembelajaran Terintegrasi'));
         var urls = { twitter: 'https://twitter.com/intent/tweet?text='+text+'&url='+url, facebook: 'https://www.facebook.com/sharer/sharer.php?u='+url, whatsapp: 'https://wa.me/?text='+text+'%20'+url, linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url='+url, telegram: 'https://t.me/share/url?url='+url+'&text='+text };
         if (urls[platform]) window.open(urls[platform], '_blank', 'width=600,height=500');
     };
