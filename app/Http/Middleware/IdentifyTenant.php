@@ -295,19 +295,21 @@ class IdentifyTenant
      */
     private function resolveById(int $id): ?array
     {
-        // Status aktif tidak boleh tertunda oleh cache ketika sekolah dinonaktifkan.
-        $row = Tenant::query()->whereKey($id)
-            ->first(['id', 'aktif', 'tgl_kedaluwarsa', 'paket', 'kuota_siswa']);
-        if (! $row) {
-            return null;
-        }
+        // Cache skalar 60 dtk — di-invalidate otomatis oleh Tenant::booted() pada saved/deleted.
+        return Cache::remember("tenant:id:{$id}", 60, function () use ($id): ?array {
+            $row = Tenant::query()->whereKey($id)
+                ->first(['id', 'aktif', 'tgl_kedaluwarsa', 'paket', 'kuota_siswa']);
+            if (! $row) {
+                return null;
+            }
 
-        return [
-            'id' => (int) $row->id,
-            'aktif' => (bool) $row->aktif,
-            'tgl_kedaluwarsa' => $row->tgl_kedaluwarsa ? (is_string($row->tgl_kedaluwarsa) ? $row->tgl_kedaluwarsa : $row->tgl_kedaluwarsa->toDateString()) : null,
-            'paket' => (string) ($row->paket ?? 'standar'),
-            'kuota_siswa' => (int) ($row->kuota_siswa ?? 500),
-        ];
+            return [
+                'id' => (int) $row->id,
+                'aktif' => (bool) $row->aktif,
+                'tgl_kedaluwarsa' => $row->tgl_kedaluwarsa ? (is_string($row->tgl_kedaluwarsa) ? $row->tgl_kedaluwarsa : $row->tgl_kedaluwarsa->toDateString()) : null,
+                'paket' => (string) ($row->paket ?? 'standar'),
+                'kuota_siswa' => (int) ($row->kuota_siswa ?? 500),
+            ];
+        });
     }
 }

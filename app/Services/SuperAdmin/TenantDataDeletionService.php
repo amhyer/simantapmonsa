@@ -4,8 +4,12 @@ namespace App\Services\SuperAdmin;
 
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\Backup\BackupDirectory;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class TenantDataDeletionService
 {
@@ -30,6 +34,8 @@ class TenantDataDeletionService
         }
         DB::beginTransaction();
 
+        $filesToCleanup = [];
+
         try {
             $siswaIds = isset($tables['siswa'])
                 ? DB::table('siswa')->where('tenant_id', $tenantId)->lockForUpdate()->pluck('id')->all()
@@ -40,6 +46,8 @@ class TenantDataDeletionService
             $userIds = isset($tables['users'])
                 ? DB::table('users')->where('tenant_id', $tenantId)->lockForUpdate()->pluck('id')->all()
                 : [];
+
+            $filesToCleanup = $this->collectTenantFilePaths($tables, $tenantId, $siswaIds, $userIds);
 
             $orderedChildTables = [
                 'cbt_student_answers', 'cbt_student_attempts', 'cbt_violations', 'cbt_results', 'cbt_test_sessions', 'cbt_questions', 'cbt_question_banks',
@@ -113,6 +121,152 @@ class TenantDataDeletionService
                 Schema::enableForeignKeyConstraints();
             }
         }
+
+        $this->cleanupTenantStorage($tenantId, $filesToCleanup);
+    }
+
+    /**
+     * Kumpulkan seluruh path berkas milik tenant sebelum baris DB dihapus.
+     *
+     * @param  array<string, string>  $tables
+     * @param  array<int, int>  $siswaIds
+     * @param  array<int, int>  $userIds
+     * @return list<string>
+     */
+    private function collectTenantFilePaths(array $tables, int $tenantId, array $siswaIds, array $userIds): array
+    {
+        $paths = [];
+
+        if ($siswaIds !== [] && isset($tables['siswa']) && Schema::hasColumn($tables['siswa'], 'foto')) {
+            foreach (DB::table($tables['siswa'])->whereIn('id', $siswaIds)->whereNotNull('foto')->pluck('foto') as $foto) {
+                $clean = ltrim(trim((string) $foto), '/');
+                if ($clean !== '' && ! str_contains($clean, '..')) {
+                    $paths[] = $clean;
+                }
+            }
+        }
+
+        if ($userIds !== [] && isset($tables['users']) && Schema::hasColumn($tables['users'], 'foto')) {
+            foreach (DB::table($tables['users'])->whereIn('id', $userIds)->whereNotNull('foto')->pluck('foto') as $foto) {
+                $clean = ltrim(trim((string) $foto), '/');
+                if ($clean !== '' && ! str_contains($clean, '..')) {
+                    $paths[] = $clean;
+                }
+            }
+        }
+
+        if (isset($tables['sekolah_settings']) && Schema::hasColumn($tables['sekolah_settings'], 'pengaturan')) {
+            $rows = DB::table($tables['sekolah_settings'])
+                ->where('tenant_id', $tenantId)
+                ->pluck('pengaturan');
+
+            foreach ($rows as $raw) {
+                $cfg = is_string($raw) ? json_decode($raw, true) : $raw;
+                if (! is_array($cfg)) {
+                    continue;
+                }
+                foreach (['logo_sekolah', 'logo_pemda', 'kop_sekolah', 'ttd_kepsek', 'ttd_pengawas', 'stempel_sekolah'] as $key) {
+                    $val = trim((string) ($cfg[$key] ?? ''));
+                    if ($val !== '' && ! str_starts_with($val, 'data:') && ! str_contains($val, '..')) {
+                        $paths[] = ltrim($val, '/');
+                    }
+                }
+            }
+        }
+
+        if ($userIds !== [] && isset($tables['pengaturan_guru']) && Schema::hasColumn($tables['pengaturan_guru'], 'pengaturan')) {
+            $rows = DB::table($tables['pengaturan_guru'])
+                ->whereIn('guru_id', $userIds)
+                ->pluck('pengaturan');
+
+            foreach ($rows as $raw) {
+                $cfg = is_string($raw) ? json_decode($raw, true) : $raw;
+                $val = is_array($cfg) ? trim((string) ($cfg['ttd_guru'] ?? '')) : '';
+                if ($val !== '' && ! str_starts_with($val, 'data:') && ! str_contains($val, '..')) {
+                    $paths[] = ltrim($val, '/');
+                }
+            }
+        }
+
+        if (isset($tables['tenant_invoices']) && Schema::hasColumn($tables['tenant_invoices'], 'bukti_bayar_path')) {
+            foreach (DB::table($tables['tenant_invoices'])->where('tenant_id', $tenantId)->whereNotNull('bukti_bayar_path')->pluck('bukti_bayar_path') as $proof) {
+                $clean = ltrim(trim((string) $proof), '/');
+                if ($clean !== '' && ! str_contains($clean, '..')) {
+                    $paths[] = $clean;
+                }
+            }
+        }
+
+        return array_values(array_unique($paths));
+    }
+
+    /**
+     * Hapus berkas, folder per-tenant, cadangan, dan settings.json lama pasca-commit.
+     *
+     * @param  list<string>  $filePaths
+     */
+    private function cleanupTenantStorage(int $tenantId, array $filePaths): void
+    {
+        foreach ($filePaths as $path) {
+            foreach (['local', 'public'] as $diskName) {
+                try {
+                    $disk = Storage::disk($diskName);
+                    if ($disk->exists($path)) {
+                        $disk->delete($path);
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning("Gagal menghapus berkas tenant #{$tenantId} ({$diskName}:{$path}): ".$e->getMessage());
+                }
+            }
+        }
+
+        $dirsByDisk = [
+            'local' => [
+                "elearning/tenant-{$tenantId}",
+                "tenants/{$tenantId}",
+                "private/identitas/tenant-{$tenantId}",
+                "private/identitas/ttd-guru/tenant-{$tenantId}",
+                "private/identitas/ttd_pengawas/tenant-{$tenantId}",
+                "private/bukti-bayar-tenant/{$tenantId}",
+            ],
+            'public' => [
+                "elearning/tenant-{$tenantId}",
+                "tenants/{$tenantId}",
+                "identitas/tenant-{$tenantId}",
+            ],
+        ];
+
+        foreach ($dirsByDisk as $diskName => $dirs) {
+            foreach ($dirs as $dir) {
+                try {
+                    $disk = Storage::disk($diskName);
+                    if ($disk->exists($dir)) {
+                        $disk->deleteDirectory($dir);
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning("Gagal menghapus direktori tenant #{$tenantId} ({$diskName}:{$dir}): ".$e->getMessage());
+                }
+            }
+        }
+
+        try {
+            $backupDisk = BackupDirectory::disk();
+            $backupDir = BackupDirectory::forTenant($tenantId);
+            if ($backupDisk->exists($backupDir)) {
+                $backupDisk->deleteDirectory($backupDir);
+            }
+        } catch (\Throwable $e) {
+            Log::warning("Gagal menghapus folder cadangan tenant #{$tenantId}: ".$e->getMessage());
+        }
+
+        $settingsBase = config('simantap.settings_storage_path') ?: storage_path('app');
+        $settingsFile = $settingsBase."/settings-t{$tenantId}.json";
+        if (is_file($settingsFile)) {
+            @unlink($settingsFile);
+        }
+
+        Cache::forget("tenant:storage_bytes:{$tenantId}");
+        Cache::forget("app_settings:t{$tenantId}");
     }
 
     /**

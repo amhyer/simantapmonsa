@@ -411,9 +411,11 @@ class DashboardController extends Controller
         $cfgSekolah['nama_pengawas'] = $data['nama_pengawas'];
         $cfgSekolah['nip_pengawas'] = $data['nip_pengawas'] ?? '';
 
+        $pengawasDir = $tenantId !== null ? "private/identitas/ttd_pengawas/tenant-{$tenantId}" : 'private/identitas/ttd_pengawas';
+
         if ($request->hasFile('ttd_pengawas')) {
             $this->deleteIdentitasFile($cfgSekolah['ttd_pengawas'] ?? null);
-            $cfgSekolah['ttd_pengawas'] = $request->file('ttd_pengawas')->store('private/identitas/ttd_pengawas', 'local');
+            $cfgSekolah['ttd_pengawas'] = $request->file('ttd_pengawas')->store($pengawasDir, 'local');
         } elseif (! empty($data['ttd_pengawas_canvas']) && str_starts_with($data['ttd_pengawas_canvas'], 'data:image/png;base64,')) {
             $raw = base64_decode(substr($data['ttd_pengawas_canvas'], strlen('data:image/png;base64,')), true);
             $imageInfo = is_string($raw) ? @getimagesizefromstring($raw) : false;
@@ -431,7 +433,7 @@ class DashboardController extends Controller
             }
 
             $this->deleteIdentitasFile($cfgSekolah['ttd_pengawas'] ?? null);
-            $filename = 'private/identitas/ttd_pengawas/pengawas_'.$pengawas->id.'_'.time().'.png';
+            $filename = $pengawasDir.'/pengawas_'.$pengawas->id.'_'.time().'.png';
             Storage::disk('local')->put($filename, $raw);
             $cfgSekolah['ttd_pengawas'] = $filename;
         }

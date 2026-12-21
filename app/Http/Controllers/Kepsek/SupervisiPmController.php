@@ -195,7 +195,8 @@ class SupervisiPmController extends Controller
                     }
                 }
             }
-            $pengaturan['ttd_kepsek'] = $request->file('ttd_kepsek')->store('private/identitas', 'local');
+            $ttdDir = $tenantId !== null ? "private/identitas/tenant-{$tenantId}" : 'private/identitas';
+            $pengaturan['ttd_kepsek'] = $request->file('ttd_kepsek')->store($ttdDir, 'local');
         }
         $pengaturan['nip_kepsek'] = trim((string) ($validated['nip_kepsek'] ?? ''));
 

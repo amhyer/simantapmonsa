@@ -72,7 +72,9 @@ class TandaTanganController extends Controller
                     }
                 }
             }
-            $pengaturan['ttd_guru'] = $request->file('ttd_guru')->store('private/identitas/ttd-guru', 'local');
+            $tenantId = $this->ctx->tenantId($guru);
+            $ttdDir = $tenantId !== null ? "private/identitas/ttd-guru/tenant-{$tenantId}" : 'private/identitas/ttd-guru';
+            $pengaturan['ttd_guru'] = $request->file('ttd_guru')->store($ttdDir, 'local');
         }
 
         $pengaturan['nip_guru'] = trim((string) ($validated['nip_guru'] ?? ''));

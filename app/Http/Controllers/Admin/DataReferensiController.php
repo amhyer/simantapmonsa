@@ -9,6 +9,7 @@ use App\Models\MataPelajaran;
 use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
 use App\Models\Ptk;
+use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
 use App\Models\TanggalRapor;
@@ -508,7 +509,7 @@ class DataReferensiController extends Controller
         $ttdWaliMap = is_array($pengaturan['ttd_wali_kelas'] ?? null) ? $pengaturan['ttd_wali_kelas'] : [];
 
         $rombelAktif = app(SemesterAktifService::class)
-            ->scope(\App\Models\Rombel::whereNotNull('guru_id'))
+            ->scope(Rombel::whereNotNull('guru_id'))
             ->orderBy('nama_rombel')
             ->get(['guru_id', 'nama_rombel']);
 
@@ -568,9 +569,11 @@ class DataReferensiController extends Controller
                     }
                 }
                 if (in_array($key, $privateKeys, true)) {
-                    $pengaturan[$key] = $request->file($key)->store('private/identitas', 'local');
+                    $privateDir = $tenantId !== null ? "private/identitas/tenant-{$tenantId}" : 'private/identitas';
+                    $pengaturan[$key] = $request->file($key)->store($privateDir, 'local');
                 } else {
-                    $pengaturan[$key] = $request->file($key)->store('identitas', 'public');
+                    $publicDir = $tenantId !== null ? "identitas/tenant-{$tenantId}" : 'identitas';
+                    $pengaturan[$key] = $request->file($key)->store($publicDir, 'public');
                 }
             }
         }
