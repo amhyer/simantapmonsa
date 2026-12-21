@@ -113,9 +113,23 @@ class Siswa extends Model
     {
         // Bust cache foto layout saat foto berubah agar sidebar/topbar langsung update.
         $flush = function (Siswa $siswa) {
-            $ids = User::where('nama_pengguna', $siswa->nis)->pluck('id');
+            $scopeUserTenant = static function ($query) use ($siswa): void {
+                if ($siswa->tenant_id !== null) {
+                    $query->where('tenant_id', $siswa->tenant_id);
+                } else {
+                    $query->whereNull('tenant_id');
+                }
+            };
+
+            $ids = User::query()
+                ->tap($scopeUserTenant)
+                ->where('nama_pengguna', $siswa->nis)
+                ->pluck('id');
             try {
-                $linked = User::whereJsonContains('terhubung_dengan', $siswa->id)->pluck('id');
+                $linked = User::query()
+                    ->tap($scopeUserTenant)
+                    ->whereJsonContains('terhubung_dengan', $siswa->id)
+                    ->pluck('id');
                 $ids = $ids->merge($linked);
             } catch (\Throwable $e) {
                 // Driver DB tanpa dukungan JSON contains (abaikan relasi ortu di sini).

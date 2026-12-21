@@ -3,23 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\JadwalPelajaran;
 use App\Models\KegiatanKokurikuler;
 use App\Models\KelompokKokurikuler;
 use App\Models\MataPelajaran;
 use App\Models\NilaiErapot;
 use App\Models\P5Penilaian;
-use App\Models\Ptk;
 use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\Siswa;
-use App\Models\TanggalRapor;
 use App\Models\TemaKokurikuler;
 use App\Models\TranskripNilai;
 use App\Models\User;
-use App\Models\JadwalPelajaran;
 use App\Services\Admin\StatusKerjaAdminService;
 use App\Services\SemesterAktifService;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class EraporDashboardController extends Controller
@@ -33,8 +30,8 @@ class EraporDashboardController extends Controller
         $pengaturanSekolah = $sekolahSettings->pengaturan ?? [];
         $kunciGlobal = Rombel::apakahTerkunciGlobal();
 
-        $totalPengguna = User::count();
-        $onlineCount = User::where('terakhir_masuk', '>=', now()->subMinutes(15))->count();
+        $totalPengguna = User::forSchool()->count();
+        $onlineCount = User::forSchool()->where('terakhir_masuk', '>=', now()->subMinutes(15))->count();
         $totalGuruKs = $semesterService->ptkForActiveSemester($activeSemesterId)->count();
         $totalRombel = $semesterService->scope(Rombel::query(), null, $activeSemesterId)->count();
         $totalSiswa = $semesterService->scopeSiswa(Siswa::where('aktif', true), $activeSemesterId)->count();

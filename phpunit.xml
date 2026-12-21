@@ -38,5 +38,6 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="SIMANTAP_MFA_ENFORCED_ROLES" value=""/>
+        <env name="SIMANTAP_ALLOW_TENANT_HEADERS" value="true"/>
     </php>
 </phpunit>

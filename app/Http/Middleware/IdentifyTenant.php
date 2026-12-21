@@ -147,15 +147,27 @@ class IdentifyTenant
         return false;
     }
 
-    private function extractCustomDomain(Request $request): ?string
+    private function allowsExplicitTenantHeaders(): bool
     {
-        $header = trim((string) $request->header('X-Tenant-Domain', ''));
-        if ($header !== '') {
-            return strtolower($header);
+        $configured = config('simantap.allow_tenant_headers');
+        if ($configured !== null && $configured !== '') {
+            return filter_var($configured, FILTER_VALIDATE_BOOLEAN);
         }
 
-        if (trim((string) $request->header('X-Tenant-Subdomain', '')) !== '') {
-            return null;
+        return app()->runningUnitTests();
+    }
+
+    private function extractCustomDomain(Request $request): ?string
+    {
+        if ($this->allowsExplicitTenantHeaders()) {
+            $header = trim((string) $request->header('X-Tenant-Domain', ''));
+            if ($header !== '') {
+                return strtolower($header);
+            }
+
+            if (trim((string) $request->header('X-Tenant-Subdomain', '')) !== '') {
+                return null;
+            }
         }
 
         if (! config('simantap.multi_tenant_enabled', false)) {
@@ -182,9 +194,11 @@ class IdentifyTenant
 
     private function extractSubdomain(Request $request): ?string
     {
-        $header = trim((string) $request->header('X-Tenant-Subdomain', ''));
-        if ($header !== '') {
-            return strtolower($header);
+        if ($this->allowsExplicitTenantHeaders()) {
+            $header = trim((string) $request->header('X-Tenant-Subdomain', ''));
+            if ($header !== '') {
+                return strtolower($header);
+            }
         }
 
         if (! config('simantap.multi_tenant_enabled', false)) {

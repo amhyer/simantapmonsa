@@ -33,6 +33,12 @@ return [
     // kolom `tenant_id`). Default false untuk instalasi sekolah tunggal.
     'multi_tenant_enabled' => env('SIMANTAP_MULTI_TENANT', false),
 
+    // Izinkan identifikasi tenant lewat header X-Tenant-Subdomain / X-Tenant-Domain.
+    // Default null: nonaktif di produksi/lokal (mencegah spoofing header dari klien
+    // publik) dan hanya aktif saat pengujian otomatis kecuali diaktifkan eksplisit
+    // untuk reverse proxy tepercaya (`SIMANTAP_ALLOW_TENANT_HEADERS=true`).
+    'allow_tenant_headers' => env('SIMANTAP_ALLOW_TENANT_HEADERS'),
+
     // Direktori berkas settings.json per-tenant (helper setting()).
     // Default storage/app; suite test mengarahkannya ke direktori sementara
     // per-proses agar aman dijalankan paralel (paratest).
