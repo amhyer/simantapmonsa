@@ -108,6 +108,63 @@ class Tenant extends Model
         return (bool) $features[$feature];
     }
 
+    /**
+     * Bangun URL portal sekolah berdasarkan domain kustom atau subdomain pada mode multi-sekolah.
+     * Jatuh kembali ke URL aplikasi utama jika mode single-school atau APP_URL masih localhost/IP.
+     */
+    public function portalUrl(string $path = '/login'): string
+    {
+        $normalizedPath = '/'.ltrim($path, '/');
+        $appUrl = (string) config('app.url', '');
+        $scheme = strtolower((string) (parse_url($appUrl, PHP_URL_SCHEME) ?: 'https'));
+        $rawHost = strtolower((string) parse_url($appUrl, PHP_URL_HOST));
+        $baseHost = preg_replace('/^(www|app)\./', '', $rawHost) ?: '';
+
+        $isCentralDomain = $baseHost !== ''
+            && ! in_array($baseHost, ['localhost', '127.0.0.1', '::1'], true)
+            && ! filter_var($baseHost, FILTER_VALIDATE_IP);
+
+        if (config('simantap.multi_tenant_enabled', false) && $isCentralDomain) {
+            $customDomain = strtolower(trim((string) ($this->domain_kustom ?? '')));
+            if ($customDomain !== '') {
+                return "{$scheme}://{$customDomain}{$normalizedPath}";
+            }
+
+            $subdomain = strtolower(trim((string) ($this->subdomain ?? '')));
+            if ($subdomain !== '') {
+                return "{$scheme}://{$subdomain}.{$baseHost}{$normalizedPath}";
+            }
+        }
+
+        return url($normalizedPath);
+    }
+
+    /**
+     * Apakah cookie sesi dikonfigurasi berbagi lintas subdomain (.domainutama.tld)
+     * sehingga redirect langsung ke subdomain sekolah menjaga sesi login aktif.
+     */
+    public function supportsCrossSubdomainSession(): bool
+    {
+        if (! config('simantap.multi_tenant_enabled', false)) {
+            return false;
+        }
+
+        $subdomain = strtolower(trim((string) ($this->subdomain ?? '')));
+        if ($subdomain === '' || trim((string) ($this->domain_kustom ?? '')) !== '') {
+            return false;
+        }
+
+        $rawHost = strtolower((string) parse_url((string) config('app.url', ''), PHP_URL_HOST));
+        $baseHost = preg_replace('/^(www|app)\./', '', $rawHost) ?: '';
+        if ($baseHost === '' || in_array($baseHost, ['localhost', '127.0.0.1', '::1'], true) || filter_var($baseHost, FILTER_VALIDATE_IP)) {
+            return false;
+        }
+
+        $sessionDomain = strtolower(ltrim(trim((string) config('session.domain', '')), '.'));
+
+        return $sessionDomain !== '' && $sessionDomain === $baseHost;
+    }
+
     protected static function booted(): void
     {
         static::creating(function (Tenant $tenant): void {

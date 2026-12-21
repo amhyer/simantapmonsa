@@ -286,7 +286,14 @@ class EraporXspBackupService
                     $baseUsername = $nip ?: ($nuptk ?: 'gtk_'.substr(md5($ptkUuid), 0, 8));
                     $username = $baseUsername;
                     $c = 1;
-                    while (User::withTrashed()->where('nama_pengguna', $username)->exists()) {
+                    while (User::withTrashed()
+                        ->when(
+                            $tenantId !== null,
+                            fn ($q) => $q->where('tenant_id', $tenantId),
+                            fn ($q) => $q->whereNull('tenant_id')
+                        )
+                        ->where('nama_pengguna', $username)
+                        ->exists()) {
                         $username = $baseUsername.'_'.$c++;
                     }
 

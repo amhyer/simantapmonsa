@@ -23,7 +23,7 @@ class SchoolRegistrationStatusMail extends Mailable
         $npsn = e((string) $this->tenant->npsn);
 
         if ($this->status === 'approved') {
-            $loginUrl = e(route('login'));
+            $loginUrl = e($this->tenant->portalUrl('/login'));
             $subject = "Pendaftaran Sekolah Disetujui - {$this->tenant->nama_sekolah}";
             $body = <<<HTML
 <h2 style="color:#067647;margin-top:0">Pendaftaran Sekolah Disetujui</h2>
@@ -43,7 +43,7 @@ HTML;
 <p><strong>Catatan Super Administrator:</strong><br>{$alasan}</p>
 HTML;
         } elseif ($this->status === 'subscription_renewed') {
-            $loginUrl = e(route('login'));
+            $loginUrl = e($this->tenant->portalUrl('/login'));
             $paketLabel = e(strtoupper((string) ($this->tenant->paket ?? 'standar')));
             $jatuhTempo = $this->tenant->tgl_kedaluwarsa
                 ? e($this->tenant->tgl_kedaluwarsa->format('d-m-Y'))

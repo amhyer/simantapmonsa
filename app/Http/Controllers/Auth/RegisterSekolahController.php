@@ -219,8 +219,17 @@ class RegisterSekolahController extends Controller
 
         AktivitasService::login("Pendaftaran sekolah baru: {$tenant->nama_sekolah} (NPSN: {$tenant->npsn})");
 
-        return redirect()->route('admin.dashboard')
-            ->with('success', "Selamat Datang! Sekolah \"{$tenant->nama_sekolah}\" berhasil didaftarkan. Tautan verifikasi email telah dikirim ke {$admin->email}.");
+        $targetUrl = $tenant->supportsCrossSubdomainSession()
+            ? $tenant->portalUrl('/admin/dashboard')
+            : route('admin.dashboard');
+
+        $portalLoginUrl = $tenant->portalUrl('/login');
+        $portalInfo = $portalLoginUrl !== url('/login')
+            ? " Alamat portal sekolah Anda: {$portalLoginUrl}."
+            : '';
+
+        return redirect()->to($targetUrl)
+            ->with('success', "Selamat Datang! Sekolah \"{$tenant->nama_sekolah}\" berhasil didaftarkan.{$portalInfo} Tautan verifikasi email telah dikirim ke {$admin->email}.");
     }
 
     public function status(string $uuid)

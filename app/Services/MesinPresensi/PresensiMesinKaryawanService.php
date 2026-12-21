@@ -577,10 +577,18 @@ class PresensiMesinKaryawanService
 
     private function resolveUniqueUsername(string $base): string
     {
+        $tenantId = TenantContext::id();
         $candidate = strtolower($base);
         $counter = 1;
 
-        while (User::withTrashed()->whereRaw('LOWER(nama_pengguna) = ?', [$candidate])->exists()) {
+        while (User::withTrashed()
+            ->when(
+                $tenantId !== null,
+                fn ($q) => $q->where('tenant_id', $tenantId),
+                fn ($q) => $q->whereNull('tenant_id')
+            )
+            ->whereRaw('LOWER(nama_pengguna) = ?', [$candidate])
+            ->exists()) {
             $candidate = strtolower($base).'.'.$counter;
             $counter++;
         }
