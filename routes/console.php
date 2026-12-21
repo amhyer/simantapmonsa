@@ -5,7 +5,15 @@ use App\Services\Tryout\TryoutFinalizeService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-Schedule::command('simantap:backup')->dailyAt('02:00')->withoutOverlapping(60);
+Schedule::command('simantap:backup --per-tenant')
+    ->dailyAt('02:00')
+    ->withoutOverlapping(60)
+    ->when(fn () => (bool) config('simantap.multi_tenant_enabled', false));
+
+Schedule::command('simantap:backup')
+    ->dailyAt('02:00')
+    ->withoutOverlapping(60)
+    ->when(fn () => ! (bool) config('simantap.multi_tenant_enabled', false));
 Schedule::command('dapodik:auto-sync')->hourly()->withoutOverlapping();
 Schedule::command('exam:preflight')->dailyAt('05:00')->withoutOverlapping();
 Schedule::command('tka:refresh')->everySixHours()->withoutOverlapping(15);

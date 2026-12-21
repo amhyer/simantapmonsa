@@ -37,6 +37,11 @@
 
         <form method="POST" action="{{ route('sekolah.register.store') }}" id="formDaftar">
             @csrf
+            <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+                <label for="website_hp">Situs Web</label>
+                <input type="text" id="website_hp" name="website_hp" value="" tabindex="-1" autocomplete="off">
+            </div>
+            <input type="hidden" name="_reg_ts" value="{{ now()->timestamp }}">
 
             <!-- Bagian 1: Identitas Sekolah -->
             <div class="section-title">

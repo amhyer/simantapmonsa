@@ -214,11 +214,13 @@ class AuditBatch2Nov2026Test extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $guru->id]);
 
         // Hapus tenant penuh (berisi semester, siswa, rombel) tanpa gagal urutan FK
-        $sem1 = TenantContext::run($tenant1->id, fn () => Semester::create([
-            'semester_id' => '20261',
-            'tahun_ajaran' => '2026/2027',
-            'nama_semester' => 'ganjil',
-        ]));
+        $sem1 = TenantContext::run($tenant1->id, fn () => Semester::firstOrCreate(
+            ['semester_id' => '20261'],
+            [
+                'tahun_ajaran' => '2026/2027',
+                'nama_semester' => 'ganjil',
+            ]
+        ));
         TenantContext::run($tenant1->id, fn () => Siswa::create([
             'semester_id' => $sem1->id,
             'nis' => 'TEN-DEL-01',

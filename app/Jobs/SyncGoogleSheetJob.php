@@ -7,6 +7,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\GoogleSheetsService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -37,6 +38,20 @@ class SyncGoogleSheetJob implements ShouldQueue
         protected ?int $tenantId = null,
     ) {
         $this->tenantId = $tenantId ?? TenantContext::id();
+    }
+
+    /**
+     * Cegah tabrakan rate-limit / tulis bersamaan ke spreadsheet sekolah yang sama.
+     *
+     * @return array<int, object>
+     */
+    public function middleware(): array
+    {
+        return [
+            (new WithoutOverlapping('gsheet-sync:'.($this->tenantId ?? 'single')))
+                ->releaseAfter(30)
+                ->expireAfter(180),
+        ];
     }
 
     public function handle(): void

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\AktivitasService;
 use App\Services\Platform\PlatformSettingService;
+use App\Services\SemesterAktifService;
 use App\Services\Tenant\TenantQuotaService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -43,6 +44,21 @@ class RegisterSekolahController extends Controller
     public function store(Request $request)
     {
         abort_unless(config('simantap.school_registration_enabled', true), 404);
+
+        // Proteksi anti-bot ringan: honeypot field tak terlihat & jeda pengisian minimum.
+        if (trim((string) $request->input('website_hp', '')) !== '') {
+            return back()->withErrors([
+                'nama_sekolah' => 'Permintaan pendaftaran tidak valid. Silakan muat ulang halaman dan coba lagi.',
+            ]);
+        }
+        if ($request->filled('_reg_ts') && ctype_digit((string) $request->input('_reg_ts'))) {
+            $elapsed = now()->timestamp - (int) $request->input('_reg_ts');
+            if ($elapsed >= 0 && $elapsed < 2) {
+                return back()->withErrors([
+                    'nama_sekolah' => 'Pengisian terlalu cepat. Mohon periksa kembali data sekolah Anda sebelum mengirim.',
+                ])->withInput();
+            }
+        }
 
         $request->merge([
             'subdomain' => strtolower(trim((string) $request->input('subdomain', ''))),
@@ -196,6 +212,9 @@ class RegisterSekolahController extends Controller
                     'jabatan_operator' => $validated['jabatan_operator'] ?? 'Operator Sekolah (OPS)',
                 ],
             ]);
+
+            // 4. Pastikan Semester Aktif awal tersedia agar dasbor & e-Rapor langsung siap pakai
+            app(SemesterAktifService::class)->ensureInitialSemesterForTenant((int) $tenant->id);
 
             return [$tenant, $admin];
         });

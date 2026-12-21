@@ -5,6 +5,7 @@ namespace App\Modules\Tenant\Models;
 use App\Http\Middleware\TrustHosts;
 use App\Models\User;
 use App\Modules\Tenant\Support\TenantExistenceCache;
+use App\Services\Platform\PlatformSettingService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
@@ -43,7 +44,42 @@ class Tenant extends Model
 
     public function isExpired(): bool
     {
-        return ! empty($this->tgl_kedaluwarsa) && $this->tgl_kedaluwarsa->isPast();
+        return ! empty($this->tgl_kedaluwarsa) && $this->tgl_kedaluwarsa->startOfDay()->lt(now()->startOfDay());
+    }
+
+    public function isInGracePeriod(?int $graceDays = null): bool
+    {
+        if (! $this->isExpired()) {
+            return false;
+        }
+
+        $days = $graceDays ?? PlatformSettingService::subscriptionGraceDays();
+        if ($days <= 0) {
+            return false;
+        }
+
+        return now()->startOfDay()->lte($this->tgl_kedaluwarsa->copy()->startOfDay()->addDays($days));
+    }
+
+    public function sisaHariGrace(?int $graceDays = null): int
+    {
+        if (! $this->isInGracePeriod($graceDays)) {
+            return 0;
+        }
+
+        $days = $graceDays ?? PlatformSettingService::subscriptionGraceDays();
+        $deadline = $this->tgl_kedaluwarsa->copy()->startOfDay()->addDays($days);
+
+        return max(0, (int) now()->startOfDay()->diffInDays($deadline, false));
+    }
+
+    public function isHardExpired(?int $graceDays = null): bool
+    {
+        if (! $this->isExpired()) {
+            return false;
+        }
+
+        return ! $this->isInGracePeriod($graceDays);
     }
 
     public function sisaHariLangganan(): ?int

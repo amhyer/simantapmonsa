@@ -101,14 +101,24 @@
                         <input id="sa-def-storage" type="number" name="default_kuota_storage_mb" class="form-control" value="{{ old('default_kuota_storage_mb', $defaults['kuota_storage_mb']) }}" min="100" required>
                     </div>
                 </div>
-                <div class="grid grid-2" style="gap:10px">
-                    <div class="form-group" style="margin:0">
+                <div class="grid grid-2" style="gap:10px;margin-bottom:10px">
+                    <div class="form-group">
                         <label for="sa-def-ai" class="form-label">Default Plafon AI Harian</label>
                         <input id="sa-def-ai" type="number" name="default_kuota_ai_harian" class="form-control" value="{{ old('default_kuota_ai_harian', $defaults['kuota_ai_harian']) }}" min="10" required>
                     </div>
-                    <div class="form-group" style="margin:0">
+                    <div class="form-group">
                         <label for="sa-def-trial" class="form-label">Masa Uji Coba Awal (Hari)</label>
                         <input id="sa-def-trial" type="number" name="default_trial_days" class="form-control" value="{{ old('default_trial_days', $defaults['trial_days']) }}" min="0" required>
+                    </div>
+                </div>
+                <div class="grid grid-2" style="gap:10px">
+                    <div class="form-group" style="margin:0">
+                        <label for="sa-platform-name" class="form-label">Nama Merek Platform (White-Label)</label>
+                        <input id="sa-platform-name" type="text" name="platform_name" class="form-control" value="{{ old('platform_name', $platformName ?? '') }}" maxlength="80" placeholder="Kosongkan untuk default: {{ platformBrandName() }}">
+                    </div>
+                    <div class="form-group" style="margin:0">
+                        <label for="sa-grace-days" class="form-label">Masa Tenggang Kedaluwarsa (Hari)</label>
+                        <input id="sa-grace-days" type="number" name="subscription_grace_days" class="form-control" value="{{ old('subscription_grace_days', $graceDays ?? 0) }}" min="0" max="60">
                     </div>
                 </div>
             </div>

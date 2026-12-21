@@ -62,7 +62,23 @@
     $qStorage = $quotaSummary['storage'] ?? ['used_mb' => 0, 'limit_mb' => 2048, 'percent' => 0];
     $qAi = $quotaSummary['ai'] ?? ['used_today' => 0, 'limit' => 60, 'is_byok' => false];
     $sisaHari = $quotaSummary['sisa_hari'] ?? null;
+    $portalLoginUrl = $tenant->portalUrl('/login');
 @endphp
+
+@if($tenant->isInGracePeriod())
+    <div style="margin-bottom:18px;padding:14px 18px;border-radius:10px;background:#FFFBEB;border:1.5px solid #F59E0B;color:#92400E;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:12px">
+            <i class="fas fa-hourglass-half" style="font-size:20px;color:#D97706"></i>
+            <div>
+                <div style="font-weight:800;font-size:14px">Masa Tenggang Langganan — Sisa {{ $tenant->sisaHariGrace() }} Hari</div>
+                <div style="font-size:12.5px">Masa aktif layanan sekolah telah melewati tanggal jatuh tempo ({{ $tenant->tgl_kedaluwarsa?->translatedFormat('d M Y') }}). Segera perpanjang agar akses guru &amp; siswa tidak terhenti.</div>
+            </div>
+        </div>
+        <a href="{{ route('admin.tagihan.index') }}" class="btn btn-sm" style="background:#D97706;border-color:#D97706;color:#fff;font-weight:700">
+            <i class="fas fa-file-invoice-dollar"></i> Lihat Tagihan &amp; Perpanjang
+        </a>
+    </div>
+@endif
 
 @if(!($dashAvail['has_any_data'] ?? false))
     <div class="card" style="margin-bottom:20px;border:1.5px solid #A7F3D0;background:linear-gradient(135deg,#ECFDF5,#F8FAFC)">
@@ -278,6 +294,8 @@
                     <div style="font-weight:700;color:{{ $sisaHari !== null && $sisaHari <= 14 ? 'var(--bad)' : '#059669' }};margin-top:2px">
                         @if($sisaHari === null)
                             Tanpa Batas Waktu
+                        @elseif($tenant->isInGracePeriod())
+                            Masa Tenggang ({{ $tenant->sisaHariGrace() }} Hari)
                         @elseif($sisaHari < 0)
                             Kedaluwarsa
                         @else
@@ -285,6 +303,16 @@
                         @endif
                     </div>
                 </div>
+            </div>
+
+            <div style="padding:10px 12px;border-radius:8px;background:#F0FDF4;border:1px solid #BBF7D0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <div style="min-width:0;flex:1">
+                    <div style="font-size:11px;font-weight:700;color:#065F46;text-transform:uppercase;letter-spacing:0.3px">Tautan Portal Login Sekolah</div>
+                    <code id="adminPortalLoginUrl" style="font-size:12px;color:#0F172A;word-break:break-all">{{ $portalLoginUrl }}</code>
+                </div>
+                <button type="button" class="btn btn-xs" style="background:#fff;color:#065F46;border:1px solid #A7F3D0;font-weight:700;flex-shrink:0" onclick="salinPortalSekolah(this)">
+                    <i class="fas fa-copy"></i> Salin URL
+                </button>
             </div>
         </div>
     </div>
@@ -337,5 +365,15 @@ document.addEventListener('click', function (e) {
         menu.classList.remove('show');
     }
 });
+
+function salinPortalSekolah(btn) {
+    const el = document.getElementById('adminPortalLoginUrl');
+    if (!el || !navigator.clipboard) return;
+    navigator.clipboard.writeText(el.textContent.trim()).then(function () {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i> Tersalin';
+        setTimeout(function () { btn.innerHTML = orig; }, 1800);
+    });
+}
 </script>
 @endsection

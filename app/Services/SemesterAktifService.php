@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\Ptk;
 use App\Models\Semester;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Navigation\SchoolDataAvailabilityService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
@@ -48,6 +50,44 @@ class SemesterAktifService
         $semester = $this->current($tenantId);
 
         return $semester !== null ? (int) $semester->id : null;
+    }
+
+    /**
+     * Pastikan sekolah (tenant) baru langsung memiliki 1 semester awal sesuai
+     * kalender pendidikan berjalan (Ganjil Jul–Des / Genap Jan–Jun).
+     */
+    public function ensureInitialSemesterForTenant(int $tenantId): ?Semester
+    {
+        if (! Schema::hasTable('semesters')) {
+            return null;
+        }
+
+        $existing = Semester::withoutGlobalScope(TenantScope::class)
+            ->where('tenant_id', $tenantId)
+            ->orderByDesc('semester_id')
+            ->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        $now = now();
+        $isGanjil = $now->month >= 7;
+        $startYear = $isGanjil ? $now->year : $now->year - 1;
+        $semesterCode = $startYear.($isGanjil ? '1' : '2');
+        $tahunAjaran = $startYear.'/'.($startYear + 1);
+        $namaSemester = $isGanjil ? 'Ganjil' : 'Genap';
+
+        return Semester::withoutGlobalScope(TenantScope::class)->firstOrCreate(
+            [
+                'tenant_id' => $tenantId,
+                'semester_id' => $semesterCode,
+            ],
+            [
+                'tahun_ajaran' => $tahunAjaran,
+                'nama_semester' => $namaSemester,
+            ]
+        );
     }
 
     /**
@@ -99,18 +139,18 @@ class SemesterAktifService
      * tampilkan hanya semester tersebut; jika kosong (misal semester lampau
      * sebelum PTK ditarik ulang), fallback ke PTK unik sekolah (by dapodik_id).
      *
-     * @return \Illuminate\Support\Collection<int, \App\Models\Ptk>
+     * @return Collection<int, Ptk>
      */
-    public function ptkForActiveSemester(?int $semesterId = null): \Illuminate\Support\Collection
+    public function ptkForActiveSemester(?int $semesterId = null): Collection
     {
         $activeId = $semesterId ?? $this->currentId();
-        if ($activeId !== null && \App\Models\Ptk::where('semester_id', $activeId)->exists()) {
-            return $this->scope(\App\Models\Ptk::with('semester'), null, $activeId)
+        if ($activeId !== null && Ptk::where('semester_id', $activeId)->exists()) {
+            return $this->scope(Ptk::with('semester'), null, $activeId)
                 ->orderBy('nama')
                 ->get();
         }
 
-        return \App\Models\Ptk::with('semester')
+        return Ptk::with('semester')
             ->orderByDesc('semester_id')
             ->orderBy('nama')
             ->get()

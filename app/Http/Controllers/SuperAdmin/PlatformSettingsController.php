@@ -22,6 +22,8 @@ class PlatformSettingsController extends Controller
             'billing' => $billing,
             'defaults' => $defaults,
             'banner' => $banner,
+            'platformName' => $plain['platform_name'] ?? '',
+            'graceDays' => PlatformSettingService::subscriptionGraceDays(),
             'hasSharedGeminiKey' => $hasSharedGeminiKey,
             'envGeminiConfigured' => trim((string) config('services.gemini.api_key', '')) !== '',
         ]);
@@ -30,6 +32,7 @@ class PlatformSettingsController extends Controller
     public function update(Request $request)
     {
         $validated = $request->validate([
+            'platform_name' => 'nullable|string|max:80',
             'maintenance_banner_active' => 'nullable|boolean',
             'maintenance_banner_level' => 'required|string|in:info,warning,critical',
             'maintenance_banner_message' => 'nullable|string|max:500',
@@ -43,11 +46,12 @@ class PlatformSettingsController extends Controller
             'default_kuota_storage_mb' => 'required|integer|min:100|max:1048576',
             'default_kuota_ai_harian' => 'required|integer|min:10|max:50000',
             'default_trial_days' => 'required|integer|min:0|max:365',
+            'subscription_grace_days' => 'nullable|integer|min:0|max:60',
             'gemini_shared_api_key' => 'nullable|string|max:255',
             'hapus_gemini_key' => 'nullable|boolean',
         ]);
 
-        PlatformSettingService::savePlainMany([
+        $pairs = [
             'maintenance_banner_active' => $request->boolean('maintenance_banner_active') ? '1' : '0',
             'maintenance_banner_level' => $validated['maintenance_banner_level'],
             'maintenance_banner_message' => trim((string) ($validated['maintenance_banner_message'] ?? '')),
@@ -61,7 +65,16 @@ class PlatformSettingsController extends Controller
             'default_kuota_storage_mb' => (string) $validated['default_kuota_storage_mb'],
             'default_kuota_ai_harian' => (string) $validated['default_kuota_ai_harian'],
             'default_trial_days' => (string) $validated['default_trial_days'],
-        ], auth()->id());
+        ];
+
+        if ($request->exists('platform_name')) {
+            $pairs['platform_name'] = trim((string) ($validated['platform_name'] ?? ''));
+        }
+        if ($request->filled('subscription_grace_days')) {
+            $pairs['subscription_grace_days'] = (string) ((int) $validated['subscription_grace_days']);
+        }
+
+        PlatformSettingService::savePlainMany($pairs, auth()->id());
 
         if ($request->boolean('hapus_gemini_key')) {
             PlatformSettingService::saveEncrypted('gemini_shared_api_key', '', auth()->id());

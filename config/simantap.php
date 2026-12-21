@@ -58,6 +58,11 @@ return [
     'school_registration_default_kuota_siswa' => max(10, (int) env('SIMANTAP_SCHOOL_DEFAULT_KUOTA_SISWA', 500)),
     'school_registration_default_kuota_storage_mb' => max(100, (int) env('SIMANTAP_SCHOOL_DEFAULT_KUOTA_STORAGE_MB', 2048)),
 
+    // Masa tenggang (hari) setelah tgl_kedaluwarsa sebelum akses sekolah diblokir 402.
+    // Default 0 (blokir tepat setelah kedaluwarsa); di produksi multi-sekolah disarankan 7 hari
+    // dan dapat diubah langsung lewat Super Admin -> Pengaturan Global Platform.
+    'subscription_grace_days' => max(0, min(60, (int) env('SIMANTAP_SUBSCRIPTION_GRACE_DAYS', 0))),
+
     // Wajib ganti kata sandi pada login pertama untuk akun siswa baru
     // (hasil sinkronisasi Dapodik / generate massal). Guru/PTK selalu wajib.
     'force_change_siswa' => env('SIMANTAP_FORCE_CHANGE_SISWA', true),

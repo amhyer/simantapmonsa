@@ -14,8 +14,10 @@ use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Support\TenantMode;
+use App\Services\SemesterAktifService;
 use App\Services\SuperAdmin\TenantDataDeletionService;
 use App\Services\SuperAdmin\TenantSubscriptionService;
+use App\Services\Tenant\CustomDomainDnsVerifier;
 use App\Services\Tenant\TenantQuotaService;
 use App\Support\SchoolLevel;
 use App\Support\SessionSecurity;
@@ -205,6 +207,30 @@ class TenantController extends Controller
         $subscriptions->updateSubscription($tenant, $validated);
 
         return back()->with('success', "Informasi paket dan langganan sekolah '{$tenant->nama_sekolah}' berhasil diperbarui.");
+    }
+
+    public function verifyCustomDomainDns(Tenant $tenant, CustomDomainDnsVerifier $verifier)
+    {
+        $domain = trim((string) ($tenant->domain_kustom ?? ''));
+        if ($domain === '') {
+            return back()->with('error', "Sekolah '{$tenant->nama_sekolah}' belum mengisi Domain Kustom. Simpan domain kustom terlebih dahulu.");
+        }
+
+        $result = $verifier->verify($domain);
+        $meta = is_array($tenant->meta) ? $tenant->meta : [];
+        $meta['domain_kustom_dns_domain'] = strtolower($domain);
+        $meta['domain_kustom_dns_status'] = $result['status'];
+        $meta['domain_kustom_dns_message'] = $result['message'];
+        $meta['domain_kustom_dns_checked_at'] = now()->toIso8601String();
+        if ($result['ok']) {
+            $meta['domain_kustom_verified_at'] = now()->toIso8601String();
+        } else {
+            unset($meta['domain_kustom_verified_at']);
+        }
+
+        $tenant->update(['meta' => $meta]);
+
+        return back()->with($result['ok'] ? 'success' : 'warning', $result['message']);
     }
 
     public function extend(Request $request, Tenant $tenant, TenantSubscriptionService $subscriptions)
@@ -456,6 +482,9 @@ class TenantController extends Controller
                     ]
                 );
             }
+
+            // Auto-provision semester aktif awal agar sekolah baru langsung siap dipakai
+            app(SemesterAktifService::class)->ensureInitialSemesterForTenant((int) $tenant->id);
         });
 
         return redirect()->route('superadmin.tenants.index')

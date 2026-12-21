@@ -4,8 +4,10 @@ namespace App\Http\Middleware;
 
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\Platform\PlatformSettingService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -48,7 +50,7 @@ class IdentifyTenant
                     abort(404, 'Sekolah (tenant) tidak ditemukan atau sedang dinonaktifkan.');
                 }
 
-                if (! empty($tenantInfo['tgl_kedaluwarsa']) && strtotime($tenantInfo['tgl_kedaluwarsa']) < strtotime('today')) {
+                if ($this->isSubscriptionBlocked($tenantInfo['tgl_kedaluwarsa'])) {
                     abort(402, 'Masa aktif langganan sekolah telah berakhir. Silakan hubungi Super Administrator untuk perpanjangan layanan.');
                 }
             }
@@ -90,7 +92,7 @@ class IdentifyTenant
                 if (! $userTenantInfo || ! $userTenantInfo['aktif']) {
                     abort(403, 'Sekolah akun Anda tidak aktif atau tidak ditemukan.');
                 }
-                if (! empty($userTenantInfo['tgl_kedaluwarsa']) && strtotime($userTenantInfo['tgl_kedaluwarsa']) < strtotime('today')) {
+                if ($this->isSubscriptionBlocked($userTenantInfo['tgl_kedaluwarsa'])) {
                     abort(402, 'Masa aktif langganan sekolah akun Anda telah berakhir. Silakan hubungi Super Administrator.');
                 }
             }
@@ -311,5 +313,27 @@ class IdentifyTenant
                 'kuota_siswa' => (int) ($row->kuota_siswa ?? 500),
             ];
         });
+    }
+
+    /**
+     * Memeriksa apakah langganan tenant sudah melewati masa tenggang (grace period).
+     * Mengembalikan true jika hari ini > (tgl_kedaluwarsa + graceDays).
+     */
+    private function isSubscriptionBlocked(?string $tglKedaluwarsa): bool
+    {
+        if (empty($tglKedaluwarsa)) {
+            return false;
+        }
+
+        try {
+            $graceDays = PlatformSettingService::subscriptionGraceDays();
+
+            return Carbon::parse($tglKedaluwarsa)
+                ->startOfDay()
+                ->addDays($graceDays)
+                ->lt(now()->startOfDay());
+        } catch (\Throwable) {
+            return false;
+        }
     }
 }

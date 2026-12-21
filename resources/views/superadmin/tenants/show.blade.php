@@ -119,7 +119,17 @@
 @endif
 
 {{-- Alert Peringatan Jika Langganan Habis --}}
-@if($tenant->isExpired())
+@if($tenant->isInGracePeriod())
+    <div class="alert alert-warning" style="margin-bottom:20px;background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;padding:14px 18px;border-radius:8px">
+        <div style="display:flex;align-items:center;gap:12px">
+            <i class="fas fa-hourglass-half" style="font-size:22px"></i>
+            <div>
+                <b>Masa Tenggang (Grace Period) Aktif — Sisa {{ $tenant->sisaHariGrace() }} Hari</b>
+                <div>Tanggal jatuh tempo langganan sudah terlewati, namun sekolah masih diberi kelonggaran akses selama masa tenggang sebelum diblokir otomatis (402 Payment Required).</div>
+            </div>
+        </div>
+    </div>
+@elseif($tenant->isExpired())
     <div class="alert alert-danger" style="margin-bottom:20px;background:#FEF2F2;border:1px solid #F87171;color:var(--bad);padding:14px 18px;border-radius:8px">
         <div style="display:flex;align-items:center;gap:12px">
             <i class="fas fa-exclamation-triangle" style="font-size:22px"></i>
@@ -179,8 +189,32 @@
                 </div>
 
                 @if($tenant->domain_kustom)
+                    @php
+                        $dnsMeta = is_array($tenant->meta) ? $tenant->meta : [];
+                        $dnsSameDomain = ($dnsMeta['domain_kustom_dns_domain'] ?? $tenant->domain_kustom) === $tenant->domain_kustom;
+                        $dnsStatus = $dnsSameDomain ? ($dnsMeta['domain_kustom_dns_status'] ?? null) : null;
+                        $dnsMessage = $dnsSameDomain ? ($dnsMeta['domain_kustom_dns_message'] ?? null) : null;
+                        $dnsVerifiedAt = $dnsSameDomain ? ($dnsMeta['domain_kustom_verified_at'] ?? null) : null;
+                    @endphp
                     <div style="background:#F0FDF4;border:1px solid #BBF7D0;padding:10px 12px;border-radius:6px;font-size:12px;color:#166534;margin-bottom:14px">
-                        <i class="fas fa-info-circle"></i> <b>Petunjuk DNS Sekolah:</b> Pihak sekolah wajib mengarahkan CNAME domain <code>{{ $tenant->domain_kustom }}</code> ke host server SIMANTAP.
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                            <div>
+                                <i class="fas fa-info-circle"></i> <b>Petunjuk DNS Sekolah:</b> Arahkan CNAME <code>{{ $tenant->domain_kustom }}</code> ke host server {{ platformBrandName() }}.
+                            </div>
+                            @if($dnsStatus === 'verified' || $dnsStatus === 'resolved')
+                                <span class="tag tag-ok" style="font-size:10.5px"><i class="fas fa-check-circle"></i> DNS Terverifikasi</span>
+                            @elseif($dnsStatus)
+                                <span class="tag tag-bad" style="font-size:10.5px"><i class="fas fa-times-circle"></i> {{ strtoupper($dnsStatus) }}</span>
+                            @endif
+                        </div>
+                        @if($dnsMessage)
+                            <div style="margin-top:6px;color:#334155">
+                                {{ $dnsMessage }}
+                                @if($dnsVerifiedAt)
+                                    <span style="color:#64748B">({{ \Illuminate\Support\Carbon::parse($dnsVerifiedAt)->diffForHumans() }})</span>
+                                @endif
+                            </div>
+                        @endif
                     </div>
                 @endif
 
@@ -224,6 +258,20 @@
                     </button>
                 </div>
             </form>
+
+            @if($tenant->domain_kustom)
+                <div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+                    <span style="font-size:12.5px;color:var(--muted);font-weight:600">
+                        <i class="fas fa-globe" style="color:#4338CA"></i> Verifikasi DNS Domain Kustom: <code>{{ $tenant->domain_kustom }}</code>
+                    </span>
+                    <form method="POST" action="{{ route('superadmin.tenants.verify-dns', $tenant->uuid) }}" style="margin:0;display:inline">
+                        @csrf
+                        <button type="submit" class="btn btn-xs" style="background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;font-weight:700">
+                            <i class="fas fa-search-location"></i> Cek DNS Domain Kustom
+                        </button>
+                    </form>
+                </div>
+            @endif
 
             <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
                 <span style="font-size:12.5px;color:var(--muted);font-weight:600">
@@ -283,8 +331,16 @@
                             </td>
                         </tr>
                         <tr>
-                            <td style="color:var(--muted)">Alamat Subdomain Bawaan</td>
-                            <td><code>{{ $tenant->subdomain }}.simantap.sch.id</code></td>
+                            <td style="color:var(--muted)">URL Portal Sekolah</td>
+                            <td>
+                                @php $portalLoginUrl = $tenant->portalUrl('/login'); @endphp
+                                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                                    <code id="tenantPortalUrlText">{{ $portalLoginUrl }}</code>
+                                    <button type="button" class="btn btn-xs btn-ghost" onclick="salinTeksPortal('tenantPortalUrlText', this)" title="Salin URL Portal">
+                                        <i class="fas fa-copy"></i> Salin
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                         <tr>
                             <td style="color:var(--muted)">Pemakaian Storage Aktual</td>
@@ -512,6 +568,16 @@ function setPerpanjang(months) {
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const dd = String(d.getDate()).padStart(2, '0');
     document.getElementById('inputTglKedaluwarsa').value = `${yyyy}-${mm}-${dd}`;
+}
+
+function salinTeksPortal(elementId, btn) {
+    const el = document.getElementById(elementId);
+    if (!el || !navigator.clipboard) return;
+    navigator.clipboard.writeText(el.textContent.trim()).then(function () {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i> Tersalin';
+        setTimeout(function () { btn.innerHTML = orig; }, 1800);
+    });
 }
 </script>
 @endsection

@@ -104,7 +104,7 @@ class NilaiErapotAuditService
     /**
      * @return array{ok: bool, diperiksa: int, masalah: array<int, array<string, mixed>>}
      */
-    public function verifikasi(?int $nilaiErapotId = null): array
+    public function verifikasi(?int $nilaiErapotId = null, ?int $tenantId = null): array
     {
         $query = NilaiErapotAudit::query()
             ->orderBy('nilai_erapor_id')
@@ -112,6 +112,10 @@ class NilaiErapotAuditService
 
         if ($nilaiErapotId !== null) {
             $query->where('nilai_erapor_id', $nilaiErapotId);
+        }
+
+        if ($tenantId !== null) {
+            $query->whereHas('nilaiErapot', fn ($q) => $q->withoutGlobalScopes()->where('tenant_id', $tenantId));
         }
 
         $masalah = [];

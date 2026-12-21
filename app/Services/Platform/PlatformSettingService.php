@@ -174,6 +174,16 @@ class PlatformSettingService
         ];
     }
 
+    public static function subscriptionGraceDays(): int
+    {
+        $all = self::allPlain();
+        if (array_key_exists('subscription_grace_days', $all) && $all['subscription_grace_days'] !== '') {
+            return max(0, min(60, (int) $all['subscription_grace_days']));
+        }
+
+        return max(0, min(60, (int) config('simantap.subscription_grace_days', 0)));
+    }
+
     public static function geminiSharedApiKey(): string
     {
         return self::getEncrypted('gemini_shared_api_key');
