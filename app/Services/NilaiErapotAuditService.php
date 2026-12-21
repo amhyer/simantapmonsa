@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\NilaiErapot;
 use App\Models\NilaiErapotAudit;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -115,7 +116,7 @@ class NilaiErapotAuditService
         }
 
         if ($tenantId !== null) {
-            $query->whereHas('nilaiErapot', fn ($q) => $q->withoutGlobalScopes()->where('tenant_id', $tenantId));
+            $query->whereHas('nilaiErapot', fn ($q) => $q->withoutGlobalScope(TenantScope::class)->where('tenant_id', $tenantId));
         }
 
         $masalah = [];
