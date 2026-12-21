@@ -76,7 +76,7 @@ class SemesterAktifService
         $startYear = $isGanjil ? $now->year : $now->year - 1;
         $semesterCode = $startYear.($isGanjil ? '1' : '2');
         $tahunAjaran = $startYear.'/'.($startYear + 1);
-        $namaSemester = $isGanjil ? 'Ganjil' : 'Genap';
+        $namaSemester = $isGanjil ? 'ganjil' : 'genap';
 
         return Semester::withoutGlobalScope(TenantScope::class)->firstOrCreate(
             [

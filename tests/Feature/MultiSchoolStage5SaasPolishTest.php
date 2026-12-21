@@ -168,6 +168,7 @@ class MultiSchoolStage5SaasPolishTest extends TestCase
             $semesterSelf,
             'Pendaftaran mandiri harus otomatis membuat semester awal untuk tenant baru.'
         );
+        $this->assertContains($semesterSelf->nama_semester, ['ganjil', 'genap']);
         $this->assertSame(
             $semesterSelf->id,
             app(SemesterAktifService::class)->currentId($tenantSelf->id)
