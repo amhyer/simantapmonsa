@@ -90,7 +90,7 @@ class EraporXspBackupService
     {
         $tables = $this->extractTablesFromXsp($xspFilePath);
 
-        $tenantId = $tenantId ?? auth()->user()?->tenant_id ?? TenantContext::id();
+        $tenantId = $tenantId ?? auth()->user()->tenant_id ?? TenantContext::id();
         $sekolahRows = $tables['public.tabel_sekolah']['rows'] ?? [];
         $sekolahRow = $sekolahRows[0] ?? [];
         $npsn = trim((string) ($sekolahRow['npsn'] ?? ''));
@@ -208,17 +208,17 @@ class EraporXspBackupService
                 $sekolahData = [
                     'tenant_id' => $tenantId,
                     'nama_sekolah' => trim((string) $sekolahRow['nama']),
-                    'npsn' => trim((string) ($sekolahRow['npsn'] ?? $existingSekolah?->npsn ?? '')),
-                    'alamat' => trim((string) ($sekolahRow['alamat'] ?? $existingSekolah?->alamat ?? '')),
-                    'kode_pos' => trim((string) ($sekolahRow['kd_pos'] ?? $existingSekolah?->kode_pos ?? '')),
-                    'telepon' => trim((string) ($sekolahRow['telepon'] ?? $existingSekolah?->telepon ?? '')),
-                    'kecamatan' => trim((string) ($sekolahRow['kecamatan'] ?? $existingSekolah?->kecamatan ?? '')),
-                    'kota' => trim((string) ($sekolahRow['kab_kota'] ?? $existingSekolah?->kota ?? '')),
-                    'provinsi' => trim((string) ($sekolahRow['propinsi'] ?? $existingSekolah?->provinsi ?? '')),
-                    'website' => trim((string) ($sekolahRow['website'] ?? $existingSekolah?->website ?? '')),
-                    'email' => trim((string) ($sekolahRow['email'] ?? $existingSekolah?->email ?? '')),
-                    'kepala_sekolah' => trim((string) ($sekolahRow['nm_kepsek'] ?? $existingSekolah?->kepala_sekolah ?? '')),
-                    'jenjang' => strtoupper(trim((string) ($sekolahRow['jenjang'] ?? $existingSekolah?->jenjang ?? 'SD'))),
+                    'npsn' => trim((string) ($sekolahRow['npsn'] ?? $existingSekolah->npsn ?? '')),
+                    'alamat' => trim((string) ($sekolahRow['alamat'] ?? $existingSekolah->alamat ?? '')),
+                    'kode_pos' => trim((string) ($sekolahRow['kd_pos'] ?? $existingSekolah->kode_pos ?? '')),
+                    'telepon' => trim((string) ($sekolahRow['telepon'] ?? $existingSekolah->telepon ?? '')),
+                    'kecamatan' => trim((string) ($sekolahRow['kecamatan'] ?? $existingSekolah->kecamatan ?? '')),
+                    'kota' => trim((string) ($sekolahRow['kab_kota'] ?? $existingSekolah->kota ?? '')),
+                    'provinsi' => trim((string) ($sekolahRow['propinsi'] ?? $existingSekolah->provinsi ?? '')),
+                    'website' => trim((string) ($sekolahRow['website'] ?? $existingSekolah->website ?? '')),
+                    'email' => trim((string) ($sekolahRow['email'] ?? $existingSekolah->email ?? '')),
+                    'kepala_sekolah' => trim((string) ($sekolahRow['nm_kepsek'] ?? $existingSekolah->kepala_sekolah ?? '')),
+                    'jenjang' => strtoupper(trim((string) ($sekolahRow['jenjang'] ?? $existingSekolah->jenjang ?? 'SD'))),
                     'status' => 'aktif',
                     'pengaturan' => $pengaturan,
                 ];
@@ -462,9 +462,6 @@ class EraporXspBackupService
                 ];
 
                 if ($rombel) {
-                    if (method_exists($rombel, 'trashed') && $rombel->trashed()) {
-                        $rombel->restore();
-                    }
                     $rombel->update($rombelPayload);
                 } else {
                     $rombel = Rombel::withoutGlobalScope(TenantScope::class)->create($rombelPayload);
@@ -524,9 +521,9 @@ class EraporXspBackupService
                 $prev = $siswaLatestRombel[$pdUuid] ?? null;
                 if (! $prev) {
                     $siswaLatestRombel[$pdUuid] = $info;
-                } elseif ($isReguler && ! ($prev['is_reguler'] ?? true)) {
+                } elseif ($isReguler && ! $prev['is_reguler']) {
                     $siswaLatestRombel[$pdUuid] = $info;
-                } elseif ($isReguler === ($prev['is_reguler'] ?? true) && $semCode >= $prev['semester_code']) {
+                } elseif ($isReguler === $prev['is_reguler'] && $semCode >= $prev['semester_code']) {
                     $siswaLatestRombel[$pdUuid] = $info;
                 }
             }
@@ -581,7 +578,7 @@ class EraporXspBackupService
                     'nisn' => $nisn,
                     'nomor_ijazah' => trim((string) ($pel['no_ijasahnas'] ?? '')) ?: null,
                     'nama_peserta_didik' => $nama,
-                    'kelas' => $lat['kelas'] ?? ($siswa?->kelas ?? '1'),
+                    'kelas' => $lat['kelas'] ?? ($siswa->kelas ?? '1'),
                     'rombel_id' => $lat['rombel_id'] ?? $siswa?->rombel_id,
                     'semester_id' => $lat['semester_id'] ?? $activeSemMeta['id'],
                     'guru_id' => $lat['guru_id'] ?? $siswa?->guru_id,
@@ -690,7 +687,7 @@ class EraporXspBackupService
                 'uuid' => (string) Str::uuid(),
                 'tenant_id' => $tenantId,
                 'guru_id' => $guru?->id,
-                'nama_guru' => $guru?->nama_lengkap ?? 'Admin',
+                'nama_guru' => $guru->nama_lengkap ?? 'Admin',
                 'jenis' => 'pengaturan',
                 'judul' => 'Restore Database e-Rapor (.xsp)',
                 'deskripsi' => sprintf(

@@ -33,21 +33,25 @@ class EarlyWarning extends Model
         });
     }
 
+    /** @return BelongsTo<Siswa, $this> */
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
     }
 
+    /** @return BelongsTo<Semester, $this> */
     public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class);
     }
 
+    /** @return BelongsTo<Dimension, $this> */
     public function dimension(): BelongsTo
     {
         return $this->belongsTo(Dimension::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function handler(): BelongsTo
     {
         return $this->belongsTo(User::class, 'ditangani_oleh');

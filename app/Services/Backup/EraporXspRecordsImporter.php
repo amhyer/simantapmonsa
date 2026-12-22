@@ -26,6 +26,8 @@ class EraporXspRecordsImporter
      * @param  array<string, array{rows: array<int, array<string, mixed>>}>  $tables
      * @param  array<string, mixed>  $ctx
      * @param  array<string, int|string>  $stats
+     *
+     * @param-out  array<string, mixed>  $stats
      */
     public function importAcademicRecords(
         array $tables,
@@ -338,6 +340,8 @@ class EraporXspRecordsImporter
      * @param  array<string, array<string, mixed>>  $anggotaUuidToInfo
      * @param  array<string, array<string, mixed>>  $rombelUuidToInfo
      * @param  array<string, int|string>  $stats
+     *
+     * @param-out  array<string, mixed>  $stats
      */
     private function importSupplementaryRecords(
         array $tables,

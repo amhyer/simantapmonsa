@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Modules\Tenant\Contexts\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 
 class PengaturanGuru extends Model
@@ -34,7 +35,7 @@ class PengaturanGuru extends Model
         ];
     }
 
-    public function guru()
+    public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
     }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\HasSchoolOwnership;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RingkasanGuru extends Model
 {
@@ -55,7 +56,7 @@ class RingkasanGuru extends Model
         ];
     }
 
-    public function guru()
+    public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id')->forSchool();
     }

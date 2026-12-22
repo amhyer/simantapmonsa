@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
+/**
+ * @property int $jumlah_benar
+ * @property int $jumlah_salah
+ * @property int $jumlah_kosong
+ */
 class StudentAnswer extends Model
 {
     protected $table = 'tryout_student_answers';

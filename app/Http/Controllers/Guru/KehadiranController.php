@@ -88,16 +88,14 @@ class KehadiranController extends Controller
 
                 $tercatatCounts = Kehadiran::whereIn('siswa_id', $allEligibleIds)
                     ->whereDate('tanggal', $today)
-                    ->selectRaw('siswa_id')
                     ->distinct()
-                    ->get()
                     ->pluck('siswa_id')
                     ->flip();
 
                 foreach ($jadwalHariIni as $jadwal) {
                     if (! $jadwal->presensi_mapel_terpisah && isset($jadwal->_eligibleIds)) {
                         $jadwal->jumlah_hadir_hari_ini = $jadwal->_eligibleIds
-                            ->sum(fn ($id) => $hadirCounts->get($id)?->total ?? 0);
+                            ->sum(fn ($id) => $hadirCounts->get($id)->total ?? 0);
                         $tercatat = $jadwal->_eligibleIds
                             ->filter(fn ($id) => $tercatatCounts->has($id))
                             ->count();
@@ -148,7 +146,7 @@ class KehadiranController extends Controller
         })->all();
 
         return view('presensi.kartu-cetak', [
-            'judul' => 'Kartu Identitas Siswa — '.($jadwal->rombel?->nama_rombel ?? $jadwal->kelas),
+            'judul' => 'Kartu Identitas Siswa — '.($jadwal->rombel->nama_rombel ?? $jadwal->kelas),
             'subjudul' => $jadwal->mata_pelajaran.' ('.count($cardItems).' siswa)',
             'cards' => $cardItems,
             'kembaliUrl' => route('guru.kehadiran.index'),
@@ -243,8 +241,8 @@ class KehadiranController extends Controller
                 $daily->restore();
             }
             $dailyAlreadyPresent = $daily?->status === 'H'
-                && $daily?->waktu_masuk !== null
-                && $daily?->metode === 'qr';
+                && $daily->waktu_masuk !== null
+                && $daily->metode === 'qr';
 
             if (! $daily) {
                 $daily = Kehadiran::create([
@@ -281,8 +279,8 @@ class KehadiranController extends Controller
                     ->lockForUpdate()
                     ->first();
                 $mapelAlreadyPresent = $mapelAttendance?->status === 'H'
-                    && $mapelAttendance?->waktu_hadir !== null
-                    && $mapelAttendance?->metode === 'qr';
+                    && $mapelAttendance->waktu_hadir !== null
+                    && $mapelAttendance->metode === 'qr';
 
                 if ($mapelAttendance && in_array($mapelAttendance->status, ['S', 'I'], true)) {
                     abort(409, 'Status sakit/izin mapel sudah tercatat. Verifikasi sebelum melakukan scan.');

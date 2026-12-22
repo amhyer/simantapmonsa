@@ -40,7 +40,7 @@ class DapodikBridgeAcademicSyncService
     public function syncMataPelajaran(array $data, callable $batchRunner, callable $jenjangNormalizer): array
     {
         $sekolah = SekolahSettings::first();
-        $jenjangSekolah = $sekolah?->jenjang ?? 'SD';
+        $jenjangSekolah = $sekolah->jenjang ?? 'SD';
 
         return $batchRunner(
             $data,
@@ -60,9 +60,9 @@ class DapodikBridgeAcademicSyncService
 
                 $payload = [
                     'nama' => $nama,
-                    'kode' => $kode ?: ($existing?->kode ?? null),
+                    'kode' => $kode ?: ($existing->kode ?? null),
                     'jenjang' => $itemJenjang,
-                    'kelompok' => $m['kelompok'] ?? $existing?->kelompok ?? 'A',
+                    'kelompok' => $m['kelompok'] ?? $existing->kelompok ?? 'A',
                     'aktif' => true,
                 ];
 
@@ -82,7 +82,7 @@ class DapodikBridgeAcademicSyncService
     public function syncJadwal(array $data, Semester $semester, callable $batchRunner): array
     {
         $sekolah = SekolahSettings::first();
-        $jenjangSekolah = $sekolah?->jenjang ?? 'SD';
+        $jenjangSekolah = $sekolah->jenjang ?? 'SD';
 
         return $batchRunner(
             $data,
@@ -157,11 +157,8 @@ class DapodikBridgeAcademicSyncService
                 if (! $existing && ! empty($namaRombel) && ! empty($namaMapel)) {
                     $existingQuery = JadwalPelajaran::where('semester_id', $semester->id)
                         ->where('kelas', $namaRombel)
-                        ->where('mata_pelajaran', $namaMapel);
-
-                    if (! empty($hari)) {
-                        $existingQuery->where('hari', $hari);
-                    }
+                        ->where('mata_pelajaran', $namaMapel)
+                        ->where('hari', $hari);
                     $existing = $existingQuery->first();
                 }
 
@@ -224,7 +221,7 @@ class DapodikBridgeAcademicSyncService
             'peserta_didik_id' => $nilai->siswa?->dapodik_id,
             'nisn' => $nilai->siswa?->nisn,
             'nama' => $nilai->siswa?->nama_peserta_didik,
-            'semester_id' => $semester?->semester_id ?? $nilai->semester,
+            'semester_id' => $semester->semester_id ?? $nilai->semester,
             'mata_pelajaran' => $nilai->mata_pelajaran,
             'kelas' => $nilai->kelas,
             'nilai_akhir' => (float) $nilai->nilai_akhir,
@@ -252,8 +249,8 @@ class DapodikBridgeAcademicSyncService
             'peserta_didik_id' => $k->siswa?->dapodik_id,
             'nisn' => $k->siswa?->nisn,
             'nama' => $k->siswa?->nama_peserta_didik,
-            'semester_id' => $semester?->semester_id ?? '',
-            'tanggal' => $k->tanggal?->format('Y-m-d'),
+            'semester_id' => $semester->semester_id ?? '',
+            'tanggal' => $k->tanggal->format('Y-m-d'),
             'status' => $k->status,
             'keterangan' => $k->keterangan,
         ]);

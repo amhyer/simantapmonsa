@@ -9,8 +9,12 @@ use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
+/**
+ * @property ?Carbon $tanggal_penilaian
+ */
 class StudentAssessment extends Model
 {
     use BelongsToTenant;
@@ -47,6 +51,7 @@ class StudentAssessment extends Model
         return $this->belongsTo(Siswa::class);
     }
 
+    /** @return BelongsTo<Semester, $this> */
     public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class);
