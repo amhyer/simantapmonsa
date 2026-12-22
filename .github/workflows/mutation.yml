@@ -1,0 +1,60 @@
+name: Mutation Testing (Infection)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Jalankan setiap Minggu pukul 02:00 UTC (10:00 WITA) agar tidak memperlambat CI PR harian.
+    - cron: '0 2 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  infection:
+    name: Infection MSI (5 Critical Services)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4 with PCOV
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3, mbstring, xml, bcmath, zip
+          coverage: pcov
+          tools: composer:v2, infection
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run Infection on 5 critical services (Linux + PCOV)
+        run: |
+          mkdir -p storage/logs
+          infection run \
+            --configuration=infection.json5 \
+            --threads=4 \
+            --no-interaction \
+            --no-progress \
+            --test-framework-options="--filter=SemesterGuard|SemesterAktif|CbtScoring|CbtExam|DapodikSync" \
+            app/Services/SemesterGuard.php \
+            app/Services/SemesterAktifService.php \
+            app/Services/CbtScoring.php \
+            app/Services/CbtExamService.php \
+            app/Services/Dapodik/DapodikSyncService.php
+
+      - name: Upload Infection reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: infection-mutation-reports
+          path: |
+            storage/logs/infection.log
+            storage/logs/infection-summary.json
+          retention-days: 14
