@@ -12,7 +12,10 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Services\Tenant\TenantQuotaService;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -51,6 +54,20 @@ class ImportDapodikJob implements ShouldQueue
         $this->tenantId = $tenantId ?? TenantContext::id();
     }
 
+    /**
+     * Cegah dua worker menjalankan impor Dapodik untuk sekolah yang sama secara paralel.
+     *
+     * @return array<int, object>
+     */
+    public function middleware(): array
+    {
+        return [
+            (new WithoutOverlapping('import-dapodik:'.($this->tenantId ?? 'single')))
+                ->releaseAfter(30)
+                ->expireAfter($this->timeout + 60),
+        ];
+    }
+
     public function handle(): void
     {
         // Job lama yang tidak menyimpan konteks sekolah tidak boleh menulis
@@ -67,7 +84,11 @@ class ImportDapodikJob implements ShouldQueue
             throw new \RuntimeException('Sekolah atau akun pemilik impor tidak lagi valid. Jalankan ulang impor.');
         }
 
-        TenantContext::run($this->tenantId, fn () => $this->import());
+        $lockKey = 'import-dapodik:'.($this->tenantId ?? 'single');
+
+        Cache::lock($lockKey, $this->timeout + 60)->block(30, function (): void {
+            TenantContext::run($this->tenantId, fn () => $this->import());
+        });
     }
 
     private function import(): void
@@ -167,25 +188,14 @@ class ImportDapodikJob implements ShouldQueue
      */
     private function importSiswaRow(array $s): string
     {
-        $existing = null;
-        if (! empty($s['dapodik_id'])) {
-            $existing = Siswa::where('dapodik_id', $s['dapodik_id'])->first();
-        }
-        if (! $existing && ! empty($s['nisn'])) {
-            $existing = Siswa::where('nisn', $s['nisn'])->first();
-        }
-        if (! $existing && ! empty($s['nik'])) {
-            $existing = Siswa::where('nik', $s['nik'])->first();
-        }
-        if (! $existing && ! empty($s['nis'])) {
-            $existing = Siswa::where('nis', $s['nis'])->first();
-        }
+        $existing = $this->findExistingSiswa($s);
 
         if ($existing && $this->tipeSync === 'baru') {
             return 'lewat';
         }
 
         $siswaData = [
+            'dapodik_id' => ! empty($s['dapodik_id']) ? (string) $s['dapodik_id'] : null,
             'nis' => $s['nisn'] ?? $s['nis'] ?? 'DAPODIK-'.Str::random(8),
             'nisn' => $s['nisn'] ?? null,
             'nik' => $s['nik'] ?? null,
@@ -226,24 +236,68 @@ class ImportDapodikJob implements ShouldQueue
         ];
 
         if ($existing) {
+            // Pertahankan NIS existing bila payload tidak membawa nisn/nis agar tidak menimpa dengan string acak.
+            if (empty($s['nisn']) && empty($s['nis']) && ! empty($existing->nis)) {
+                $siswaData['nis'] = $existing->nis;
+            }
             $existing->update($siswaData);
             $status = 'update';
         } else {
             if ($this->tenantId !== null) {
                 app(TenantQuotaService::class)->assertCanAddStudents($this->tenantId, 1, 'siswa');
             }
-            $existing = Siswa::create(array_merge($siswaData, [
-                'uuid' => Str::uuid(),
-                'guru_id' => null,
-                'nama_guru' => null,
-            ]));
-            $status = 'baru';
+            try {
+                $existing = DB::transaction(fn () => Siswa::create(array_merge($siswaData, [
+                    'uuid' => Str::uuid(),
+                    'guru_id' => null,
+                    'nama_guru' => null,
+                ])));
+                $status = 'baru';
+            } catch (UniqueConstraintViolationException) {
+                // Race condition paralel: baris sudah disisipkan proses lain di antara lookup & insert.
+                $existing = $this->findExistingSiswa($s);
+                if (! $existing) {
+                    throw new \RuntimeException('Konflik indeks unik saat impor siswa Dapodik, tetapi baris existing tidak ditemukan.');
+                }
+                if (empty($s['nisn']) && empty($s['nis']) && ! empty($existing->nis)) {
+                    $siswaData['nis'] = $existing->nis;
+                }
+                $existing->update($siswaData);
+                $status = 'update';
+            }
         }
 
         $this->saveOrangTua($existing, $s);
         $this->ensureStudentUser($existing);
 
         return $status;
+    }
+
+    private function findExistingSiswa(array $s): ?Siswa
+    {
+        if (! empty($s['dapodik_id'])) {
+            $found = Siswa::where('dapodik_id', $s['dapodik_id'])->first();
+            if ($found) {
+                return $found;
+            }
+        }
+        if (! empty($s['nisn'])) {
+            $found = Siswa::where('nisn', $s['nisn'])->first();
+            if ($found) {
+                return $found;
+            }
+        }
+        if (! empty($s['nik'])) {
+            $found = Siswa::where('nik', $s['nik'])->first();
+            if ($found) {
+                return $found;
+            }
+        }
+        if (! empty($s['nis'])) {
+            return Siswa::where('nis', $s['nis'])->first();
+        }
+
+        return null;
     }
 
     protected function saveOrangTua(?Siswa $siswa, array $s): void
