@@ -22,7 +22,6 @@ class Nilai extends Model
     protected $table = 'nilai';
 
     protected $fillable = [
-        'tenant_id',
         'uuid',
         'guru_id',
         'siswa_id',

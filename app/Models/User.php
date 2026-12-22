@@ -37,7 +37,6 @@ class User extends Authenticatable
         'nama_lengkap',
         'nama_pengguna',
         'email',
-        'email_verified_at',
         'kata_sandi',
         'peran',
         'terhubung_dengan',

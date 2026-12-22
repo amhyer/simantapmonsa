@@ -79,16 +79,15 @@ class SemesterAktifService
         $tahunAjaran = $startYear.'/'.($startYear + 1);
         $namaSemester = $isGanjil ? 'ganjil' : 'genap';
 
-        return Semester::withoutGlobalScope(TenantScope::class)->firstOrCreate(
+        return TenantContext::run($tenantId, fn (): Semester => Semester::firstOrCreate(
             [
-                'tenant_id' => $tenantId,
                 'semester_id' => $semesterCode,
             ],
             [
                 'tahun_ajaran' => $tahunAjaran,
                 'nama_semester' => $namaSemester,
             ]
-        );
+        ));
     }
 
     /**
@@ -298,10 +297,10 @@ class SemesterAktifService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $locked->update([
+            $locked->forceFill([
                 'dikunci_at' => now(),
                 'dikunci_oleh' => $actor->id,
-            ]);
+            ])->save();
 
             AktivitasService::log(
                 'ubah',
@@ -339,11 +338,11 @@ class SemesterAktifService
                 'dikunci_oleh' => $locked->dikunci_oleh,
             ];
 
-            $locked->update([
+            $locked->forceFill([
                 'dikunci_at' => null,
                 'dikunci_oleh' => null,
                 'alasan_buka_kunci' => $alasanBersih,
-            ]);
+            ])->save();
 
             AktivitasService::log(
                 'ubah',

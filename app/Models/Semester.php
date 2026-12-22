@@ -12,13 +12,9 @@ class Semester extends Model
     protected $table = 'semesters';
 
     protected $fillable = [
-        'tenant_id',
         'semester_id',
         'tahun_ajaran',
         'nama_semester',
-        'dikunci_at',
-        'dikunci_oleh',
-        'alasan_buka_kunci',
     ];
 
     protected function casts(): array
