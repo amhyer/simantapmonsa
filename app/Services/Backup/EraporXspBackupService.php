@@ -22,6 +22,7 @@ use App\Support\ThrottledFailureLogger;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Dekripsi, Restore, dan Backup arsip `.xsp` (format resmi e-Rapor SD Kemendikdasmen).
@@ -84,27 +85,53 @@ class EraporXspBackupService
     /**
      * Pulihkan data dari arsip `.xsp` e-Rapor ke database SIMANTAP untuk sekolah (tenant) aktif.
      *
+     * Tenant tujuan ditentukan dari argumen eksplisit, user login, atau konteks tenant aktif;
+     * bila masih kosong pada instalasi multi-tenant, NPSN arsip harus cocok dengan tepat satu tenant.
+     *
      * @return array<string, int|string>
      */
     public function restoreFromXsp(string $xspFilePath, ?int $tenantId = null): array
     {
         $tables = $this->extractTablesFromXsp($xspFilePath);
 
-        $tenantId = $tenantId ?? auth()->user()->tenant_id ?? TenantContext::id();
+        $tenantId = $tenantId ?? auth()->user()?->tenant_id ?? TenantContext::id();
         $sekolahRows = $tables['public.tabel_sekolah']['rows'] ?? [];
         $sekolahRow = $sekolahRows[0] ?? [];
         $npsn = trim((string) ($sekolahRow['npsn'] ?? ''));
 
-        if ($tenantId === null && Schema::hasTable('tenants')) {
-            $tenant = $npsn !== '' ? (Tenant::where('npsn', $npsn)->first() ?? Tenant::first()) : Tenant::first();
-            if ($tenant) {
-                $tenantId = (int) $tenant->id;
+        if ($tenantId === null && Schema::hasTable('tenants') && Tenant::hasAnyTenant()) {
+            if ($npsn === '') {
+                throw new RuntimeException('Restore .xsp gagal: tenant tujuan tidak dapat ditentukan karena NPSN arsip kosong dan tidak ada konteks tenant aktif.');
             }
+
+            $kandidat = Tenant::where('npsn', $npsn)->get();
+            if ($kandidat->count() !== 1) {
+                throw new RuntimeException("Restore .xsp gagal: tenant untuk NPSN {$npsn} tidak ditemukan atau tidak unik.");
+            }
+
+            $tenantId = (int) $kandidat->first()->id;
         }
 
+        $tenantContextSebelumnya = TenantContext::id();
         if ($tenantId !== null) {
-            TenantContext::set($tenantId);
+            TenantContext::set((int) $tenantId);
         }
+
+        try {
+            return $this->restoreTables($tables, $sekolahRow, $tenantId !== null ? (int) $tenantId : null);
+        } finally {
+            TenantContext::set($tenantContextSebelumnya);
+        }
+    }
+
+    /**
+     * @param  array<string, array{entry: string, meta: array<string, mixed>, rows: array<int, array<string, mixed>>}>  $tables
+     * @param  array<string, mixed>  $sekolahRow
+     * @return array<string, int|string>
+     */
+    private function restoreTables(array $tables, array $sekolahRow, ?int $tenantId): array
+    {
+        $npsn = trim((string) ($sekolahRow['npsn'] ?? ''));
 
         $stats = [
             'npsn' => $npsn ?: '-',
