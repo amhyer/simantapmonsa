@@ -19,6 +19,7 @@ use App\Services\NilaiErapotAuditService;
 use App\Services\Tenant\TenantQuotaService;
 use App\Support\InitialPassword;
 use App\Support\ThrottledFailureLogger;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -118,7 +119,9 @@ class EraporXspBackupService
         }
 
         try {
-            return $this->restoreTables($tables, $sekolahRow, $tenantId !== null ? (int) $tenantId : null);
+            return DB::transaction(
+                fn (): array => $this->restoreTables($tables, $sekolahRow, $tenantId !== null ? (int) $tenantId : null)
+            );
         } finally {
             TenantContext::set($tenantContextSebelumnya);
         }
