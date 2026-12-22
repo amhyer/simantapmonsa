@@ -14,6 +14,8 @@ use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Support\TenantMode;
+use App\Services\AktivitasService;
+use App\Services\Platform\PlatformSettingService;
 use App\Services\SemesterAktifService;
 use App\Services\SuperAdmin\TenantDataDeletionService;
 use App\Services\SuperAdmin\TenantSubscriptionService;
@@ -368,7 +370,14 @@ class TenantController extends Controller
         }
 
         $nama = $tenant->nama_sekolah;
+        $tenantId = $tenant->id;
         $this->deleteTenantData($tenant);
+
+        Log::warning('Superadmin menghapus permanen tenant.', [
+            'tenant_id' => $tenantId,
+            'nama_sekolah' => $nama,
+            'actor_id' => $request->user()?->id,
+        ]);
 
         return redirect()->route('superadmin.tenants.index')
             ->with('success', "Sekolah '{$nama}' dan seluruh data akun/nilainya berhasil dihapus permanen.");
@@ -376,23 +385,39 @@ class TenantController extends Controller
 
     public function destroyExpiredTenants(Request $request)
     {
-        $today = now()->toDateString();
-        $expiredTenants = Tenant::where(function ($q) use ($today) {
-            $q->whereNotNull('tgl_kedaluwarsa')
-                ->where('tgl_kedaluwarsa', '<', $today);
-        })->orWhere('aktif', false)->get();
+        $graceDays = app(PlatformSettingService::class)->subscriptionGraceDays();
+        $cutoffDate = now()->subDays($graceDays)->toDateString();
+
+        $expiredTenants = Tenant::query()
+            ->where('aktif', true)
+            ->whereNotNull('tgl_kedaluwarsa')
+            ->where('tgl_kedaluwarsa', '<', $cutoffDate)
+            ->get()
+            ->filter(function (Tenant $tenant): bool {
+                $status = strtolower((string) ($tenant->meta['approval_status'] ?? 'approved'));
+
+                return ! in_array($status, ['pending', 'rejected'], true);
+            })
+            ->values();
 
         if ($expiredTenants->isEmpty()) {
-            return back()->with('info', 'Tidak ditemukan sekolah dengan status hosting kedaluwarsa atau nonaktif.');
+            return back()->with('info', 'Tidak ditemukan sekolah aktif yang melewati masa kedaluwarsa dan masa tenggang.');
         }
 
         $count = 0;
         foreach ($expiredTenants as $tenant) {
+            $nama = $tenant->nama_sekolah;
+            $tenantId = $tenant->id;
             $this->deleteTenantData($tenant);
+            Log::warning('Superadmin menghapus permanen tenant kedaluwarsa (bulk).', [
+                'tenant_id' => $tenantId,
+                'nama_sekolah' => $nama,
+                'actor_id' => $request->user()?->id,
+            ]);
             $count++;
         }
 
-        return back()->with('success', "Sebanyak {$count} sekolah yang belum memperpanjang hosting / nonaktif berhasil dihapus permanen.");
+        return back()->with('success', "Sebanyak {$count} sekolah yang melewati masa kedaluwarsa dan masa tenggang berhasil dihapus permanen.");
     }
 
     protected function deleteTenantData(Tenant $tenant): void
