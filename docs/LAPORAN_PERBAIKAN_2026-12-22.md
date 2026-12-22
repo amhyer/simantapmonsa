@@ -160,3 +160,29 @@ Status lokal saat ini: server Redis `127.0.0.1:6379` **aktif & reachable**, namu
 - **Verifikasi Pint & PHPUnit (SQLite in-memory):**
   - Pint pada seluruh 32 berkas migrasi baru: `{"tool":"pint","result":"passed"}`
   - PHPUnit (`SemesterGuardTransactionLockTest`, `AdminDashboardQueryBudgetTest` dengan `RefreshDatabase` menjalankan seluruh 167+ migrasi di SQLite in-memory): `{"tool":"phpunit","result":"passed","tests":4,"passed":4,"assertions":22,"duration_ms":21998}`
+
+---
+
+## Fase 5 — Kualitas Kode (Selesai — 4 Item = 4 Commit)
+
+### Item 11 (`7a68ef1`) — Refactor `EraporXspBackupService::restoreTables()` (CC=107 → <10)
+- **Apa yang diubah:**
+  - Memecah `EraporXspBackupService::restoreTables()` (sebelumnya **CC=107**, ±575 baris) menjadi 8 sub-method kohesif (`restoreSemesters()`, `makeSemesterMetaResolver()`, `restoreSekolahSettings()`, `restorePtkAndUsers()`, `upsertPtkUser()`, `restoreMataPelajaran()`, `restoreRombel()`, `restoreAnggotaKelas()`, `restoreSiswa()`, `restoreJadwalPelajaran()`, `recordRestoreActivity()`).
+- **Verifikasi:**
+  - Pint: `{"tool":"pint","result":"passed"}`
+  - PHPUnit (`EraporXspBackupRestoreTest`): `{"tool":"phpunit","result":"passed","tests":2,"passed":2,"assertions":44,"duration_ms":11244}`
+  - PHPMD `codesize`: `restoreTables()` tidak lagi muncul (CC < 10); CC maksimum di berkas turun dari **107 → 24 (-77,6%)**.
+
+### Item 12 — Ekspansi Test `SemesterAktifService` (65,4% → 93,0% Baris)
+- **Apa yang diubah:**
+  - Menambahkan 5 metode test komprehensif di `tests/Feature/SemesterAktifServiceTest.php` mencakup `ensureInitialSemesterForTenant()`, `scopeSiswa()`, `ptkForActiveSemester()` (jalur aktif & fallback dedup lintas-semester), `currentPeriode()`, `activate()` (penolakan sumber invalid), `activateIfNewer()`, `clearIfActive()`, `findForTenant()`, `close()`, dan `reopen()` (termasuk validasi alasan kosong).
+- **Verifikasi:**
+  - Pint: `{"tool":"pint","result":"passed"}`
+  - PHPUnit (`SemesterAktifServiceTest`, `SemesterGuardTransactionLockTest`): `{"tool":"phpunit","result":"passed","tests":11,"passed":11,"assertions":44,"duration_ms":23693}`
+  - PCOV 1.0.12 (`SemesterAktifService.php`): naik dari **138/211 (65,4%) → 211/227 (93,0%)**.
+
+### Item 13 — Roadmap Kenaikan Level PHPStan Bertahap
+- **Berkas baru:** `docs/ROADMAP_PHPSTAN_BERTAHAP.md` — strategi 5 tahap (Guardrail CI baseline hanya boleh menyusut → Bakar baseline Level 5 → Level 6 → Level 7–8 → Evaluasi selektif Level 9), tanpa mengubah 4.089 error sekaligus.
+
+### Item 14 — Job CI Linux Infection Mutation Testing
+- **Berkas baru:** `infection.json5` dan `.github/workflows/mutation.yml` (runner `ubuntu-latest`, PHP 8.4 + PCOV, bebas bug `IncludeInterceptor` `errno=13` Windows), menargetkan 5 class kritis (`SemesterGuard`, `SemesterAktifService`, `CbtScoring`, `CbtExamService`, `DapodikSyncService`), dipicu `workflow_dispatch` + `schedule` mingguan dengan upload artifact laporan mutasi.
