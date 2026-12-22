@@ -333,16 +333,35 @@ class UserController extends Controller
         $hasil = $this->accounts->resetPasswordInstan($user, $request->user()?->id);
 
         if ($request->expectsJson() || $request->ajax()) {
+            // Respons memuat kredensial (sandi baru). Cegah penyimpanan pada cache
+            // browser, proxy, atau riwayat lampiran — setara InitialPasswordExportService::streamOnce.
             return response()->json([
                 'success' => true,
                 'nama' => $user->nama_lengkap,
                 'username' => $user->nama_pengguna,
                 'password_baru' => $hasil['password_baru'],
                 'message' => $hasil['message'],
-            ]);
+            ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
         }
 
-        return back()->with('success', $hasil['message']);
+        // Jalur non-AJAX (form biasa): JANGAN pernah menaruh sandi plaintext di session flash
+        // (session store database/file = penyimpanan permanen). Kredensial dialirkan lewat
+        // tautan unduhan sekali-pakai terenkripsi, sama seperti ekspor sandi awal.
+        $eksporUrl = app(InitialPasswordExportService::class)->store(
+            (int) $request->user()?->id,
+            TenantContext::id(),
+            [[
+                'nama' => $user->nama_lengkap,
+                'kelas' => '-',
+                'username' => $user->nama_pengguna,
+                'password' => $hasil['password_baru'],
+            ]]
+        );
+
+        return redirect()->route('admin.users.index')
+            ->with('success', 'Sandi pengguna berhasil direset. Sandi baru tidak disimpan di sesi.')
+            ->with('ekspor_sandi_url', $eksporUrl)
+            ->with('ekspor_sandi_catatan', "Sandi baru untuk {$user->nama_lengkap} hanya tersedia pada tautan unduhan sekali-pakai di bawah ini (berlaku 10 menit).");
     }
 
     /**
@@ -425,7 +444,9 @@ class UserController extends Controller
             : null;
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'peringatan_sandi' => $warning] + $result);
+            // Respons memuat `ekspor_url` (tautan unduhan kredensial sekali pakai).
+            return response()->json(['success' => true, 'peringatan_sandi' => $warning] + $result)
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
         }
 
         $redirect = redirect()->route('admin.users.index')->with('success', $result['message']);
