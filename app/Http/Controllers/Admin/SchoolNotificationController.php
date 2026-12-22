@@ -7,6 +7,7 @@ use App\Models\PlatformNotification;
 use App\Models\PlatformNotificationReceipt;
 use App\Models\SchoolSupportTicket;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Services\Navigation\RoleTaskSummaryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -124,7 +125,7 @@ class SchoolNotificationController extends Controller
 
         // Daftar notifikasi topbar ter-cache singkat di RoleTaskSummaryService;
         // invalidate agar pemberitahuan yang baru diakui langsung hilang.
-        app(\App\Services\Navigation\RoleTaskSummaryService::class)->forgetFor(auth()->user());
+        app(RoleTaskSummaryService::class)->forgetFor(auth()->user());
 
         return back()->with('success', $tanggapan !== ''
             ? 'Konfirmasi & laporan tindak lanjut sekolah berhasil dikirim ke Super Admin.'

@@ -95,88 +95,88 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
 
         Route::middleware('semester.open')->group(function () {
             // Alokasi Waktu
-        Route::get('/alokasi', [AlokasiWaktuController::class, 'index'])->name('alokasi.index');
-        Route::post('/alokasi', [AlokasiWaktuController::class, 'store'])->middleware('throttle:30,1')->name('alokasi.store');
-        Route::post('/alokasi/standar', [AlokasiWaktuController::class, 'isiStandar'])->middleware('throttle:15,1')->name('alokasi.standar');
-        Route::get('/alokasi/cetak-pdf', [AlokasiWaktuController::class, 'cetakPdf'])->name('alokasi.pdf');
+            Route::get('/alokasi', [AlokasiWaktuController::class, 'index'])->name('alokasi.index');
+            Route::post('/alokasi', [AlokasiWaktuController::class, 'store'])->middleware('throttle:30,1')->name('alokasi.store');
+            Route::post('/alokasi/standar', [AlokasiWaktuController::class, 'isiStandar'])->middleware('throttle:15,1')->name('alokasi.standar');
+            Route::get('/alokasi/cetak-pdf', [AlokasiWaktuController::class, 'cetakPdf'])->name('alokasi.pdf');
 
-        // Capaian Pembelajaran (CP)
-        Route::get('/cp', [CpController::class, 'index'])->name('cp.index');
-        Route::post('/cp', [CpController::class, 'store'])->middleware('throttle:30,1')->name('cp.store');
-        Route::put('/cp/{cp}', [CpController::class, 'update'])->middleware('throttle:30,1')->name('cp.update');
-        Route::delete('/cp/{cp}', [CpController::class, 'destroy'])->middleware('throttle:30,1')->name('cp.destroy');
-        Route::post('/cp/ai', [CpController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('cp.ai');
-        Route::post('/cp/standar-bskap', [CpController::class, 'muatStandarBskap'])->middleware('throttle:15,1')->name('cp.standar');
-        Route::post('/cp/import-excel', [CpController::class, 'importExcel'])->middleware('throttle:15,1')->name('cp.import');
-        Route::get('/cp/export-excel', [CpController::class, 'exportExcel'])->name('cp.excel');
-        Route::get('/cp/cetak-pdf', [CpController::class, 'cetakPdf'])->name('cp.pdf');
+            // Capaian Pembelajaran (CP)
+            Route::get('/cp', [CpController::class, 'index'])->name('cp.index');
+            Route::post('/cp', [CpController::class, 'store'])->middleware('throttle:30,1')->name('cp.store');
+            Route::put('/cp/{cp}', [CpController::class, 'update'])->middleware('throttle:30,1')->name('cp.update');
+            Route::delete('/cp/{cp}', [CpController::class, 'destroy'])->middleware('throttle:30,1')->name('cp.destroy');
+            Route::post('/cp/ai', [CpController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('cp.ai');
+            Route::post('/cp/standar-bskap', [CpController::class, 'muatStandarBskap'])->middleware('throttle:15,1')->name('cp.standar');
+            Route::post('/cp/import-excel', [CpController::class, 'importExcel'])->middleware('throttle:15,1')->name('cp.import');
+            Route::get('/cp/export-excel', [CpController::class, 'exportExcel'])->name('cp.excel');
+            Route::get('/cp/cetak-pdf', [CpController::class, 'cetakPdf'])->name('cp.pdf');
 
-        // Tujuan Pembelajaran (TP)
-        Route::get('/tp', [PmTpController::class, 'index'])->name('tp.index');
-        Route::post('/tp', [PmTpController::class, 'store'])->middleware('throttle:30,1')->name('tp.store');
-        Route::put('/tp/{tp}', [PmTpController::class, 'update'])->middleware('throttle:30,1')->name('tp.update');
-        Route::delete('/tp/{tp}', [PmTpController::class, 'destroy'])->middleware('throttle:30,1')->name('tp.destroy');
-        Route::post('/tp/ai', [PmTpController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('tp.ai');
-        Route::post('/tp/import-excel', [PmTpController::class, 'importExcel'])->middleware('throttle:15,1')->name('tp.import');
-        Route::post('/tp/sinkron-erapor', [PmTpController::class, 'sinkronErapor'])->middleware('throttle:15,1')->name('tp.sinkron-erapor');
-        Route::get('/tp/export-excel', [PmTpController::class, 'exportExcel'])->name('tp.excel');
-        Route::get('/tp/cetak-pdf', [PmTpController::class, 'cetakPdf'])->name('tp.pdf');
+            // Tujuan Pembelajaran (TP)
+            Route::get('/tp', [PmTpController::class, 'index'])->name('tp.index');
+            Route::post('/tp', [PmTpController::class, 'store'])->middleware('throttle:30,1')->name('tp.store');
+            Route::put('/tp/{tp}', [PmTpController::class, 'update'])->middleware('throttle:30,1')->name('tp.update');
+            Route::delete('/tp/{tp}', [PmTpController::class, 'destroy'])->middleware('throttle:30,1')->name('tp.destroy');
+            Route::post('/tp/ai', [PmTpController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('tp.ai');
+            Route::post('/tp/import-excel', [PmTpController::class, 'importExcel'])->middleware('throttle:15,1')->name('tp.import');
+            Route::post('/tp/sinkron-erapor', [PmTpController::class, 'sinkronErapor'])->middleware('throttle:15,1')->name('tp.sinkron-erapor');
+            Route::get('/tp/export-excel', [PmTpController::class, 'exportExcel'])->name('tp.excel');
+            Route::get('/tp/cetak-pdf', [PmTpController::class, 'cetakPdf'])->name('tp.pdf');
 
-        // Alur Tujuan Pembelajaran (ATP)
-        Route::get('/atp', [AtpController::class, 'index'])->name('atp.index');
-        Route::post('/atp', [AtpController::class, 'simpanAlur'])->middleware('throttle:30,1')->name('atp.simpan');
-        Route::post('/atp/ai', [AtpController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('atp.ai');
-        Route::get('/atp/cetak-pdf', [AtpController::class, 'cetakPdf'])->name('atp.pdf');
+            // Alur Tujuan Pembelajaran (ATP)
+            Route::get('/atp', [AtpController::class, 'index'])->name('atp.index');
+            Route::post('/atp', [AtpController::class, 'simpanAlur'])->middleware('throttle:30,1')->name('atp.simpan');
+            Route::post('/atp/ai', [AtpController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('atp.ai');
+            Route::get('/atp/cetak-pdf', [AtpController::class, 'cetakPdf'])->name('atp.pdf');
 
-        // Buku Paket (SIBI)
-        Route::get('/buku-paket', [BukuPaketController::class, 'index'])->name('buku-paket.index');
-        Route::post('/buku-paket', [BukuPaketController::class, 'store'])->middleware('throttle:30,1')->name('buku-paket.store');
-        Route::post('/buku-paket/ai', [BukuPaketController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('buku-paket.ai');
+            // Buku Paket (SIBI)
+            Route::get('/buku-paket', [BukuPaketController::class, 'index'])->name('buku-paket.index');
+            Route::post('/buku-paket', [BukuPaketController::class, 'store'])->middleware('throttle:30,1')->name('buku-paket.store');
+            Route::post('/buku-paket/ai', [BukuPaketController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('buku-paket.ai');
 
-        // KKTP
-        Route::get('/kktp', [KktpController::class, 'index'])->name('kktp.index');
-        Route::post('/kktp/interval', [KktpController::class, 'simpanInterval'])->middleware('throttle:30,1')->name('kktp.interval');
-        Route::post('/kktp/item', [KktpController::class, 'simpanItem'])->middleware('throttle:30,1')->name('kktp.item');
-        Route::get('/kktp/export-excel', [KktpController::class, 'exportExcel'])->name('kktp.excel');
-        Route::get('/kktp/cetak-pdf', [KktpController::class, 'cetakPdf'])->name('kktp.pdf');
+            // KKTP
+            Route::get('/kktp', [KktpController::class, 'index'])->name('kktp.index');
+            Route::post('/kktp/interval', [KktpController::class, 'simpanInterval'])->middleware('throttle:30,1')->name('kktp.interval');
+            Route::post('/kktp/item', [KktpController::class, 'simpanItem'])->middleware('throttle:30,1')->name('kktp.item');
+            Route::get('/kktp/export-excel', [KktpController::class, 'exportExcel'])->name('kktp.excel');
+            Route::get('/kktp/cetak-pdf', [KktpController::class, 'cetakPdf'])->name('kktp.pdf');
 
-        // Fase 2: Kalender Pendidikan & Hari Libur
-        Route::get('/kalender', [KalenderController::class, 'index'])->name('kalender.index');
-        Route::post('/kalender', [KalenderController::class, 'simpanKalender'])->middleware('throttle:30,1')->name('kalender.simpan');
-        Route::post('/kalender/default', [KalenderController::class, 'isiDefault'])->middleware('throttle:15,1')->name('kalender.default');
-        Route::post('/kalender/libur', [KalenderController::class, 'storeLibur'])->middleware('throttle:30,1')->name('kalender.libur.store');
-        Route::delete('/kalender/libur/{libur}', [KalenderController::class, 'destroyLibur'])->middleware('throttle:30,1')->name('kalender.libur.destroy');
+            // Fase 2: Kalender Pendidikan & Hari Libur
+            Route::get('/kalender', [KalenderController::class, 'index'])->name('kalender.index');
+            Route::post('/kalender', [KalenderController::class, 'simpanKalender'])->middleware('throttle:30,1')->name('kalender.simpan');
+            Route::post('/kalender/default', [KalenderController::class, 'isiDefault'])->middleware('throttle:15,1')->name('kalender.default');
+            Route::post('/kalender/libur', [KalenderController::class, 'storeLibur'])->middleware('throttle:30,1')->name('kalender.libur.store');
+            Route::delete('/kalender/libur/{libur}', [KalenderController::class, 'destroyLibur'])->middleware('throttle:30,1')->name('kalender.libur.destroy');
 
-        // Fase 2: Program Tahunan (Prota)
-        Route::get('/prota', [ProtaController::class, 'index'])->name('prota.index');
-        Route::post('/prota', [ProtaController::class, 'store'])->middleware('throttle:30,1')->name('prota.store');
-        Route::post('/prota/ambil-atp', [ProtaController::class, 'ambilDariAtp'])->middleware('throttle:15,1')->name('prota.ambil-atp');
-        Route::post('/prota/ai', [ProtaController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('prota.ai');
-        Route::get('/prota/cetak-pdf', [ProtaController::class, 'cetakPdf'])->name('prota.pdf');
+            // Fase 2: Program Tahunan (Prota)
+            Route::get('/prota', [ProtaController::class, 'index'])->name('prota.index');
+            Route::post('/prota', [ProtaController::class, 'store'])->middleware('throttle:30,1')->name('prota.store');
+            Route::post('/prota/ambil-atp', [ProtaController::class, 'ambilDariAtp'])->middleware('throttle:15,1')->name('prota.ambil-atp');
+            Route::post('/prota/ai', [ProtaController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('prota.ai');
+            Route::get('/prota/cetak-pdf', [ProtaController::class, 'cetakPdf'])->name('prota.pdf');
 
-        // Fase 2: Program Semester (Prosem Matriks)
-        Route::get('/prosem', [ProsemController::class, 'index'])->name('prosem.index');
-        Route::post('/prosem/susun', [ProsemController::class, 'susunOtomatis'])->middleware('throttle:15,1')->name('prosem.susun');
-        Route::post('/prosem', [ProsemController::class, 'storeBaris'])->middleware('throttle:30,1')->name('prosem.store');
-        Route::delete('/prosem/{prosem}', [ProsemController::class, 'destroyBaris'])->middleware('throttle:30,1')->name('prosem.destroy');
-        Route::get('/prosem/cetak-pdf', [ProsemController::class, 'cetakPdf'])->name('prosem.pdf');
+            // Fase 2: Program Semester (Prosem Matriks)
+            Route::get('/prosem', [ProsemController::class, 'index'])->name('prosem.index');
+            Route::post('/prosem/susun', [ProsemController::class, 'susunOtomatis'])->middleware('throttle:15,1')->name('prosem.susun');
+            Route::post('/prosem', [ProsemController::class, 'storeBaris'])->middleware('throttle:30,1')->name('prosem.store');
+            Route::delete('/prosem/{prosem}', [ProsemController::class, 'destroyBaris'])->middleware('throttle:30,1')->name('prosem.destroy');
+            Route::get('/prosem/cetak-pdf', [ProsemController::class, 'cetakPdf'])->name('prosem.pdf');
 
-        // Fase 3 & Sprint 3: Generator Batch (Jadwal + Pratinjau + Bundel 1 Semester) + Bantuan AI RPM & Jurnal
-        Route::get('/generate', [GeneratorBatchController::class, 'index'])->name('generate.index');
-        Route::post('/generate/pratinjau', [GeneratorBatchController::class, 'pratinjau'])->middleware('throttle:30,1')->name('generate.pratinjau');
-        Route::post('/generate/batch', [GeneratorBatchController::class, 'generateBatch'])->middleware('throttle:15,1')->name('generate.batch');
-        Route::post('/generate/rpm-ai', [GeneratorBatchController::class, 'generateRpmAi'])->middleware('throttle:15,1')->name('generate.rpm-ai');
-        Route::post('/generate/jurnal-ai', [GeneratorBatchController::class, 'generateJurnalAi'])->middleware('throttle:15,1')->name('generate.jurnal-ai');
-        Route::get('/bundel-pdf', [GeneratorBatchController::class, 'cetakBundelSemesterPdf'])->name('bundel.pdf');
+            // Fase 3 & Sprint 3: Generator Batch (Jadwal + Pratinjau + Bundel 1 Semester) + Bantuan AI RPM & Jurnal
+            Route::get('/generate', [GeneratorBatchController::class, 'index'])->name('generate.index');
+            Route::post('/generate/pratinjau', [GeneratorBatchController::class, 'pratinjau'])->middleware('throttle:30,1')->name('generate.pratinjau');
+            Route::post('/generate/batch', [GeneratorBatchController::class, 'generateBatch'])->middleware('throttle:15,1')->name('generate.batch');
+            Route::post('/generate/rpm-ai', [GeneratorBatchController::class, 'generateRpmAi'])->middleware('throttle:15,1')->name('generate.rpm-ai');
+            Route::post('/generate/jurnal-ai', [GeneratorBatchController::class, 'generateJurnalAi'])->middleware('throttle:15,1')->name('generate.jurnal-ai');
+            Route::get('/bundel-pdf', [GeneratorBatchController::class, 'cetakBundelSemesterPdf'])->name('bundel.pdf');
 
-        // Fase 3: Kokurikuler Pembelajaran Mendalam
-        Route::get('/kokurikuler', [KokurikulerPmController::class, 'index'])->name('kokurikuler.index');
-        Route::post('/kokurikuler', [KokurikulerPmController::class, 'store'])->middleware('throttle:30,1')->name('kokurikuler.store');
-        Route::put('/kokurikuler/{kokurikuler}', [KokurikulerPmController::class, 'update'])->middleware('throttle:30,1')->name('kokurikuler.update');
-        Route::delete('/kokurikuler/{kokurikuler}', [KokurikulerPmController::class, 'destroy'])->middleware('throttle:30,1')->name('kokurikuler.destroy');
-        Route::post('/kokurikuler/ai', [KokurikulerPmController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('kokurikuler.ai');
-        Route::get('/kokurikuler/export-excel', [KokurikulerPmController::class, 'exportExcel'])->name('kokurikuler.excel');
-        Route::get('/kokurikuler/cetak-pdf', [KokurikulerPmController::class, 'cetakPdf'])->name('kokurikuler.pdf');
+            // Fase 3: Kokurikuler Pembelajaran Mendalam
+            Route::get('/kokurikuler', [KokurikulerPmController::class, 'index'])->name('kokurikuler.index');
+            Route::post('/kokurikuler', [KokurikulerPmController::class, 'store'])->middleware('throttle:30,1')->name('kokurikuler.store');
+            Route::put('/kokurikuler/{kokurikuler}', [KokurikulerPmController::class, 'update'])->middleware('throttle:30,1')->name('kokurikuler.update');
+            Route::delete('/kokurikuler/{kokurikuler}', [KokurikulerPmController::class, 'destroy'])->middleware('throttle:30,1')->name('kokurikuler.destroy');
+            Route::post('/kokurikuler/ai', [KokurikulerPmController::class, 'aiGenerate'])->middleware('throttle:15,1')->name('kokurikuler.ai');
+            Route::get('/kokurikuler/export-excel', [KokurikulerPmController::class, 'exportExcel'])->name('kokurikuler.excel');
+            Route::get('/kokurikuler/cetak-pdf', [KokurikulerPmController::class, 'cetakPdf'])->name('kokurikuler.pdf');
         });
     });
 
