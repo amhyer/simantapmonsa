@@ -138,3 +138,25 @@ Status lokal saat ini: server Redis `127.0.0.1:6379` **aktif & reachable**, namu
    - Ubah `CACHE_STORE=redis` di `.env` → jalankan `php artisan config:clear && php artisan cache:clear` → verifikasi `/admin/dashboard` turun dari **32 → ~18 query** (0 query ke tabel `cache`) dan `/admin/data_siswa` turun dari **22 → ~10 query**.
 5. **Prosedur Rollback Instan (<30 detik):**
    - Kembalikan `CACHE_STORE=database` di `.env` + `php artisan config:clear`; tabel `cache` dan `cache_locks` di PostgreSQL tetap ada tanpa perlu migrasi ulang.
+
+---
+
+## Fase 4 — Integritas Struktural (Selesai — 31 Commit FK + 1 Commit Index Komposit)
+
+### Item 9 — Penambahan Foreign Key pada 31 Tabel (33 Kolom `*_id`, 1 Tabel = 1 Migrasi = 1 Commit)
+- **Pengecekan baris yatim:** Sebelum setiap `ALTER TABLE`, dijalankan query pengecekan baris yatim langsung pada `simantap_db` — **0 baris yatim ditemukan di seluruh 31 tabel**.
+- **31 migrasi & 31 commit terpisah** (`database/migrations/2026_12_22_160001_...` s/d `...160031_...`):
+  - **Batch 4a (8 tabel aktif):** `kenaikan_kelas`, `p5_penilaian`, `p5_projek`, `pm_kalender_pendidikan`, `menu_usage_daily`, `tenant_settings`, `jadwal_pelajaran` (`parent_id`), `kegiatan_kokurikuler` (`koordinator_id`).
+  - **Batch 4b (23 tabel lainnya):** `catatan_wali`, `kelulusan`, `nilai_kokurikuler`, `p5_kelompok` (`tenant_id`, `koordinator_id`), `p5_nilai_subelemen`, `p5_projek_capaian`, `p5_target_capaian`, 13 tabel `pm_*`, `sikap_siswa`, `siswa_belajar`, `status_nilai` (`tenant_id`, `guru_id`).
+- **4 kolom dikecualikan secara sadar:** `sessions.user_id` (standar Laravel sessions) dan `nilai_erapor_audit_logs.{guru_id, nilai_erapor_id, siswa_id}` (jejak audit *immutable*).
+
+### Item 10 — Index Komposit Anti-Seq Scan
+- **Migrasi baru:** `database/migrations/2026_12_22_160032_add_composite_indexes_for_erapor_and_cbt.php`
+  - `kehadiran_tenant_tanggal_idx (tenant_id, tanggal)`
+  - `cbt_results_tenant_session_idx (tenant_id, session_id)`
+  - `siswa_tenant_semester_idx (tenant_id, semester_id)`
+- **Verifikasi `EXPLAIN (ANALYZE, BUFFERS)` nyata (`simantap_db`):**
+  - `Q3_kehadiran_tenant_tanggal`: beralih dari 15× skip-scan pada `kehadiran_guru_id_tanggal_index` (35 buffer) menjadi **1× `Bitmap Index Scan on kehadiran_tenant_tanggal_idx`** (3 buffer, **2,763 ms**).
+- **Verifikasi Pint & PHPUnit (SQLite in-memory):**
+  - Pint pada seluruh 32 berkas migrasi baru: `{"tool":"pint","result":"passed"}`
+  - PHPUnit (`SemesterGuardTransactionLockTest`, `AdminDashboardQueryBudgetTest` dengan `RefreshDatabase` menjalankan seluruh 167+ migrasi di SQLite in-memory): `{"tool":"phpunit","result":"passed","tests":4,"passed":4,"assertions":22,"duration_ms":21998}`
