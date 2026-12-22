@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Guru;
 
+use App\Exceptions\SemesterTerkunciException;
 use App\Http\Controllers\Controller;
 use App\Models\JadwalPelajaran;
 use App\Models\NilaiErapot;
@@ -154,6 +155,7 @@ class NilaiErapotController extends Controller
 
         DB::beginTransaction();
         try {
+            app(SemesterGuard::class)->lockTerbuka($request->tahun_ajaran, $request->semester);
             $berhasil = 0;
             foreach ($request->nilai as $item) {
                 $adaFormatif = isset($item['formatif']) && $item['formatif'] !== '';
@@ -223,6 +225,10 @@ class NilaiErapotController extends Controller
             DB::commit();
 
             return response()->json(['success' => true, 'message' => "{$berhasil} nilai berhasil disimpan.", 'count' => $berhasil]);
+        } catch (SemesterTerkunciException $e) {
+            DB::rollBack();
+
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Gagal menyimpan nilai erapor: '.$e->getMessage());
@@ -291,23 +297,31 @@ class NilaiErapotController extends Controller
             ], 403);
         }
 
-        $nilai->guru_id = $guru->id;
-        $nilai->kelas = $kelasAsli;
-        $nilai->jadwal_pelajaran_id = $jadwalId;
-        $field = 'nilai_'.$request->field;
-        $nilai->$field = $request->value ?? 0;
-        $nilai->save();
+        [$nilaiAkhir, $predikat, $deskripsi] = app(SemesterGuard::class)->dalamTransaksiTerbuka(
+            function () use ($nilai, $guru, $kelasAsli, $jadwalId, $request, $bobot, $kkm): array {
+                $nilai->guru_id = $guru->id;
+                $nilai->kelas = $kelasAsli;
+                $nilai->jadwal_pelajaran_id = $jadwalId;
+                $field = 'nilai_'.$request->field;
+                $nilai->$field = $request->value ?? 0;
+                $nilai->save();
 
-        $nilaiAkhir = $nilai->hitungNilaiAkhir($bobot['formatif'], $bobot['sumatif'], $bobot['sumatif_akhir']);
-        $predikat = $nilai->generatePredikat($kkm);
-        $nilai->update([
-            'nilai_akhir' => $nilaiAkhir,
-            'predikat' => $predikat,
-        ]);
-        $nilai->deskripsi_capaian = $nilai->generateDeskripsi();
-        $nilai->save();
+                $nilaiAkhir = $nilai->hitungNilaiAkhir($bobot['formatif'], $bobot['sumatif'], $bobot['sumatif_akhir']);
+                $predikat = $nilai->generatePredikat($kkm);
+                $nilai->update([
+                    'nilai_akhir' => $nilaiAkhir,
+                    'predikat' => $predikat,
+                ]);
+                $nilai->deskripsi_capaian = $nilai->generateDeskripsi();
+                $nilai->save();
 
-        return response()->json(['success' => true, 'nilai_akhir' => $nilaiAkhir, 'predikat' => $predikat, 'deskripsi' => $nilai->deskripsi_capaian]);
+                return [$nilaiAkhir, $predikat, $nilai->deskripsi_capaian];
+            },
+            $request->tahun_ajaran,
+            $request->semester,
+        );
+
+        return response()->json(['success' => true, 'nilai_akhir' => $nilaiAkhir, 'predikat' => $predikat, 'deskripsi' => $deskripsi]);
     }
 
     public function deskripsi(Request $request, $siswaId)

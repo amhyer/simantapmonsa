@@ -7,6 +7,7 @@ use App\Models\Kuis;
 use App\Models\Nilai;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
+use App\Models\Semester;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\NilaiService;
@@ -133,10 +134,9 @@ class InputNilaiController extends Controller
             ], 423);
         }
 
-        // Nilai masuk ke semester AKTIF dan dicek kuncinya terhadap semester itu.
-        $semesterTarget = app(SemesterGuard::class)->resolveSemester();
+        // Nilai masuk ke semester AKTIF; validasi cepat sebelum pre-read, lalu kunci
+        // baris semester (`FOR SHARE`) di dalam transaksi tulis agar bebas TOCTOU.
         app(SemesterGuard::class)->assertTerbuka();
-        $semesterTargetId = $semesterTarget?->id !== null ? (int) $semesterTarget->id : null;
 
         $jenis = $validated['jenis'] === 'UH' ? 'Ulangan Harian' : $validated['jenis'];
 
@@ -163,7 +163,8 @@ class InputNilaiController extends Controller
             }
         }
 
-        DB::transaction(function () use ($validated, $user, $ownedSiswaIds, $namaBySiswa, $jenis, $semesterTargetId, &$saved) {
+        app(SemesterGuard::class)->dalamTransaksiTerbuka(function (?Semester $semesterTarget) use ($validated, $user, $ownedSiswaIds, $namaBySiswa, $jenis, &$saved) {
+            $semesterTargetId = $semesterTarget?->id !== null ? (int) $semesterTarget->id : null;
             foreach ($validated['nilai'] as $item) {
                 if ($item['nilai'] === null || $item['nilai'] === '') {
                     continue;

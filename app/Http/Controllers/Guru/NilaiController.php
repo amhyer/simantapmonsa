@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Nilai;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
+use App\Models\Semester;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\SemesterAktifService;
@@ -102,23 +103,24 @@ class NilaiController extends Controller
             return back()->with('error', "Input nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
 
-        // Semester ditentukan dari TANGGAL nilai (bukan semester aktif), sehingga nilai
-        // bertanggal mundur tidak bisa menembus semester lama yang sudah dikunci.
-        $semester = app(SemesterGuard::class)->assertTerbukaUntukTanggal($validated['tanggal']);
-
-        $nilai = Nilai::create([
-            'uuid' => Str::uuid(),
-            'semester_id' => $semester?->id,
-            'guru_id' => $guru->id,
-            'siswa_id' => $validated['siswa_id'],
-            'nama_guru' => $guru->nama_lengkap,
-            'nama_siswa' => $siswa->nama_peserta_didik,
-            'tanggal' => $validated['tanggal'],
-            'jenis' => $validated['jenis'],
-            'judul_penilaian' => $validated['judul_penilaian'],
-            'mata_pelajaran' => $validated['mata_pelajaran'],
-            'nilai' => $validated['nilai'],
-        ]);
+        // Semester ditentukan dari TANGGAL nilai & dikunci (`FOR SHARE`) di dalam
+        // transaksi tulis agar tidak tembus saat admin memanggil close() bersamaan.
+        $nilai = app(SemesterGuard::class)->dalamTransaksiTerbukaUntukTanggal(
+            $validated['tanggal'],
+            fn (?Semester $semester): Nilai => Nilai::create([
+                'uuid' => Str::uuid(),
+                'semester_id' => $semester?->id,
+                'guru_id' => $guru->id,
+                'siswa_id' => $validated['siswa_id'],
+                'nama_guru' => $guru->nama_lengkap,
+                'nama_siswa' => $siswa->nama_peserta_didik,
+                'tanggal' => $validated['tanggal'],
+                'jenis' => $validated['jenis'],
+                'judul_penilaian' => $validated['judul_penilaian'],
+                'mata_pelajaran' => $validated['mata_pelajaran'],
+                'nilai' => $validated['nilai'],
+            ])
+        );
 
         $this->syncToGoogleSheet('nilai', $nilai);
 
@@ -173,18 +175,28 @@ class NilaiController extends Controller
             return back()->with('error', "Input nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
         }
 
-        // Tanggal baru juga tidak boleh dipindahkan ke semester yang terkunci.
-        $semester = app(SemesterGuard::class)->assertTerbukaUntukTanggal($validated['tanggal']);
-        $nilai->update([
-            'semester_id' => $semester?->id,
-            'siswa_id' => $validated['siswa_id'],
-            'nama_siswa' => $siswa->nama_peserta_didik,
-            'tanggal' => $validated['tanggal'],
-            'jenis' => $validated['jenis'],
-            'judul_penilaian' => $validated['judul_penilaian'],
-            'mata_pelajaran' => $validated['mata_pelajaran'],
-            'nilai' => $validated['nilai'],
-        ]);
+        // Kunci semester asal & semester tanggal baru (`FOR SHARE`) di dalam transaksi tulis.
+        app(SemesterGuard::class)->dalamTransaksiTerbukaUntukBaris(
+            $nilai->semester_id,
+            $nilai->tanggal,
+            function () use ($nilai, $validated, $siswa): void {
+                app(SemesterGuard::class)->dalamTransaksiTerbukaUntukTanggal(
+                    $validated['tanggal'],
+                    function (?Semester $semester) use ($nilai, $validated, $siswa): void {
+                        $nilai->update([
+                            'semester_id' => $semester?->id,
+                            'siswa_id' => $validated['siswa_id'],
+                            'nama_siswa' => $siswa->nama_peserta_didik,
+                            'tanggal' => $validated['tanggal'],
+                            'jenis' => $validated['jenis'],
+                            'judul_penilaian' => $validated['judul_penilaian'],
+                            'mata_pelajaran' => $validated['mata_pelajaran'],
+                            'nilai' => $validated['nilai'],
+                        ]);
+                    }
+                );
+            }
+        );
 
         return redirect()->route('guru.nilai.index')->with('success', 'Nilai berhasil diperbarui.');
     }
@@ -194,12 +206,15 @@ class NilaiController extends Controller
         if ($nilai->guru_id !== auth()->id()) {
             abort(403);
         }
-        app(SemesterGuard::class)->assertTerbukaUntukBaris($nilai->semester_id, $nilai->tanggal);
         $siswa = Siswa::find($nilai->siswa_id);
         if ($siswa && $siswa->kelas && Rombel::apakahTerkunciUntukKelas($siswa->kelas)) {
             return back()->with('error', "Penghapusan nilai untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.");
         }
-        $nilai->delete();
+        app(SemesterGuard::class)->dalamTransaksiTerbukaUntukBaris(
+            $nilai->semester_id,
+            $nilai->tanggal,
+            fn () => $nilai->delete()
+        );
 
         return redirect()->route('guru.nilai.index')->with('success', 'Nilai berhasil dihapus.');
     }

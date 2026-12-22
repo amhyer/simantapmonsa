@@ -11,6 +11,7 @@ use App\Services\Navigation\SchoolDataAvailabilityService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 
@@ -284,25 +285,36 @@ class SemesterAktifService
 
     /**
      * Tutup/kunci semester sehingga tidak dapat lagi diubah oleh jalur tulis nilai.
+     *
+     * Menggunakan transaksi + `lockForUpdate()` (`SELECT ... FOR UPDATE`) agar saling
+     * eksklusif dengan `sharedLock()` (`FOR SHARE`) di `SemesterGuard` (menutup celah TOCTOU).
      */
     public function close(Semester $semester, User $actor): Semester
     {
-        $semester->update([
-            'dikunci_at' => now(),
-            'dikunci_oleh' => $actor->id,
-        ]);
+        return DB::transaction(function () use ($semester, $actor): Semester {
+            /** @var Semester $locked */
+            $locked = Semester::withoutGlobalScope(TenantScope::class)
+                ->whereKey($semester->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        AktivitasService::log(
-            'ubah',
-            'Tutup Semester',
-            "Semester {$semester->label} ({$semester->semester_id}) ditutup/dikunci oleh {$actor->nama_lengkap}.",
-            'semester',
-            (int) $semester->id,
-            ['dikunci_at' => null],
-            ['dikunci_at' => $semester->dikunci_at?->toIso8601String(), 'dikunci_oleh' => $actor->id],
-        );
+            $locked->update([
+                'dikunci_at' => now(),
+                'dikunci_oleh' => $actor->id,
+            ]);
 
-        return $semester->fresh() ?? $semester;
+            AktivitasService::log(
+                'ubah',
+                'Tutup Semester',
+                "Semester {$locked->label} ({$locked->semester_id}) ditutup/dikunci oleh {$actor->nama_lengkap}.",
+                'semester',
+                (int) $locked->id,
+                ['dikunci_at' => null],
+                ['dikunci_at' => $locked->dikunci_at?->toIso8601String(), 'dikunci_oleh' => $actor->id],
+            );
+
+            return $locked->fresh() ?? $locked;
+        });
     }
 
     /**
@@ -315,28 +327,36 @@ class SemesterAktifService
             throw new InvalidArgumentException('Alasan pembukaan kembali semester wajib diisi.');
         }
 
-        $lama = [
-            'dikunci_at' => $semester->dikunci_at?->toIso8601String(),
-            'dikunci_oleh' => $semester->dikunci_oleh,
-        ];
+        return DB::transaction(function () use ($semester, $actor, $alasanBersih): Semester {
+            /** @var Semester $locked */
+            $locked = Semester::withoutGlobalScope(TenantScope::class)
+                ->whereKey($semester->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $semester->update([
-            'dikunci_at' => null,
-            'dikunci_oleh' => null,
-            'alasan_buka_kunci' => $alasanBersih,
-        ]);
+            $lama = [
+                'dikunci_at' => $locked->dikunci_at?->toIso8601String(),
+                'dikunci_oleh' => $locked->dikunci_oleh,
+            ];
 
-        AktivitasService::log(
-            'ubah',
-            'Buka Kembali Semester',
-            "Semester {$semester->label} ({$semester->semester_id}) dibuka kembali oleh {$actor->nama_lengkap}. Alasan: {$alasanBersih}",
-            'semester',
-            (int) $semester->id,
-            $lama,
-            ['dikunci_at' => null, 'alasan_buka_kunci' => $alasanBersih],
-        );
+            $locked->update([
+                'dikunci_at' => null,
+                'dikunci_oleh' => null,
+                'alasan_buka_kunci' => $alasanBersih,
+            ]);
 
-        return $semester->fresh() ?? $semester;
+            AktivitasService::log(
+                'ubah',
+                'Buka Kembali Semester',
+                "Semester {$locked->label} ({$locked->semester_id}) dibuka kembali oleh {$actor->nama_lengkap}. Alasan: {$alasanBersih}",
+                'semester',
+                (int) $locked->id,
+                $lama,
+                ['dikunci_at' => null, 'alasan_buka_kunci' => $alasanBersih],
+            );
+
+            return $locked->fresh() ?? $locked;
+        });
     }
 
     /**

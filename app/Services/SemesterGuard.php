@@ -6,6 +6,7 @@ use App\Exceptions\SemesterTerkunciException;
 use App\Models\Semester;
 use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -185,5 +186,106 @@ class SemesterGuard
         if ($resolved !== null && $resolved->isTerkunci()) {
             throw new SemesterTerkunciException($resolved);
         }
+    }
+
+    /**
+     * Kunci baris semester dengan `sharedLock()` (`SELECT ... FOR SHARE`) di dalam
+     * transaksi aktif dan pastikan belum ditutup. Kompatibel dengan penulis nilai
+     * paralel lain, namun saling eksklusif dengan `lockForUpdate()` di `close()`.
+     *
+     * @throws SemesterTerkunciException
+     */
+    public function lockTerbuka(
+        ?string $tahunAjaran = null,
+        ?string $semester = null,
+        ?int $semesterId = null,
+    ): ?Semester {
+        return $this->lockAndAssertOpen($this->resolveSemester($tahunAjaran, $semester, $semesterId));
+    }
+
+    /**
+     * Jalankan operasi tulis DB (callback seminimal mungkin) di dalam transaksi
+     * sambil memegang `sharedLock()` pada baris semester target.
+     *
+     * @template TReturn
+     *
+     * @param  callable(?Semester): TReturn  $callback
+     * @return TReturn
+     *
+     * @throws SemesterTerkunciException
+     */
+    public function dalamTransaksiTerbuka(
+        callable $callback,
+        ?string $tahunAjaran = null,
+        ?string $semester = null,
+        ?int $semesterId = null,
+    ): mixed {
+        return DB::transaction(function () use ($callback, $tahunAjaran, $semester, $semesterId) {
+            $locked = $this->lockTerbuka($tahunAjaran, $semester, $semesterId);
+
+            return $callback($locked);
+        });
+    }
+
+    /**
+     * Jalankan operasi tulis DB di dalam transaksi dengan `sharedLock()` pada
+     * semester hasil turunan tanggal.
+     *
+     * @template TReturn
+     *
+     * @param  callable(?Semester): TReturn  $callback
+     * @return TReturn
+     *
+     * @throws SemesterTerkunciException
+     */
+    public function dalamTransaksiTerbukaUntukTanggal(
+        \DateTimeInterface|string|null $tanggal,
+        callable $callback,
+    ): mixed {
+        return DB::transaction(function () use ($tanggal, $callback) {
+            $locked = $this->lockAndAssertOpen($this->resolveByTanggal($tanggal));
+
+            return $callback($locked);
+        });
+    }
+
+    /**
+     * Jalankan operasi tulis/hapus baris existing di dalam transaksi dengan
+     * `sharedLock()` pada semester milik baris tersebut.
+     *
+     * @template TReturn
+     *
+     * @param  callable(?Semester): TReturn  $callback
+     * @return TReturn
+     *
+     * @throws SemesterTerkunciException
+     */
+    public function dalamTransaksiTerbukaUntukBaris(
+        ?int $semesterId,
+        \DateTimeInterface|string|null $tanggal,
+        callable $callback,
+    ): mixed {
+        return DB::transaction(function () use ($semesterId, $tanggal, $callback) {
+            $locked = $this->lockAndAssertOpen($this->resolveUntukBaris($semesterId, $tanggal));
+
+            return $callback($locked);
+        });
+    }
+
+    /**
+     * @throws SemesterTerkunciException
+     */
+    private function lockAndAssertOpen(?Semester $semester): ?Semester
+    {
+        if ($semester === null) {
+            return null;
+        }
+
+        $locked = Semester::withoutGlobalScope(TenantScope::class)
+            ->whereKey($semester->id)
+            ->sharedLock()
+            ->first();
+
+        return $this->assertSemesterTerbuka($locked ?? $semester);
     }
 }
