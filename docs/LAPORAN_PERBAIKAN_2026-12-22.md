@@ -64,3 +64,40 @@
 - **Verifikasi:**
   - Pint: `{"tool":"pint","result":"passed"}`
   - PHPUnit (`SemesterGuardTransactionLockTest`, `SemesterGuardLockTest`, `SemesterGuardNilaiTest`): `{"tool":"phpunit","result":"passed","tests":17,"passed":17,"assertions":68,"duration_ms":20374}`
+
+---
+
+## Fase 2 — Keamanan (Selesai — 3 Item)
+
+### Commit 4 (`7d265e3`) — Persempit `$fillable` pada Model Sensitif
+- **Apa yang diubah:**
+  - `app/Models/Nilai.php`: keluarkan `'tenant_id'` dari `$fillable`.
+  - `app/Models/Semester.php`: keluarkan `'tenant_id'`, `'dikunci_at'`, `'dikunci_oleh'`, `'alasan_buka_kunci'` dari `$fillable`; `SemesterAktifService::close()/reopen()` memakai `forceFill([...])->save()` dan `ensureInitialSemesterForTenant()` memakai `TenantContext::run()`.
+  - `app/Models/CbtResult.php`: keluarkan `'id'`, `'tenant_id'`, `'score'`, `'correct_count'`, `'submitted_at'` dari `$fillable`; `CbtExamService::finish()` memakai `forceFill([...])->save()`.
+  - `app/Models/DapodikConfig.php`: keluarkan `'tenant_id'`, `'tenant_owned'`, `'allow_insecure_in_production'` dari `$fillable`.
+  - `app/Models/User.php`: keluarkan `'email_verified_at'` dari `$fillable`; seluruh endpoint profil/update user diverifikasi memakai allowlist eksplisit (tanpa `$request->all()`).
+  - `tests/Feature/ModelMassAssignmentHardeningTest.php`: 3 tes regresi (`fill()` semua model sensitif + HTTP POST `guru.nilai.store` dengan `tenant_id` palsu + HTTP PUT `account.profile.update` dengan `peran=super_admin` & `tenant_id` palsu).
+- **Verifikasi:**
+  - Pint: `{"tool":"pint","result":"passed"}`
+  - PHPUnit (`ModelMassAssignmentHardeningTest`): `{"tool":"phpunit","result":"passed","tests":3,"passed":3,"assertions":22,"duration_ms":2730}`
+  - PHPUnit regresi (`SemesterGuardTransactionLockTest`, `SemesterAktifServiceTest`, `CbtExamTest`, `DapodikSyncTest`): 55/55 lulus.
+
+### Commit 5 (`78e518c`) — Policy Kepemilikan Objek pada 21 Endpoint Admin Prioritas
+- **Apa yang diubah:**
+  - Policy baru: `app/Policies/UserPolicy.php` (cek same-tenant + blokir mutasi `super_admin`), `app/Policies/SemesterPolicy.php` (cek same-tenant), `app/Policies/ApiKeyPolicy.php` (cek same-tenant melalui pemilik `user` + blokir key `super_admin`).
+  - Memperluas `app/Policies/SiswaFotoPolicy.php` (sudah terdaftar untuk `Siswa::class`) dengan method `manage()` dan `viewAkademik()`.
+  - Mendaftarkan `UserPolicy`, `SemesterPolicy`, `ApiKeyPolicy` di `app/Providers/AppServiceProvider.php`.
+  - Memasang `$this->authorize(...)` pada **21 endpoint**: `UserController` (6), `CetakController` (4), `TranskripController` (4), `DataReferensiController` (2), `SemesterController` (3), `ApiKeyController` (2).
+  - `tests/Feature/AdminObjectPolicyAuthorizationTest.php`: tes Gate + HTTP 403 untuk akses lintas-tenant dan mutasi `super_admin`.
+- **Verifikasi:**
+  - Pint: `{"tool":"pint","result":"passed"}`
+  - PHPUnit (`AdminObjectPolicyAuthorizationTest`, `CetakTest`, `TranskripTest`): `{"tool":"phpunit","result":"passed","tests":25,"passed":25,"assertions":122,"duration_ms":7267}`
+- **Roadmap terpisah (sisa ~84 endpoint `role:`-only untuk sprint berikutnya):**
+  - `Admin\PetaKelasController` (5), `Admin\KokurikulerController` (8), `Admin\PresensiController` lokasi (2), `Admin\DataReferensiController` guru/pembelajaran/tanggal-rapor/ekskul (4), `Admin\BobotController` (1), `Admin\BackupController` (1), `Guru\KelasDigitalController` CRUD modul/tugas (33 rute `guru`), `Siswa\MateriController`/`KuisController` (9 rute `siswa`), `Kepsek\RekapController`/`PetaKelasController`/`PerangkatSupervisiController` (3 rute `kepsek`).
+
+### Item 6 — Pembaruan `league/commonmark` (`2.10.14` → `2.11.1`, tutup `GHSA-3jp3-hwvj-8g9p`)
+- **Apa yang diubah:**
+  - Menjalankan `composer update league/commonmark`: `vendor/league/commonmark` naik dari `2.10.14` ke `2.11.1` (catatan: `composer.lock` di repo ini masuk `.gitignore` atau sudah sama sehingga tidak ada diff git di `composer.lock`).
+- **Verifikasi:**
+  - `composer audit --abandoned=report`: **`No security vulnerability advisories found.`**
+  - PHPUnit (`CetakTest`, `TranskripTest`): `{"tool":"phpunit","result":"passed","tests":24,"passed":24,"assertions":104,"duration_ms":12029}`
