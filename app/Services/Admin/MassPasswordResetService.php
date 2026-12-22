@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Http\Requests\Admin\ResetMassalPasswordRequest;
+use App\Jobs\ResetMassalPasswordJob;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\AktivitasService;
@@ -80,9 +81,9 @@ class MassPasswordResetService
     }
 
     /**
-     * @return array{locked: bool, diproses: int, sisa: int, batas: int, ekspor_url: ?string, message: string}
+     * @return array{locked: bool, queued?: bool, diproses: int, sisa: int, batas: int, ekspor_url: ?string, message: string}
      */
-    public function execute(array $filters, User $admin): array
+    public function execute(array $filters, User $admin, bool $respectLimit = true): array
     {
         $tenantId = TenantContext::id();
         $lockKey = 'reset_massal:tenant:'.($tenantId ?? 'single');
@@ -116,7 +117,7 @@ class MassPasswordResetService
             }
 
             $targetUsers = (clone $baseQuery)
-                ->limit($batas)
+                ->when($respectLimit, fn ($q) => $q->limit($batas))
                 ->get(['id', 'peran', 'nama_lengkap', 'kelas_mata_pelajaran', 'nama_pengguna']);
 
             $sisa = max(0, $total - $targetUsers->count());
@@ -203,5 +204,41 @@ class MassPasswordResetService
         } finally {
             $lock->release();
         }
+    }
+
+    /**
+     * Jadwalkan reset sandi massal di queue untuk sekolah dengan jumlah akun > batas sinkron.
+     *
+     * @return array{locked: bool, queued: bool, diproses: int, sisa: int, batas: int, ekspor_url: ?string, message: string}
+     */
+    public function dispatchQueued(array $filters, User $admin): array
+    {
+        $tenantId = TenantContext::id();
+        $batas = max(1, (int) config('simantap.reset_massal_max', 100));
+        $total = $this->buildQuery($filters, (int) $admin->id)->count();
+
+        if ($total === 0) {
+            return [
+                'locked' => false,
+                'queued' => false,
+                'diproses' => 0,
+                'sisa' => 0,
+                'batas' => $batas,
+                'ekspor_url' => null,
+                'message' => 'Tidak ada akun yang memenuhi kriteria reset massal.',
+            ];
+        }
+
+        ResetMassalPasswordJob::dispatch($filters, (int) $admin->id, $tenantId);
+
+        return [
+            'locked' => false,
+            'queued' => true,
+            'diproses' => 0,
+            'sisa' => $total,
+            'batas' => $batas,
+            'ekspor_url' => null,
+            'message' => "Reset sandi massal untuk {$total} akun dijadwalkan di antrean latar belakang.",
+        ];
     }
 }
