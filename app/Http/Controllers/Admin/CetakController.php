@@ -188,6 +188,7 @@ class CetakController extends Controller
 
     public function showNilai(Request $request, Siswa $siswa)
     {
+        $this->authorize('viewAkademik', $siswa);
         $validated = $request->validate([
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',
@@ -448,6 +449,7 @@ class CetakController extends Controller
 
     public function showPts(Request $request, Siswa $siswa)
     {
+        $this->authorize('viewAkademik', $siswa);
         $validated = $request->validate([
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',
@@ -669,6 +671,7 @@ class CetakController extends Controller
 
     public function showBukuInduk(Siswa $siswa)
     {
+        $this->authorize('viewAkademik', $siswa);
         $sekolah = SekolahSettings::first();
         $raporConfig = self::ambilConfigRapor($sekolah);
         $riwayatNilai = NilaiErapot::where('siswa_id', $siswa->id)
@@ -683,6 +686,7 @@ class CetakController extends Controller
 
     public function showP5bk(Request $request, Siswa $siswa)
     {
+        $this->authorize('viewAkademik', $siswa);
         $validated = $request->validate([
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',

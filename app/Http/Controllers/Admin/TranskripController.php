@@ -119,6 +119,7 @@ class TranskripController extends Controller
 
     public function updateNomor(Request $request, Siswa $siswa)
     {
+        $this->authorize('manage', $siswa);
         $ijazahRule = Rule::unique('siswa', 'nomor_ijazah')
             ->ignore($siswa->id)
             ->where(fn ($q) => TenantContext::check()
@@ -221,6 +222,7 @@ class TranskripController extends Controller
 
     public function formInput(Siswa $siswa)
     {
+        $this->authorize('manage', $siswa);
         $mapel = $this->mapelTranskrip();
         $nilai = TranskripNilai::where('siswa_id', $siswa->id)
             ->get()
@@ -231,6 +233,7 @@ class TranskripController extends Controller
 
     public function storeInput(Request $request, Siswa $siswa)
     {
+        $this->authorize('manage', $siswa);
         $validated = $request->validate([
             'nilai' => 'required|array',
             'nilai.*' => 'nullable|numeric|min:0|max:100',
@@ -406,6 +409,7 @@ class TranskripController extends Controller
 
     public function showCetak(Siswa $siswa)
     {
+        $this->authorize('viewAkademik', $siswa);
         $nilai = TranskripNilai::where('siswa_id', $siswa->id)
             ->with('mapel')
             ->get()

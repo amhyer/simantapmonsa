@@ -24,6 +24,16 @@ class SiswaFotoPolicy
         };
     }
 
+    public function manage(User $user, Siswa $siswa): bool
+    {
+        return $user->peran === 'admin' && $this->sameTenant($user, $siswa);
+    }
+
+    public function viewAkademik(User $user, Siswa $siswa): bool
+    {
+        return $user->peran === 'admin' && $this->sameTenant($user, $siswa);
+    }
+
     private function sameTenant(User $user, Siswa $siswa): bool
     {
         $userTenant = $user->tenant_id !== null ? (int) $user->tenant_id : null;

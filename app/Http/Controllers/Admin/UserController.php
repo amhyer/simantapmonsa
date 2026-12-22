@@ -99,6 +99,7 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        $this->authorize('manage', $user);
         $this->accounts->ensureAccountAccessible($user);
 
         // Daftar siswa tidak dipakai form Ubah Akun (lihat create()).
@@ -107,6 +108,7 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
+        $this->authorize('manage', $user);
         $this->accounts->ensureAccountAccessible($user);
         $usernameRule = Rule::unique('users', 'nama_pengguna')
             ->ignore($user->id)
@@ -143,6 +145,7 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        $this->authorize('manage', $user);
         $this->accounts->ensureAccountAccessible($user);
         if ($user->nama_pengguna === 'admin') {
             return redirect()->back()->with('error', 'Akun admin utama tidak dapat dihapus.');
@@ -233,6 +236,7 @@ class UserController extends Controller
      */
     public function updateDataSiswa(Request $request, Siswa $siswa)
     {
+        $this->authorize('manage', $siswa);
         $this->accounts->accountsQuery();
         $validated = $request->validate([
             'tempat_lahir' => 'nullable|string|max:100',
@@ -329,6 +333,7 @@ class UserController extends Controller
      */
     public function resetPasswordInstan(Request $request, User $user)
     {
+        $this->authorize('manage', $user);
         $this->accounts->ensureAccountAccessible($user);
         $hasil = $this->accounts->resetPasswordInstan($user, $request->user()?->id);
 
@@ -369,6 +374,7 @@ class UserController extends Controller
      */
     public function toggleAktif(Request $request, User $user)
     {
+        $this->authorize('manage', $user);
         $this->accounts->ensureAccountAccessible($user);
 
         if ($user->nama_pengguna === 'admin' || $user->id === $request->user()?->id) {
