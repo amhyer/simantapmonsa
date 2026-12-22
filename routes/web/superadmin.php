@@ -9,6 +9,7 @@ use App\Http\Controllers\SuperAdmin\PlatformReferenceController;
 use App\Http\Controllers\SuperAdmin\PlatformSettingsController;
 use App\Http\Controllers\SuperAdmin\PlatformSystemController;
 use App\Http\Controllers\SuperAdmin\TenantController;
+use App\Http\Controllers\SuperAdmin\TenantUserController;
 use Illuminate\Support\Facades\Route;
 
 // ==================== SUPER ADMIN ROUTES ====================
@@ -25,16 +26,16 @@ Route::middleware(['auth', 'role:super_admin', 'force.password.change', 'mfa.set
     Route::post('/tenants/{tenant}/toggle', [TenantController::class, 'toggleActive'])->middleware('throttle:30,1')->name('tenants.toggle');
     Route::post('/tenants/{tenant}/approve', [TenantController::class, 'approve'])->middleware('throttle:30,1')->name('tenants.approve');
     Route::post('/tenants/{tenant}/reject', [TenantController::class, 'reject'])->middleware('throttle:30,1')->name('tenants.reject');
-    Route::post('/tenants/{tenant}/impersonate', [TenantController::class, 'impersonate'])->middleware('throttle:20,1')->name('tenants.impersonate');
-    Route::post('/tenants/{tenant}/reset-admin-password', [TenantController::class, 'resetAdminPassword'])->middleware('throttle:10,1')->name('tenants.reset-admin-password');
-    Route::post('/tenants/{tenant}/reset-admin-mfa', [TenantController::class, 'resetAdminMfa'])->middleware('throttle:10,1')->name('tenants.reset-admin-mfa');
-    Route::get('/users', [TenantController::class, 'users'])->name('users.index');
+    Route::post('/tenants/{tenant}/impersonate', [TenantUserController::class, 'impersonate'])->middleware('throttle:20,1')->name('tenants.impersonate');
+    Route::post('/tenants/{tenant}/reset-admin-password', [TenantUserController::class, 'resetAdminPassword'])->middleware('throttle:10,1')->name('tenants.reset-admin-password');
+    Route::post('/tenants/{tenant}/reset-admin-mfa', [TenantUserController::class, 'resetAdminMfa'])->middleware('throttle:10,1')->name('tenants.reset-admin-mfa');
+    Route::get('/users', [TenantUserController::class, 'users'])->name('users.index');
     Route::post('/users/{user}/reset-password', [PlatformSystemController::class, 'resetUserPassword'])->middleware('throttle:20,1')->name('users.reset-password');
     Route::post('/users/{user}/reset-mfa', [PlatformSystemController::class, 'resetUserMfa'])->middleware('throttle:20,1')->name('users.reset-mfa');
     Route::post('/users/{user}/toggle-active', [PlatformSystemController::class, 'toggleUserActive'])->middleware('throttle:30,1')->name('users.toggle-active');
-    Route::delete('/users/{user}', [TenantController::class, 'destroyUser'])->middleware('throttle:20,1')->name('users.destroy');
-    Route::post('/users/bulk-destroy', [TenantController::class, 'bulkDestroyUsers'])->middleware('throttle:10,1')->name('users.bulk-destroy');
-    Route::post('/users/{user}/assign-tenant', [TenantController::class, 'assignTenant'])->middleware('throttle:30,1')->name('users.assign-tenant');
+    Route::delete('/users/{user}', [TenantUserController::class, 'destroyUser'])->middleware('throttle:20,1')->name('users.destroy');
+    Route::post('/users/bulk-destroy', [TenantUserController::class, 'bulkDestroyUsers'])->middleware('throttle:10,1')->name('users.bulk-destroy');
+    Route::post('/users/{user}/assign-tenant', [TenantUserController::class, 'assignTenant'])->middleware('throttle:30,1')->name('users.assign-tenant');
 
     // Monitoring Kesiapan, Backup Terpusat, Feature Flags, Tagihan SPJ BOS, Referensi & Pengaturan Global
     Route::get('/monitoring', [PlatformMonitoringController::class, 'index'])->name('monitoring.index');
@@ -66,7 +67,7 @@ Route::middleware(['auth', 'role:super_admin', 'force.password.change', 'mfa.set
     Route::delete('/pemberitahuan/{notification}', [PlatformNotificationController::class, 'destroy'])->middleware('throttle:20,1')->name('notifications.destroy');
 });
 
-Route::post('/superadmin/impersonate/leave', [TenantController::class, 'leaveImpersonate'])
+Route::post('/superadmin/impersonate/leave', [TenantUserController::class, 'leaveImpersonate'])
     ->middleware('auth')
     ->name('superadmin.impersonate.leave');
 
