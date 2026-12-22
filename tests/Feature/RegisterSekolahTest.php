@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Mail\SchoolRegistrationVerificationMail;
 use App\Models\SekolahSettings;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -67,6 +69,8 @@ class RegisterSekolahTest extends TestCase
 
     public function test_sekolah_dan_admin_baru_berhasil_didaftarkan(): void
     {
+        Mail::fake();
+
         $payload = [
             'nama_sekolah' => 'SMP Negeri 55 Makassar',
             'npsn' => '40319999',
@@ -85,26 +89,37 @@ class RegisterSekolahTest extends TestCase
 
         $response = $this->post(route('sekolah.register.store'), $payload);
 
-        $response->assertRedirect(route('admin.dashboard'));
-
-        // Cek Tenant berhasil dibuat
-        $this->assertDatabaseHas('tenants', [
-            'npsn' => '40319999',
-            'subdomain' => 'smpn55mks',
-            'nama_sekolah' => 'SMP Negeri 55 Makassar',
-            'aktif' => 1,
-        ]);
-
         $tenant = Tenant::where('npsn', '40319999')->first();
         $this->assertNotNull($tenant);
 
-        // Cek Admin User (Operator Sekolah) berhasil dibuat dan terikat ke tenant
+        // Pendaftaran baru nonaktif & menunggu verifikasi email + persetujuan, tanpa auto-login
+        $response->assertRedirect(route('sekolah.status', $tenant->uuid));
+        $this->assertGuest();
+        $this->assertNull(session('email_verification_url'));
+
+        $this->assertDatabaseHas('tenants', [
+            'id' => $tenant->id,
+            'npsn' => '40319999',
+            'subdomain' => 'smpn55mks',
+            'nama_sekolah' => 'SMP Negeri 55 Makassar',
+            'aktif' => 0,
+        ]);
+        $this->assertTrue($tenant->isPendingApproval());
+        $this->assertFalse($tenant->isEmailVerified());
+        $this->assertFalse($tenant->isNpsnVerified());
+        $this->assertTrue((bool) ($tenant->meta['npsn_format_valid'] ?? false));
+
+        // Cek Admin User (Operator Sekolah) berhasil dibuat dan terikat ke tenant dalam keadaan nonaktif
+        $admin = User::where('nama_pengguna', 'operator_smpn55')->first();
+        $this->assertNotNull($admin);
         $this->assertDatabaseHas('users', [
             'nama_pengguna' => 'operator_smpn55',
             'email' => 'operator@smpn55.sch.id',
             'peran' => 'admin',
             'tenant_id' => $tenant->id,
+            'aktif' => 0,
         ]);
+        $this->assertNull($admin->email_verified_at);
 
         // Cek SekolahSettings terbuat dengan Kepala Sekolah
         $this->assertDatabaseHas('sekolah_settings', [
@@ -114,9 +129,129 @@ class RegisterSekolahTest extends TestCase
             'kepala_sekolah' => 'Dr. H. Muhammad Ilyas, M.Pd.',
         ]);
 
-        // Pastikan login otomatis aktif
-        $this->assertAuthenticated();
-        $this->assertEquals('operator_smpn55', auth()->user()->nama_pengguna);
+        Mail::assertSent(SchoolRegistrationVerificationMail::class, function (SchoolRegistrationVerificationMail $mail): bool {
+            return $mail->hasTo('operator@smpn55.sch.id') && $mail->requireApproval;
+        });
+    }
+
+    public function test_verifikasi_email_tidak_mengaktifkan_sekolah_sebelum_persetujuan_superadmin(): void
+    {
+        Mail::fake();
+
+        $this->post(route('sekolah.register.store'), [
+            'nama_sekolah' => 'SDN Verifikasi Email',
+            'npsn' => '40318881',
+            'jenjang' => 'SD',
+            'kepala_sekolah' => 'Kepsek Verifikasi',
+            'subdomain' => 'sdn-verifikasi',
+            'nama_lengkap' => 'Operator Verifikasi',
+            'nama_pengguna' => 'operator_verifikasi',
+            'email' => 'operator@verifikasi.sch.id',
+            'kata_sandi' => 'PasswordSuper123!',
+            'kata_sandi_confirmation' => 'PasswordSuper123!',
+        ]);
+
+        $tenant = Tenant::where('npsn', '40318881')->firstOrFail();
+        $admin = User::where('nama_pengguna', 'operator_verifikasi')->firstOrFail();
+
+        $verifyUrl = null;
+        Mail::assertSent(SchoolRegistrationVerificationMail::class, function (SchoolRegistrationVerificationMail $mail) use (&$verifyUrl): bool {
+            $verifyUrl = $mail->verifyUrl;
+
+            return $mail->hasTo('operator@verifikasi.sch.id');
+        });
+        $this->assertNotEmpty($verifyUrl);
+
+        $this->get($verifyUrl)->assertRedirect(route('sekolah.status', $tenant->uuid));
+
+        $tenant->refresh();
+        $this->assertTrue($tenant->isEmailVerified());
+        $this->assertTrue($tenant->isPendingApproval());
+        $this->assertFalse($tenant->aktif);
+        $this->assertFalse((bool) $admin->fresh()->aktif);
+        $this->assertNotNull($admin->fresh()->email_verified_at);
+        $this->assertGuest();
+    }
+
+    public function test_tanpa_wajib_persetujuan_akun_baru_tetap_nonaktif_sampai_email_terverifikasi(): void
+    {
+        Mail::fake();
+        config(['simantap.school_registration_require_approval' => false]);
+
+        $this->post(route('sekolah.register.store'), [
+            'nama_sekolah' => 'SDN Verifikasi Otomatis',
+            'npsn' => '40318882',
+            'jenjang' => 'SD',
+            'kepala_sekolah' => 'Kepsek Otomatis',
+            'subdomain' => 'sdn-verifikasi-otomatis',
+            'nama_lengkap' => 'Operator Otomatis',
+            'nama_pengguna' => 'operator_otomatis',
+            'email' => 'operator@otomatis.sch.id',
+            'kata_sandi' => 'PasswordSuper123!',
+            'kata_sandi_confirmation' => 'PasswordSuper123!',
+        ]);
+
+        $tenant = Tenant::where('npsn', '40318882')->firstOrFail();
+        $admin = User::where('nama_pengguna', 'operator_otomatis')->firstOrFail();
+        $this->assertFalse($tenant->aktif);
+        $this->assertTrue($tenant->isPendingApproval());
+        $this->assertFalse((bool) $admin->aktif);
+        $this->assertGuest();
+
+        $verifyUrl = null;
+        Mail::assertSent(SchoolRegistrationVerificationMail::class, function (SchoolRegistrationVerificationMail $mail) use (&$verifyUrl): bool {
+            $verifyUrl = $mail->verifyUrl;
+
+            return $mail->hasTo('operator@otomatis.sch.id');
+        });
+        $this->assertNotEmpty($verifyUrl);
+
+        $this->get($verifyUrl)->assertRedirect(route('login'));
+
+        $tenant->refresh();
+        $this->assertTrue($tenant->aktif);
+        $this->assertSame('approved', $tenant->approvalStatus());
+        $this->assertTrue((bool) $admin->fresh()->aktif);
+        $this->assertGuest();
+    }
+
+    public function test_is_npsn_verified_hanya_percaya_flag_meta_bukan_format(): void
+    {
+        $tenant = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'npsn' => '40318883',
+            'nama_sekolah' => 'SDN Cek NPSN',
+            'subdomain' => 'sdn-cek-npsn',
+            'aktif' => false,
+            'meta' => [
+                'npsn_format_valid' => true,
+                'npsn_verified' => false,
+            ],
+        ]);
+
+        $this->assertFalse($tenant->isNpsnVerified());
+
+        $tenant->update(['meta' => array_merge($tenant->meta, ['npsn_verified' => true])]);
+
+        $this->assertTrue($tenant->fresh()->isNpsnVerified());
+    }
+
+    public function test_status_pendaftaran_dibatasi_throttle(): void
+    {
+        $tenant = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'npsn' => '40318884',
+            'nama_sekolah' => 'SDN Status Throttle',
+            'subdomain' => 'sdn-status-throttle',
+            'aktif' => false,
+            'meta' => ['approval_status' => 'pending'],
+        ]);
+
+        for ($i = 0; $i < 30; $i++) {
+            $this->get(route('sekolah.status', $tenant->uuid))->assertOk();
+        }
+
+        $this->get(route('sekolah.status', $tenant->uuid))->assertStatus(429);
     }
 
     public function test_validasi_npsn_duplikat_ditolak(): void

@@ -131,7 +131,8 @@ class Tenant extends Model
     {
         $meta = is_array($this->meta) ? $this->meta : [];
 
-        return ! empty($meta['npsn_verified']) || preg_match('/^(?!(\d)\1{7}$)[1-9]\d{7}$/', (string) $this->npsn) === 1;
+        // Format 8 digit saja bukan bukti verifikasi kepemilikan NPSN.
+        return ! empty($meta['npsn_verified']);
     }
 
     public function hasFeature(string $feature): bool
