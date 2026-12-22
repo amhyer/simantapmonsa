@@ -263,9 +263,14 @@ class UserAccountService
             $user->id
         );
 
+        // F-02b (CWE-532): sandi plaintext TIDAK boleh masuk ke `message`.
+        // Pesan ini di-flash ke session (session store database/file) pada jalur non-AJAX,
+        // sehingga kredensial akan tersimpan permanen di luar memori request.
+        // Kredensial hanya dikembalikan pada kunci `password_baru` (respons JSON no-store)
+        // atau dialirkan lewat tautan unduhan sekali-pakai terenkripsi.
         return [
             'password_baru' => $passwordBaru,
-            'message' => "Proses Ubah Password Berhasil, Password untuk {$user->nama_lengkap} saat ini adalah :: {$passwordBaru} :: Silahkan dicatat sebelum ditutup",
+            'message' => "Sandi untuk {$user->nama_lengkap} berhasil direset. Sandi baru hanya ditampilkan sekali di dialog ini dan tidak disimpan di sesi — catat sebelum menutup dialog.",
         ];
     }
 

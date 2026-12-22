@@ -8,6 +8,7 @@ use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\JadwalPelajaranResolver;
 use App\Services\SemesterAktifService;
@@ -40,10 +41,49 @@ class NilaiErapotController extends Controller
             ->values();
 
         if ($kelasDiampu->isEmpty()) {
-            return true;
+            // FAIL-CLOSED (CWE-636): guru tanpa penugasan kelas/rombel/jadwal apa pun
+            // TIDAK otomatis berhak menilai seluruh siswa sekolah. Sebelumnya cabang ini
+            // mengembalikan true sehingga akun guru yang belum tersinkron Dapodik dapat
+            // menimpa nilai e-Rapor siswa mana pun di sekolah yang sama.
+            // Siswa yang secara eksplisit ditugaskan (siswa.guru_id) sudah ditangani
+            // oleh pemeriksaan di awal method ini.
+            return false;
         }
 
         return $kelasSiswa !== '' && $kelasDiampu->contains(fn (string $k) => strcasecmp($k, $kelasSiswa) === 0);
+    }
+
+    /**
+     * Cegah pengambilalihan kepemilikan baris `nilai_erapor` milik guru lain (CWE-639).
+     *
+     * Tabel memakai kunci unik (siswa_id, mata_pelajaran, semester, tahun_ajaran) sehingga
+     * dua guru berbagi satu baris. Tanpa pemeriksaan ini, guru yang berwenang menulis
+     * (mis. karena penugasan kelas) akan menimpa `guru_id` dan "mencuri" baris nilai
+     * milik guru mapel yang sah.
+     *
+     * Pengambilalihan hanya diizinkan bila ada dasar penugasan yang sah:
+     *  - guru memiliki `jadwal_pelajaran` untuk (mapel, kelas, semester, tahun ajaran) ini, atau
+     *  - guru adalah guru yang ditugaskan pada baris siswa (`siswa.guru_id`, mis. wali kelas).
+     */
+    private function bolehAmbilAlihKepemilikanNilai(
+        User $guru,
+        Siswa $siswa,
+        string $mapel,
+        string $semester,
+        string $tahunAjaran,
+        ?int $jadwalId,
+    ): bool {
+        $pemilik = NilaiErapot::where('siswa_id', $siswa->id)
+            ->where('mata_pelajaran', $mapel)
+            ->where('semester', $semester)
+            ->where('tahun_ajaran', $tahunAjaran)
+            ->value('guru_id');
+
+        if ($pemilik === null || (int) $pemilik === (int) $guru->id) {
+            return true;
+        }
+
+        return $jadwalId !== null || (int) $siswa->guru_id === (int) $guru->id;
     }
 
     public function index(Request $request)
@@ -144,6 +184,15 @@ class NilaiErapotController extends Controller
                     return back()->with('error', "Input nilai rapor untuk kelas {$siswa->kelas} sedang dikunci oleh Admin Sekolah.")->withInput();
                 }
 
+                if (! $this->bolehAmbilAlihKepemilikanNilai($guru, $siswa, (string) $request->mapel, (string) $request->semester, (string) $request->tahun_ajaran, $jadwalId)) {
+                    DB::rollBack();
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Nilai mata pelajaran ini sudah diisi oleh guru lain dan Anda tidak memiliki penugasan mengajar untuk mapel tersebut.',
+                    ], 403);
+                }
+
                 $nilai = NilaiErapot::updateOrCreate(
                     [
                         'siswa_id' => $siswa->id,
@@ -231,11 +280,20 @@ class NilaiErapotController extends Controller
             'tahun_ajaran' => $request->tahun_ajaran,
         ]);
 
-        $nilai->guru_id = $guru->id;
-        $nilai->kelas = $kelasAsli;
-        $nilai->jadwal_pelajaran_id = app(JadwalPelajaranResolver::class)->resolve(
+        $jadwalId = app(JadwalPelajaranResolver::class)->resolve(
             $guru->id, $request->mapel, $request->kelas, $request->semester, $request->tahun_ajaran
         );
+
+        if ($nilai->exists && ! $this->bolehAmbilAlihKepemilikanNilai($guru, $siswa, (string) $request->mapel, (string) $request->semester, (string) $request->tahun_ajaran, $jadwalId)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Nilai mata pelajaran ini sudah diisi oleh guru lain dan Anda tidak memiliki penugasan mengajar untuk mapel tersebut.',
+            ], 403);
+        }
+
+        $nilai->guru_id = $guru->id;
+        $nilai->kelas = $kelasAsli;
+        $nilai->jadwal_pelajaran_id = $jadwalId;
         $field = 'nilai_'.$request->field;
         $nilai->$field = $request->value ?? 0;
         $nilai->save();
