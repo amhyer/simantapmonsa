@@ -92,6 +92,10 @@ class TrustHostsTest extends TestCase
             'subdomain' => 'sdncustomaktif',
             'domain_kustom' => 'portal.sdncustom.sch.id',
             'aktif' => true,
+            'meta' => [
+                'domain_kustom_verified_at' => now()->toIso8601String(),
+                'domain_kustom_dns_domain' => 'portal.sdncustom.sch.id',
+            ],
         ]);
 
         Tenant::create([
@@ -145,12 +149,22 @@ class TrustHostsTest extends TestCase
             'subdomain' => 'sdncachebust',
             'domain_kustom' => 'awal.sdncache.sch.id',
             'aktif' => true,
+            'meta' => [
+                'domain_kustom_verified_at' => now()->toIso8601String(),
+                'domain_kustom_dns_domain' => 'awal.sdncache.sch.id',
+            ],
         ]);
 
         $this->get('http://awal.sdncache.sch.id/login')->assertOk();
 
         // Ubah domain_kustom tanpa manual Cache::forget
-        $tenant->update(['domain_kustom' => 'baru.sdncache.sch.id']);
+        $tenant->update([
+            'domain_kustom' => 'baru.sdncache.sch.id',
+            'meta' => [
+                'domain_kustom_verified_at' => now()->toIso8601String(),
+                'domain_kustom_dns_domain' => 'baru.sdncache.sch.id',
+            ],
+        ]);
         $this->get('http://baru.sdncache.sch.id/login')->assertOk();
         $this->get('http://awal.sdncache.sch.id/login')->assertStatus(400);
 

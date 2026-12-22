@@ -14,7 +14,6 @@ use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Support\TenantMode;
-use App\Services\AktivitasService;
 use App\Services\Platform\PlatformSettingService;
 use App\Services\SemesterAktifService;
 use App\Services\SuperAdmin\TenantDataDeletionService;
@@ -192,6 +191,11 @@ class TenantController extends Controller
 
     public function update(Request $request, Tenant $tenant, TenantSubscriptionService $subscriptions)
     {
+        if ($request->has('domain_kustom')) {
+            $normalizedDomain = strtolower(trim((string) $request->input('domain_kustom')));
+            $request->merge(['domain_kustom' => $normalizedDomain !== '' ? $normalizedDomain : null]);
+        }
+
         $validated = $request->validate([
             'nama_sekolah' => 'required|string|max:255',
             'wilayah' => 'nullable|string|max:100',

@@ -45,6 +45,10 @@ class MultiSchoolStage2FlowsTest extends TestCase
             'subdomain' => $subdomain,
             'domain_kustom' => $customDomain,
             'aktif' => true,
+            'meta' => $customDomain ? [
+                'domain_kustom_verified_at' => now()->toIso8601String(),
+                'domain_kustom_dns_domain' => $customDomain,
+            ] : null,
         ]);
     }
 

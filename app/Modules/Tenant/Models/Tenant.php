@@ -144,6 +144,23 @@ class Tenant extends Model
         return (bool) $features[$feature];
     }
 
+    public function hasVerifiedCustomDomain(): bool
+    {
+        $domain = strtolower(trim((string) ($this->domain_kustom ?? '')));
+        if ($domain === '') {
+            return false;
+        }
+
+        $meta = is_array($this->meta) ? $this->meta : [];
+        if (empty($meta['domain_kustom_verified_at'])) {
+            return false;
+        }
+
+        $verifiedDomain = strtolower(trim((string) ($meta['domain_kustom_dns_domain'] ?? $domain)));
+
+        return $verifiedDomain === $domain;
+    }
+
     /**
      * Bangun URL portal sekolah berdasarkan domain kustom atau subdomain pada mode multi-sekolah.
      * Jatuh kembali ke URL aplikasi utama jika mode single-school atau APP_URL masih localhost/IP.
@@ -162,7 +179,7 @@ class Tenant extends Model
 
         if (config('simantap.multi_tenant_enabled', false) && $isCentralDomain) {
             $customDomain = strtolower(trim((string) ($this->domain_kustom ?? '')));
-            if ($customDomain !== '') {
+            if ($customDomain !== '' && $this->hasVerifiedCustomDomain()) {
                 return "{$scheme}://{$customDomain}{$normalizedPath}";
             }
 
