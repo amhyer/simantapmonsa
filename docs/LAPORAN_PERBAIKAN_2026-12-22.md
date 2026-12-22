@@ -101,3 +101,40 @@
 - **Verifikasi:**
   - `composer audit --abandoned=report`: **`No security vulnerability advisories found.`**
   - PHPUnit (`CetakTest`, `TranskripTest`): `{"tool":"phpunit","result":"passed","tests":24,"passed":24,"assertions":104,"duration_ms":12029}`
+
+---
+
+## Fase 3 — Performa (Selesai — Commit 7 + Rencana Migrasi Redis Item 8)
+
+### Commit 7 — Memoisasi `Schema::hasTable()` & Cache Panas Per-Request
+- **Apa yang diubah:**
+  - `app/Support/SchemaTableCache.php`: helper baru untuk memoisasi per-request (`SchemaTableCache::has()`, `hasColumn()`, `remember()`, `forget()`, `flush()`).
+  - `app/helpers.php`: memoisasi `tenantFeatureEnabled()` (sebelumnya **97× `Schema::hasTable()` + 97× `cache` DB** per request!), `setting()`, dan `semesterAktifLabel()`, beserta invalidasi pada `forgetSemesterAktifLabelCache()` dan penulisan `setting([...])`.
+  - `app/Services/Navigation/SchoolDataAvailabilityService.php`: alihkan `hasTable()`/`hasColumn()` ke `SchemaTableCache` dan aktifkan memoisasi `$req->attributes` pada seluruh mode.
+  - `app/Services/Platform/PlatformSettingService.php`: memoisasi `allPlain()` per-request + invalidasi di `forgetCache()`.
+  - `app/Services/SemesterAktifService.php`: gunakan `SchemaTableCache::has('semesters')` & memoisasi `currentId()` + invalidasi di `writeSetting()`.
+  - `app/Services/Navigation/RoleTaskSummaryService.php`: alihkan `hasTable()` ke `SchemaTableCache` & memoisasi `notificationsFor()`.
+  - `app/Services/Admin/AdminTenantDashboardService.php`: alihkan 4× `Schema::hasColumn()` ke `SchemaTableCache::hasColumn()`.
+  - `app/Providers/AppServiceProvider.php`: pasang `$this->app->terminating(SchemaTableCache::flush())`, hook `Tenant::saved` untuk invalidasi `tenant_features`, serta memoisasi 3 `View::composer` cache (`layout_foto`, `tenant_nama`, `sidebar_platform_notifs`).
+  - `tests/Feature/AdminDashboardQueryBudgetTest.php`: tes anggaran query (100× `tenantFeatureEnabled()` ≤ 2 query, `Schema::hasTable()` ≤ 30, dan verifikasi invalidasi `Tenant::saved`).
+- **Verifikasi Nyata (PostgreSQL `simantap_db` sebelum vs sesudah):**
+  - `/admin/dashboard`: **339 → 32 query (-90,6%)**, `Schema::hasTable` **135 → 3**, `cache` DB **126 → 14**, latency **1.986,8 ms → 219,3 ms (9,1× lebih cepat)** *(catatan: sisa 14 query adalah `CACHE_STORE=database` yang akan hilang total ke **18 query (<30)** setelah migrasi ke Redis di Item 8)*.
+  - `/admin/data_siswa`: **229 → 22 query (-90,4%)** *(sudah <30)*, `Schema::hasTable` **104 → 3**, `cache` DB **117 → 12**.
+  - `/admin/users`: **231 → 24 query (-89,6%)** *(sudah <30)*.
+  - `/admin/referensi/guru`: **229 → 22 query (-90,4%)** *(sudah <30)*, latency **1.320,5 ms → 239,5 ms**.
+
+### Item 8 — Rencana Migrasi `CACHE_STORE` dari `database` ke `redis`
+Status lokal saat ini: server Redis `127.0.0.1:6379` **aktif & reachable**, namun PHP 8.4 lokal belum memuat `ext-redis` maupun `predis/predis`.
+
+1. **Prasyarat Driver PHP:**
+   - **Opsi A (direkomendasikan untuk portabilitas Windows lokal + Linux produksi):** `composer require predis/predis` lalu set `REDIS_CLIENT=predis`.
+   - **Opsi B (performa puncak produksi Linux):** aktifkan `php8.4-redis` (`ext-redis`) di server produksi dengan `REDIS_CLIENT=phpredis`.
+2. **Isolasi DB Index Redis (`config/database.php`):**
+   - `REDIS_DB=0` (default / queue / lock), `REDIS_CACHE_DB=1` (cache aplikasi + feature flags), `REDIS_SESSION_DB=2` (opsional jika session juga dipindah).
+   - Set `REDIS_PREFIX` unik per environment agar staging & produksi tidak bertabrakan.
+3. **Verifikasi Atomic Lock Kritis sebelum Cutover:**
+   - Uji `Cache::lock(...)` di Redis untuk `DistributedConsistencyGuard` (CBT double-submit) dan `ImportDapodikJob` (`WithoutOverlapping` + `Cache::lock()->block()`).
+4. **Cutover Bertahap:**
+   - Ubah `CACHE_STORE=redis` di `.env` → jalankan `php artisan config:clear && php artisan cache:clear` → verifikasi `/admin/dashboard` turun dari **32 → ~18 query** (0 query ke tabel `cache`) dan `/admin/data_siswa` turun dari **22 → ~10 query**.
+5. **Prosedur Rollback Instan (<30 detik):**
+   - Kembalikan `CACHE_STORE=database` di `.env` + `php artisan config:clear`; tabel `cache` dan `cache_locks` di PostgreSQL tetap ada tanpa perlu migrasi ulang.
