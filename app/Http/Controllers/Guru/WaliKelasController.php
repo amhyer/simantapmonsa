@@ -247,6 +247,7 @@ class WaliKelasController extends Controller
         $allowedSet = array_flip($siswa->pluck('id')->all());
 
         DB::transaction(function () use ($validated, $allowedSet) {
+            app(SemesterGuard::class)->lockTerbuka();
             foreach ($validated['nilai'] as $siswaId => $row) {
                 $id = (int) $siswaId;
                 if (! isset($allowedSet[$id])) {
@@ -349,6 +350,7 @@ class WaliKelasController extends Controller
         $siswaList = $this->siswaKelas($validated['kelas'] ?? null)->keyBy('id');
 
         DB::transaction(function () use ($validated, $siswaList) {
+            app(SemesterGuard::class)->lockTerbuka();
             foreach ($validated['ekskul'] as $siswaId => $row) {
                 $siswa = $siswaList->get((int) $siswaId);
                 if (! $siswa) {
@@ -425,6 +427,7 @@ class WaliKelasController extends Controller
         $allowedSet = array_flip($siswa->pluck('id')->all());
 
         DB::transaction(function () use ($validated, $allowedSet) {
+            app(SemesterGuard::class)->lockTerbuka($validated['tahun_ajaran'], $validated['semester']);
             foreach ($validated['keputusan'] as $siswaId => $row) {
                 $id = (int) $siswaId;
                 if (! isset($allowedSet[$id])) {
@@ -602,13 +605,13 @@ class WaliKelasController extends Controller
             'nilai.*' => 'nullable|numeric|min:0|max:100',
         ]);
 
-        if (array_key_exists('nomor_ijazah', $validated)) {
-            $siswa->update(['nomor_ijazah' => ($validated['nomor_ijazah'] ?? null) ?: null]);
-        }
-
         $nilaiInput = $validated['nilai'] ?? [];
         $mapelById = MataPelajaran::whereIn('id', array_map('intval', array_keys($nilaiInput)))->get()->keyBy('id');
-        DB::transaction(function () use ($nilaiInput, $siswa, $mapelById) {
+        DB::transaction(function () use ($validated, $nilaiInput, $siswa, $mapelById) {
+            app(SemesterGuard::class)->lockTerbuka();
+            if (array_key_exists('nomor_ijazah', $validated)) {
+                $siswa->update(['nomor_ijazah' => ($validated['nomor_ijazah'] ?? null) ?: null]);
+            }
             foreach ($nilaiInput as $mapelId => $mentah) {
                 if ($mentah === null || $mentah === '') {
                     continue;

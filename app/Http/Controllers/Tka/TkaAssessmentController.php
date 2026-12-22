@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Tka;
 
+use App\Exceptions\SemesterTerkunciException;
 use App\Http\Controllers\Controller;
 use App\Models\Semester;
 use App\Models\Siswa;
@@ -98,6 +99,8 @@ class TkaAssessmentController extends Controller
 
         DB::beginTransaction();
         try {
+            app(SemesterGuard::class)->lockTerbuka(semesterId: (int) $semester->id);
+
             // Calculate total score
             $totalScore = 0;
             $maxScore = 0;
@@ -219,6 +222,12 @@ class TkaAssessmentController extends Controller
             }
 
             DB::commit();
+        } catch (SemesterTerkunciException $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+
+            throw $e;
         } catch (\Throwable $e) {
             if (DB::transactionLevel() > 0) {
                 DB::rollBack();

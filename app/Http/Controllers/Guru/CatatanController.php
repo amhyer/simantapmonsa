@@ -62,16 +62,18 @@ class CatatanController extends Controller
             return back()->withErrors(['siswa_id' => 'Siswa tidak ditemukan atau bukan milik Anda.'])->withInput();
         }
 
-        Catatan::create([
-            'uuid' => Str::uuid(),
-            'guru_id' => $guru->id,
-            'siswa_id' => $validated['siswa_id'],
-            'nama_guru' => $guru->nama_lengkap,
-            'nama_siswa' => $siswa->nama_peserta_didik,
-            'tanggal' => $validated['tanggal'],
-            'jenis' => $validated['jenis'],
-            'catatan' => $validated['catatan'],
-        ]);
+        app(SemesterGuard::class)->dalamTransaksiTerbuka(function () use ($guru, $siswa, $validated): void {
+            Catatan::create([
+                'uuid' => Str::uuid(),
+                'guru_id' => $guru->id,
+                'siswa_id' => $validated['siswa_id'],
+                'nama_guru' => $guru->nama_lengkap,
+                'nama_siswa' => $siswa->nama_peserta_didik,
+                'tanggal' => $validated['tanggal'],
+                'jenis' => $validated['jenis'],
+                'catatan' => $validated['catatan'],
+            ]);
+        });
 
         return back()->with('success', 'Catatan berhasil disimpan.');
     }
@@ -81,8 +83,7 @@ class CatatanController extends Controller
         if ($catatan->guru_id !== auth()->id()) {
             abort(403);
         }
-        app(SemesterGuard::class)->assertTerbuka();
-        $catatan->delete();
+        app(SemesterGuard::class)->dalamTransaksiTerbuka(fn () => $catatan->delete());
 
         return back()->with('success', 'Catatan berhasil dihapus.');
     }
