@@ -13,14 +13,14 @@ return new class extends Migration
             return;
         }
 
-            if (! $this->foreignKeyExists('p5_projek_capaian', 'p5_projek_capaian_tenant_id_foreign') && Schema::hasColumn('p5_projek_capaian', 'tenant_id')) {
-                Schema::table('p5_projek_capaian', function (Blueprint $table): void {
-                    $table->foreign('tenant_id', 'p5_projek_capaian_tenant_id_foreign')
-                        ->references('id')
-                        ->on('tenants')
-                        ->nullOnDelete();
-                });
-            }
+        if (! $this->foreignKeyExists('p5_projek_capaian', 'p5_projek_capaian_tenant_id_foreign') && Schema::hasColumn('p5_projek_capaian', 'tenant_id')) {
+            Schema::table('p5_projek_capaian', function (Blueprint $table): void {
+                $table->foreign('tenant_id', 'p5_projek_capaian_tenant_id_foreign')
+                    ->references('id')
+                    ->on('tenants')
+                    ->nullOnDelete();
+            });
+        }
     }
 
     public function down(): void
@@ -29,11 +29,11 @@ return new class extends Migration
             return;
         }
 
-            if ($this->foreignKeyExists('p5_projek_capaian', 'p5_projek_capaian_tenant_id_foreign')) {
-                Schema::table('p5_projek_capaian', function (Blueprint $table): void {
-                    $table->dropForeign('p5_projek_capaian_tenant_id_foreign');
-                });
-            }
+        if ($this->foreignKeyExists('p5_projek_capaian', 'p5_projek_capaian_tenant_id_foreign')) {
+            Schema::table('p5_projek_capaian', function (Blueprint $table): void {
+                $table->dropForeign('p5_projek_capaian_tenant_id_foreign');
+            });
+        }
     }
 
     private function foreignKeyExists(string $table, string $constraint): bool

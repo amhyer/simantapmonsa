@@ -13,14 +13,14 @@ return new class extends Migration
             return;
         }
 
-            if (! $this->foreignKeyExists('menu_usage_daily', 'menu_usage_daily_tenant_id_foreign') && Schema::hasColumn('menu_usage_daily', 'tenant_id')) {
-                Schema::table('menu_usage_daily', function (Blueprint $table): void {
-                    $table->foreign('tenant_id', 'menu_usage_daily_tenant_id_foreign')
-                        ->references('id')
-                        ->on('tenants')
-                        ->nullOnDelete();
-                });
-            }
+        if (! $this->foreignKeyExists('menu_usage_daily', 'menu_usage_daily_tenant_id_foreign') && Schema::hasColumn('menu_usage_daily', 'tenant_id')) {
+            Schema::table('menu_usage_daily', function (Blueprint $table): void {
+                $table->foreign('tenant_id', 'menu_usage_daily_tenant_id_foreign')
+                    ->references('id')
+                    ->on('tenants')
+                    ->nullOnDelete();
+            });
+        }
     }
 
     public function down(): void
@@ -29,11 +29,11 @@ return new class extends Migration
             return;
         }
 
-            if ($this->foreignKeyExists('menu_usage_daily', 'menu_usage_daily_tenant_id_foreign')) {
-                Schema::table('menu_usage_daily', function (Blueprint $table): void {
-                    $table->dropForeign('menu_usage_daily_tenant_id_foreign');
-                });
-            }
+        if ($this->foreignKeyExists('menu_usage_daily', 'menu_usage_daily_tenant_id_foreign')) {
+            Schema::table('menu_usage_daily', function (Blueprint $table): void {
+                $table->dropForeign('menu_usage_daily_tenant_id_foreign');
+            });
+        }
     }
 
     private function foreignKeyExists(string $table, string $constraint): bool

@@ -13,14 +13,14 @@ return new class extends Migration
             return;
         }
 
-            if (! $this->foreignKeyExists('siswa_belajar', 'siswa_belajar_tenant_id_foreign') && Schema::hasColumn('siswa_belajar', 'tenant_id')) {
-                Schema::table('siswa_belajar', function (Blueprint $table): void {
-                    $table->foreign('tenant_id', 'siswa_belajar_tenant_id_foreign')
-                        ->references('id')
-                        ->on('tenants')
-                        ->nullOnDelete();
-                });
-            }
+        if (! $this->foreignKeyExists('siswa_belajar', 'siswa_belajar_tenant_id_foreign') && Schema::hasColumn('siswa_belajar', 'tenant_id')) {
+            Schema::table('siswa_belajar', function (Blueprint $table): void {
+                $table->foreign('tenant_id', 'siswa_belajar_tenant_id_foreign')
+                    ->references('id')
+                    ->on('tenants')
+                    ->nullOnDelete();
+            });
+        }
     }
 
     public function down(): void
@@ -29,11 +29,11 @@ return new class extends Migration
             return;
         }
 
-            if ($this->foreignKeyExists('siswa_belajar', 'siswa_belajar_tenant_id_foreign')) {
-                Schema::table('siswa_belajar', function (Blueprint $table): void {
-                    $table->dropForeign('siswa_belajar_tenant_id_foreign');
-                });
-            }
+        if ($this->foreignKeyExists('siswa_belajar', 'siswa_belajar_tenant_id_foreign')) {
+            Schema::table('siswa_belajar', function (Blueprint $table): void {
+                $table->dropForeign('siswa_belajar_tenant_id_foreign');
+            });
+        }
     }
 
     private function foreignKeyExists(string $table, string $constraint): bool

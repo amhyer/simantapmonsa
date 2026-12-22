@@ -13,14 +13,14 @@ return new class extends Migration
             return;
         }
 
-            if (! $this->foreignKeyExists('pm_kalender_pendidikan', 'pm_kalender_pendidikan_tenant_id_foreign') && Schema::hasColumn('pm_kalender_pendidikan', 'tenant_id')) {
-                Schema::table('pm_kalender_pendidikan', function (Blueprint $table): void {
-                    $table->foreign('tenant_id', 'pm_kalender_pendidikan_tenant_id_foreign')
-                        ->references('id')
-                        ->on('tenants')
-                        ->nullOnDelete();
-                });
-            }
+        if (! $this->foreignKeyExists('pm_kalender_pendidikan', 'pm_kalender_pendidikan_tenant_id_foreign') && Schema::hasColumn('pm_kalender_pendidikan', 'tenant_id')) {
+            Schema::table('pm_kalender_pendidikan', function (Blueprint $table): void {
+                $table->foreign('tenant_id', 'pm_kalender_pendidikan_tenant_id_foreign')
+                    ->references('id')
+                    ->on('tenants')
+                    ->nullOnDelete();
+            });
+        }
     }
 
     public function down(): void
@@ -29,11 +29,11 @@ return new class extends Migration
             return;
         }
 
-            if ($this->foreignKeyExists('pm_kalender_pendidikan', 'pm_kalender_pendidikan_tenant_id_foreign')) {
-                Schema::table('pm_kalender_pendidikan', function (Blueprint $table): void {
-                    $table->dropForeign('pm_kalender_pendidikan_tenant_id_foreign');
-                });
-            }
+        if ($this->foreignKeyExists('pm_kalender_pendidikan', 'pm_kalender_pendidikan_tenant_id_foreign')) {
+            Schema::table('pm_kalender_pendidikan', function (Blueprint $table): void {
+                $table->dropForeign('pm_kalender_pendidikan_tenant_id_foreign');
+            });
+        }
     }
 
     private function foreignKeyExists(string $table, string $constraint): bool

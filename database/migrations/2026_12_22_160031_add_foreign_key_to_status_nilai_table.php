@@ -13,23 +13,23 @@ return new class extends Migration
             return;
         }
 
-            if (! $this->foreignKeyExists('status_nilai', 'status_nilai_tenant_id_foreign') && Schema::hasColumn('status_nilai', 'tenant_id')) {
-                Schema::table('status_nilai', function (Blueprint $table): void {
-                    $table->foreign('tenant_id', 'status_nilai_tenant_id_foreign')
-                        ->references('id')
-                        ->on('tenants')
-                        ->nullOnDelete();
-                });
-            }
+        if (! $this->foreignKeyExists('status_nilai', 'status_nilai_tenant_id_foreign') && Schema::hasColumn('status_nilai', 'tenant_id')) {
+            Schema::table('status_nilai', function (Blueprint $table): void {
+                $table->foreign('tenant_id', 'status_nilai_tenant_id_foreign')
+                    ->references('id')
+                    ->on('tenants')
+                    ->nullOnDelete();
+            });
+        }
 
-            if (! $this->foreignKeyExists('status_nilai', 'status_nilai_guru_id_foreign') && Schema::hasColumn('status_nilai', 'guru_id')) {
-                Schema::table('status_nilai', function (Blueprint $table): void {
-                    $table->foreign('guru_id', 'status_nilai_guru_id_foreign')
-                        ->references('id')
-                        ->on('users')
-                        ->cascadeOnDelete();
-                });
-            }
+        if (! $this->foreignKeyExists('status_nilai', 'status_nilai_guru_id_foreign') && Schema::hasColumn('status_nilai', 'guru_id')) {
+            Schema::table('status_nilai', function (Blueprint $table): void {
+                $table->foreign('guru_id', 'status_nilai_guru_id_foreign')
+                    ->references('id')
+                    ->on('users')
+                    ->cascadeOnDelete();
+            });
+        }
     }
 
     public function down(): void
@@ -38,17 +38,17 @@ return new class extends Migration
             return;
         }
 
-            if ($this->foreignKeyExists('status_nilai', 'status_nilai_tenant_id_foreign')) {
-                Schema::table('status_nilai', function (Blueprint $table): void {
-                    $table->dropForeign('status_nilai_tenant_id_foreign');
-                });
-            }
+        if ($this->foreignKeyExists('status_nilai', 'status_nilai_tenant_id_foreign')) {
+            Schema::table('status_nilai', function (Blueprint $table): void {
+                $table->dropForeign('status_nilai_tenant_id_foreign');
+            });
+        }
 
-            if ($this->foreignKeyExists('status_nilai', 'status_nilai_guru_id_foreign')) {
-                Schema::table('status_nilai', function (Blueprint $table): void {
-                    $table->dropForeign('status_nilai_guru_id_foreign');
-                });
-            }
+        if ($this->foreignKeyExists('status_nilai', 'status_nilai_guru_id_foreign')) {
+            Schema::table('status_nilai', function (Blueprint $table): void {
+                $table->dropForeign('status_nilai_guru_id_foreign');
+            });
+        }
     }
 
     private function foreignKeyExists(string $table, string $constraint): bool

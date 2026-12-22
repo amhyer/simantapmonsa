@@ -13,14 +13,14 @@ return new class extends Migration
             return;
         }
 
-            if (! $this->foreignKeyExists('pm_buku_paket', 'pm_buku_paket_tenant_id_foreign') && Schema::hasColumn('pm_buku_paket', 'tenant_id')) {
-                Schema::table('pm_buku_paket', function (Blueprint $table): void {
-                    $table->foreign('tenant_id', 'pm_buku_paket_tenant_id_foreign')
-                        ->references('id')
-                        ->on('tenants')
-                        ->nullOnDelete();
-                });
-            }
+        if (! $this->foreignKeyExists('pm_buku_paket', 'pm_buku_paket_tenant_id_foreign') && Schema::hasColumn('pm_buku_paket', 'tenant_id')) {
+            Schema::table('pm_buku_paket', function (Blueprint $table): void {
+                $table->foreign('tenant_id', 'pm_buku_paket_tenant_id_foreign')
+                    ->references('id')
+                    ->on('tenants')
+                    ->nullOnDelete();
+            });
+        }
     }
 
     public function down(): void
@@ -29,11 +29,11 @@ return new class extends Migration
             return;
         }
 
-            if ($this->foreignKeyExists('pm_buku_paket', 'pm_buku_paket_tenant_id_foreign')) {
-                Schema::table('pm_buku_paket', function (Blueprint $table): void {
-                    $table->dropForeign('pm_buku_paket_tenant_id_foreign');
-                });
-            }
+        if ($this->foreignKeyExists('pm_buku_paket', 'pm_buku_paket_tenant_id_foreign')) {
+            Schema::table('pm_buku_paket', function (Blueprint $table): void {
+                $table->dropForeign('pm_buku_paket_tenant_id_foreign');
+            });
+        }
     }
 
     private function foreignKeyExists(string $table, string $constraint): bool
