@@ -17,6 +17,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Dapodik\SidebarSyncStatus;
 use App\Services\Elearning\SiswaMateriVisibilityService;
+use App\Support\SchemaTableCache;
 use App\Support\ThrottledFailureLogger;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -42,12 +43,13 @@ class RoleTaskSummaryService
 
     private function hasTable(string $table): bool
     {
-        return self::$schemaMemo[$table] ??= Schema::hasTable($table);
+        return SchemaTableCache::has($table);
     }
 
     public static function flushSchemaMemo(): void
     {
         self::$schemaMemo = [];
+        SchemaTableCache::flush();
     }
 
     /**
@@ -68,14 +70,14 @@ class RoleTaskSummaryService
         // ini berjalan tanpa cache pada SETIAP render layout.
         $cacheKey = 'role-task-notifs:v1:'.$user->peran.':'.($user->id ?? 0).':'.($tenantId ?? 'global');
 
-        return Cache::remember($cacheKey, 60, fn () => match ($user->peran) {
+        return SchemaTableCache::remember('role_task_notifs', $cacheKey, fn () => Cache::remember($cacheKey, 60, fn () => match ($user->peran) {
             'super_admin' => $this->forSuperAdmin(),
             'admin' => $this->forAdmin($tenantId),
             'guru' => $this->forGuru($user, $tenantId),
             'siswa' => $this->forSiswa($user, $tenantId),
             'kepsek' => $this->forKepsek($tenantId),
             default => [],
-        });
+        }));
     }
 
     /**

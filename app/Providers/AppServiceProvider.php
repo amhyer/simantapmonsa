@@ -46,6 +46,7 @@ use App\Policies\TryoutResultPolicy;
 use App\Policies\TryoutSessionPolicy;
 use App\Policies\UserPolicy;
 use App\Services\Navigation\RoleTaskSummaryService;
+use App\Support\SchemaTableCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Model;
@@ -166,6 +167,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(KokurikulerPm::class, PembelajaranMendalamPolicy::class);
         Gate::policy(HariLibur::class, PembelajaranMendalamPolicy::class);
 
+        // Bersihkan memo per-request saat siklus selesai & saat metadata tenant berubah.
+        $this->app->terminating(static fn () => SchemaTableCache::flush());
+        Tenant::saved(static fn (Tenant $t) => SchemaTableCache::forget('tenant_features', (string) $t->id));
+
         // Jejak audit nilai e-Rapor: observer memastikan input guru, import,
         // dan sinkronisasi memakai rantai hash yang sama.
         NilaiErapot::observe(NilaiErapotObserver::class);
@@ -180,7 +185,7 @@ class AppServiceProvider extends ServiceProvider
             $foto = null;
 
             if ($user) {
-                $foto = Cache::remember(
+                $foto = SchemaTableCache::remember('layout_foto', (string) $user->id, fn () => Cache::remember(
                     'layout-foto-v2-'.$user->id,
                     300,
                     function () use ($user) {
@@ -197,7 +202,7 @@ class AppServiceProvider extends ServiceProvider
 
                         return $siswa?->fotoUrl();
                     }
-                );
+                ));
             }
 
             // Nama sekolah dinamis sesuai tenant sekolah yang sedang aktif/login
@@ -210,7 +215,7 @@ class AppServiceProvider extends ServiceProvider
             if ($user && $user->peran === 'super_admin' && ! TenantContext::check()) {
                 $namaSekolah = 'Administrator Sistem';
             } elseif ($activeTenantId !== null) {
-                $namaSekolah = Cache::remember(
+                $namaSekolah = SchemaTableCache::remember('tenant_nama', (string) $activeTenantId, fn () => Cache::remember(
                     'tenant-nama-'.$activeTenantId,
                     300,
                     function () use ($activeTenantId, $defaultNamaSekolah) {
@@ -228,7 +233,7 @@ class AppServiceProvider extends ServiceProvider
 
                         return $settings->nama_sekolah ?? $defaultNamaSekolah;
                     }
-                );
+                ));
             } elseif ($user) {
                 $namaSekolah = Cache::remember(
                     'root-sekolah-nama',
@@ -337,7 +342,7 @@ class AppServiceProvider extends ServiceProvider
                 : ($user?->getAttribute('tenant_id') !== null ? (int) $user->getAttribute('tenant_id') : null);
 
             $cacheKey = 'sidebar-admin-platform-notifs-v1:'.($currTenantId ?? 'single');
-            $summary = Cache::remember($cacheKey, 60, static function () use ($currTenantId): array {
+            $summary = SchemaTableCache::remember('sidebar_platform_notifs', $cacheKey, static fn (): array => Cache::remember($cacheKey, 60, static function () use ($currTenantId): array {
                 $default = [
                     'unreadPlatformCount' => 0,
                     'hasCriticalUnread' => false,
@@ -345,7 +350,7 @@ class AppServiceProvider extends ServiceProvider
                 ];
 
                 try {
-                    if (! Schema::hasTable('platform_notifications')) {
+                    if (! SchemaTableCache::has('platform_notifications')) {
                         return $default;
                     }
 
@@ -386,7 +391,7 @@ class AppServiceProvider extends ServiceProvider
                 } catch (\Throwable) {
                     return $default;
                 }
-            });
+            }));
 
             $view->with($summary);
         });

@@ -8,11 +8,11 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Navigation\SchoolDataAvailabilityService;
+use App\Support\SchemaTableCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 
 /**
@@ -35,7 +35,7 @@ class SemesterAktifService
      */
     public function current(?int $tenantId = null): ?Semester
     {
-        if (! Schema::hasTable('semesters')) {
+        if (! SchemaTableCache::has('semesters')) {
             return null;
         }
 
@@ -48,9 +48,13 @@ class SemesterAktifService
 
     public function currentId(?int $tenantId = null): ?int
     {
-        $semester = $this->current($tenantId);
+        $scope = tenantCacheScope($tenantId);
 
-        return $semester !== null ? (int) $semester->id : null;
+        return SchemaTableCache::remember('semester_current_id', $scope, function () use ($tenantId): ?int {
+            $semester = $this->current($tenantId);
+
+            return $semester !== null ? (int) $semester->id : null;
+        });
     }
 
     /**
@@ -59,7 +63,7 @@ class SemesterAktifService
      */
     public function ensureInitialSemesterForTenant(int $tenantId): ?Semester
     {
-        if (! Schema::hasTable('semesters')) {
+        if (! SchemaTableCache::has('semesters')) {
             return null;
         }
 
@@ -403,6 +407,8 @@ class SemesterAktifService
 
         file_put_contents($path, json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
         Cache::forget($cacheKey);
+        SchemaTableCache::forget('app_settings', $scope);
+        SchemaTableCache::forget('semester_current_id', $scope);
     }
 
     private function resolveCurrentForActiveContext(): ?Semester

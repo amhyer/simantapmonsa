@@ -17,9 +17,9 @@ use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Backup\BackupDirectory;
 use App\Services\SemesterAktifService;
 use App\Services\Tenant\TenantQuotaService;
+use App\Support\SchemaTableCache;
 use App\Support\ThrottledFailureLogger;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Menyusun data Command Center Dasbor Admin Sekolah (Multi-Tenant).
@@ -49,10 +49,10 @@ class AdminTenantDashboardService
         // situs invalidasi (SchoolDataAvailabilityService, PetaKelasController)
         // menghapus v3+v4+v5 agar tidak ada cache basi.
         $scalars = Cache::remember('admin-dashboard:tenant:v5:'.$tenantId, 60, function () use ($tenantId, $semesterService, $activeSemesterId): array {
-            $usersHasSoftDelete = Schema::hasColumn('users', 'deleted_at');
-            $siswaHasSoftDelete = Schema::hasColumn('siswa', 'deleted_at');
-            $ptkHasSoftDelete = Schema::hasColumn('ptk', 'deleted_at');
-            $rombelHasSoftDelete = Schema::hasColumn('rombel', 'deleted_at');
+            $usersHasSoftDelete = SchemaTableCache::hasColumn('users', 'deleted_at');
+            $siswaHasSoftDelete = SchemaTableCache::hasColumn('siswa', 'deleted_at');
+            $ptkHasSoftDelete = SchemaTableCache::hasColumn('ptk', 'deleted_at');
+            $rombelHasSoftDelete = SchemaTableCache::hasColumn('rombel', 'deleted_at');
 
             $baseUsers = fn () => User::withTrashed()
                 ->when($usersHasSoftDelete, fn ($q) => $q->whereNull('deleted_at'))
