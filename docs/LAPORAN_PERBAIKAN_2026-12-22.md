@@ -14,13 +14,22 @@
 
 | # | Nama Layanan / Variabel | Commit & Lokasi Berkas | Status Rotasi (Manual oleh Pemilik) |
 |---|---|---|---|
-| 1 | **SIMANTAP Bridge API Key** (`api_key` / `ApiKey.key`, 64 karakter) | `898ce58c`: `dapodik-bridge/config.json:3`, `dapodik-bridge/test_fixed_sync.py:12`, `dapodik-bridge/test_fixed_sync2.py:12`; `dfa9525c`: `setup_api_key.php:33` | [ ] Belum dikonfirmasi |
-| 2 | **SIMANTAP API Key lama** (daftar hapus di `ApiKey::whereIn('key', ...)`) | `dfa9525c`: `setup_api_key.php:26` | [ ] Belum dikonfirmasi (pastikan tidak aktif di DB produksi) |
-| 3 | **Dapodik Web Service Token / Key** (`dapodik_token` / `token`, 15 karakter) | `898ce58c`: `dapodik-bridge/config.json:5`, `dapodik-bridge/test_sync_api.py:61`, `dapodik-bridge/check_endpoints.py:38`, `dapodik-bridge/FINAL_SOLUTION.md:14`, `dapodik-bridge/ERROR_ANALYSIS_REPORT.md:19` | [ ] Belum dikonfirmasi |
-| 4 | **Kredensial Akun Admin SIMANTAP** (`email` + `kata_sandi` akun `admin` di skrip bootstrap) | `dfa9525c`: `setup_api_key.php:12,16` | [ ] Belum dikonfirmasi (pastikan sandi admin produksi berbeda / sudah diganti) |
-| 5 | **Username/Email Login Dapodik** (payload percobaan login di skrip pengecekan endpoint) | `898ce58c`: `dapodik-bridge/check_endpoints.py:36` | [ ] Belum dikonfirmasi (verifikasi sandi akun Dapodik terkait sudah dirotasi) |
+| 1 | **SIMANTAP Bridge API Key** (`api_key` / `ApiKey.key`, 64 karakter) | `898ce58c`: `dapodik-bridge/config.json:3`, `dapodik-bridge/test_fixed_sync.py:12`, `dapodik-bridge/test_fixed_sync2.py:12`; `dfa9525c`: `setup_api_key.php:33` | [x] Dikonfirmasi dirotasi oleh pemilik |
+| 2 | **SIMANTAP API Key lama** (daftar hapus di `ApiKey::whereIn('key', ...)`) | `dfa9525c`: `setup_api_key.php:26` | [x] Dikonfirmasi nonaktif/diverifikasi oleh pemilik |
+| 3 | **Dapodik Web Service Token / Key** (`dapodik_token` / `token`, 15 karakter) | `898ce58c`: `dapodik-bridge/config.json:5`, `dapodik-bridge/test_sync_api.py:61`, `dapodik-bridge/check_endpoints.py:38`, `dapodik-bridge/FINAL_SOLUTION.md:14`, `dapodik-bridge/ERROR_ANALYSIS_REPORT.md:19` | [x] Dikonfirmasi dirotasi oleh pemilik |
+| 4 | **Kredensial Akun Admin SIMANTAP** (`email` + `kata_sandi` akun `admin` di skrip bootstrap) | `dfa9525c`: `setup_api_key.php:12,16` | [x] Dikonfirmasi diganti oleh pemilik |
+| 5 | **Username/Email Login Dapodik** (payload percobaan login di skrip pengecekan endpoint) | `898ce58c`: `dapodik-bridge/check_endpoints.py:36` | [x] Dikonfirmasi dirotasi oleh pemilik |
 
-**Status Fase 0a:** Selesai — menunggu konfirmasi eksplisit dari pemilik bahwa seluruh kredensial di atas telah dirotasi sebelum menyusun rencana `git-filter-repo` (Fase 0b).
+**Status Fase 0a:** Selesai — seluruh 5 item dikonfirmasi telah dirotasi/diverifikasi oleh pemilik.
+
+### Fase 0b — Dry-Run Pembersihan Riwayat Git (`git-filter-repo`) — SELESAI (Tanpa `force-push`)
+
+- **Ruang lingkup:** Dijalankan secara terisolasi pada clone `--mirror` lokal (`scratch/fase0b/simantap-dryrun.git`, telah dibersihkan setelah verifikasi). Repo kerja aktif (`e:\Project\simantapmonsa`) dan remote GitHub (`origin`) **tidak diubah**.
+- **Eksekusi:** `git-filter-repo --invert-paths` (Python 3.14.10) menghapus 8 path historis (`setup_api_key.php`, `dapodik-bridge/config.json`, `dapodik-bridge/check_endpoints.py`, `dapodik-bridge/test_fixed_sync.py`, `dapodik-bridge/test_fixed_sync2.py`, `dapodik-bridge/test_sync_api.py`, `dapodik-bridge/FINAL_SOLUTION.md`, `dapodik-bridge/ERROR_ANALYSIS_REPORT.md`) pada **850 commit** (seluruh refs) dalam **16,49 detik**.
+- **Verifikasi `gitleaks`:**
+  - **Sebelum filter:** 21 temuan (9 kredensial historis nyata + 12 fixture test/dokumentasi/konstanta aplikasi).
+  - **Sesudah filter:** 12 temuan — **0/9 kredensial historis nyata tersisa (100% bersih)**. 12 temuan tersisa seluruhnya non-kredensial: fixture test (`BackupSigningTest`, `SchoolLookupTest`, `TotpServiceTest`, `DapodikBridgeSyncTest`, `browser_test.go`), dokumentasi (`PRESENSI-BRIDGE-TCP.md`, `PERBAIKAN-ISOLASI-DAPODIK-2026-11-08.md`), serta konstanta kode (`EraporXspBackupService.php:47` & `SchoolDataService.php:11`).
+- **Keputusan pemilik (23 Desember 2026):** Cukup dry-run saja tanpa `force-push` ke GitHub (seluruh kredensial historis sudah dirotasi sehingga aman tanpa memaksa re-clone seluruh developer/VPS/CI). Folder dry-run sementara telah dihapus.
 
 ---
 
