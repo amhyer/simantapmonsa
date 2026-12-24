@@ -21,6 +21,7 @@ use App\Services\Referensi\FotoSiswaReferensiService;
 use App\Services\SemesterAktifService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -252,6 +253,9 @@ class DataReferensiController extends Controller
             ->orderBy('id')
             ->chunkById(250, function ($scores) use ($resolver, &$checked, &$matched): void {
                 $scheduleIds = $resolver->resolveBatch($scores);
+                /** @var array<int, list<int>> $scoreIdsByJadwal */
+                $scoreIdsByJadwal = [];
+
                 foreach ($scores as $score) {
                     $checked++;
                     $jadwalId = $scheduleIds[$score->id] ?? null;
@@ -260,12 +264,17 @@ class DataReferensiController extends Controller
                         continue;
                     }
 
+                    $scoreIdsByJadwal[(int) $jadwalId][] = (int) $score->getKey();
+                }
+
+                $now = now();
+                foreach ($scoreIdsByJadwal as $jadwalId => $ids) {
                     $matched += NilaiErapot::query()
-                        ->whereKey($score->getKey())
+                        ->whereIn('id', $ids)
                         ->whereNull('jadwal_pelajaran_id')
                         ->update([
                             'jadwal_pelajaran_id' => $jadwalId,
-                            'updated_at' => now(),
+                            'updated_at' => $now,
                         ]);
                 }
             });
@@ -390,13 +399,28 @@ class DataReferensiController extends Controller
 
         \Log::info('Mapel meta diperbarui', ['jumlah_mapel' => count($validated['mapel'])]);
 
-        foreach ($validated['mapel'] as $id => $row) {
-            MataPelajaran::where('id', $id)->update([
-                'kelompok' => $row['kelompok'] ?? null,
-                'urutan' => $row['urutan'] ?? 0,
-                'masuk_transkrip' => (bool) ($row['masuk_transkrip'] ?? false),
-            ]);
-        }
+        DB::transaction(function () use ($validated): void {
+            $mapelMap = MataPelajaran::whereIn('id', array_keys($validated['mapel']))
+                ->get()
+                ->keyBy('id');
+
+            foreach ($validated['mapel'] as $id => $row) {
+                $mapel = $mapelMap->get($id);
+                if (! $mapel) {
+                    continue;
+                }
+
+                $mapel->fill([
+                    'kelompok' => $row['kelompok'] ?? null,
+                    'urutan' => (int) ($row['urutan'] ?? 0),
+                    'masuk_transkrip' => (bool) ($row['masuk_transkrip'] ?? false),
+                ]);
+
+                if ($mapel->isDirty()) {
+                    $mapel->save();
+                }
+            }
+        });
 
         return back()->with('success', 'Kelompok, urutan, dan status transkrip mapel berhasil disimpan.');
     }
