@@ -61,22 +61,72 @@ class UserAccountService
         }
     }
 
-    public function normalizeLegacyEmails(): void
+    /**
+     * Normalisasi email legacy (NULL atau berakhiran `@erapor.id`) menjadi
+     * `@simantap.sch.id` secara bertahap (chunkById) untuk konteks sekolah aktif.
+     *
+     * Indeks `users_email_unique` bersifat global di seluruh tenant dan mencakup
+     * baris soft-deleted, sehingga pengecekan bentrokan memakai `User::withTrashed()`
+     * tanpa scope tenant.
+     *
+     * @return array{checked: int, updated: int, skipped_conflict: int}
+     */
+    public function normalizeLegacyEmails(bool $dryRun = false): array
     {
+        $checked = 0;
+        $updated = 0;
+        $skippedConflict = 0;
+
+        /** @var array<string, bool> $reservedCandidates */
+        $reservedCandidates = [];
+
         $this->accountsQuery()
-            ->where(function ($q) {
+            ->where(function (Builder $q): void {
                 $q->whereNull('email')->orWhere('email', 'like', '%@erapor.id');
             })
-            ->get()
-            ->each(function (User $u) {
-                $candidate = $u->email
-                    ? str_replace('@erapor.id', '@simantap.sch.id', $u->email)
-                    : (strtolower($u->nama_pengguna).'@simantap.sch.id');
-                if (! User::withTrashed()->where('email', $candidate)->where('id', '!=', $u->id)->exists()) {
-                    $u->email = $candidate;
-                    $u->saveQuietly();
+            ->orderBy('id')
+            ->chunkById(200, function ($users) use ($dryRun, &$checked, &$updated, &$skippedConflict, &$reservedCandidates): void {
+                foreach ($users as $user) {
+                    $checked++;
+
+                    $candidate = $user->email !== null && $user->email !== ''
+                        ? strtolower(str_replace('@erapor.id', '@simantap.sch.id', (string) $user->email))
+                        : strtolower(trim((string) $user->nama_pengguna)).'@simantap.sch.id';
+
+                    if ($candidate === '@simantap.sch.id') {
+                        $skippedConflict++;
+
+                        continue;
+                    }
+
+                    $hasGlobalConflict = isset($reservedCandidates[$candidate])
+                        || User::withTrashed()
+                            ->where('email', $candidate)
+                            ->where('id', '!=', $user->id)
+                            ->exists();
+
+                    if ($hasGlobalConflict) {
+                        $skippedConflict++;
+
+                        continue;
+                    }
+
+                    $reservedCandidates[$candidate] = true;
+
+                    if (! $dryRun) {
+                        $user->email = $candidate;
+                        $user->saveQuietly();
+                    }
+
+                    $updated++;
                 }
             });
+
+        return [
+            'checked' => $checked,
+            'updated' => $updated,
+            'skipped_conflict' => $skippedConflict,
+        ];
     }
 
     /**
