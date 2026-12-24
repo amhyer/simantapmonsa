@@ -26,15 +26,19 @@ class UserController extends Controller
         private readonly UserBulkGeneratorService $bulkGenerator,
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $this->accounts->normalizeLegacyEmails();
-
-        $users = $this->accounts->accountsQuery()
-            ->select('id', 'uuid', 'nama_lengkap', 'nama_pengguna', 'email', 'peran', 'terhubung_dengan', 'kelas_mata_pelajaran', 'aktif', 'terakhir_masuk', 'dapodik_id', 'created_at')
-            ->orderBy('peran')
-            ->orderBy('nama_lengkap')
-            ->get();
+        $accounts = $this->accounts->accountsQuery();
+        $filters = $request->validate([
+            'peran' => ['nullable', Rule::in(['all', 'admin', 'tanpa-akun', ...array_keys(UserAccountService::ROLE_LABELS)])],
+            'q' => ['nullable', 'string', 'max:150'],
+            'kelas' => ['nullable', 'string', 'max:255'],
+            'per_page' => ['nullable', Rule::in([10, 20, 50, 100])],
+        ]);
+        $role = $filters['peran'] ?? 'all';
+        $roleCounts = (clone $accounts)->selectRaw('peran, count(*) as jumlah')->groupBy('peran')->pluck('jumlah', 'peran');
+        $accountClasses = (clone $accounts)->distinct()->pluck('kelas_mata_pelajaran');
+        $siswaUsers = (clone $accounts)->where('peran', 'siswa')->get(['id', 'nama_pengguna', 'terhubung_dengan', 'kelas_mata_pelajaran']);
         $semesterService = app(SemesterAktifService::class);
         $activeSemesterId = $semesterService->currentId();
         $siswa = $semesterService->scopeSiswa(
@@ -52,7 +56,50 @@ class UserController extends Controller
             ->orderBy('nama')
             ->get();
 
-        $response = response()->view('admin.users.index', compact('users', 'siswa', 'ptkList'));
+        $studentClasses = [];
+        $classByLogin = [];
+        foreach ($siswa as $student) {
+            foreach ([$student->nisn, $student->nis] as $number) {
+                if (filled($number)) {
+                    $classByLogin[trim($number)] = $student->kelas;
+                }
+            }
+            if (filled($student->nis)) {
+                $classByLogin['siswa'.trim($student->nis)] = $student->kelas;
+            }
+        }
+        $byId = $siswa->keyBy('id');
+        foreach ($siswaUsers as $account) {
+            $studentClasses[$account->id] = trim((string) ($account->kelas_mata_pelajaran
+                ?: $byId->get($account->terhubung_dengan[0] ?? null)?->kelas
+                ?: ($classByLogin[strtolower($account->nama_pengguna)] ?? '')));
+        }
+
+        if (! in_array($role, ['all', 'tanpa-akun'], true)) {
+            $accounts->where('peran', $role);
+        }
+        $class = mb_strtolower($filters['kelas'] ?? '');
+        $search = mb_strtolower($filters['q'] ?? '');
+        if ($class !== '') {
+            $classIds = array_keys(array_filter($studentClasses, fn ($label) => mb_strtolower($label) === $class));
+            $accounts->where(fn ($query) => $query->whereRaw('LOWER(TRIM(kelas_mata_pelajaran)) = ?', [$class])
+                ->orWhereIntegerInRaw('id', $classIds));
+        }
+        if ($search !== '') {
+            $matching = array_keys(array_filter($studentClasses, fn ($label) => str_contains(mb_strtolower($label), $search)));
+            $accounts->where(function ($query) use ($search, $matching) {
+                foreach (['nama_lengkap', 'nama_pengguna', 'email', 'kelas_mata_pelajaran'] as $column) {
+                    $query->orWhereRaw("LOWER($column) LIKE ? ESCAPE '!'", ['%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%']);
+                }
+                $query->orWhereIntegerInRaw('id', $matching);
+            });
+        }
+        $users = $accounts->select('id', 'uuid', 'nama_lengkap', 'nama_pengguna', 'email', 'peran', 'terhubung_dengan', 'kelas_mata_pelajaran', 'aktif', 'terakhir_masuk', 'dapodik_id', 'created_at')
+            ->orderBy('peran')->orderBy('nama_lengkap')->orderBy('id')
+            ->paginate((int) ($filters['per_page'] ?? 10))->appends($filters);
+        $response = response()->view('admin.users.index', compact(
+            'users', 'siswa', 'ptkList', 'role', 'roleCounts', 'accountClasses', 'siswaUsers', 'studentClasses', 'filters'
+        ));
         if (session()->has('ekspor_sandi_url')) {
             $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
         }
@@ -99,8 +146,8 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        $this->authorize('manage', $user);
         $this->accounts->ensureAccountAccessible($user);
+        $this->authorize('manage', $user);
 
         // Daftar siswa tidak dipakai form Ubah Akun (lihat create()).
         return view('admin.users.edit', compact('user'));
@@ -108,8 +155,8 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        $this->authorize('manage', $user);
         $this->accounts->ensureAccountAccessible($user);
+        $this->authorize('manage', $user);
         $usernameRule = Rule::unique('users', 'nama_pengguna')
             ->ignore($user->id)
             ->where(fn ($q) => TenantContext::check()
@@ -145,8 +192,8 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
-        $this->authorize('manage', $user);
         $this->accounts->ensureAccountAccessible($user);
+        $this->authorize('manage', $user);
         if ($user->nama_pengguna === 'admin') {
             return redirect()->back()->with('error', 'Akun admin utama tidak dapat dihapus.');
         }
@@ -333,8 +380,8 @@ class UserController extends Controller
      */
     public function resetPasswordInstan(Request $request, User $user)
     {
-        $this->authorize('manage', $user);
         $this->accounts->ensureAccountAccessible($user);
+        $this->authorize('manage', $user);
         $hasil = $this->accounts->resetPasswordInstan($user, $request->user()?->id);
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -374,8 +421,8 @@ class UserController extends Controller
      */
     public function toggleAktif(Request $request, User $user)
     {
-        $this->authorize('manage', $user);
         $this->accounts->ensureAccountAccessible($user);
+        $this->authorize('manage', $user);
 
         if ($user->nama_pengguna === 'admin' || $user->id === $request->user()?->id) {
             $msg = 'Akun administrator utama / sedang login tidak dapat dinonaktifkan.';
