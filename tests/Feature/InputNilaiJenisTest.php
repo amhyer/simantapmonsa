@@ -51,6 +51,29 @@ class InputNilaiJenisTest extends TestCase
         $this->assertDatabaseMissing('nilai', ['jenis' => 'UH']);
     }
 
+    public function test_repeated_input_updates_one_grade_and_invalid_batch_writes_nothing(): void
+    {
+        $guru = User::factory()->guru()->create();
+        $student = Siswa::create([
+            'guru_id' => $guru->id, 'nama_guru' => $guru->nama_lengkap,
+            'nis' => 'N005', 'nisn' => '6666666666', 'nama_peserta_didik' => 'Rani',
+            'kelas' => '6.A', 'jenis_kelamin' => 'P',
+        ]);
+        $payload = [
+            'jenis' => 'Tugas', 'judul_penilaian' => 'Proyek',
+            'nilai' => [
+                ['siswa_id' => $student->id, 'nilai' => 80],
+                ['siswa_id' => $student->id, 'nilai' => 90],
+            ],
+        ];
+        $url = route('guru.input-nilai.simpan');
+        $this->actingAs($guru)->postJson($url, $payload)->assertOk();
+        $this->assertDatabaseCount('nilai', 1);
+        $payload['nilai'][1]['siswa_id'] = $student->id + 100;
+        $this->postJson($url, $payload)->assertUnprocessable()->assertJsonValidationErrors('nilai.1.siswa_id');
+        $this->assertDatabaseHas('nilai', ['siswa_id' => $student->id, 'nilai' => 90]);
+    }
+
     public function test_jenis_di_luar_enum_ditolak_validasi(): void
     {
         $guru = User::factory()->guru()->create();
