@@ -100,13 +100,28 @@ class TranskripController extends Controller
             'mapel.*.masuk_transkrip' => 'nullable|boolean',
         ]);
 
-        foreach ($validated['mapel'] as $id => $row) {
-            MataPelajaran::where('id', $id)->update([
-                'kelompok' => $row['kelompok'] ?? null,
-                'urutan' => $row['urutan'] ?? 0,
-                'masuk_transkrip' => (bool) ($row['masuk_transkrip'] ?? false),
-            ]);
-        }
+        DB::transaction(function () use ($validated): void {
+            $mapelMap = MataPelajaran::whereIn('id', array_keys($validated['mapel']))
+                ->get()
+                ->keyBy('id');
+
+            foreach ($validated['mapel'] as $id => $row) {
+                $mapel = $mapelMap->get($id);
+                if (! $mapel) {
+                    continue;
+                }
+
+                $mapel->fill([
+                    'kelompok' => $row['kelompok'] ?? null,
+                    'urutan' => (int) ($row['urutan'] ?? 0),
+                    'masuk_transkrip' => (bool) ($row['masuk_transkrip'] ?? false),
+                ]);
+
+                if ($mapel->isDirty()) {
+                    $mapel->save();
+                }
+            }
+        });
 
         return back()->with('success', 'Mapping mapel transkrip ijazah berhasil disimpan.');
     }
