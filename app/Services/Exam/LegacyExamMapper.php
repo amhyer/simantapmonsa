@@ -15,6 +15,7 @@ use App\Models\Tryout\Package;
 use App\Models\Tryout\Session as TryoutSession;
 use App\Models\Tryout\Subject;
 use App\Models\Tryout\TryoutQuestion;
+use Illuminate\Support\Collection;
 
 /**
  * Satu-satunya tempat memetakan data lama (cbt_*, tryout_*) ke engine terpadu
@@ -59,9 +60,7 @@ class LegacyExamMapper
             ] + $this->atributBankCbt($cbtBank)
         );
 
-        foreach ($cbtBank->questions()->orderBy('id')->get() as $cbtQuestion) {
-            $this->soalCbt($bank, $cbtQuestion);
-        }
+        $cbtBank->questions()->chunkById(200, fn ($items) => $this->syncCbtQuestions($bank, $items));
 
         return $bank;
     }
@@ -83,23 +82,47 @@ class LegacyExamMapper
 
     public function soalCbt(Bank $bank, CbtQuestion $cbtQuestion): Question
     {
-        $question = Question::updateOrCreate(
-            ['sumber_tabel' => self::SUMBER_CBT_SOAL, 'sumber_id' => $cbtQuestion->id],
-            ['bank_id' => $bank->id] + $this->atributSoalCbt($cbtQuestion)
-        );
+        return $this->syncCbtQuestions($bank, collect([$cbtQuestion]))->get($cbtQuestion->id);
+    }
 
-        foreach ($this->atributOpsiCbt($cbtQuestion) as $huruf => $atribut) {
-            QuestionOption::updateOrCreate(
-                ['question_id' => $question->id, 'huruf' => (string) $huruf],
-                $atribut
-            );
+    /** @param Collection<int, CbtQuestion> $items
+     * @return Collection<int, Question>
+     */
+    private function syncCbtQuestions(Bank $bank, Collection $items): Collection
+    {
+        $questions = Question::with('options')->where('sumber_tabel', self::SUMBER_CBT_SOAL)
+            ->whereIn('sumber_id', $items->pluck('id'))->get()->keyBy('sumber_id');
+        $options = [];
+        $removed = [];
+        foreach ($items as $source) {
+            $question = $questions->get($source->id) ?? new Question([
+                'sumber_tabel' => self::SUMBER_CBT_SOAL, 'sumber_id' => $source->id,
+            ]);
+            $current = $question->exists ? $question->options->keyBy('huruf') : collect();
+            $question->fill(['bank_id' => $bank->id] + $this->atributSoalCbt($source));
+            if ($question->isDirty()) {
+                $question->save();
+            }
+            $questions->put($source->id, $question);
+            foreach ($this->atributOpsiCbt($source) as $letter => $attributes) {
+                $old = $current->pull($letter);
+                if (! $old || $old->fill($attributes)->isDirty()) {
+                    $options[] = ['question_id' => $question->id, 'huruf' => (string) $letter] + $attributes;
+                }
+            }
+            foreach ($current as $obsolete) {
+                $removed[] = $obsolete->id;
+            }
+            $question->unsetRelation('options');
+        }
+        foreach (array_chunk($options, 100) as $batch) {
+            QuestionOption::upsert($batch, ['question_id', 'huruf'], ['isi_opsi', 'adalah_benar', 'urutan']);
+        }
+        if ($removed) {
+            QuestionOption::whereIntegerInRaw('id', $removed)->delete();
         }
 
-        // Opsi yang dihapus di bank tidak boleh tertinggal di engine.
-        $hurufAktif = array_map('strval', array_keys($this->atributOpsiCbt($cbtQuestion)));
-        QuestionOption::where('question_id', $question->id)->whereNotIn('huruf', $hurufAktif)->delete();
-
-        return $question;
+        return $questions;
     }
 
     /** @return array<string, mixed> */
