@@ -127,7 +127,7 @@
             const eyeSlashIcon = document.getElementById('eyeSlashIcon');
 
             if (toggleBtn && passwordInput) {
-                toggleBtn.addEventListener('click', function () {
+                toggleBtn.addEventListener('click', function (event) {
                     const isPassword = passwordInput.type === 'password';
                     passwordInput.type = isPassword ? 'text' : 'password';
                     toggleBtn.setAttribute('aria-label', isPassword ? 'Sembunyikan sandi' : 'Lihat atau sembunyikan sandi');
@@ -137,7 +137,8 @@
                         eyeIcon.style.display = isPassword ? 'none' : 'block';
                         eyeSlashIcon.style.display = isPassword ? 'block' : 'none';
                     }
-                    passwordInput.focus();
+                    // Aktivasi keyboard tetap di tombol agar Tab maju ke kontrol berikutnya.
+                    if (event.detail > 0) passwordInput.focus();
                 });
             }
         })();
