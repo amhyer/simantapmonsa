@@ -28,11 +28,11 @@
     };
 @endphp
 
-<section id="tka-statistik" class="py-5">
+<main id="tka-statistik" class="py-5">
     <div class="container">
         <div class="text-center mb-4">
             <a href="/" style="text-decoration:none;color:var(--navy)"><i class="fas fa-arrow-left"></i> Kembali ke Beranda</a>
-            <h3 class="font-weight-bold mt-2" style="color:var(--navy)">Statistik TKA Nasional</h3>
+            <h1 class="font-weight-bold mt-2" style="color:var(--navy)">Statistik TKA Nasional</h1>
             <p class="text-muted">Data Tes Kemampuan Akademik — Tahun 2026 dari tka.kemendikdasmen.go.id</p>
             @if($lastUpdate !== '-')
                 <small class="text-muted">Pembaruan Terakhir: {{ $lastUpdate }}</small>
@@ -97,7 +97,7 @@
                     <div class="card border-0 shadow-sm">
                         <div class="card-body">
                             <h6 class="text-center fw-bold">Grafik Calon Peserta Harian</h6>
-                            <canvas id="tka-chart-capes-harian" height="200"></canvas>
+                            <canvas role="img" aria-label="Calon peserta per hari, data tersedia dalam tabel harian" id="tka-chart-capes-harian" height="200"></canvas>
                         </div>
                     </div>
                 </div>
@@ -105,11 +105,13 @@
                     <div class="card border-0 shadow-sm">
                         <div class="card-body">
                             <h6 class="text-center fw-bold">Grafik Pendaftar Harian (Kumulatif)</h6>
-                            <canvas id="tka-chart-kumulatif" height="200"></canvas>
+                            <canvas role="img" aria-label="Jumlah kumulatif pendaftar, data tersedia dalam tabel harian" id="tka-chart-kumulatif" height="200"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
+
+            @include('landing.partials.tka-daily')
 
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
@@ -161,7 +163,7 @@
             </div>
         @endif
     </div>
-</section>
+</main>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

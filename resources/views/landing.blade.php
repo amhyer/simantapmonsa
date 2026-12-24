@@ -38,6 +38,7 @@
     <style>
         :root {
             --navy: #1F3864; --navy-dark: #152A4A; --navy-light: #2B4A80;
+            --button-gold: linear-gradient(135deg, #795407, #956B09);
             --gold: #B8860B; --gold-light: #D4A017; --gold-gradient: linear-gradient(135deg, #B8860B, #D4A017);
             --bad: #B42318;
             --white: #FFFFFF; --bg: #F8FAFC; --text: #101828; --text-muted: #667085;
@@ -93,7 +94,7 @@
         .btn-nav { padding: 8px 20px; border-radius: 99px; font-weight: 600; font-size: 13px; text-decoration: none; transition: var(--transition); }
         .btn-nav-outline { border: 1.5px solid var(--navy); color: var(--navy); background: transparent; }
         .btn-nav-outline:hover { background: var(--navy); color: #fff; }
-        .btn-nav-primary { background: var(--gold-gradient); color: #fff; border: none; }
+        .btn-nav-primary { background: var(--button-gold); color: #fff; border: none; }
         .btn-nav-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(184,134,11,0.35); }
         .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
         .hamburger span { width: 28px; height: 3px; background: var(--navy); border-radius: 99px; transition: var(--transition); }
@@ -110,7 +111,7 @@
         .hero-content p { font-size: 18px; color: var(--text-muted); max-width: 520px; line-height: 1.7; margin-bottom: 32px; }
         .hero-content .cta-group { display: flex; gap: 12px; flex-wrap: wrap; }
         .btn-hero { padding: 14px 32px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; }
-        .btn-hero-primary { background: var(--gold-gradient); color: #fff; box-shadow: 0 8px 30px rgba(184,134,11,0.3); }
+        .btn-hero-primary { background: var(--button-gold); color: #fff; box-shadow: 0 8px 30px rgba(184,134,11,0.3); }
         .btn-hero-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(184,134,11,0.4); }
         .btn-hero-secondary { background: rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--navy); border: 1.5px solid rgba(31,56,100,0.15); }
         .btn-hero-secondary:hover { background: #fff; border-color: var(--navy); transform: translateY(-3px); }
@@ -196,7 +197,7 @@
         .quiz-nav .btn-quiz { padding: 10px 24px; border-radius: 99px; font-weight: 600; font-size: 14px; border: none; cursor: pointer; transition: var(--transition); }
         .quiz-nav .btn-quiz-prev { background: var(--line); color: var(--text-muted); }
         .quiz-nav .btn-quiz-next { background: var(--navy); color: #fff; }
-        .quiz-nav .btn-quiz-finish { background: var(--gold-gradient); color: #fff; }
+        .quiz-nav .btn-quiz-finish { background: var(--button-gold); color: #fff; }
 
         /* HOW IT WORKS */
         .how-it-works { background: #fff; }
@@ -254,7 +255,7 @@
         .project-updates-content { text-align: center; max-width: 600px; margin: 0 auto; }
         .project-updates-content h3 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
         .project-updates-content p { font-size: 16px; color: rgba(255,255,255,0.7); margin-bottom: 24px; }
-        .project-updates-link { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 99px; background: var(--gold-gradient); color: #fff; font-weight: 700; text-decoration: none; transition: var(--transition); }
+        .project-updates-link { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 99px; background: var(--button-gold); color: #fff; font-weight: 700; text-decoration: none; transition: var(--transition); }
         .project-updates-link:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(184, 134, 11, 0.3); color: #fff; }
 
         /* DEDIKASI & UCAPAN TERIMA KASIH */
@@ -292,7 +293,7 @@
         .cta-section p { font-size: 18px; color: rgba(255,255,255,0.7); max-width: 560px; margin: 0 auto 32px; line-height: 1.7; }
         .cta-section .cta-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
         .btn-cta { padding: 14px 36px; border-radius: 99px; font-weight: 700; font-size: 16px; text-decoration: none; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; }
-        .btn-cta-primary { background: var(--gold-gradient); color: #fff; box-shadow: 0 8px 30px rgba(184,134,11,0.3); }
+        .btn-cta-primary { background: var(--button-gold); color: #fff; box-shadow: 0 8px 30px rgba(184,134,11,0.3); }
         .btn-cta-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(184,134,11,0.4); }
         .btn-cta-secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1.5px solid rgba(255,255,255,0.2); }
         .btn-cta-secondary:hover { background: rgba(255,255,255,0.2); transform: translateY(-3px); }
@@ -376,7 +377,7 @@
         @media (max-width: 1024px) {
             .features-grid, .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
             .blog-grid { grid-template-columns: repeat(2, 1fr); }
-            .hero .container { grid-template-columns: 1fr; text-align: center; }
+            .hero .container { grid-template-columns: minmax(0, 1fr); text-align: center; }
             .hero-content p { margin: 0 auto 32px; }
             .hero-content .cta-group, .hero-content .trust { justify-content: center; }
             .hero-image .mockup { max-width: 480px; margin: 0 auto; }
@@ -430,13 +431,15 @@
             .cta-buttons { flex-direction: column; align-items: center; }
             .btn-cta { width: 100%; justify-content: center; text-align: center; }
             .project-updates { padding: 40px 20px; }
+            .project-updates-content h3 { font-size: 24px; overflow-wrap: anywhere; }
+            .project-updates-link { max-width: 100%; font-size: 14px; }
+            .hero-content .trust { flex-wrap: wrap; gap: 10px 16px; }
             .dedikasi-section { padding: 50px 16px; }
             .dedikasi-hero-card { padding: 24px 16px; }
             .dedikasi-quote { font-size: 15px; }
         }
     </style>
-    <!-- Chart.js for TKA statistics -->
-    @vite('resources/js/charts.js')
+
 </head>
 <body>
 
@@ -482,6 +485,8 @@
         </div>
     </div>
 </nav>
+
+<main id="main-content">
 
 <!-- HERO -->
 <section class="hero" id="hero">
@@ -924,7 +929,11 @@
     }
 </style>
 
+@if(!isset($tkaData['error']))
+    @vite('resources/js/charts.js')
+@endif
 @include('landing.partials.tka-statistik')
+</main>
 
 @include('landing.partials.faq-footer')
 

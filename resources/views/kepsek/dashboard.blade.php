@@ -90,7 +90,24 @@
 <div class="grid grid-2" style="margin-bottom:16px">
     <div class="card">
         <div class="card-header"><h3>📊 Aktivitas Guru 7 Hari</h3></div>
-        <div class="card-body"><div style="height:280px"><canvas id="chartAktivitas"></canvas></div></div>
+        <div class="card-body">
+            <div style="height:280px"><canvas role="img" aria-label="Aktivitas guru tujuh hari terakhir" id="chartAktivitas"></canvas></div>
+            <details>
+                <summary>Rincian aktivitas guru</summary>
+                <div class="table-wrapper">
+                    <table data-no-search>
+                        <thead><tr><th scope="col">Hari</th><th scope="col">Nilai input</th><th scope="col">Materi</th><th scope="col">Kuis</th></tr></thead>
+                        <tbody>
+                            @forelse($aktivitasGuru as $day)
+                                <tr><th scope="row">{{ $day['label'] }}</th><td>{{ $day['nilai_input'] }}</td><td>{{ $day['materi'] }}</td><td>{{ $day['kuis'] }}</td></tr>
+                            @empty
+                                <tr><td colspan="4">Belum ada aktivitas.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        </div>
     </div>
     <div class="card">
         <div class="card-header"><h3>🎯 Distribusi Predikat</h3></div>
@@ -99,7 +116,7 @@
                 $totalPredikat = ($distribusiPredikat['A'] ?? 0) + ($distribusiPredikat['B'] ?? 0) + ($distribusiPredikat['C'] ?? 0) + ($distribusiPredikat['D'] ?? 0);
             @endphp
             @if($totalPredikat > 0)
-                <div style="height:280px"><canvas id="chartPredikat"></canvas></div>
+                <div style="height:280px"><canvas role="img" aria-label="Distribusi predikat A {{ $distribusiPredikat['A'] }}, B {{ $distribusiPredikat['B'] }}, C {{ $distribusiPredikat['C'] }}, D {{ $distribusiPredikat['D'] }}" id="chartPredikat"></canvas></div>
             @else
                 <div style="height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);gap:10px">
                     <canvas id="chartPredikat" style="display:none"></canvas>
