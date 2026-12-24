@@ -49,6 +49,12 @@ class InputNilaiJenisTest extends TestCase
             'judul_penilaian' => 'UH 1',
         ]);
         $this->assertDatabaseMissing('nilai', ['jenis' => 'UH']);
+
+        $this->get(route('guru.nilai.index'))->assertOk()
+            ->assertSee('aria-label="Edit nilai Nana Nilai — Ulangan Harian “UH 1”', false)
+            ->assertSee('aria-label="Hapus nilai Nana Nilai — Ulangan Harian “UH 1”', false)
+            ->assertSee('untuk Nana Nilai — Ulangan Harian “UH 1”')
+            ->assertSee('Tindakan ini tidak dapat dibatalkan.');
     }
 
     public function test_repeated_input_updates_one_grade_and_invalid_batch_writes_nothing(): void

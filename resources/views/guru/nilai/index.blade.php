@@ -89,11 +89,14 @@
                         @foreach($nilai as $n)
                             @php
                                 $studentName = $n->nama_siswa ?: ($n->siswa?->nama_peserta_didik ?: 'Siswa #'.$n->siswa_id);
-                                $gradeLabel = $studentName.' — '.($n->judul_penilaian ?: $n->jenis).' ('.\Carbon\Carbon::parse($n->tanggal)->format('d/m/Y').')';
+                                $gradeDate = \Carbon\Carbon::parse($n->tanggal)->format('d/m/Y');
+                                $task = trim((string) $n->judul_penilaian);
+                                $assessment = $task !== '' ? $n->jenis.' “'.$task.'”' : $n->jenis.' #'.$n->id;
+                                $gradeLabel = $studentName.' — '.$assessment.' ('.$gradeDate.')';
                             @endphp
                             <tr style="border-bottom:1px solid #F2F4F7">
-                                <td data-label="Tanggal" style="padding:8px 12px;font-size:12px">{{ \Carbon\Carbon::parse($n->tanggal)->format('d/m/Y') }}</td>
-                                <td data-label="Siswa" style="padding:8px 12px;font-weight:600;font-size:12px">{{ $n->nama_siswa ?? $n->siswa?->nama_peserta_didik ?? '-' }}</td>
+                                <td data-label="Tanggal" style="padding:8px 12px;font-size:12px">{{ $gradeDate }}</td>
+                                <td data-label="Siswa" style="padding:8px 12px;font-weight:600;font-size:12px">{{ $studentName }}</td>
                                 <td data-label="Jenis" style="padding:8px 12px"><span style="background:#EEF2FF;color:#4338CA;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ $n->jenis }}</span></td>
                                 <td data-label="Judul" style="padding:8px 12px;font-size:12px">{{ $n->judul_penilaian ?? '-' }}</td>
                                 <td data-label="Nilai" style="padding:8px 12px;text-align:center"><span style="background:{{ $n->nilai >= 70 ? '#D1FAE5;color:#065F46' : '#FEE2E2;color:var(--bad)' }};padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ $n->nilai }}</span></td>
