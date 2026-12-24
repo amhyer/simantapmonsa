@@ -406,7 +406,7 @@ Alpine.start();
             content.querySelectorAll('select, input, textarea, script, style').forEach(el => el.remove());
             const values = [...row.querySelectorAll('input:not([type="hidden"], [type="password"]), select, textarea')]
                 .flatMap(el => el instanceof HTMLSelectElement
-                    ? [...el.selectedOptions].flatMap(option => [option.text, option.value])
+                    ? [...el.selectedOptions].map(option => option.text)
                     : [el.value]);
             return [content.textContent, ...values].join(' ').toLowerCase();
         }
