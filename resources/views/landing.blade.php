@@ -210,6 +210,7 @@
         /* MODULES */
         .modules { background: var(--bg); }
         .modules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .modules-grid > .module-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
         .module-card { display: flex; gap: 16px; padding: 20px 24px; background: #fff; border-radius: var(--radius); border: 1px solid var(--line); align-items: flex-start; transition: var(--transition); }
         .module-card:hover { border-color: var(--gold); box-shadow: var(--shadow); }
         .module-card .icon { font-size: 28px; flex-shrink: 0; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-radius: 10px; }
@@ -384,12 +385,20 @@
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
             section { padding: 70px 30px; }
         }
-        @media (max-width: 768px) {
+        @media (max-width: 1100px) {
             .navbar { padding: 12px 20px; }
             .navbar.scrolled { padding: 10px 20px; }
+            .navbar .container { gap: 8px; }
+            .navbar .logo { min-width: 0; }
+            .navbar .logo img { flex-shrink: 0; }
+            .navbar .logo-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .navbar .nav-actions { flex-shrink: 0; gap: 8px; }
             .navbar .nav-links { display: none; }
             .navbar .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: #fff; padding: 20px; box-shadow: var(--shadow-lg); gap: 16px; border-bottom: 2px solid var(--gold); }
-            .hamburger { display: flex; }
+            .navbar .nav-links.open { max-height: calc(100dvh - 76px); overflow-y: auto; }
+            .hamburger { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+        }
+        @media (max-width: 768px) {
             section { padding: 50px 20px; }
             .hero { padding: 90px 20px 40px; min-height: auto; }
             .hero-content h1 { font-size: 30px; }
@@ -404,10 +413,14 @@
             .dark-toggle { bottom: 80px; right: 16px; width: 40px; height: 40px; font-size: 16px; }
             .scroll-top { bottom: 20px; left: 16px; }
             .cookie-consent { flex-direction: column; text-align: center; padding: 14px 16px; }
-            .navbar .nav-actions { gap: 8px; }
             .btn-nav { font-size: 12px; padding: 6px 14px; }
         }
         @media (max-width: 480px) {
+            .navbar, .navbar.scrolled { padding-inline: 12px; }
+            .navbar .nav-actions > a.btn-nav-outline { display: none; }
+            .navbar .nav-actions .btn-nav { padding-inline: 10px; }
+            .navbar .logo-text { font-size: 17px; }
+            .navbar .logo:has(~ .nav-actions form) .logo-text { display: none; }
             .hero-content h1 { font-size: 26px; }
             .stat-item .number { font-size: 32px; }
             .btn-hero { padding: 12px 20px; font-size: 13px; width: 100%; justify-content: center; }
@@ -463,7 +476,7 @@
                 @endif
                 <a href="{{ route('login') }}" class="btn-nav btn-nav-primary">Login</a>
             @endauth
-            <button type="button" class="hamburger" id="hamburger" aria-label="Menu">
+            <button type="button" class="hamburger" id="hamburger" aria-label="Menu navigasi" aria-controls="navLinks" aria-expanded="false">
                 <span></span><span></span><span></span>
             </button>
         </div>
@@ -624,7 +637,7 @@
                 ['🗒️', 'Catatan Siswa', 'Catatan apresiasi, perhatian, dan umum. Terbaca oleh orang tua.'],
                 ['🏡', '7 Kebiasaan Anak Indonesia Hebat', 'Laporan harian dari orang tua: Bangun Pagi, Beribadah, Berolahraga, Makan Sehat, Gemar Belajar, Bermasyarakat, Tidur Cepat.'],
             ] as $i => $modul)
-                <div class="module-card" data-aos="fade-up" data-aos-delay="{{ $i * 100 }}" style="{{ $i === 6 ? 'grid-column: span 2;' : '' }}">
+                <div class="module-card" data-aos="fade-up" data-aos-delay="{{ $i * 100 }}">
                     <div class="icon">{{ $modul[0] }}</div>
                     <div class="content">
                         <h4>{{ $modul[1] }}</h4>
@@ -1028,8 +1041,26 @@ document.addEventListener('DOMContentLoaded', function() {
     // Hamburger
     var hamburger = document.getElementById('hamburger'), navLinks = document.getElementById('navLinks');
     if (hamburger && navLinks) {
-        hamburger.addEventListener('click', function() { navLinks.classList.toggle('open'); this.classList.toggle('active'); });
-        navLinks.querySelectorAll('a').forEach(function(link) { link.addEventListener('click', function() { navLinks.classList.remove('open'); hamburger.classList.remove('active'); }); });
+        function setMenuOpen(open) {
+            navLinks.classList.toggle('open', open);
+            hamburger.classList.toggle('active', open);
+            hamburger.setAttribute('aria-expanded', String(open));
+            if (open) navLinks.querySelector('a').focus();
+        }
+        hamburger.addEventListener('click', function() {
+            setMenuOpen(!navLinks.classList.contains('open'));
+        });
+        navLinks.addEventListener('click', function(event) {
+            if (event.target.closest('a')) setMenuOpen(false);
+        });
+        document.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape' || !navLinks.classList.contains('open')) return;
+            setMenuOpen(false);
+            hamburger.focus();
+        });
+        window.matchMedia('(max-width: 1100px)').addEventListener('change', function() {
+            setMenuOpen(false);
+        });
     }
 
     // Counter Animation

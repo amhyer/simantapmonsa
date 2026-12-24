@@ -217,7 +217,9 @@
                                 <button type="button"
                                         id="palette-btn-{{ $qNum }}"
                                         class="anbk-p-item {{ $qNum === 1 ? 'current' : '' }} {{ $isAnswered ? 'answered' : '' }}"
-                                        onclick="goToQuestion({{ $qNum }}); closeDaftarSoal();" aria-label="Simpan">
+                                        aria-label="Soal {{ $qNum }}, {{ $isAnswered ? 'sudah dijawab' : 'belum dijawab' }}"
+                                        @if($qNum === 1) aria-current="step" @endif
+                                        onclick="goToQuestion({{ $qNum }}); closeDaftarSoal();">
                                     <span>{{ $qNum }}</span>
                                     <span class="anbk-p-check" aria-hidden="true"><i class="fas fa-check"></i></span>
                                 </button>
@@ -272,14 +274,32 @@
     let expired = false;
 
     window.openDaftarSoal = function() {
-        if (modal) modal.classList.add('open');
+        if (!modal) return;
+        modal.classList.add('open');
+        modal.querySelector('[aria-current="step"]')?.focus();
     };
     window.closeDaftarSoal = function() {
-        if (modal) modal.classList.remove('open');
+        if (!modal?.classList.contains('open')) return;
+        modal.classList.remove('open');
+        document.getElementById('btn-open-daftar-soal')?.focus({ preventScroll: true });
     };
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') closeDaftarSoal();
     });
+
+    function syncPaletteButton(qNum) {
+        const button = document.getElementById('palette-btn-' + qNum);
+        if (!button) return;
+        const answered = !!document.querySelector('#pane-q-' + qNum + ' input[data-question]:checked');
+        const flagged = raguSet.has(qNum);
+        button.classList.toggle('answered', answered);
+        button.classList.toggle('flagged', flagged);
+        button.classList.toggle('current', qNum === currentQuestion);
+        if (qNum === currentQuestion) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+        const answerStatus = answered ? 'sudah dijawab' : 'belum dijawab';
+        button.setAttribute('aria-label', `Soal ${qNum}, ${answerStatus}${flagged ? ', ragu-ragu' : ''}`);
+    }
 
     // Navigation function
     window.goToQuestion = function(qNum) {
@@ -288,15 +308,13 @@
         const prevPane = document.getElementById('pane-q-' + currentQuestion);
         if (prevPane) prevPane.style.display = 'none';
 
-        const prevBtn = document.getElementById('palette-btn-' + currentQuestion);
-        if (prevBtn) prevBtn.classList.remove('current');
-
+        const previousQuestion = currentQuestion;
         currentQuestion = qNum;
         const nextPane = document.getElementById('pane-q-' + currentQuestion);
         if (nextPane) nextPane.style.display = 'block';
 
-        const nextBtn = document.getElementById('palette-btn-' + currentQuestion);
-        if (nextBtn) nextBtn.classList.add('current');
+        syncPaletteButton(previousQuestion);
+        syncPaletteButton(currentQuestion);
 
         const hudQ = document.getElementById('hud-q-active');
         if (hudQ) hudQ.textContent = currentQuestion;
@@ -307,18 +325,16 @@
     // Ragu-ragu toggle
     window.toggleRagu = function(qNum, forceState) {
         const cb = document.getElementById('ragu-check-' + qNum);
-        const pBtn = document.getElementById('palette-btn-' + qNum);
         const shouldFlag = typeof forceState === 'boolean' ? forceState : !raguSet.has(qNum);
 
         if (shouldFlag) {
             raguSet.add(qNum);
             if (cb) cb.checked = true;
-            if (pBtn) pBtn.classList.add('flagged');
         } else {
             raguSet.delete(qNum);
             if (cb) cb.checked = false;
-            if (pBtn) pBtn.classList.remove('flagged');
         }
+        syncPaletteButton(qNum);
     };
 
     // Font size adjuster (Pusmendik 3-step A / A / A)
@@ -352,10 +368,7 @@
             if (checkedLbl) checkedLbl.classList.add('is-selected');
         }
 
-        const pBtn = document.getElementById('palette-btn-' + qNum);
-        if (pBtn) {
-            pBtn.classList.add('answered');
-        }
+        syncPaletteButton(Number(qNum));
 
         refreshAnsweredCount();
 
@@ -397,8 +410,7 @@
         const qNum = inp.dataset.qnum;
         const lbl = inp.closest('.cbt-option-label');
         if (lbl) lbl.classList.add('is-selected');
-        const pBtn = document.getElementById('palette-btn-' + qNum);
-        if (pBtn) pBtn.classList.add('answered');
+        syncPaletteButton(Number(qNum));
     });
     refreshAnsweredCount();
 

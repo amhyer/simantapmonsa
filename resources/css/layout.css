@@ -1091,6 +1091,7 @@
                 padding: 10px 14px;
                 box-shadow: var(--shadow);
             }
+            .table-wrapper.table-mobile-cards tbody tr[hidden] { display: none; }
             .table-wrapper.table-mobile-cards tbody td {
                 display: flex;
                 align-items: center;
