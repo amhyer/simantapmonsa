@@ -286,7 +286,7 @@ Alpine.start();
 
     function initCustomModalEscape() {
         document.addEventListener('keydown', (e) => {
-            if (e.key !== 'Escape') return;
+            if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
             const confirmBackdrop = document.getElementById('simantapConfirmModal');
             if (confirmBackdrop && !confirmBackdrop.hidden) return;
             const cp = document.getElementById('commandPaletteModal');
@@ -373,6 +373,7 @@ Alpine.start();
 
         const count = document.createElement('span');
         count.className = 'table-count';
+        count.setAttribute('role', 'status');
 
         const renderCount = (shown, q) => {
             const pageNote = paged ? ' · halaman ini' : '';
@@ -399,28 +400,39 @@ Alpine.start();
         empty.appendChild(td);
         bodies[0].appendChild(empty);
 
-        // Haystack mencakup teks sel + nilai input di dalam baris
-        // (agar tabel input-nilai tetap bisa dicari).
-        const haystacks = rows.map((tr) => (
-            tr.textContent + ' '
-            + [...tr.querySelectorAll('input, select, textarea')]
-                .map((el) => el.value || '')
-                .join(' ')
-        ).toLowerCase());
-
+        // Indeks hanya memuat teks sel dan nilai kontrol yang sedang dipilih.
+        function rowText(row) {
+            const content = row.cloneNode(true);
+            content.querySelectorAll('select, input, textarea, script, style').forEach(el => el.remove());
+            const values = [...row.querySelectorAll('input:not([type="hidden"], [type="password"]), select, textarea')]
+                .flatMap(el => el instanceof HTMLSelectElement
+                    ? [...el.selectedOptions].flatMap(option => [option.text, option.value])
+                    : [el.value]);
+            return [content.textContent, ...values].join(' ').toLowerCase();
+        }
+        const haystacks = new Map(rows.map(row => [row, rowText(row)]));
         renderCount(total, '');
-        input.addEventListener('input', () => {
+        function filterRows() {
             const q = input.value.trim().toLowerCase();
             table.classList.toggle('filtering', !!q);
             let shown = 0;
-            rows.forEach((tr, i) => {
-                const hit = !q || haystacks[i].includes(q);
+            rows.forEach(tr => {
+                const hit = !q || haystacks.get(tr).includes(q);
                 tr.hidden = !hit;
                 if (hit) shown++;
             });
             empty.hidden = shown > 0;
             renderCount(shown, q);
-        });
+        }
+        function refreshRow(event) {
+            const row = event.target.closest('tr');
+            if (!haystacks.has(row)) return;
+            haystacks.set(row, rowText(row));
+            if (input.value.trim()) filterRows();
+        }
+        table.addEventListener('input', refreshRow);
+        table.addEventListener('change', refreshRow);
+        input.addEventListener('input', filterRows);
     }
 })();
 

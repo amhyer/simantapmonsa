@@ -12,7 +12,7 @@
     <button type="button" onclick="generateSemuaPengguna()" class="btn btn-sm btn-secondary">
         <i class="fas fa-wand-magic-sparkles"></i> Generate Semua Pengguna
     </button>
-    <button type="button" onclick="document.getElementById('modalResetMassal').style.display='flex'" class="btn btn-sm btn-secondary">
+    <button type="button" onclick="document.getElementById('modalResetMassal').showModal()" class="btn btn-sm btn-secondary">
         <i class="fas fa-key"></i> Reset &amp; Ekspor Massal
     </button>
     <a href="{{ route('admin.users.akun-massal') }}" class="btn btn-sm btn-ghost">Akun Massal</a>
@@ -305,11 +305,11 @@
     @endif
 
     {{-- Modal #modal_pengguna: Tambah Data Pengguna (ala e-Rapor SD) --}}
-    <div id="modal_pengguna" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
+    <dialog class="account-dialog" id="modal_pengguna" aria-label="Tambah data pengguna">
         <div style="background:#fff;border-radius:12px;max-width:520px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden">
             <div style="padding:14px 20px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between">
                 <h3 style="margin:0;font-size:16px;color:#fff"><i class="fas fa-user-plus" style="margin-right:8px"></i>Tambah Data Pengguna</h3>
-                <button type="button" onclick="tutupModalTambah()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer">&times;</button>
+                <button type="button" aria-label="Tutup dialog" onclick="tutupModalTambah()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer">&times;</button>
             </div>
             <form method="POST" action="{{ route('admin.users.store') }}" style="padding:20px">
                 @csrf
@@ -391,10 +391,10 @@
                 </div>
             </form>
         </div>
-    </div>
+    </dialog>
 
     {{-- Modal Hasil Reset Password Instan (ala SweetAlert2 e-Rapor SD) --}}
-    <div id="modal_reset_pass" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
+    <dialog class="account-dialog" id="modal_reset_pass" aria-label="Hasil reset kata sandi">
         <div style="background:#fff;border-radius:12px;max-width:460px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.25)">
             <div style="width:56px;height:56px;border-radius:50%;background:#ECFDF5;color:#059669;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px">
                 <i class="fas fa-check-circle"></i>
@@ -410,14 +410,14 @@
                     <i class="fas fa-share-nodes"></i> Salin Info Login (WA)
                 </button>
             </div>
-            <button type="button" onclick="document.getElementById('modal_reset_pass').style.display='none'" class="btn btn-primary" style="min-width:120px;justify-content:center">
+            <button type="button" onclick="document.getElementById('modal_reset_pass').close()" class="btn btn-primary" style="min-width:120px;justify-content:center">
                 OK, Sudah Dicatat
             </button>
         </div>
-    </div>
+    </dialog>
 
     {{-- Modal Konfirmasi & Hasil Generate Semua Pengguna (ala SweetAlert2 e-Rapor SD) --}}
-    <div id="modal_generate_semua" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
+    <dialog class="account-dialog" id="modal_generate_semua" aria-label="Generate semua pengguna">
         <div style="background:#fff;border-radius:12px;max-width:480px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.25)">
             <div id="gen_icon_wrap" style="width:56px;height:56px;border-radius:50%;background:#FEF3C7;color:#D97706;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px">
                 <i id="gen_icon" class="fas fa-exclamation-triangle"></i>
@@ -440,13 +440,13 @@
                 </button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div id="modalResetMassal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
+    <dialog class="account-dialog" id="modalResetMassal" aria-label="Reset dan ekspor sandi massal">
         <div style="background:#fff;border-radius:14px;max-width:540px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.25)">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
                 <h3 style="margin:0;font-size:17px;font-weight:800;color:#1F3864">Reset &amp; Ekspor Sandi Massal</h3>
-                <button type="button" onclick="document.getElementById('modalResetMassal').style.display='none'" style="background:none;border:none;font-size:18px;cursor:pointer">&times;</button>
+                <button type="button" aria-label="Tutup dialog" onclick="document.getElementById('modalResetMassal').close()" style="background:none;border:none;font-size:18px;cursor:pointer">&times;</button>
             </div>
             <form method="POST" action="{{ route('admin.users.reset-massal') }}" id="formResetMassal">
                 @csrf
@@ -486,7 +486,7 @@
                 </div>
             </form>
         </div>
-    </div>
+    </dialog>
 @endsection
 
 @push('scripts')
@@ -508,10 +508,10 @@
 
     // Modal Tambah Pengguna
     function bukaModalTambah() {
-        document.getElementById('modal_pengguna').style.display = 'flex';
+        document.getElementById('modal_pengguna').showModal();
     }
     function tutupModalTambah() {
-        document.getElementById('modal_pengguna').style.display = 'none';
+        document.getElementById('modal_pengguna').close();
     }
     function onChangeLevelModal(level) {
         document.getElementById('wrap_pilih_guru').style.display = level === 'guru' ? 'block' : 'none';
@@ -559,11 +559,12 @@
         const btnYa = document.getElementById('btn_ya_generate');
         btnYa.disabled = false;
         btnYa.innerHTML = '<i class="fas fa-check"></i> Ya, Buat!';
-        modal.style.display = 'flex';
+        modal.showModal();
+        document.getElementById('btn_batal_generate').focus();
     }
 
     function tutupModalGenerate(cancelled) {
-        document.getElementById('modal_generate_semua').style.display = 'none';
+        document.getElementById('modal_generate_semua').close();
         if (cancelled && typeof showToast === 'function') {
             showToast('Dibatalkan - Batal membuat data pengguna', 'warning');
         }
@@ -597,6 +598,7 @@
             document.getElementById('gen_desc').textContent = d.message || 'Generate selesai.';
             document.getElementById('gen_actions_confirm').style.display = 'none';
             document.getElementById('gen_actions_done').style.display = 'flex';
+            document.querySelector('#gen_actions_done button').focus();
             btnBatal.disabled = false;
             if (typeof showToast === 'function') showToast(d.message || 'Generate selesai', 'success');
         }).catch(err => {
@@ -624,7 +626,7 @@
                 lastResetMeta = { nama: nama || '', username: username || '', password: d.password_baru || '' };
                 document.getElementById('reset_pass_text').textContent = d.message;
                 document.getElementById('reset_pass_code').textContent = d.password_baru;
-                document.getElementById('modal_reset_pass').style.display = 'flex';
+                document.getElementById('modal_reset_pass').showModal();
                 showToast('Password Baru : ' + d.password_baru, 'success');
             } else {
                 showToast(d.message || 'Gagal mereset password.', 'error');
@@ -818,6 +820,17 @@
 </script>
 
 <style>
+    .account-dialog {
+        margin: auto;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: inherit;
+        width: min(540px, calc(100% - 32px));
+        max-height: calc(100dvh - 32px);
+    }
+    .account-dialog > div { margin-inline: auto; }
+    .account-dialog::backdrop { background: rgba(15,23,42,0.55); }
     .active-tab {
         background: #1F3864 !important;
         color: #fff !important;

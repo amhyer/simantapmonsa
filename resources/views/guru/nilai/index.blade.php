@@ -87,6 +87,10 @@
                     </thead>
                     <tbody>
                         @foreach($nilai as $n)
+                            @php
+                                $studentName = $n->nama_siswa ?: ($n->siswa?->nama_peserta_didik ?: 'Siswa #'.$n->siswa_id);
+                                $gradeLabel = $studentName.' — '.($n->judul_penilaian ?: $n->jenis).' ('.\Carbon\Carbon::parse($n->tanggal)->format('d/m/Y').')';
+                            @endphp
                             <tr style="border-bottom:1px solid #F2F4F7">
                                 <td data-label="Tanggal" style="padding:8px 12px;font-size:12px">{{ \Carbon\Carbon::parse($n->tanggal)->format('d/m/Y') }}</td>
                                 <td data-label="Siswa" style="padding:8px 12px;font-weight:600;font-size:12px">{{ $n->nama_siswa ?? $n->siswa?->nama_peserta_didik ?? '-' }}</td>
@@ -94,10 +98,10 @@
                                 <td data-label="Judul" style="padding:8px 12px;font-size:12px">{{ $n->judul_penilaian ?? '-' }}</td>
                                 <td data-label="Nilai" style="padding:8px 12px;text-align:center"><span style="background:{{ $n->nilai >= 70 ? '#D1FAE5;color:#065F46' : '#FEE2E2;color:var(--bad)' }};padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ $n->nilai }}</span></td>
                                 <td data-label="Aksi" style="padding:8px 12px;text-align:center">
-                                    <a href="{{ route('guru.nilai.edit', $n->id) }}" class="btn btn-ghost btn-sm">✏️</a>
-                                    <form action="{{ route('guru.nilai.destroy', $n->id) }}" method="POST" style="display:inline" data-confirm="Hapus?">
+                                    <a href="{{ route('guru.nilai.edit', $n->id) }}" class="btn btn-ghost btn-sm" aria-label="Edit nilai {{ $gradeLabel }}">✏️</a>
+                                    <form action="{{ route('guru.nilai.destroy', $n->id) }}" method="POST" style="display:inline" data-confirm="Hapus nilai {{ $n->nilai }} untuk {{ $gradeLabel }}? Tindakan ini tidak dapat dibatalkan.">
                                         @csrf @method('DELETE')
-                                        <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus">🗑</button>
+                                        <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus nilai {{ $gradeLabel }}">🗑</button>
                                     </form>
                                 </td>
                             </tr>

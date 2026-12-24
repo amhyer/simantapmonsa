@@ -11,7 +11,7 @@
     @vite(['resources/css/auth-screens.css'])
 </head>
 <body>
-    <div class="login-container">
+    <main class="login-container">
         {{-- Tombol Kembali ke Halaman Utama / Landing Page --}}
         <div class="back-nav">
             <a href="{{ route('landing') }}" class="back-link">
@@ -61,7 +61,8 @@
                     </div>
                     <form method="POST" action="{{ route('sekolah.verify-email.resend', session('pending_tenant_uuid')) }}" style="display:flex;gap:6px;flex-wrap:wrap">
                         @csrf
-                        <input type="email" name="email" required placeholder="Email operator terdaftar" class="form-control" style="flex:1;min-width:170px;padding:8px 10px;font-size:12.5px">
+                        <label for="verification-email" style="flex-basis:100%">Email operator terdaftar</label>
+                        <input type="email" name="email" id="verification-email" autocomplete="email" required class="form-control" style="flex:1;min-width:170px;padding:8px 10px;font-size:12.5px">
                         <button type="submit" style="padding:8px 12px;background:#1F3864;color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer">
                             Kirim Ulang Verifikasi
                         </button>
@@ -80,7 +81,7 @@
                     <label for="kata_sandi">Kata Sandi</label>
                     <div class="password-wrapper">
                         <input type="password" id="kata_sandi" name="kata_sandi" class="form-control" required placeholder="Masukkan kata sandi" autocomplete="current-password">
-                        <button type="button" class="btn-toggle-password" id="btnTogglePassword" aria-label="Lihat atau sembunyikan sandi" aria-pressed="false" tabindex="-1">
+                        <button type="button" class="btn-toggle-password" id="btnTogglePassword" aria-label="Lihat atau sembunyikan sandi" aria-pressed="false">
                             {{-- Ikon Mata Terbuka (Default saat password tersembunyi) --}}
                             <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -116,7 +117,7 @@
                 </div>
             @endif
         </div>
-    </div>
+    </main>
 
     <script>
         (function () {
