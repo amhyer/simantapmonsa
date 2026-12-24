@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ResetMassalPasswordRequest;
+use App\Http\Requests\Admin\UserIndexRequest;
 use App\Jobs\ProsesAkunMassalJob;
-use App\Models\Ptk;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
@@ -13,6 +13,7 @@ use App\Services\Admin\InitialPasswordExportService;
 use App\Services\Admin\MassPasswordResetService;
 use App\Services\Admin\UserAccountService;
 use App\Services\Admin\UserBulkGeneratorService;
+use App\Services\Admin\UserIndexService;
 use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -26,80 +27,23 @@ class UserController extends Controller
         private readonly UserBulkGeneratorService $bulkGenerator,
     ) {}
 
-    public function index(Request $request)
+    private function authorizeAccount(User $user): void
     {
-        $accounts = $this->accounts->accountsQuery();
-        $filters = $request->validate([
-            'peran' => ['nullable', Rule::in(['all', 'admin', 'tanpa-akun', ...array_keys(UserAccountService::ROLE_LABELS)])],
-            'q' => ['nullable', 'string', 'max:150'],
-            'kelas' => ['nullable', 'string', 'max:255'],
-            'per_page' => ['nullable', Rule::in([10, 20, 50, 100])],
-        ]);
-        $role = $filters['peran'] ?? 'all';
-        $roleCounts = (clone $accounts)->selectRaw('peran, count(*) as jumlah')->groupBy('peran')->pluck('jumlah', 'peran');
-        $accountClasses = (clone $accounts)->distinct()->pluck('kelas_mata_pelajaran');
-        $siswaUsers = (clone $accounts)->where('peran', 'siswa')->get(['id', 'nama_pengguna', 'terhubung_dengan', 'kelas_mata_pelajaran']);
-        $semesterService = app(SemesterAktifService::class);
-        $activeSemesterId = $semesterService->currentId();
-        $siswa = $semesterService->scopeSiswa(
-            Siswa::select('id', 'nama_peserta_didik', 'nis', 'nisn', 'kelas', 'guru_id'),
-            $activeSemesterId
-        )
-            ->with('guru:id,nama_lengkap')
-            ->orderBy('nama_peserta_didik')
-            ->get();
-        $ptkList = $semesterService->scope(
-            Ptk::select('id', 'nama', 'nip', 'nuptk', 'gelar_depan', 'gelar_belakang'),
-            null,
-            $activeSemesterId
-        )
-            ->orderBy('nama')
-            ->get();
+        // Sembunyikan keberadaan akun sekolah lain di mode multi-tenant.
+        if (config('simantap.multi_tenant_enabled')) {
+            $this->accounts->ensureAccountAccessible($user);
+            $this->authorize('manage', $user);
 
-        $studentClasses = [];
-        $classByLogin = [];
-        foreach ($siswa as $student) {
-            foreach ([$student->nisn, $student->nis] as $number) {
-                if (filled($number)) {
-                    $classByLogin[trim($number)] = $student->kelas;
-                }
-            }
-            if (filled($student->nis)) {
-                $classByLogin['siswa'.trim($student->nis)] = $student->kelas;
-            }
-        }
-        $byId = $siswa->keyBy('id');
-        foreach ($siswaUsers as $account) {
-            $studentClasses[$account->id] = trim((string) ($account->kelas_mata_pelajaran
-                ?: $byId->get($account->terhubung_dengan[0] ?? null)?->kelas
-                ?: ($classByLogin[strtolower($account->nama_pengguna)] ?? '')));
+            return;
         }
 
-        if (! in_array($role, ['all', 'tanpa-akun'], true)) {
-            $accounts->where('peran', $role);
-        }
-        $class = mb_strtolower($filters['kelas'] ?? '');
-        $search = mb_strtolower($filters['q'] ?? '');
-        if ($class !== '') {
-            $classIds = array_keys(array_filter($studentClasses, fn ($label) => mb_strtolower($label) === $class));
-            $accounts->where(fn ($query) => $query->whereRaw('LOWER(TRIM(kelas_mata_pelajaran)) = ?', [$class])
-                ->orWhereIntegerInRaw('id', $classIds));
-        }
-        if ($search !== '') {
-            $matching = array_keys(array_filter($studentClasses, fn ($label) => str_contains(mb_strtolower($label), $search)));
-            $accounts->where(function ($query) use ($search, $matching) {
-                foreach (['nama_lengkap', 'nama_pengguna', 'email', 'kelas_mata_pelajaran'] as $column) {
-                    $query->orWhereRaw("LOWER($column) LIKE ? ESCAPE '!'", ['%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%']);
-                }
-                $query->orWhereIntegerInRaw('id', $matching);
-            });
-        }
-        $users = $accounts->select('id', 'uuid', 'nama_lengkap', 'nama_pengguna', 'email', 'peran', 'terhubung_dengan', 'kelas_mata_pelajaran', 'aktif', 'terakhir_masuk', 'dapodik_id', 'created_at')
-            ->orderBy('peran')->orderBy('nama_lengkap')->orderBy('id')
-            ->paginate((int) ($filters['per_page'] ?? 10))->appends($filters);
-        $response = response()->view('admin.users.index', compact(
-            'users', 'siswa', 'ptkList', 'role', 'roleCounts', 'accountClasses', 'siswaUsers', 'studentClasses', 'filters'
-        ));
+        $this->authorize('manage', $user);
+        $this->accounts->ensureAccountAccessible($user);
+    }
+
+    public function index(UserIndexRequest $request, UserIndexService $index)
+    {
+        $response = response()->view('admin.users.index', $index->page($request->validated()));
         if (session()->has('ekspor_sandi_url')) {
             $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
         }
@@ -146,8 +90,7 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        $this->accounts->ensureAccountAccessible($user);
-        $this->authorize('manage', $user);
+        $this->authorizeAccount($user);
 
         // Daftar siswa tidak dipakai form Ubah Akun (lihat create()).
         return view('admin.users.edit', compact('user'));
@@ -155,8 +98,7 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        $this->accounts->ensureAccountAccessible($user);
-        $this->authorize('manage', $user);
+        $this->authorizeAccount($user);
         $usernameRule = Rule::unique('users', 'nama_pengguna')
             ->ignore($user->id)
             ->where(fn ($q) => TenantContext::check()
@@ -192,8 +134,7 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
-        $this->accounts->ensureAccountAccessible($user);
-        $this->authorize('manage', $user);
+        $this->authorizeAccount($user);
         if ($user->nama_pengguna === 'admin') {
             return redirect()->back()->with('error', 'Akun admin utama tidak dapat dihapus.');
         }
@@ -380,8 +321,7 @@ class UserController extends Controller
      */
     public function resetPasswordInstan(Request $request, User $user)
     {
-        $this->accounts->ensureAccountAccessible($user);
-        $this->authorize('manage', $user);
+        $this->authorizeAccount($user);
         $hasil = $this->accounts->resetPasswordInstan($user, $request->user()?->id);
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -421,8 +361,7 @@ class UserController extends Controller
      */
     public function toggleAktif(Request $request, User $user)
     {
-        $this->accounts->ensureAccountAccessible($user);
-        $this->authorize('manage', $user);
+        $this->authorizeAccount($user);
 
         if ($user->nama_pengguna === 'admin' || $user->id === $request->user()?->id) {
             $msg = 'Akun administrator utama / sedang login tidak dapat dinonaktifkan.';
