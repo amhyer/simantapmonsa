@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Modules\Tenant\Traits\BelongsToTenantThroughParent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,12 @@ use Illuminate\Support\Facades\Cache;
 
 class PengaturanGuru extends Model
 {
+    use BelongsToTenantThroughParent;
+
+    private const TENANT_PARENTS = [
+        'guru_id' => 'users',
+    ];
+
     protected $table = 'pengaturan_guru';
 
     protected $fillable = [

@@ -2,10 +2,17 @@
 
 namespace App\Models;
 
+use App\Modules\Tenant\Traits\BelongsToTenantThroughParent;
 use Illuminate\Database\Eloquent\Model;
 
 class OrangTuaSiswa extends Model
 {
+    use BelongsToTenantThroughParent;
+
+    private const TENANT_PARENTS = [
+        'siswa_id' => 'siswa',
+    ];
+
     protected $table = 'orang_tua_siswa';
 
     protected $fillable = [
