@@ -41,11 +41,13 @@ class CbtEngineBridge
         $cbtBank = CbtQuestionBank::findOrFail($cbtSession->bank_id);
         $bank = $this->mapper->bankCbt($cbtBank);
 
-        foreach ($cbtSession->question_snapshot ?? [] as $snapshot) {
-            $question = ExamQuestion::where('bank_id', $bank->id)
-                ->where('sumber_tabel', LegacyExamMapper::SUMBER_CBT_SOAL)
-                ->where('sumber_id', $snapshot['id'])
-                ->first();
+        $snapshotRows = $cbtSession->question_snapshot ?? [];
+        $questions = ExamQuestion::where('bank_id', $bank->id)
+            ->where('sumber_tabel', LegacyExamMapper::SUMBER_CBT_SOAL)
+            ->whereIn('sumber_id', array_column($snapshotRows, 'id'))
+            ->get()->keyBy('sumber_id');
+        foreach ($snapshotRows as $snapshot) {
+            $question = $questions->get($snapshot['id']);
 
             if ($question && (string) $question->kunci_jawaban !== (string) $snapshot['correct_answer']) {
                 $question->forceFill(['kunci_jawaban' => $snapshot['correct_answer']])->save();
@@ -105,14 +107,16 @@ class CbtEngineBridge
             ->get()
             ->keyBy(fn (ExamQuestion $q) => (int) $q->sumber_id);
 
-        $grader = app(ExamGradingService::class);
-
+        $rows = [];
         foreach ($answers as $cbtQuestionId => $jawaban) {
             $question = $questions[(int) $cbtQuestionId] ?? null;
-            if (! $question) {
-                continue;
+            if ($question) {
+                $rows[$question->id] = ExamGradingService::answerAttributes($question, (string) $jawaban)
+                    + ['attempt_id' => $attempt->id, 'question_id' => $question->id];
             }
-            $grader->simpanJawaban($attempt, $question, (string) $jawaban);
+        }
+        foreach (array_chunk(array_values($rows), 100) as $batch) {
+            $attempt->answers()->upsert($batch, ['attempt_id', 'question_id'], ['jawaban', 'adalah_benar', 'poin_diperoleh', 'dijawab_at']);
         }
     }
 

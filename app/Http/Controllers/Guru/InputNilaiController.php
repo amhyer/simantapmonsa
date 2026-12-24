@@ -145,17 +145,18 @@ class InputNilaiController extends Controller
             $q->where('guru_id', $user->id)
                 ->orWhereNotNull('dapodik_id')
                 ->orWhereNull('guru_id');
-        })->where('aktif', true)->whereNull('archived_at')->get(['id', 'nama_peserta_didik', 'kelas']);
+        })->whereIn('id', array_column($validated['nilai'], 'siswa_id'))->where('aktif', true)->whereNull('archived_at')->get(['id', 'nama_peserta_didik', 'kelas']);
         $ownedSiswaIds = $ownedSiswa->pluck('id')->toArray();
         $namaBySiswa = $ownedSiswa->pluck('nama_peserta_didik', 'id');
         $kelasBySiswa = $ownedSiswa->pluck('kelas', 'id');
 
+        $classLocks = [];
         foreach ($validated['nilai'] as $item) {
             if ($item['nilai'] === null || $item['nilai'] === '') {
                 continue;
             }
             $kelasSiswa = $kelasBySiswa[$item['siswa_id']] ?? null;
-            if ($kelasSiswa && Rombel::apakahTerkunciUntukKelas((string) $kelasSiswa)) {
+            if ($kelasSiswa && ($classLocks[$kelasSiswa] ??= Rombel::apakahTerkunciUntukKelas((string) $kelasSiswa))) {
                 return response()->json([
                     'success' => false,
                     'message' => "Input nilai untuk kelas {$kelasSiswa} sedang dikunci oleh Admin Sekolah.",
@@ -165,6 +166,13 @@ class InputNilaiController extends Controller
 
         app(SemesterGuard::class)->dalamTransaksiTerbuka(function (?Semester $semesterTarget) use ($validated, $user, $ownedSiswaIds, $namaBySiswa, $jenis, &$saved) {
             $semesterTargetId = $semesterTarget?->id !== null ? (int) $semesterTarget->id : null;
+            $existingByStudent = Nilai::where('guru_id', $user->id)
+                ->whereIn('siswa_id', $ownedSiswaIds)
+                ->where('jenis', $jenis)
+                ->where('judul_penilaian', $validated['judul_penilaian'] ?? '')
+                ->where(fn ($query) => $query->whereNull('semester_id')->orWhere('semester_id', $semesterTargetId))
+                ->orderByRaw('CASE WHEN semester_id IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('id')->get()->unique('siswa_id')->keyBy('siswa_id');
             foreach ($validated['nilai'] as $item) {
                 if ($item['nilai'] === null || $item['nilai'] === '') {
                     continue;
@@ -190,15 +198,12 @@ class InputNilaiController extends Controller
 
                 // Baris dicocokkan per semester; baris lama tanpa semester_id (belum
                 // di-backfill) diadopsi ke semester aktif alih-alih diduplikasi.
-                $existing = ($semesterTargetId !== null
-                    ? Nilai::where($kunci)->where('semester_id', $semesterTargetId)->first()
-                    : null)
-                    ?? Nilai::where($kunci)->whereNull('semester_id')->first();
+                $existing = $existingByStudent->get($item['siswa_id']);
 
                 if ($existing !== null) {
                     $existing->update($nilaiBaru);
                 } else {
-                    Nilai::create($kunci + $nilaiBaru);
+                    $existingByStudent->put($item['siswa_id'], Nilai::create($kunci + $nilaiBaru));
                 }
                 $saved++;
             }

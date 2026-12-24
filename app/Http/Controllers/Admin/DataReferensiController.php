@@ -251,9 +251,10 @@ class DataReferensiController extends Controller
             ->whereNull('jadwal_pelajaran_id')
             ->orderBy('id')
             ->chunkById(250, function ($scores) use ($resolver, &$checked, &$matched): void {
+                $scheduleIds = $resolver->resolveBatch($scores);
                 foreach ($scores as $score) {
                     $checked++;
-                    $jadwalId = $resolver->resolve($score);
+                    $jadwalId = $scheduleIds[$score->id] ?? null;
 
                     if ($jadwalId === null) {
                         continue;
@@ -436,6 +437,14 @@ class DataReferensiController extends Controller
         $ids = array_keys($validated['ptk']);
         $ptkById = Ptk::whereIn('id', $ids)->get()->keyBy('id');
         abort_unless(count($ids) === $ptkById->count(), 404);
+        $nips = $ptkById->pluck('nip')->filter();
+        $logins = $ptkById->map(fn ($ptk) => Str::slug($ptk->nama, ''))->merge($nips)->filter();
+        $linkedUsers = User::forSchool()->where(fn ($query) => $query
+            ->whereIn('dapodik_id', $ptkById->pluck('dapodik_id')->filter())
+            ->orWhereIn('nip', $nips)->orWhereIn('nama_pengguna', $logins))->get();
+        $byDapodik = $linkedUsers->keyBy('dapodik_id');
+        $byNip = $linkedUsers->keyBy('nip');
+        $byLogin = $linkedUsers->keyBy('nama_pengguna');
         foreach ($validated['ptk'] as $id => $row) {
             $ptkModel = $ptkById->get($id);
             if (! $ptkModel) {
@@ -460,21 +469,11 @@ class DataReferensiController extends Controller
             $ptkModel->update($dataToUpdate);
 
             // Sinkronkan NIP, nama bergelar, peran, & jabatan ke akun User terkait jika ada
-            $linkedUser = null;
-            if (! empty($ptkModel->dapodik_id)) {
-                $linkedUser = User::forSchool()->where('dapodik_id', $ptkModel->dapodik_id)->first();
+            $linkedUser = $ptkModel->dapodik_id ? $byDapodik->get($ptkModel->dapodik_id) : null;
+            if (! $linkedUser && $oldNip) {
+                $linkedUser = $byNip->get($oldNip) ?? $byLogin->get($oldNip);
             }
-            if (! $linkedUser && ! empty($oldNip)) {
-                $linkedUser = User::forSchool()->where(function ($q) use ($oldNip) {
-                    $q->where('nip', $oldNip)->orWhere('nama_pengguna', $oldNip);
-                })->first();
-            }
-            if (! $linkedUser) {
-                $slug = Str::slug($ptkModel->nama, '');
-                if ($slug !== '') {
-                    $linkedUser = User::forSchool()->where('nama_pengguna', $slug)->first();
-                }
-            }
+            $linkedUser ??= $byLogin->get(Str::slug($ptkModel->nama, ''));
             if ($linkedUser) {
                 $peranSync = 'guru';
                 if ($ptkModel->isKepsek()) {

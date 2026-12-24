@@ -12,7 +12,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
-use Illuminate\Support\Facades\Schema;
+use App\Support\SchemaTableCache;
 
 class DashboardController extends Controller
 {
@@ -31,7 +31,7 @@ class DashboardController extends Controller
         $pendingApprovalCount = Tenant::where('aktif', false)
             ->where('meta->approval_status', 'pending')
             ->count();
-        $openTicketsCount = Schema::hasTable('school_support_tickets')
+        $openTicketsCount = SchemaTableCache::has('school_support_tickets')
             ? SchoolSupportTicket::where('status', 'menunggu')->count()
             : 0;
 
