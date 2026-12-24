@@ -38,7 +38,7 @@
     <style>
         :root {
             --navy: #1F3864; --navy-dark: #152A4A; --navy-light: #2B4A80;
-            --button-gold: linear-gradient(135deg, #795407, #956B09);
+            --button-gold: linear-gradient(135deg, #795407, #906606);
             --gold: #B8860B; --gold-light: #D4A017; --gold-gradient: linear-gradient(135deg, #B8860B, #D4A017);
             --bad: #B42318;
             --white: #FFFFFF; --bg: #F8FAFC; --text: #101828; --text-muted: #667085;
@@ -94,6 +94,11 @@
         .btn-nav { padding: 8px 20px; border-radius: 99px; font-weight: 600; font-size: 13px; text-decoration: none; transition: var(--transition); }
         .btn-nav-outline { border: 1.5px solid var(--navy); color: var(--navy); background: transparent; }
         .btn-nav-outline:hover { background: var(--navy); color: #fff; }
+        :is(.btn-nav-primary, .btn-hero-primary, .btn-quiz-finish, .project-updates-link, .btn-cta-primary):focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 7px #172554;
+        }
         .btn-nav-primary { background: var(--button-gold); color: #fff; border: none; }
         .btn-nav-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(184,134,11,0.35); }
         .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
@@ -411,7 +416,7 @@
             .cta-section p { font-size: 15px; }
             .help-text { display: none; }
             .help-float { padding: 10px 14px; bottom: 20px; right: 16px; border-radius: 50%; width: 48px; height: 48px; justify-content: center; }
-            .dark-toggle { bottom: 80px; right: 16px; width: 40px; height: 40px; font-size: 16px; }
+            .dark-toggle { position: static; width: 40px; height: 40px; font-size: 16px; }
             .scroll-top { bottom: 20px; left: 16px; }
             .cookie-consent { flex-direction: column; text-align: center; padding: 14px 16px; }
             .btn-nav { font-size: 12px; padding: 6px 14px; }
@@ -994,12 +999,24 @@ document.addEventListener('DOMContentLoaded', function() {
     // Dark Mode
     var darkToggle = document.getElementById('darkToggle');
     if (darkToggle) {
+        const mobileTheme = window.matchMedia('(max-width: 768px)');
+        const originalParent = darkToggle.parentNode;
+        const originalNext = darkToggle.nextSibling;
+        function placeThemeToggle() {
+            if (mobileTheme.matches) document.getElementById('hamburger').before(darkToggle);
+            else originalParent.insertBefore(darkToggle, originalNext);
+        }
+        placeThemeToggle();
+        mobileTheme.addEventListener('change', placeThemeToggle);
+        darkToggle.setAttribute('aria-label', 'Mode gelap');
         var savedTheme = readBrowserPreference('simantap-theme');
+        darkToggle.setAttribute('aria-pressed', String(savedTheme === 'dark'));
         if (savedTheme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); darkToggle.innerHTML = '<i class="fas fa-sun"></i>'; }
         darkToggle.addEventListener('click', function() {
             var current = document.documentElement.getAttribute('data-theme');
             var newTheme = current === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', newTheme);
+            this.setAttribute('aria-pressed', String(newTheme === 'dark'));
             saveBrowserPreference('simantap-theme', newTheme);
             this.innerHTML = newTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
             showToast(newTheme === 'dark' ? '🌙 Mode Gelap aktif' : '☀️ Mode Terang aktif', 'success');
