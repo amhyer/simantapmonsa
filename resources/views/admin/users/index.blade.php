@@ -208,7 +208,7 @@
                                             Opsi <i class="fas fa-caret-down" style="margin-left:4px"></i>
                                         </button>
                                         <div class="opsi-dropdown" style="display:none;position:absolute;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #E4E7EC;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.14);min-width:175px;z-index:120;text-align:left;overflow:hidden">
-                                            <button type="button" onclick="resetPassPengguna('{{ $u->id }}', @js($u->nama_lengkap), @js($u->nama_pengguna))" style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:none;background:none;font-size:12.5px;cursor:pointer;color:var(--text)">
+                                            <button type="button" data-reset-trigger onclick="resetPassPengguna('{{ $u->id }}', @js($u->nama_lengkap), @js($u->nama_pengguna))" style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:none;background:none;font-size:12.5px;cursor:pointer;color:var(--text)">
                                                 <i class="fas fa-key" style="width:14px;color:#D97706"></i> Reset Password
                                             </button>
                                             @if($u->nama_pengguna !== 'admin' && $u->id !== auth()->id())
@@ -480,7 +480,8 @@
                 <div style="margin-bottom:14px;padding:10px 12px;border-radius:8px;background:#FEF3C7;border:1px solid #F59E0B;font-size:12px;color:#92400E">
                     Password tidak dapat dilihat lagi; unduh dan bagikan dengan aman. Jika unduhan gagal, jalankan reset ulang untuk akun yang sama dengan opsi sertakan.
                 </div>
-                <div style="display:flex;justify-content:space-between;gap:10px">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
+                    <button type="button" autofocus onclick="this.closest('dialog').close()" class="btn btn-secondary btn-sm">Batal</button>
                     <button type="button" onclick="pratinjauResetMassal()" class="btn btn-secondary btn-sm">Pratinjau Jumlah</button>
                     <button type="submit" class="btn btn-primary btn-sm">Reset &amp; Siapkan Ekspor</button>
                 </div>
@@ -493,6 +494,25 @@
 <script>
 
 
+    // Pertahankan Tab di dalam dialog, termasuk saat bidang dinamis berubah.
+    document.querySelectorAll('dialog.account-dialog').forEach(dialog => {
+        dialog.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                event.stopPropagation(); // Biarkan browser menutup dialog teratas.
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const controls = [...dialog.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
+                .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+            const first = controls[0];
+            const last = controls.at(-1);
+            if (!first || event.target === (event.shiftKey ? first : last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first)?.focus();
+            }
+        });
+    });
+
     // Dropdown Opsi per baris
     function toggleOpsiMenu(btn, e) {
         e.stopPropagation();
@@ -502,7 +522,9 @@
         });
         menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
     }
-    document.addEventListener('click', function() {
+    document.addEventListener('click', function(event) {
+        // Pemicu reset harus tetap terlihat agar fokus dapat dikembalikan.
+        if (event.target.closest('[data-reset-trigger], #simantapConfirmModal, #modal_reset_pass')) return;
         document.querySelectorAll('.opsi-dropdown').forEach(d => d.style.display = 'none');
     });
 
