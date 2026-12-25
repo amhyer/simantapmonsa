@@ -106,7 +106,7 @@ class AdminObjectPolicyAuthorizationTest extends TestCase
             'nama_semester' => 'ganjil',
         ]));
 
-        $apiKeyA = TenantContext::run($tenantA->id, fn (): ApiKey => ApiKey::create([
+        $apiKeyA = TenantContext::run($tenantA->id, fn (): ApiKey => ApiKey::forceCreate([
             'user_id' => $adminA->id,
             'name' => 'Key A',
             'key' => Str::random(64),
@@ -114,7 +114,7 @@ class AdminObjectPolicyAuthorizationTest extends TestCase
             'active' => true,
         ]));
 
-        $apiKeyB = TenantContext::run($tenantB->id, fn (): ApiKey => ApiKey::create([
+        $apiKeyB = TenantContext::run($tenantB->id, fn (): ApiKey => ApiKey::forceCreate([
             'user_id' => $guruB->id,
             'name' => 'Key B',
             'key' => Str::random(64),

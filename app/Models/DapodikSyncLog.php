@@ -16,7 +16,7 @@ class DapodikSyncLog extends Model
     protected $hidden = ['errors', 'summary', 'user_agent'];
 
     protected $fillable = [
-        'uuid', 'tenant_id', 'user_id', 'sekolah_npsn', 'nama_sekolah', 'tipe',
+        'uuid', 'user_id', 'sekolah_npsn', 'nama_sekolah', 'tipe',
         'tahun_ajaran', 'semester', 'total_data', 'berhasil', 'gagal',
         'diperbarui', 'dilewati', 'errors', 'summary', 'ip_address',
         'user_agent', 'started_at', 'finished_at', 'duration_seconds',

@@ -18,7 +18,7 @@ class ApiKey extends Model
     protected $table = 'api_keys';
 
     protected $fillable = [
-        'user_id', 'name', 'key', 'key_hash', 'abilities',
+        'user_id', 'name', 'abilities',
         'last_used_at', 'expires_at', 'active',
     ];
 
@@ -53,7 +53,7 @@ class ApiKey extends Model
         // PERBAIKAN KEAMANAN: kunci TIDAK lagi disimpan dalam bentuk polos.
         // Hanya hash (key_hash) yang tersimpan; kunci polos ditampilkan sekali
         // kepada pembuatnya lalu tidak dapat diambil lagi dari basis data.
-        $apiKey = self::create([
+        $apiKey = self::forceCreate([
             'user_id' => $userId,
             'name' => $description,
             'key' => null,

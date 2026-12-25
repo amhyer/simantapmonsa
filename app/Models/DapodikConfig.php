@@ -6,6 +6,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Traits\HasSchoolOwnership;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 
 class DapodikConfig extends Model
 {
@@ -20,7 +21,6 @@ class DapodikConfig extends Model
     protected $keyType = 'string';
 
     protected $fillable = [
-        'id',
         'npsn',
         'token',
         'host',
@@ -58,15 +58,31 @@ class DapodikConfig extends Model
     {
         $id = TenantContext::check() ? 'tenant-'.TenantContext::id() : 'singleton';
 
-        return static::firstOrCreate(
-            ['id' => $id],
-            [
+        $existing = static::whereKey($id)->first();
+        if ($existing === null) {
+            $model = static::query()->newModelInstance([
                 'npsn' => null,
                 'host' => 'localhost',
                 'port' => 5774,
                 'protocol' => 'http',
-            ]
-        );
+            ]);
+            $model->id = $id;
+
+            try {
+                $model->save();
+                $existing = $model;
+            } catch (\Throwable $e) {
+                if ($e instanceof QueryException) {
+                    $existing = static::whereKey($id)->first();
+                }
+
+                if ($existing === null) {
+                    throw $e;
+                }
+            }
+        }
+
+        return $existing;
     }
 
     protected function maskedToken(): Attribute
