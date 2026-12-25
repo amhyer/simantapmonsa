@@ -556,7 +556,7 @@ class KelasDigitalController extends Controller
                 'status' => $statusBaru,
                 'dinilai_oleh' => $guru->id,
                 'dinilai_pada' => now(),
-                'nilai_id' => $nilaiRecord?->id ?? $pengumpulan->nilai_id,
+                'nilai_id' => $nilaiRecord->id ?? $pengumpulan->nilai_id,
             ]);
         });
 

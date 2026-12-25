@@ -193,54 +193,6 @@ parameters:
 			path: app/Http/Controllers/Admin/DapodikImportController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\Relation\<\*, \*, \*\>\:\:forSchool\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Dead catch \- Illuminate\\Database\\QueryException is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Relation ''pembina'' is not found in App\\Models\\Ekstrakurikuler model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_peserta_didik" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nis" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>tahun_ajaran" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
 			message: '#^Relation ''kegiatan'' is not found in App\\Models\\TemaKokurikuler model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -451,18 +403,6 @@ parameters:
 			path: app/Http/Controllers/Guru/InputNilaiController.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Guru/KelasDigitalController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$pengaturanGuru\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Guru/KuisController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>nama" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -479,48 +419,6 @@ parameters:
 			identifier: method.unused
 			count: 1
 			path: app/Http/Controllers/Guru/PembelajaranMendalam/CpController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kriteria\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pendekatan\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rubrik\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kriteria" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>pendekatan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>rubrik" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Guru/PembelajaranMendalam/KktpController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kode_tp\.$#'
@@ -607,48 +505,6 @@ parameters:
 			path: app/Http/Controllers/Guru/WaliKelasController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Aktivitas\:\:\$ikon\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kepsek/AktivitasController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Aktivitas\:\:\$jumlah\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kepsek/AktivitasController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Aktivitas\:\:\$persentase\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Kepsek/AktivitasController.php
-
-		-
-			message: '#^Match arm comparison between ''catatan''\|''dimensi''\|''hapus''\|''kebiasaan''\|''kehadiran''\|''kuis''\|''lihat''\|''materi''\|''pengaturan''\|''tambah''\|''ubah'' and ''input_nilai'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Kepsek/AktivitasController.php
-
-		-
-			message: '#^Match arm comparison between ''catatan''\|''dimensi''\|''hapus''\|''kebiasaan''\|''kuis''\|''lihat''\|''materi''\|''pengaturan''\|''tambah''\|''ubah'' and ''input_kehadiran'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Kepsek/AktivitasController.php
-
-		-
-			message: '#^Match arm comparison between ''hapus'' and ''hapus'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/Kepsek/AktivitasController.php
-
-		-
-			message: '#^Match arm comparison between ''hapus''\|''tambah''\|''ubah'' and ''lihat_laporan'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Kepsek/AktivitasController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$jumlah\.$#'
 			identifier: property.notFound
 			count: 2
@@ -701,36 +557,6 @@ parameters:
 			identifier: offsetAssign.valueType
 			count: 1
 			path: app/Http/Controllers/Kepsek/KebiasaanController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$siswa\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/Kepsek/PetaKelasController.php
-
-		-
-			message: '#^Relation ''kebiasaan'' is not found in App\\Models\\Siswa model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Kepsek/PetaKelasController.php
-
-		-
-			message: '#^Relation ''pengaturanGuru'' is not found in App\\Models\\User model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Kepsek/PetaKelasController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\User model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Kepsek/PetaKelasController.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/Kepsek/PetaKelasController.php
 
 		-
 			message: '#^Relation ''ringkasanGuru'' is not found in App\\Models\\User model\.$#'

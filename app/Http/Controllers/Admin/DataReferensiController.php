@@ -140,7 +140,7 @@ class DataReferensiController extends Controller
                         'kelas' => $ptk->jabatan,
                         'kkm' => function_exists('getKKM') ? getKKM() : 75,
                         'semester' => $semester?->nama_semester ? ucfirst($semester->nama_semester) : 'Ganjil',
-                        'tahun_pelajaran' => $semester?->tahun_ajaran ?? (date('Y').'/'.(date('Y') + 1)),
+                        'tahun_pelajaran' => $semester->tahun_ajaran ?? (date('Y').'/'.(date('Y') + 1)),
                         'pembaruan' => now(),
                     ]
                 );
@@ -218,10 +218,14 @@ class DataReferensiController extends Controller
         $pembelajaran = JadwalPelajaran::findOrFail($pembelajaran);
         try {
             $pembelajaran->delete();
-        } catch (QueryException $e) {
-            // kehadiran_mapel.jadwal_pelajaran_id memakai RESTRICT: jangan
-            // biarkan tombol Hapus memunculkan 500 saat data masih terpakai.
-            return back()->with('error', 'Jadwal pembelajaran masih digunakan oleh data kehadiran mapel dan tidak dapat dihapus.');
+        } catch (\Throwable $e) {
+            if ($e instanceof QueryException) {
+                // kehadiran_mapel.jadwal_pelajaran_id memakai RESTRICT: jangan
+                // biarkan tombol Hapus memunculkan 500 saat data masih terpakai.
+                return back()->with('error', 'Jadwal pembelajaran masih digunakan oleh data kehadiran mapel dan tidak dapat dihapus.');
+            }
+
+            throw $e;
         }
 
         return back()->with('success', 'Jadwal pembelajaran berhasil dihapus.');
@@ -309,11 +313,11 @@ class DataReferensiController extends Controller
                 ->chunkById(500, function ($scores) use ($output): void {
                     foreach ($scores as $score) {
                         $cells = [
-                            $score->siswa?->nama_peserta_didik ?? 'Siswa dihapus',
-                            $score->siswa?->nis ?? '-',
+                            $score->siswa->nama_peserta_didik ?? 'Siswa dihapus',
+                            $score->siswa->nis ?? '-',
                             $score->mata_pelajaran ?: '(kosong)',
                             $score->kelas ?: '-',
-                            $score->semester ?: '-',
+                            $score->semester,
                             $score->tahun_ajaran ?: '-',
                             'Belum terpetakan',
                         ];
@@ -528,7 +532,7 @@ class DataReferensiController extends Controller
     public function logoTtd()
     {
         $sekolah = SekolahSettings::first();
-        $pengaturan = $sekolah?->pengaturan ?? [];
+        $pengaturan = $sekolah->pengaturan ?? [];
         $ttdWaliMap = is_array($pengaturan['ttd_wali_kelas'] ?? null) ? $pengaturan['ttd_wali_kelas'] : [];
 
         $rombelAktif = app(SemesterAktifService::class)

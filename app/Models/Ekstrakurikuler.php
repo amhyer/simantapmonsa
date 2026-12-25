@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\HasSchoolOwnership;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Ekstrakurikuler extends Model
 {
@@ -22,7 +23,8 @@ class Ekstrakurikuler extends Model
         ];
     }
 
-    public function pembina()
+    /** @return BelongsTo<User, $this> */
+    public function pembina(): BelongsTo
     {
         return $this->belongsTo(User::class, 'pembina_id');
     }

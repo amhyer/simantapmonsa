@@ -21,9 +21,9 @@ class AktivitasController extends Controller
             ->orderBy('terakhir_masuk', 'desc')
             ->get();
 
-        $statistikAktivitas = Aktivitas::selectRaw('jenis, count(*) as jumlah')
+        $statistikCounts = Aktivitas::selectRaw('jenis, count(*) as jumlah')
             ->groupBy('jenis')
-            ->get();
+            ->pluck('jumlah', 'jenis');
 
         $penggunaAktif = User::forSchool()->whereNotNull('terakhir_masuk')
             ->where('terakhir_masuk', '>=', now()->subDays(7))
@@ -81,26 +81,31 @@ class AktivitasController extends Controller
             ->count();
 
         $totalForPercent = max($totalAktivitas, 1);
-        $statistikAktivitas = $statistikAktivitas->map(function ($item) use ($totalForPercent) {
-            $item->persentase = round(($item->jumlah / $totalForPercent) * 100, 1);
-            $item->ikon = match ($item->jenis) {
-                'login' => '🔑',
-                'nilai', 'input_nilai' => '📝',
-                'kehadiran', 'input_kehadiran' => '📋',
-                'materi' => '📚',
-                'kuis' => '🧪',
-                'catatan' => '🗒️',
-                'dimensi', 'kebiasaan' => '🌱',
-                'pengaturan' => '⚙️',
-                'lihat', 'lihat_laporan' => '📊',
-                'tambah' => '➕',
-                'ubah' => '✏️',
-                'hapus' => '🗑️',
-                default => '📋',
-            };
+        $statistikAktivitas = $statistikCounts->map(function ($jumlah, $jenis) use ($totalForPercent) {
+            $jenisStr = (string) $jenis;
+            $jumlahInt = (int) $jumlah;
 
-            return $item;
-        });
+            return (object) [
+                'jenis' => $jenisStr,
+                'jumlah' => $jumlahInt,
+                'persentase' => round(($jumlahInt / $totalForPercent) * 100, 1),
+                'ikon' => match ($jenisStr) {
+                    'login' => '🔑',
+                    'nilai' => '📝',
+                    'kehadiran' => '📋',
+                    'materi' => '📚',
+                    'kuis' => '🧪',
+                    'catatan' => '🗒️',
+                    'dimensi', 'kebiasaan' => '🌱',
+                    'pengaturan' => '⚙️',
+                    'lihat' => '📊',
+                    'tambah' => '➕',
+                    'ubah' => '✏️',
+                    'hapus' => '🗑️',
+                    default => '📋',
+                },
+            ];
+        })->values();
 
         return view('kepsek.aktivitas.index', compact(
             'aktivitas', 'guruAktif', 'statistikAktivitas',

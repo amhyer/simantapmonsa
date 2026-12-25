@@ -224,7 +224,8 @@ class Siswa extends Model
         return $this->hasMany(Dimensi::class, 'siswa_id');
     }
 
-    public function kebiasaan()
+    /** @return HasMany<Kebiasaan, $this> */
+    public function kebiasaan(): HasMany
     {
         return $this->hasMany(Kebiasaan::class, 'siswa_id');
     }

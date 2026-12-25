@@ -143,7 +143,7 @@ class PetaKelasController extends Controller
             ->groupBy(function (Nilai $row): string {
                 $label = trim((string) ($row->judul_penilaian ?: $row->jenis ?: ''));
 
-                return $label !== '' ? $label : ($row->tanggal ? $row->tanggal->format('d M') : 'Penilaian');
+                return $label !== '' ? $label : $row->tanggal->format('d M');
             })
             ->map(fn ($group) => round((float) $group->avg('nilai'), 1))
             ->slice(-6);
