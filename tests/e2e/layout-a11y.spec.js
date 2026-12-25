@@ -89,6 +89,18 @@ test('sidebar mobile 360x800 dapat dibuka-tutup tanpa overflow horizontal', asyn
     await expect(toggleBtn).toBeVisible();
     await expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
 
+    await expect(sidebar).toHaveJSProperty('inert', true);
+    await toggleBtn.click();
+    await expect(sidebar).toHaveJSProperty('inert', false);
+    const close = page.locator('#sidebarClose');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(sidebar.locator('.logout-btn')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(toggleBtn).toBeFocused();
+    await expect(sidebar).toHaveJSProperty('inert', true);
     await toggleBtn.click();
     await expect(sidebar).toHaveClass(/\bopen\b/);
     await expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
@@ -99,6 +111,12 @@ test('sidebar mobile 360x800 dapat dibuka-tutup tanpa overflow horizontal', asyn
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(2);
+    for (const width of [320, 360, 390, 412, 768, 769, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        await expect(sidebar).toHaveJSProperty('inert', width <= 768);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'Lebar ' + width).toBeLessThanOrEqual(0);
+    }
+    await expect(sidebar).toHaveJSProperty('inert', false);
 });
 
 test('prefers-reduced-motion tetap menjalankan fitur fungsional UI tanpa menyembunyikan kartu', async ({ page }) => {
