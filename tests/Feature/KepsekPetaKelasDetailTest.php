@@ -6,6 +6,7 @@ use App\Models\Nilai;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
+use App\Support\SchemaTableCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -215,7 +216,7 @@ class KepsekPetaKelasDetailTest extends TestCase
             'aktif' => true,
             'force_password_change' => false,
         ]);
-        $siswaA = Siswa::create([
+        $siswaA = Siswa::forceCreate([
             'tenant_id' => $tenantA->id,
             'guru_id' => $guruA->id,
             'nis' => '90001001',
@@ -224,7 +225,7 @@ class KepsekPetaKelasDetailTest extends TestCase
             'kelas' => '5A',
             'aktif' => true,
         ]);
-        $siswaB = Siswa::create([
+        $siswaB = Siswa::forceCreate([
             'tenant_id' => $tenantB->id,
             'guru_id' => $guruA->id,
             'nis' => '90002001',
@@ -234,7 +235,7 @@ class KepsekPetaKelasDetailTest extends TestCase
             'aktif' => true,
         ]);
 
-        Nilai::create([
+        Nilai::forceCreate([
             'tenant_id' => $tenantA->id,
             'guru_id' => $guruA->id,
             'siswa_id' => $siswaA->id,
@@ -246,7 +247,7 @@ class KepsekPetaKelasDetailTest extends TestCase
             'mata_pelajaran' => 'Matematika',
             'nilai' => 86,
         ]);
-        Nilai::create([
+        Nilai::forceCreate([
             'tenant_id' => $tenantB->id,
             'guru_id' => $guruA->id,
             'siswa_id' => $siswaB->id,
@@ -307,6 +308,7 @@ class KepsekPetaKelasDetailTest extends TestCase
             ->get(route('kepsek.peta-kelas.detail', ['guruId' => $guru->id, 'kelas' => '6A']))
             ->assertOk();
 
+        SchemaTableCache::flush();
         DB::flushQueryLog();
         DB::enableQueryLog();
         $this->actingAs($kepsek)
@@ -339,6 +341,7 @@ class KepsekPetaKelasDetailTest extends TestCase
             ]);
         }
 
+        SchemaTableCache::flush();
         DB::flushQueryLog();
         DB::enableQueryLog();
         $this->actingAs($kepsek)

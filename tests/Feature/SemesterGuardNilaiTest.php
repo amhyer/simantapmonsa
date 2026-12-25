@@ -31,7 +31,7 @@ class SemesterGuardNilaiTest extends TestCase
     {
         parent::setUp();
 
-        $this->lama = Semester::create([
+        $this->lama = Semester::forceCreate([
             'semester_id' => '20251', 'tahun_ajaran' => '2025/2026', 'nama_semester' => 'ganjil',
             'dikunci_at' => now(),
         ]);
@@ -78,7 +78,7 @@ class SemesterGuardNilaiTest extends TestCase
 
     public function test_id_palsu_tidak_melewati_kunci_semester_aktif_yang_terkunci(): void
     {
-        $this->aktif->update(['dikunci_at' => now()]);
+        $this->aktif->forceFill(['dikunci_at' => now()])->save();
 
         Route::post('/_uji/semester-open', fn () => response('ok'))->middleware('semester.open');
 
@@ -210,7 +210,7 @@ class SemesterGuardNilaiTest extends TestCase
 
     public function test_input_nilai_cepat_ditolak_423_bila_semester_aktif_terkunci(): void
     {
-        $this->aktif->update(['dikunci_at' => now()]);
+        $this->aktif->forceFill(['dikunci_at' => now()])->save();
         $guru = User::factory()->guru()->create();
         $siswa = $this->siswaUntuk($guru);
 
