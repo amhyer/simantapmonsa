@@ -20,13 +20,13 @@ use App\Services\SuperAdmin\TenantDataDeletionService;
 use App\Services\SuperAdmin\TenantSubscriptionService;
 use App\Services\Tenant\CustomDomainDnsVerifier;
 use App\Services\Tenant\TenantQuotaService;
+use App\Support\SchemaTableCache;
 use App\Support\SchoolLevel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class TenantController extends Controller
@@ -512,7 +512,7 @@ class TenantController extends Controller
             ]);
 
             // Auto-provision pengaturan dasar sekolah agar siap pakai saat login pertama
-            if (Schema::hasTable('sekolah_settings')) {
+            if (SchemaTableCache::has('sekolah_settings')) {
                 SekolahSettings::withoutGlobalScope(TenantScope::class)->firstOrCreate(
                     ['tenant_id' => $tenant->id],
                     [
