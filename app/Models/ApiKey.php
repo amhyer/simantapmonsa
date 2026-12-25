@@ -4,13 +4,14 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenantThroughParent;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 class ApiKey extends Model
 {
     use BelongsToTenantThroughParent;
 
-    private const TENANT_PARENTS = [
+    protected const TENANT_PARENTS = [
         'user_id' => 'users',
     ];
 
@@ -32,7 +33,8 @@ class ApiKey extends Model
         'key', 'key_hash',
     ];
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }

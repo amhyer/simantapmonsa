@@ -55,18 +55,6 @@ parameters:
 			path: app/Console/Commands/PresensiMesinBridgeCommand.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\ApiKey\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Admin/ApiKeyController.php
-
-		-
-			message: '#^Relation ''user'' is not found in App\\Models\\ApiKey model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Admin/ApiKeyController.php
-
-		-
 			message: '#^Property App\\Http\\Controllers\\Admin\\BackupController\:\:\$restoreColumns is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
@@ -719,12 +707,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Tryout/TryoutStudentController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\ApiKey\:\:\$user\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Middleware/ApiKeyMiddleware.php
 
 		-
 			message: '#^Left side of && is always true\.$#'

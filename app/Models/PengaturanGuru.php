@@ -13,7 +13,7 @@ class PengaturanGuru extends Model
 {
     use BelongsToTenantThroughParent;
 
-    private const TENANT_PARENTS = [
+    protected const TENANT_PARENTS = [
         'guru_id' => 'users',
     ];
 

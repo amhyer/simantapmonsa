@@ -10,7 +10,7 @@ class NilaiErapotAudit extends Model
 {
     use BelongsToTenantThroughParent;
 
-    private const TENANT_PARENTS = [
+    protected const TENANT_PARENTS = [
         'nilai_erapor_id' => 'nilai_erapor',
     ];
 

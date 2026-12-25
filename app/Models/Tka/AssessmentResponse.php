@@ -11,7 +11,7 @@ class AssessmentResponse extends Model
 {
     use BelongsToTenantThroughParent;
 
-    private const TENANT_PARENTS = [
+    protected const TENANT_PARENTS = [
         'assessment_id' => 'tka_student_assessments',
         'assessment_item_id' => 'tka_assessment_items',
     ];

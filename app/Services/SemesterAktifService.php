@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Ptk;
 use App\Models\Semester;
+use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Scopes\TenantScope;
@@ -118,6 +119,9 @@ class SemesterAktifService
      * Filter query Siswa untuk semester aktif: cocokkan `siswa.semester_id`
      * ATAU riwayat `nilai_erapor` pada semester tersebut (karena tabel `siswa`
      * menyimpan 1 baris per siswa sehingga `semester_id` hanya mencatat semester terakhir).
+     *
+     * @param  Builder<Siswa>  $query
+     * @return Builder<Siswa>
      */
     public function scopeSiswa(Builder $query, ?int $semesterId = null): Builder
     {

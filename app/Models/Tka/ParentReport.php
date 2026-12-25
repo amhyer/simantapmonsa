@@ -13,7 +13,7 @@ class ParentReport extends Model
 {
     use BelongsToTenantThroughParent;
 
-    private const TENANT_PARENTS = [
+    protected const TENANT_PARENTS = [
         'assessment_id' => 'tka_student_assessments',
         'siswa_id' => 'siswa',
     ];

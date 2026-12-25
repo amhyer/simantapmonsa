@@ -85,7 +85,7 @@ class ImportPresensiMesinRequest extends FormRequest
 
                     $finfo = new \finfo(FILEINFO_MIME_TYPE);
                     $detectedMime = strtolower((string) $finfo->file($realPath));
-                    $allowedMimes = self::MIME_PER_EKSTENSI[$ext] ?? [];
+                    $allowedMimes = self::MIME_PER_EKSTENSI[$ext];
 
                     if ($detectedMime === '' || ! in_array($detectedMime, $allowedMimes, true)) {
                         $fail('Tipe konten file (MIME) tidak sesuai dengan format XLS, XLSX, CSV, atau TXT yang diizinkan.');

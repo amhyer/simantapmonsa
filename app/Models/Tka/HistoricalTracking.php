@@ -13,7 +13,7 @@ class HistoricalTracking extends Model
 {
     use BelongsToTenantThroughParent;
 
-    private const TENANT_PARENTS = [
+    protected const TENANT_PARENTS = [
         'siswa_id' => 'siswa',
         'dimension_id' => 'tka_dimensions_enhanced',
         'semester_id' => 'semesters',

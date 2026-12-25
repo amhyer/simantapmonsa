@@ -37,9 +37,6 @@ class SchoolDataAvailabilityService
     /** @var array<string, array<string, bool>> */
     private static array $tableMapMemo = [];
 
-    /** @var array<string, bool> */
-    private static array $columnMemo = [];
-
     /**
      * Ambil peta status tabel & ketersediaan data untuk sekolah yang sedang aktif.
      *
@@ -121,7 +118,6 @@ class SchoolDataAvailabilityService
     public static function flushSchemaMemo(): void
     {
         self::$tableMapMemo = [];
-        self::$columnMemo = [];
     }
 
     /**
