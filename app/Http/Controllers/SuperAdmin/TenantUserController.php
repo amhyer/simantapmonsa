@@ -89,14 +89,17 @@ class TenantUserController extends Controller
             ->groupBy('wilayah')
             ->orderBy('wilayah')
             ->get()
-            ->map(function ($rw) {
+            ->map(function (Tenant $rw): object {
                 $tenantIds = Tenant::where('wilayah', $rw->wilayah)->pluck('id');
-                $rw->total_akun = User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->count();
-                $rw->total_siswa = User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'siswa')->count();
-                $rw->total_guru = User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'guru')->count();
-                $rw->total_admin = User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'admin')->count();
 
-                return $rw;
+                return (object) [
+                    'wilayah' => (string) $rw->wilayah,
+                    'total_sekolah' => (int) $rw->getAttribute('total_sekolah'),
+                    'total_akun' => User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->count(),
+                    'total_siswa' => User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'siswa')->count(),
+                    'total_guru' => User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'guru')->count(),
+                    'total_admin' => User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'admin')->count(),
+                ];
             });
 
         $totalUsersPlatform = User::withTrashed()->whereNull('deleted_at')->count();
