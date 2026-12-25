@@ -56,4 +56,32 @@ class UserAccountServicesTest extends TestCase
         ]);
         $this->assertSame('guru', $gen->resolvePtkRole($guru));
     }
+
+    public function test_resolve_ptk_role_dan_display_name_edge_cases_kebersihan_security_dan_jenis_kosong(): void
+    {
+        $gen = $this->generator();
+
+        $kebersihan = new Ptk([
+            'nama' => 'Dedi',
+            'jenis_ptk' => 'Petugas Kebersihan',
+        ]);
+        $this->assertSame('tendik', $gen->resolvePtkRole($kebersihan));
+        $this->assertSame('Dedi', $gen->formatPtkDisplayName($kebersihan));
+
+        $security = new Ptk([
+            'nama' => 'Rudi',
+            'jenis_ptk' => 'Satpam / Security Sekolah',
+        ]);
+        $this->assertSame('tendik', $gen->resolvePtkRole($security));
+        $this->assertSame('Rudi', $gen->formatPtkDisplayName($security));
+
+        $kosong = new Ptk([
+            'nama' => 'Andi Pratama',
+            'gelar_depan' => null,
+            'gelar_belakang' => '',
+            'jenis_ptk' => '',
+        ]);
+        $this->assertSame('guru', $gen->resolvePtkRole($kosong));
+        $this->assertSame('Andi Pratama', $gen->formatPtkDisplayName($kosong));
+    }
 }
