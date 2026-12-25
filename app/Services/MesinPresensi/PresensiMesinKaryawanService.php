@@ -86,8 +86,8 @@ class PresensiMesinKaryawanService
             &$nikSudahTerpetakan
         ) {
             foreach ($pasangan as $item) {
-                $nik = $this->normalizeNikValue($item['nik'] ?? null);
-                $nama = trim((string) ($item['nama'] ?? ''));
+                $nik = $this->normalizeNikValue($item['nik']);
+                $nama = trim($item['nama']);
 
                 if ($nik === null || $nama === '') {
                     continue;
@@ -192,7 +192,7 @@ class PresensiMesinKaryawanService
     public function pengaturanAutoAkun(): array
     {
         $sekolah = SekolahSettings::query()->first();
-        $pengaturan = is_array($sekolah?->pengaturan ?? null) ? $sekolah->pengaturan : [];
+        $pengaturan = is_array($sekolah->pengaturan ?? null) ? $sekolah->pengaturan : [];
         $peran = (string) ($pengaturan['presensi_mesin_default_peran'] ?? 'tendik');
 
         return [
@@ -205,7 +205,7 @@ class PresensiMesinKaryawanService
     {
         $peranValid = in_array($peran, self::PERAN_AUTO_VALID, true) ? $peran : 'tendik';
         $sekolah = SekolahSettings::query()->first();
-        $pengaturan = is_array($sekolah?->pengaturan ?? null) ? $sekolah->pengaturan : [];
+        $pengaturan = is_array($sekolah->pengaturan ?? null) ? $sekolah->pengaturan : [];
         $pengaturan['presensi_mesin_auto_akun'] = $aktif;
         $pengaturan['presensi_mesin_default_peran'] = $peranValid;
 
@@ -227,7 +227,7 @@ class PresensiMesinKaryawanService
     public function daftarBelumTerpetakan(): array
     {
         $sekolah = SekolahSettings::query()->first();
-        $pengaturan = is_array($sekolah?->pengaturan ?? null) ? $sekolah->pengaturan : [];
+        $pengaturan = is_array($sekolah->pengaturan ?? null) ? $sekolah->pengaturan : [];
         $tersimpan = is_array($pengaturan['presensi_mesin_unmapped'] ?? null)
             ? $pengaturan['presensi_mesin_unmapped']
             : [];
@@ -302,7 +302,7 @@ class PresensiMesinKaryawanService
         if (! $sekolah && $items === []) {
             return;
         }
-        $pengaturan = is_array($sekolah?->pengaturan ?? null) ? $sekolah->pengaturan : [];
+        $pengaturan = is_array($sekolah->pengaturan ?? null) ? $sekolah->pengaturan : [];
         $map = is_array($pengaturan['presensi_mesin_unmapped'] ?? null)
             ? $pengaturan['presensi_mesin_unmapped']
             : [];
@@ -315,7 +315,7 @@ class PresensiMesinKaryawanService
         }
 
         foreach ($items as $item) {
-            $nik = $this->normalizeNikValue($item['nik'] ?? null);
+            $nik = $this->normalizeNikValue($item['nik']);
             if ($nik === null) {
                 continue;
             }
@@ -472,14 +472,14 @@ class PresensiMesinKaryawanService
 
         DB::transaction(function () use ($daftar, $peranValid, &$nikTerpakai, &$dibuat, &$dilewati, &$akunBaru, &$nikSelesai) {
             foreach ($daftar as $item) {
-                $nik = $this->normalizeNikValue($item['nik'] ?? null);
+                $nik = $this->normalizeNikValue($item['nik']);
                 if ($nik === null || isset($nikTerpakai[$nik])) {
                     $dilewati++;
 
                     continue;
                 }
 
-                $nama = trim((string) ($item['nama'] ?? ''));
+                $nama = trim($item['nama']);
                 if ($nama === '') {
                     $nama = 'Pegawai Mesin '.$nik;
                 }
@@ -553,7 +553,7 @@ class PresensiMesinKaryawanService
         if ($peran === 'guru') {
             $semesterAktif = app(SemesterAktifService::class)->current();
             $namaSemester = $semesterAktif?->nama_semester ? ucfirst($semesterAktif->nama_semester) : 'Ganjil';
-            $tahunAjaran = $semesterAktif?->tahun_ajaran ?? (date('Y').'/'.(date('Y') + 1));
+            $tahunAjaran = $semesterAktif->tahun_ajaran ?? (date('Y').'/'.(date('Y') + 1));
             $kkmDefault = function_exists('getKKM') ? getKKM() : 75;
 
             PengaturanGuru::firstOrCreate(
@@ -644,7 +644,7 @@ class PresensiMesinKaryawanService
         $nama = mb_strtolower(trim($nama));
 
         $potongan = preg_split('/,/', $nama);
-        if (is_array($potongan) && isset($potongan[0])) {
+        if (is_array($potongan)) {
             $nama = $potongan[0];
         }
 

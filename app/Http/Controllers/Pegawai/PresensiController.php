@@ -109,9 +109,7 @@ class PresensiController extends Controller
 
         $zones = PresensiLokasi::where('aktif', true)->get();
         $wajibGps = (bool) config('presensi.wajib_gps_scan_qr_pegawai', false);
-        $hasCoords = isset($validated['latitude'], $validated['longitude'])
-            && $validated['latitude'] !== null
-            && $validated['longitude'] !== null;
+        $hasCoords = isset($validated['latitude'], $validated['longitude']);
 
         if ($wajibGps && ! $hasCoords) {
             return response()->json([
@@ -274,7 +272,7 @@ class PresensiController extends Controller
 
                 $sumberLabel = str_starts_with($metode, 'qr')
                     ? 'scan mandiri kartu identitas QR'.($location ? ' di '.$location->nama : '')
-                    : 'geofence lokasi '.($location?->nama ?? '-');
+                    : 'geofence lokasi '.($location->nama ?? '-');
 
                 AktivitasService::log(
                     'kehadiran',
@@ -313,8 +311,8 @@ class PresensiController extends Controller
                 'metode' => $record->metode,
                 'waktu_masuk' => $record->waktu_masuk?->format('H:i:s'),
                 'waktu_pulang' => $record->waktu_pulang?->format('H:i:s'),
-                'lokasi_masuk' => $record->lokasiMasuk?->nama ?? (str_starts_with((string) $record->metode, 'qr') ? 'Scan Kartu Identitas' : null),
-                'lokasi_pulang' => $record->lokasiPulang?->nama ?? ($record->waktu_pulang && str_starts_with((string) $record->metode, 'qr') ? 'Scan Kartu Identitas' : null),
+                'lokasi_masuk' => $record->lokasiMasuk->nama ?? (str_starts_with((string) $record->metode, 'qr') ? 'Scan Kartu Identitas' : null),
+                'lokasi_pulang' => $record->lokasiPulang->nama ?? ($record->waktu_pulang && str_starts_with((string) $record->metode, 'qr') ? 'Scan Kartu Identitas' : null),
             ],
         ]);
     }

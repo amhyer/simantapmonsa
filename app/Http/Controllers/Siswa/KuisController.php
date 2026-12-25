@@ -20,6 +20,7 @@ class KuisController extends Controller
 {
     use HasSiswaLookup;
 
+    /** @return Builder<Kuis> */
     private function kuisUntukSiswaQuery(Siswa $siswa): Builder
     {
         $kelasKandidat = array_values(array_unique(array_filter([

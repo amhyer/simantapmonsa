@@ -70,6 +70,7 @@ class KelasDigitalTugas extends Model
         return parent::resolveRouteBinding($value, $field);
     }
 
+    /** @return BelongsTo<KelasDigitalPertemuan, $this> */
     public function pertemuan(): BelongsTo
     {
         return $this->belongsTo(KelasDigitalPertemuan::class, 'pertemuan_id');
