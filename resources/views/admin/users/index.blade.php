@@ -32,49 +32,22 @@
     @endif
     @php
         $roles = ['all' => 'Semua', 'admin' => 'Administrator', ...\App\Services\Admin\UserAccountService::ROLE_LABELS, 'tanpa-akun' => 'Belum Punya Akun'];
-        $siswaLinkedSet = [];
-        $siswaUsernameSet = [];
-        foreach ($siswaUsers as $u) {
-            if (is_array($u->terhubung_dengan)) {
-                foreach ($u->terhubung_dengan as $sId) {
-                    $siswaLinkedSet[(int) $sId] = true;
-                }
-            }
-            if (!empty($u->nama_pengguna)) {
-                $siswaUsernameSet[strtolower((string) $u->nama_pengguna)] = true;
-            }
-        }
-        $siswaWithoutUser = $siswa->filter(function ($s) use ($siswaLinkedSet, $siswaUsernameSet) {
-            if (isset($siswaLinkedSet[(int) $s->id])) return false;
-            $nisn = strtolower(trim((string) $s->nisn));
-            $nis = strtolower(trim((string) $s->nis));
-            if ($nisn !== '' && isset($siswaUsernameSet[$nisn])) return false;
-            if ($nis !== '' && (isset($siswaUsernameSet[$nis]) || isset($siswaUsernameSet['siswa' . $nis]))) return false;
-            return true;
-        });
         $ptkData = isset($ptkList) ? $ptkList : collect();
-
-        $daftarKelasFilter = $siswa->pluck('kelas')
-            ->merge($accountClasses)
-            ->filter(fn ($v) => !empty(trim((string) $v)))
-            ->map(fn ($v) => trim((string) $v))
-            ->unique()
-            ->sort()
-            ->values();
+        $tanpaAkunTotal = $tanpaAkunCount ?? $siswaWithoutUser->total();
     @endphp
 
     <div class="grid grid-4" style="margin-bottom:16px">
         <div class="stat"><div class="label">Total akun</div><div class="value">{{ $roleCounts->sum() }}</div></div>
         <div class="stat gold"><div class="label">Guru</div><div class="value">{{ ($roleCounts['guru'] ?? 0) }}</div></div>
         <div class="stat ok"><div class="label">Siswa</div><div class="value">{{ ($roleCounts['siswa'] ?? 0) }}</div></div>
-        <div class="stat"><div class="label">Tanpa akun</div><div class="value">{{ $siswaWithoutUser->count() }}</div></div>
+        <div class="stat"><div class="label">Tanpa akun</div><div class="value">{{ $tanpaAkunTotal }}</div></div>
     </div>
 
     {{-- Navigasi Tab Role (Administrator, Guru, Siswa, dll.) --}}
     <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;justify-content:space-between">
         <div class="tab-strip" role="tablist" aria-label="Filter Peran Pengguna">
             @foreach($roles as $key => $label)
-                @php $count = match ($key) { 'all' => $roleCounts->sum(), 'tanpa-akun' => $siswaWithoutUser->count(), default => $roleCounts[$key] ?? 0 }; @endphp
+                @php $count = match ($key) { 'all' => $roleCounts->sum(), 'tanpa-akun' => $tanpaAkunTotal, default => $roleCounts[$key] ?? 0 }; @endphp
                 <a href="{{ route('admin.users.index', array_merge($filters, ['peran' => $key])) }}" role="tab"
                    aria-selected="{{ $role === $key ? 'true' : 'false' }}" id="tab-{{ $key }}"
                    class="btn btn-sm tab-btn {{ $role === $key ? 'active-tab' : 'btn-ghost' }}">{{ $label }} ({{ $count }})</a>
@@ -99,8 +72,7 @@
     @if($role !== 'tanpa-akun')
     <div class="card">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
-            <form method="GET" action="{{ route('admin.users.index') }}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <input type="hidden" name="peran" value="{{ $role }}">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                 <h3 id="tableTitle" style="margin:0;margin-right:8px">{{ $role === 'all' ? 'Semua Akun' : 'Data Pengguna — '.$roles[$role] }}</h3>
                 <button type="button" onclick="copyTableData()" class="btn btn-sm btn-ghost">
                     <i class="fas fa-copy"></i> Copy
@@ -115,7 +87,8 @@
                     <i class="fas fa-print"></i> Print
                 </button>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <form method="GET" action="{{ route('admin.users.index') }}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <input type="hidden" name="peran" value="{{ $role }}">
                 <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;font-weight:500" for="pageSizeSelect">
                     Tampilkan
                     <select id="pageSizeSelect" name="per_page" onchange="this.form.requestSubmit()" style="padding:5px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--text);background:#fff;cursor:pointer">
@@ -139,7 +112,7 @@
         </div>
         <div class="card-body tight">
             <div class="table-wrapper">
-                <table style="width:100%;border-collapse:collapse" id="userTable">
+                <table style="width:100%;border-collapse:collapse" id="userTable" data-no-search>
                     <thead>
                         <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
                             <th style="padding:10px 12px;text-align:center;font-size:11.5px;text-transform:uppercase;color:#667085;width:48px">No</th>
@@ -261,16 +234,41 @@
     @else
     {{-- Kartu Siswa Belum Punya Akun --}}
     <div class="card" style="margin-top:16px" id="siswaTanpaAkunCard">
-        <div class="card-header">
-            <h3>Siswa Belum Punya Akun</h3>
-            <a href="{{ route('admin.users.akun-massal') }}" class="btn btn-sm" style="background:#B8860B;color:#fff">Buat Akun Massal</a>
+        <div class="card-header" style="flex-wrap:wrap;gap:10px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <h3 style="margin:0">Siswa Belum Punya Akun</h3>
+                <a href="{{ route('admin.users.akun-massal') }}" class="btn btn-sm" style="background:#B8860B;color:#fff">Buat Akun Massal</a>
+            </div>
+            <form method="GET" action="{{ route('admin.users.index') }}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <input type="hidden" name="peran" value="tanpa-akun">
+                <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;font-weight:500" for="tanpaAkunPageSizeSelect">
+                    Tampilkan
+                    <select id="tanpaAkunPageSizeSelect" name="per_page" onchange="this.form.requestSubmit()" style="padding:5px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--text);background:#fff;cursor:pointer">
+                        @foreach([10, 20, 50, 100] as $limit)
+                            <option value="{{ $limit }}" @selected($limit === $siswaWithoutUser->perPage())>{{ $limit }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                @if($daftarKelasFilter->isNotEmpty())
+                    <select id="tanpaAkunKelasSelect" name="kelas" onchange="this.form.requestSubmit()" aria-label="Filter Kelas Siswa Tanpa Akun" style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:12.5px;color:var(--text);background:#fff;cursor:pointer">
+                        <option value="">Semua Kelas</option>
+                        @foreach($daftarKelasFilter as $klsOpt)
+                            <option value="{{ $klsOpt }}" @selected(($filters['kelas'] ?? '') === $klsOpt)>{{ $klsOpt }}</option>
+                        @endforeach
+                    </select>
+                @endif
+                <label for="searchTanpaAkun">Cari siswa</label>
+                <input type="search" id="searchTanpaAkun" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="150" placeholder="Nama, NIS, NISN, kelas" class="form-control" style="max-width:220px">
+                <button type="submit" class="btn btn-sm btn-primary">Cari</button>
+            </form>
         </div>
         <div class="card-body tight">
             @if($siswaWithoutUser->count())
                 <div class="table-wrapper">
-                    <table style="width:100%;border-collapse:collapse">
+                    <table style="width:100%;border-collapse:collapse" id="siswaTanpaAkunTable" data-no-search>
                         <thead>
                             <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
+                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085;width:48px">No</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Nama Siswa</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">NIS / NISN</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kelas</th>
@@ -278,8 +276,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($siswaWithoutUser as $s)
+                            @foreach($siswaWithoutUser as $idx => $s)
                                 <tr>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center;font-size:12.5px">{{ $siswaWithoutUser->firstItem() + $idx }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
                                         <div style="display:flex;align-items:center;gap:11px">
                                             <span class="avatar">{{ substr($s->nama_peserta_didik, 0, 2) }}</span>
@@ -296,6 +295,13 @@
                         </tbody>
                     </table>
                 </div>
+
+                <div id="tanpaAkunPaginationFooter" style="padding:12px 16px">
+                    <div role="status">Menampilkan {{ $siswaWithoutUser->firstItem() ?? 0 }} sampai {{ $siswaWithoutUser->lastItem() ?? 0 }} dari {{ $siswaWithoutUser->total() }} data</div>
+                    {{ $siswaWithoutUser->links() }}
+                </div>
+            @elseif($tanpaAkunTotal > 0)
+                <div class="empty" style="padding:30px"><div class="icon">🔍</div><b>Tidak ada siswa tanpa akun yang cocok dengan filter</b></div>
             @else
                 <div class="empty" style="padding:30px"><div class="icon">✅</div><b>Semua siswa sudah punya akun</b></div>
             @endif
