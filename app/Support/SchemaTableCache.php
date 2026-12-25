@@ -24,6 +24,16 @@ final class SchemaTableCache
 
     public static function has(string $table, ?string $connection = null): bool
     {
+        try {
+            return self::hasOrFail($table, $connection);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /** Teruskan kegagalan koneksi ke pemanggil yang menangani pelaporan sendiri. */
+    public static function hasOrFail(string $table, ?string $connection = null): bool
+    {
         $conn = $connection ?? DB::getDefaultConnection();
         $key = $conn.':'.strtolower($table);
 
@@ -31,15 +41,9 @@ final class SchemaTableCache
             return self::$tables[$key];
         }
 
-        try {
-            $exists = $connection !== null
-                ? Schema::connection($connection)->hasTable($table)
-                : Schema::hasTable($table);
-        } catch (Throwable) {
-            return false;
-        }
-
-        return self::$tables[$key] = $exists;
+        return self::$tables[$key] = $connection !== null
+            ? Schema::connection($connection)->hasTable($table)
+            : Schema::hasTable($table);
     }
 
     public static function hasColumn(string $table, string $column, ?string $connection = null): bool

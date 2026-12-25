@@ -23,7 +23,6 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Gelombang 3B + 7B: Pusat Notifikasi & Ringkasan Tugas Ringan lintas peran.
@@ -34,21 +33,17 @@ use Illuminate\Support\Facades\Schema;
  */
 class RoleTaskSummaryService
 {
-    /** @var array<string, bool> Memo hasil Schema::hasTable per proses PHP. */
-    private static array $schemaMemo = [];
-
     public function __construct(
         private readonly SiswaMateriVisibilityService $siswaVisibility,
     ) {}
 
     private function hasTable(string $table): bool
     {
-        return SchemaTableCache::has($table);
+        return SchemaTableCache::hasOrFail($table);
     }
 
     public static function flushSchemaMemo(): void
     {
-        self::$schemaMemo = [];
         SchemaTableCache::flush();
     }
 
@@ -98,7 +93,9 @@ class RoleTaskSummaryService
         ]));
 
         foreach ($segments as $segment) {
-            Cache::forget('role-task-notifs:v1:'.$user->peran.':'.($user->id ?? 0).':'.$segment);
+            $key = 'role-task-notifs:v1:'.$user->peran.':'.($user->id ?? 0).':'.$segment;
+            SchemaTableCache::forget('role_task_notifs', $key);
+            Cache::forget($key);
         }
     }
 
@@ -239,7 +236,7 @@ class RoleTaskSummaryService
 
         if ($tenantId === null && ! TenantContext::check()
             && ! TenantMode::isMultiSchool()
-            && $this->hasTable('failed_jobs')) {
+            && SchemaTableCache::has('failed_jobs')) {
             $gagal = DB::table('failed_jobs')->count();
             if ($gagal > 0) {
                 $notifs[] = [
