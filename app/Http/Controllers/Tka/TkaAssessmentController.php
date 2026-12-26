@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Tka;
 
+use App\Exceptions\SemesterTerkunciException;
 use App\Http\Controllers\Controller;
 use App\Models\Semester;
 use App\Models\Siswa;
@@ -14,10 +15,10 @@ use App\Models\Tka\StudentAssessment;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\SemesterGuard;
 use App\Services\Tka\TkaCognitiveAnalyticsService;
+use App\Support\SchemaTableCache;
 use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -98,6 +99,8 @@ class TkaAssessmentController extends Controller
 
         DB::beginTransaction();
         try {
+            app(SemesterGuard::class)->lockTerbuka(semesterId: (int) $semester->id);
+
             // Calculate total score
             $totalScore = 0;
             $maxScore = 0;
@@ -219,6 +222,12 @@ class TkaAssessmentController extends Controller
             }
 
             DB::commit();
+        } catch (SemesterTerkunciException $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+
+            throw $e;
         } catch (\Throwable $e) {
             if (DB::transactionLevel() > 0) {
                 DB::rollBack();
@@ -227,7 +236,7 @@ class TkaAssessmentController extends Controller
             return back()->with('error', 'Terjadi kesalahan: '.$e->getMessage());
         }
 
-        if (Schema::hasTable('tka_learning_recommendations')) {
+        if (SchemaTableCache::has('tka_learning_recommendations')) {
             try {
                 $analytics = app(TkaCognitiveAnalyticsService::class);
                 $analytics->generateRecommendation($siswa, (int) $validated['semester_id'], (int) auth()->id());

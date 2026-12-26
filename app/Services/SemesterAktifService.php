@@ -8,10 +8,11 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\Navigation\SchoolDataAvailabilityService;
+use App\Support\SchemaTableCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -34,7 +35,7 @@ class SemesterAktifService
      */
     public function current(?int $tenantId = null): ?Semester
     {
-        if (! Schema::hasTable('semesters')) {
+        if (! SchemaTableCache::has('semesters')) {
             return null;
         }
 
@@ -47,9 +48,13 @@ class SemesterAktifService
 
     public function currentId(?int $tenantId = null): ?int
     {
-        $semester = $this->current($tenantId);
+        $scope = tenantCacheScope($tenantId);
 
-        return $semester !== null ? (int) $semester->id : null;
+        return SchemaTableCache::remember('semester_current_id', $scope, function () use ($tenantId): ?int {
+            $semester = $this->current($tenantId);
+
+            return $semester !== null ? (int) $semester->id : null;
+        });
     }
 
     /**
@@ -58,7 +63,7 @@ class SemesterAktifService
      */
     public function ensureInitialSemesterForTenant(int $tenantId): ?Semester
     {
-        if (! Schema::hasTable('semesters')) {
+        if (! SchemaTableCache::has('semesters')) {
             return null;
         }
 
@@ -78,16 +83,15 @@ class SemesterAktifService
         $tahunAjaran = $startYear.'/'.($startYear + 1);
         $namaSemester = $isGanjil ? 'ganjil' : 'genap';
 
-        return Semester::withoutGlobalScope(TenantScope::class)->firstOrCreate(
+        return TenantContext::run($tenantId, fn (): Semester => Semester::firstOrCreate(
             [
-                'tenant_id' => $tenantId,
                 'semester_id' => $semesterCode,
             ],
             [
                 'tahun_ajaran' => $tahunAjaran,
                 'nama_semester' => $namaSemester,
             ]
-        );
+        ));
     }
 
     /**
@@ -284,25 +288,36 @@ class SemesterAktifService
 
     /**
      * Tutup/kunci semester sehingga tidak dapat lagi diubah oleh jalur tulis nilai.
+     *
+     * Menggunakan transaksi + `lockForUpdate()` (`SELECT ... FOR UPDATE`) agar saling
+     * eksklusif dengan `sharedLock()` (`FOR SHARE`) di `SemesterGuard` (menutup celah TOCTOU).
      */
     public function close(Semester $semester, User $actor): Semester
     {
-        $semester->update([
-            'dikunci_at' => now(),
-            'dikunci_oleh' => $actor->id,
-        ]);
+        return DB::transaction(function () use ($semester, $actor): Semester {
+            /** @var Semester $locked */
+            $locked = Semester::withoutGlobalScope(TenantScope::class)
+                ->whereKey($semester->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        AktivitasService::log(
-            'ubah',
-            'Tutup Semester',
-            "Semester {$semester->label} ({$semester->semester_id}) ditutup/dikunci oleh {$actor->nama_lengkap}.",
-            'semester',
-            (int) $semester->id,
-            ['dikunci_at' => null],
-            ['dikunci_at' => $semester->dikunci_at?->toIso8601String(), 'dikunci_oleh' => $actor->id],
-        );
+            $locked->forceFill([
+                'dikunci_at' => now(),
+                'dikunci_oleh' => $actor->id,
+            ])->save();
 
-        return $semester->fresh() ?? $semester;
+            AktivitasService::log(
+                'ubah',
+                'Tutup Semester',
+                "Semester {$locked->label} ({$locked->semester_id}) ditutup/dikunci oleh {$actor->nama_lengkap}.",
+                'semester',
+                (int) $locked->id,
+                ['dikunci_at' => null],
+                ['dikunci_at' => $locked->dikunci_at?->toIso8601String(), 'dikunci_oleh' => $actor->id],
+            );
+
+            return $locked->fresh() ?? $locked;
+        });
     }
 
     /**
@@ -315,28 +330,36 @@ class SemesterAktifService
             throw new InvalidArgumentException('Alasan pembukaan kembali semester wajib diisi.');
         }
 
-        $lama = [
-            'dikunci_at' => $semester->dikunci_at?->toIso8601String(),
-            'dikunci_oleh' => $semester->dikunci_oleh,
-        ];
+        return DB::transaction(function () use ($semester, $actor, $alasanBersih): Semester {
+            /** @var Semester $locked */
+            $locked = Semester::withoutGlobalScope(TenantScope::class)
+                ->whereKey($semester->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $semester->update([
-            'dikunci_at' => null,
-            'dikunci_oleh' => null,
-            'alasan_buka_kunci' => $alasanBersih,
-        ]);
+            $lama = [
+                'dikunci_at' => $locked->dikunci_at?->toIso8601String(),
+                'dikunci_oleh' => $locked->dikunci_oleh,
+            ];
 
-        AktivitasService::log(
-            'ubah',
-            'Buka Kembali Semester',
-            "Semester {$semester->label} ({$semester->semester_id}) dibuka kembali oleh {$actor->nama_lengkap}. Alasan: {$alasanBersih}",
-            'semester',
-            (int) $semester->id,
-            $lama,
-            ['dikunci_at' => null, 'alasan_buka_kunci' => $alasanBersih],
-        );
+            $locked->forceFill([
+                'dikunci_at' => null,
+                'dikunci_oleh' => null,
+                'alasan_buka_kunci' => $alasanBersih,
+            ])->save();
 
-        return $semester->fresh() ?? $semester;
+            AktivitasService::log(
+                'ubah',
+                'Buka Kembali Semester',
+                "Semester {$locked->label} ({$locked->semester_id}) dibuka kembali oleh {$actor->nama_lengkap}. Alasan: {$alasanBersih}",
+                'semester',
+                (int) $locked->id,
+                $lama,
+                ['dikunci_at' => null, 'alasan_buka_kunci' => $alasanBersih],
+            );
+
+            return $locked->fresh() ?? $locked;
+        });
     }
 
     /**
@@ -384,6 +407,8 @@ class SemesterAktifService
 
         file_put_contents($path, json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
         Cache::forget($cacheKey);
+        SchemaTableCache::forget('app_settings', $scope);
+        SchemaTableCache::forget('semester_current_id', $scope);
     }
 
     private function resolveCurrentForActiveContext(): ?Semester

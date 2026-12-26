@@ -114,7 +114,7 @@ class RegisterSekolahController extends Controller
         ]);
 
         $subdomain = strtolower(trim($validated['subdomain']));
-        $autoAktif = ! (bool) config('simantap.school_registration_require_approval', false);
+        $requireApproval = (bool) config('simantap.school_registration_require_approval', true);
         $verificationToken = Str::random(40);
         $platformPlain = PlatformSettingService::allPlain();
         $trialDays = array_key_exists('default_trial_days', $platformPlain) && $platformPlain['default_trial_days'] !== ''
@@ -138,7 +138,6 @@ class RegisterSekolahController extends Controller
         $result = DB::transaction(function () use (
             $validated,
             $subdomain,
-            $autoAktif,
             $verificationToken,
             $trialDays,
             $defaultPaket,
@@ -148,7 +147,7 @@ class RegisterSekolahController extends Controller
             $trialExpiry,
             $request
         ) {
-            // 1. Buat Tenant Sekolah
+            // 1. Buat Tenant Sekolah (tidak aktif sampai verifikasi email & persetujuan)
             $tenant = Tenant::create([
                 'uuid' => (string) Str::uuid(),
                 'npsn' => $validated['npsn'],
@@ -158,7 +157,7 @@ class RegisterSekolahController extends Controller
                 'kuota_siswa' => $defaultKuotaSiswa,
                 'kuota_storage_mb' => $defaultKuotaStorageMb,
                 'tgl_kedaluwarsa' => $trialExpiry,
-                'aktif' => $autoAktif,
+                'aktif' => false,
                 'meta' => [
                     'jenjang' => $validated['jenjang'],
                     'kota' => $validated['kota'] ?? null,
@@ -167,7 +166,7 @@ class RegisterSekolahController extends Controller
                     'operator_sekolah' => $validated['nama_lengkap'],
                     'jabatan_operator' => $validated['jabatan_operator'] ?? 'Operator Sekolah (OPS)',
                     'registered_at' => now()->toIso8601String(),
-                    'approval_status' => $autoAktif ? 'approved' : 'pending',
+                    'approval_status' => 'pending',
                     'is_trial' => $trialDays > 0,
                     'kuota_ai_harian' => $defaultAiHarian,
                     'npsn_format_valid' => true,
@@ -189,7 +188,7 @@ class RegisterSekolahController extends Controller
                 'peran' => 'admin',
                 'tenant_id' => $tenant->id,
                 'tenant_owned' => true,
-                'aktif' => $autoAktif,
+                'aktif' => false,
                 'force_password_change' => false,
             ]);
 
@@ -222,33 +221,17 @@ class RegisterSekolahController extends Controller
         [$tenant, $admin] = $result;
         $verifyUrl = route('sekolah.verify-email', ['uuid' => $tenant->uuid, 'token' => $verificationToken]);
 
-        $this->kirimEmailVerifikasi($tenant, $admin->email, $admin->nama_lengkap, $verifyUrl, ! $autoAktif);
+        $this->kirimEmailVerifikasi($tenant, $admin->email, $admin->nama_lengkap, $verifyUrl, $requireApproval);
         $this->notifikasiSuperAdminSekolahBaru($tenant);
 
-        if (! $autoAktif) {
-            AktivitasService::login("Pengajuan pendaftaran sekolah baru (menunggu verifikasi): {$tenant->nama_sekolah} (NPSN: {$tenant->npsn})");
+        AktivitasService::login("Pengajuan pendaftaran sekolah baru (menunggu verifikasi): {$tenant->nama_sekolah} (NPSN: {$tenant->npsn})");
 
-            return redirect()->route('sekolah.status', $tenant->uuid)
-                ->with('success', "Pendaftaran sekolah \"{$tenant->nama_sekolah}\" berhasil dikirim. Tautan verifikasi telah dikirim ke email {$admin->email}.");
-        }
+        $pesan = $requireApproval
+            ? "Pendaftaran sekolah \"{$tenant->nama_sekolah}\" berhasil dikirim. Akun sekolah belum aktif; tautan verifikasi email telah dikirim ke {$admin->email}. Setelah verifikasi email, pendaftaran Anda menunggu persetujuan Super Admin."
+            : "Pendaftaran sekolah \"{$tenant->nama_sekolah}\" berhasil dikirim. Akun sekolah belum aktif; tautan verifikasi email telah dikirim ke {$admin->email}. Verifikasi email Anda untuk mengaktifkan akun sekolah.";
 
-        // Login otomatis admin yang baru mendaftar
-        Auth::login($admin);
-        $request->session()->regenerate();
-
-        AktivitasService::login("Pendaftaran sekolah baru: {$tenant->nama_sekolah} (NPSN: {$tenant->npsn})");
-
-        $targetUrl = $tenant->supportsCrossSubdomainSession()
-            ? $tenant->portalUrl('/admin/dashboard')
-            : route('admin.dashboard');
-
-        $portalLoginUrl = $tenant->portalUrl('/login');
-        $portalInfo = $portalLoginUrl !== url('/login')
-            ? " Alamat portal sekolah Anda: {$portalLoginUrl}."
-            : '';
-
-        return redirect()->to($targetUrl)
-            ->with('success', "Selamat Datang! Sekolah \"{$tenant->nama_sekolah}\" berhasil didaftarkan.{$portalInfo} Tautan verifikasi email telah dikirim ke {$admin->email}.");
+        return redirect()->route('sekolah.status', $tenant->uuid)
+            ->with('success', $pesan);
     }
 
     public function status(string $uuid)
@@ -283,17 +266,38 @@ class RegisterSekolahController extends Controller
                 ->withErrors(['email' => 'Tautan verifikasi email telah kedaluwarsa (berlaku 24 jam). Silakan minta pengiriman ulang tautan verifikasi.']);
         }
 
+        $requireApproval = (bool) config('simantap.school_registration_require_approval', true);
+        $autoActivate = ! $requireApproval && $tenant->isPendingApproval();
+
         $meta['email_verified_at'] = now()->toIso8601String();
         unset($meta['email_verification_token_hash'], $meta['email_verification_expires_at']);
+        if ($autoActivate) {
+            $meta['approval_status'] = 'approved';
+            $meta['approved_at'] = now()->toIso8601String();
+        }
 
-        DB::transaction(function () use ($tenant, $meta) {
-            $tenant->update(['meta' => $meta]);
+        DB::transaction(function () use ($tenant, $meta, $autoActivate) {
+            $tenantUpdate = ['meta' => $meta];
+            if ($autoActivate) {
+                $tenantUpdate['aktif'] = true;
+            }
+            $tenant->update($tenantUpdate);
+
+            $adminUpdate = ['email_verified_at' => now()];
+            if ($autoActivate) {
+                $adminUpdate['aktif'] = true;
+            }
 
             User::withTrashed()
                 ->where('tenant_id', $tenant->id)
                 ->where('peran', 'admin')
-                ->update(['email_verified_at' => now()]);
+                ->update($adminUpdate);
         });
+
+        if ($autoActivate) {
+            return redirect()->route('login')
+                ->with('success', "Email operator sekolah \"{$tenant->nama_sekolah}\" berhasil diverifikasi dan sekolah telah diaktifkan. Silakan masuk.");
+        }
 
         if ($tenant->fresh()->isPendingApproval()) {
             return redirect()->route('sekolah.status', $tenant->uuid)
@@ -339,7 +343,7 @@ class RegisterSekolahController extends Controller
         $tenant->update(['meta' => $meta]);
         $verifyUrl = route('sekolah.verify-email', ['uuid' => $tenant->uuid, 'token' => $verificationToken]);
 
-        $this->kirimEmailVerifikasi($tenant, $admin->email, (string) $admin->nama_lengkap, $verifyUrl, $tenant->isPendingApproval());
+        $this->kirimEmailVerifikasi($tenant, $admin->email, (string) $admin->nama_lengkap, $verifyUrl, (bool) config('simantap.school_registration_require_approval', true));
 
         return redirect()->route('sekolah.status', $tenant->uuid)
             ->with('success', "Tautan verifikasi email baru untuk \"{$tenant->nama_sekolah}\" telah dikirim ke {$this->maskEmail($admin->email)} (berlaku 24 jam).");

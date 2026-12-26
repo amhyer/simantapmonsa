@@ -745,9 +745,11 @@
         .chart-container { height: 280px; position: relative; }
         .chart-container.small { height: 200px; }
         .chart-container.large { height: 340px; }
-        .notif-wrap { position: relative; }
+        /* Tempatkan panel di bawah seluruh baris aksi saat tombol terbungkus. */
+        .topbar-right { position: relative; }
+        .notif-wrap { position: static; }
         .notif-panel {
-            display: none; position: absolute; top: calc(100% + 8px); right: 0; width: 280px;
+            display: none; position: absolute; top: calc(100% + 8px); right: 0; width: min(280px, calc(100vw - 28px));
             background: #fff; border: 1px solid var(--line); border-radius: 12px;
             box-shadow: 0 8px 24px rgba(16, 24, 40, .14); z-index: 300; overflow: hidden;
         }
@@ -1091,6 +1093,7 @@
                 padding: 10px 14px;
                 box-shadow: var(--shadow);
             }
+            .table-wrapper.table-mobile-cards tbody tr[hidden] { display: none; }
             .table-wrapper.table-mobile-cards tbody td {
                 display: flex;
                 align-items: center;

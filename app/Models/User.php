@@ -20,6 +20,9 @@ use Illuminate\Support\Str;
  * @property string $peran
  * @property string|null $nip
  * @property bool|null $is_wali_kelas
+ * @property string|null $qr_generation_nonce
+ * @property bool $qr_revoked
+ * @property int $qr_version_counter
  */
 class User extends Authenticatable
 {
@@ -34,7 +37,6 @@ class User extends Authenticatable
         'nama_lengkap',
         'nama_pengguna',
         'email',
-        'email_verified_at',
         'kata_sandi',
         'peran',
         'terhubung_dengan',

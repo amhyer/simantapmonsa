@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\JadwalPelajaran;
 use App\Models\NilaiErapot;
 use App\Models\Semester;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -45,6 +46,27 @@ class JadwalPelajaranResolver
     /**
      * Resolve dari NilaiErapot model.
      */
+    public function resolveBatch(Collection $scores): array
+    {
+        $semesters = Semester::whereIn('tahun_ajaran', $scores->pluck('tahun_ajaran')->unique())
+            ->orderBy('id')->get()->groupBy(fn ($semester) => $semester->tahun_ajaran.'|'.strtolower($semester->nama_semester));
+        $schedule = [];
+        foreach (JadwalPelajaran::whereIn('guru_id', $scores->pluck('guru_id')->unique())
+            ->whereIn('semester_id', $semesters->map(fn ($items) => $items->first()->id)->values())
+            ->orderBy('id')->get() as $lesson) {
+            $schedule[$lesson->guru_id][$lesson->semester_id][strtolower($lesson->mata_pelajaran)][strtolower($lesson->kelas)] ??= $lesson->id;
+        }
+        $result = [];
+        foreach ($scores as $score) {
+            $semester = $semesters->get($score->tahun_ajaran.'|'.strtolower($score->semester))?->first();
+            if ($semester) {
+                $result[$score->id] = $schedule[$score->guru_id][$semester->id][strtolower(trim($score->mata_pelajaran))][strtolower(trim($score->kelas))] ?? null;
+            }
+        }
+
+        return $result;
+    }
+
     private function resolveFromModel(NilaiErapot $nilai): ?int
     {
         // Step 1: Find semester_id

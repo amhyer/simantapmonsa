@@ -21,14 +21,11 @@ class DapodikConfig extends Model
 
     protected $fillable = [
         'id',
-        'tenant_id',
-        'tenant_owned',
         'npsn',
         'token',
         'host',
         'port',
         'protocol',
-        'allow_insecure_in_production',
         'archive_unlisted',
         'auto_sync_enabled',
         'auto_sync_interval_hours',

@@ -12,7 +12,7 @@
     <button type="button" onclick="generateSemuaPengguna()" class="btn btn-sm btn-secondary">
         <i class="fas fa-wand-magic-sparkles"></i> Generate Semua Pengguna
     </button>
-    <button type="button" onclick="document.getElementById('modalResetMassal').style.display='flex'" class="btn btn-sm btn-secondary">
+    <button type="button" onclick="document.getElementById('modalResetMassal').showModal()" class="btn btn-sm btn-secondary">
         <i class="fas fa-key"></i> Reset &amp; Ekspor Massal
     </button>
     <a href="{{ route('admin.users.akun-massal') }}" class="btn btn-sm btn-ghost">Akun Massal</a>
@@ -31,91 +31,49 @@
         </div>
     @endif
     @php
-        $adminUsers = $users->where('peran', 'admin');
-        $guruUsers = $users->where('peran', 'guru');
-        $siswaUsers = $users->where('peran', 'siswa');
-        $ortuUsers = $users->where('peran', 'ortu');
-        $kepsekUsers = $users->where('peran', 'kepsek');
-        $tendikUsers = $users->where('peran', 'tendik');
-        $siswaLinkedSet = [];
-        $siswaUsernameSet = [];
-        foreach ($siswaUsers as $u) {
-            if (is_array($u->terhubung_dengan)) {
-                foreach ($u->terhubung_dengan as $sId) {
-                    $siswaLinkedSet[(int) $sId] = true;
-                }
-            }
-            if (!empty($u->nama_pengguna)) {
-                $siswaUsernameSet[strtolower((string) $u->nama_pengguna)] = true;
-            }
-        }
-        $siswaWithoutUser = $siswa->filter(function ($s) use ($siswaLinkedSet, $siswaUsernameSet) {
-            if (isset($siswaLinkedSet[(int) $s->id])) return false;
-            $nisn = strtolower(trim((string) $s->nisn));
-            $nis = strtolower(trim((string) $s->nis));
-            if ($nisn !== '' && isset($siswaUsernameSet[$nisn])) return false;
-            if ($nis !== '' && (isset($siswaUsernameSet[$nis]) || isset($siswaUsernameSet['siswa' . $nis]))) return false;
-            return true;
-        });
+        $roles = ['all' => 'Semua', 'admin' => 'Administrator', ...\App\Services\Admin\UserAccountService::ROLE_LABELS, 'tanpa-akun' => 'Belum Punya Akun'];
         $ptkData = isset($ptkList) ? $ptkList : collect();
-        $siswaByIdMap = $siswa->keyBy('id');
-        $siswaByKeyMap = [];
-        foreach ($siswa as $sw) {
-            if (!empty($sw->nisn)) $siswaByKeyMap[strtolower(trim((string) $sw->nisn))] = $sw->kelas;
-            if (!empty($sw->nis)) {
-                $kNis = strtolower(trim((string) $sw->nis));
-                $siswaByKeyMap[$kNis] = $sw->kelas;
-                $siswaByKeyMap['siswa' . $kNis] = $sw->kelas;
-            }
-        }
-        $daftarKelasFilter = $siswa->pluck('kelas')
-            ->merge($users->pluck('kelas_mata_pelajaran'))
-            ->filter(fn ($v) => !empty(trim((string) $v)))
-            ->map(fn ($v) => trim((string) $v))
-            ->unique()
-            ->sort()
-            ->values();
+        $tanpaAkunTotal = $tanpaAkunCount ?? $siswaWithoutUser->total();
     @endphp
 
     <div class="grid grid-4" style="margin-bottom:16px">
-        <div class="stat"><div class="label">Total akun</div><div class="value">{{ $users->count() }}</div></div>
-        <div class="stat gold"><div class="label">Guru</div><div class="value">{{ $guruUsers->count() }}</div></div>
-        <div class="stat ok"><div class="label">Siswa</div><div class="value">{{ $siswaUsers->count() }}</div></div>
-        <div class="stat"><div class="label">Tanpa akun</div><div class="value">{{ $siswaWithoutUser->count() }}</div></div>
+        <div class="stat"><div class="label">Total akun</div><div class="value">{{ $roleCounts->sum() }}</div></div>
+        <div class="stat gold"><div class="label">Guru</div><div class="value">{{ ($roleCounts['guru'] ?? 0) }}</div></div>
+        <div class="stat ok"><div class="label">Siswa</div><div class="value">{{ ($roleCounts['siswa'] ?? 0) }}</div></div>
+        <div class="stat"><div class="label">Tanpa akun</div><div class="value">{{ $tanpaAkunTotal }}</div></div>
     </div>
 
     {{-- Navigasi Tab Role (Administrator, Guru, Siswa, dll.) --}}
     <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;justify-content:space-between">
         <div class="tab-strip" role="tablist" aria-label="Filter Peran Pengguna">
-            <button type="button" role="tab" aria-selected="true" onclick="switchTab('all')" id="tab-all" class="btn btn-sm tab-btn active-tab">Semua ({{ $users->count() }})</button>
-            <button type="button" role="tab" aria-selected="false" onclick="switchTab('admin')" id="tab-admin" class="btn btn-sm btn-ghost tab-btn">Administrator ({{ $adminUsers->count() }})</button>
-            <button type="button" role="tab" aria-selected="false" onclick="switchTab('guru')" id="tab-guru" class="btn btn-sm btn-ghost tab-btn">Guru ({{ $guruUsers->count() }})</button>
-            <button type="button" role="tab" aria-selected="false" onclick="switchTab('siswa')" id="tab-siswa" class="btn btn-sm btn-ghost tab-btn">Siswa ({{ $siswaUsers->count() }})</button>
-            <button type="button" role="tab" aria-selected="false" onclick="switchTab('ortu')" id="tab-ortu" class="btn btn-sm btn-ghost tab-btn">Orang Tua ({{ $ortuUsers->count() }})</button>
-            <button type="button" role="tab" aria-selected="false" onclick="switchTab('kepsek')" id="tab-kepsek" class="btn btn-sm btn-ghost tab-btn">Kepala Sekolah ({{ $kepsekUsers->count() }})</button>
-            <button type="button" role="tab" aria-selected="false" onclick="switchTab('tendik')" id="tab-tendik" class="btn btn-sm btn-ghost tab-btn">Tendik ({{ $tendikUsers->count() }})</button>
-            <button type="button" role="tab" aria-selected="false" onclick="switchTab('tanpa-akun')" id="tab-tanpa-akun" class="btn btn-sm btn-ghost tab-btn" style="border:1px dashed #B8860B;color:#B8860B">Belum Punya Akun ({{ $siswaWithoutUser->count() }})</button>
+            @foreach($roles as $key => $label)
+                @php $count = match ($key) { 'all' => $roleCounts->sum(), 'tanpa-akun' => $tanpaAkunTotal, default => $roleCounts[$key] ?? 0 }; @endphp
+                <a href="{{ route('admin.users.index', array_merge($filters, ['peran' => $key])) }}" role="tab"
+                   aria-selected="{{ $role === $key ? 'true' : 'false' }}" id="tab-{{ $key }}"
+                   class="btn btn-sm tab-btn {{ $role === $key ? 'active-tab' : 'btn-ghost' }}">{{ $label }} ({{ $count }})</a>
+            @endforeach
         </div>
 
-        @if(!\App\Modules\Tenant\Contexts\TenantContext::check() && ($guruUsers->count() || $siswaUsers->count() || $ortuUsers->count()))
+        @if(!\App\Modules\Tenant\Contexts\TenantContext::check() && (($roleCounts['guru'] ?? 0) || ($roleCounts['siswa'] ?? 0) || ($roleCounts['ortu'] ?? 0)))
             <div style="display:flex;gap:6px;flex-wrap:wrap">
-                @if($guruUsers->count())
-                    <button type="button" onclick="hapusSemua('guru', {{ $guruUsers->count() }})" class="btn btn-sm btn-outline-danger">Hapus Semua Guru</button>
+                @if(($roleCounts['guru'] ?? 0))
+                    <button type="button" onclick="hapusSemua('guru', {{ ($roleCounts['guru'] ?? 0) }})" class="btn btn-sm btn-outline-danger">Hapus Semua Guru</button>
                 @endif
-                @if($siswaUsers->count())
-                    <button type="button" onclick="hapusSemua('siswa', {{ $siswaUsers->count() }})" class="btn btn-sm btn-outline-danger">Hapus Semua Siswa</button>
+                @if(($roleCounts['siswa'] ?? 0))
+                    <button type="button" onclick="hapusSemua('siswa', {{ ($roleCounts['siswa'] ?? 0) }})" class="btn btn-sm btn-outline-danger">Hapus Semua Siswa</button>
                 @endif
-                @if($ortuUsers->count())
-                    <button type="button" onclick="hapusSemua('ortu', {{ $ortuUsers->count() }})" class="btn btn-sm btn-outline-danger">Hapus Semua Orang Tua</button>
+                @if(($roleCounts['ortu'] ?? 0))
+                    <button type="button" onclick="hapusSemua('ortu', {{ ($roleCounts['ortu'] ?? 0) }})" class="btn btn-sm btn-outline-danger">Hapus Semua Orang Tua</button>
                 @endif
             </div>
         @endif
     </div>
 
+    @if($role !== 'tanpa-akun')
     <div class="card">
         <div class="card-header" style="flex-wrap:wrap;gap:10px">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <h3 id="tableTitle" style="margin:0;margin-right:8px">Semua Akun</h3>
+                <h3 id="tableTitle" style="margin:0;margin-right:8px">{{ $role === 'all' ? 'Semua Akun' : 'Data Pengguna — '.$roles[$role] }}</h3>
                 <button type="button" onclick="copyTableData()" class="btn btn-sm btn-ghost">
                     <i class="fas fa-copy"></i> Copy
                 </button>
@@ -129,31 +87,32 @@
                     <i class="fas fa-print"></i> Print
                 </button>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <form method="GET" action="{{ route('admin.users.index') }}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <input type="hidden" name="peran" value="{{ $role }}">
                 <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;font-weight:500" for="pageSizeSelect">
                     Tampilkan
-                    <select id="pageSizeSelect" onchange="onChangePageSize()" style="padding:5px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--text);background:#fff;cursor:pointer">
-                        <option value="10" selected>10</option>
-                        <option value="20">20</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
-                        <option value="999999">Semua</option>
+                    <select id="pageSizeSelect" name="per_page" onchange="this.form.requestSubmit()" style="padding:5px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--text);background:#fff;cursor:pointer">
+                        @foreach([10, 20, 50, 100] as $limit)
+                            <option value="{{ $limit }}" @selected($limit === $users->perPage())>{{ $limit }}</option>
+                        @endforeach
                     </select>
                 </label>
                 @if($daftarKelasFilter->isNotEmpty())
-                    <select id="filterKelasSelect" onchange="filterUsers()" aria-label="Filter Kelas" style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:12.5px;color:var(--text);background:#fff;cursor:pointer">
+                    <select id="filterKelasSelect" name="kelas" onchange="this.form.requestSubmit()" aria-label="Filter Kelas" style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:12.5px;color:var(--text);background:#fff;cursor:pointer">
                         <option value="">Semua Kelas / Mapel</option>
                         @foreach($daftarKelasFilter as $klsOpt)
-                            <option value="{{ strtolower($klsOpt) }}">{{ $klsOpt }}</option>
+                            <option value="{{ $klsOpt }}" @selected(($filters['kelas'] ?? '') === $klsOpt)>{{ $klsOpt }}</option>
                         @endforeach
                     </select>
                 @endif
-                <input type="text" id="searchUser" placeholder="Cari username, nama, kelas..." style="padding:6px 12px;border:1px solid #E4E7EC;border-radius:8px;width:220px" oninput="filterUsers()">
-            </div>
+                <label for="searchUser">Cari pengguna</label>
+                <input type="search" id="searchUser" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="150" placeholder="Username, nama, email, kelas" class="form-control" style="max-width:220px">
+                <button type="submit" class="btn btn-sm btn-primary">Cari</button>
+            </form>
         </div>
         <div class="card-body tight">
             <div class="table-wrapper">
-                <table style="width:100%;border-collapse:collapse" id="userTable">
+                <table style="width:100%;border-collapse:collapse" id="userTable" data-no-search>
                     <thead>
                         <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
                             <th style="padding:10px 12px;text-align:center;font-size:11.5px;text-transform:uppercase;color:#667085;width:48px">No</th>
@@ -177,14 +136,10 @@
                                 $rawEmail = $u->email ?: ($u->nama_pengguna . '@simantap.sch.id');
                                 $emailTampil = str_replace('@erapor.id', '@simantap.sch.id', $rawEmail);
                                 $isOnline = $u->terakhir_masuk && $u->terakhir_masuk->greaterThanOrEqualTo(now()->subMinutes(15));
-                                $userKelasLabel = trim((string) ($u->kelas_mata_pelajaran ?? ''));
-                                if ($userKelasLabel === '' && $u->peran === 'siswa') {
-                                    $firstLinked = is_array($u->terhubung_dengan) && !empty($u->terhubung_dengan) ? ($siswaByIdMap->get((int) $u->terhubung_dengan[0])?->kelas ?? '') : '';
-                                    $userKelasLabel = $firstLinked ?: ($siswaByKeyMap[strtolower((string) $u->nama_pengguna)] ?? '');
-                                }
+                                $userKelasLabel = $studentClasses[$u->id] ?? trim((string) $u->kelas_mata_pelajaran);
                             @endphp
-                            <tr data-role="{{ $u->peran }}" data-kelas="{{ strtolower(trim((string) $userKelasLabel)) }}" data-search="{{ strtolower($u->nama_lengkap . ' ' . $u->nama_pengguna . ' ' . $emailTampil . ' ' . $userKelasLabel) }}" style="{{ $idx >= 10 ? 'display:none' : '' }}">
-                                <td style="padding:10px 12px;border-bottom:1px solid #E4E7EC;text-align:center;font-size:12.5px" class="col-no">{{ $idx + 1 }}</td>
+                            <tr data-role="{{ $u->peran }}" data-kelas="{{ strtolower(trim((string) $userKelasLabel)) }}" data-search="{{ strtolower($u->nama_lengkap . ' ' . $u->nama_pengguna . ' ' . $emailTampil . ' ' . $userKelasLabel) }}">
+                                <td style="padding:10px 12px;border-bottom:1px solid #E4E7EC;text-align:center;font-size:12.5px" class="col-no">{{ $users->firstItem() + $idx }}</td>
                                 <td style="padding:10px 12px;border-bottom:1px solid #E4E7EC">
                                     <code style="background:#EEF2F9;padding:2px 8px;border-radius:6px;font-size:12.5px;font-weight:700">{{ $u->nama_pengguna }}</code>
                                 </td>
@@ -226,7 +181,7 @@
                                             Opsi <i class="fas fa-caret-down" style="margin-left:4px"></i>
                                         </button>
                                         <div class="opsi-dropdown" style="display:none;position:absolute;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #E4E7EC;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.14);min-width:175px;z-index:120;text-align:left;overflow:hidden">
-                                            <button type="button" onclick="resetPassPengguna('{{ $u->id }}', @js($u->nama_lengkap), @js($u->nama_pengguna))" style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:none;background:none;font-size:12.5px;cursor:pointer;color:var(--text)">
+                                            <button type="button" data-reset-trigger onclick="resetPassPengguna('{{ $u->id }}', @js($u->nama_lengkap), @js($u->nama_pengguna))" style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:none;background:none;font-size:12.5px;cursor:pointer;color:var(--text)">
                                                 <i class="fas fa-key" style="width:14px;color:#D97706"></i> Reset Password
                                             </button>
                                             @if($u->nama_pengguna !== 'admin' && $u->id !== auth()->id())
@@ -264,32 +219,56 @@
                 </table>
             </div>
 
-            <div id="emptyState" style="display:none;padding:40px;text-align:center;color:#667085">
+            <div id="emptyState" @if($users->isNotEmpty()) hidden @endif style="padding:40px;text-align:center;color:#667085">
                 <div style="font-size:40px;margin-bottom:8px">👤</div>
                 <b>Tidak ada data ditemukan</b>
             </div>
 
-            <div id="paginationFooter" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;border-top:1px solid #E4E7EC;background:#FAFBFD">
-                <div id="paginationInfo" style="font-size:12.5px;color:#667085">
-                    Menampilkan <b>1</b> sampai <b>{{ min(10, $users->count()) }}</b> dari <b>{{ $users->count() }}</b> data
-                </div>
-                <div id="paginationControls" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"></div>
+            <div id="paginationFooter" style="padding:12px 16px">
+                <div role="status">Menampilkan {{ $users->firstItem() ?? 0 }} sampai {{ $users->lastItem() ?? 0 }} dari {{ $users->total() }} data</div>
+                {{ $users->links() }}
             </div>
         </div>
     </div>
 
+    @else
     {{-- Kartu Siswa Belum Punya Akun --}}
     <div class="card" style="margin-top:16px" id="siswaTanpaAkunCard">
-        <div class="card-header">
-            <h3>Siswa Belum Punya Akun</h3>
-            <a href="{{ route('admin.users.akun-massal') }}" class="btn btn-sm" style="background:#B8860B;color:#fff">Buat Akun Massal</a>
+        <div class="card-header" style="flex-wrap:wrap;gap:10px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <h3 style="margin:0">Siswa Belum Punya Akun</h3>
+                <a href="{{ route('admin.users.akun-massal') }}" class="btn btn-sm" style="background:#B8860B;color:#fff">Buat Akun Massal</a>
+            </div>
+            <form method="GET" action="{{ route('admin.users.index') }}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <input type="hidden" name="peran" value="tanpa-akun">
+                <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;font-weight:500" for="tanpaAkunPageSizeSelect">
+                    Tampilkan
+                    <select id="tanpaAkunPageSizeSelect" name="per_page" onchange="this.form.requestSubmit()" style="padding:5px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--text);background:#fff;cursor:pointer">
+                        @foreach([10, 20, 50, 100] as $limit)
+                            <option value="{{ $limit }}" @selected($limit === $siswaWithoutUser->perPage())>{{ $limit }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                @if($daftarKelasFilter->isNotEmpty())
+                    <select id="tanpaAkunKelasSelect" name="kelas" onchange="this.form.requestSubmit()" aria-label="Filter Kelas Siswa Tanpa Akun" style="padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;font-size:12.5px;color:var(--text);background:#fff;cursor:pointer">
+                        <option value="">Semua Kelas</option>
+                        @foreach($daftarKelasFilter as $klsOpt)
+                            <option value="{{ $klsOpt }}" @selected(($filters['kelas'] ?? '') === $klsOpt)>{{ $klsOpt }}</option>
+                        @endforeach
+                    </select>
+                @endif
+                <label for="searchTanpaAkun">Cari siswa</label>
+                <input type="search" id="searchTanpaAkun" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="150" placeholder="Nama, NIS, NISN, kelas" class="form-control" style="max-width:220px">
+                <button type="submit" class="btn btn-sm btn-primary">Cari</button>
+            </form>
         </div>
         <div class="card-body tight">
             @if($siswaWithoutUser->count())
                 <div class="table-wrapper">
-                    <table style="width:100%;border-collapse:collapse">
+                    <table style="width:100%;border-collapse:collapse" id="siswaTanpaAkunTable" data-no-search>
                         <thead>
                             <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
+                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085;width:48px">No</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Nama Siswa</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">NIS / NISN</th>
                                 <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kelas</th>
@@ -297,8 +276,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($siswaWithoutUser as $s)
+                            @foreach($siswaWithoutUser as $idx => $s)
                                 <tr>
+                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center;font-size:12.5px">{{ $siswaWithoutUser->firstItem() + $idx }}</td>
                                     <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
                                         <div style="display:flex;align-items:center;gap:11px">
                                             <span class="avatar">{{ substr($s->nama_peserta_didik, 0, 2) }}</span>
@@ -315,18 +295,27 @@
                         </tbody>
                     </table>
                 </div>
+
+                <div id="tanpaAkunPaginationFooter" style="padding:12px 16px">
+                    <div role="status">Menampilkan {{ $siswaWithoutUser->firstItem() ?? 0 }} sampai {{ $siswaWithoutUser->lastItem() ?? 0 }} dari {{ $siswaWithoutUser->total() }} data</div>
+                    {{ $siswaWithoutUser->links() }}
+                </div>
+            @elseif($tanpaAkunTotal > 0)
+                <div class="empty" style="padding:30px"><div class="icon">🔍</div><b>Tidak ada siswa tanpa akun yang cocok dengan filter</b></div>
             @else
                 <div class="empty" style="padding:30px"><div class="icon">✅</div><b>Semua siswa sudah punya akun</b></div>
             @endif
         </div>
     </div>
 
+    @endif
+
     {{-- Modal #modal_pengguna: Tambah Data Pengguna (ala e-Rapor SD) --}}
-    <div id="modal_pengguna" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
+    <dialog class="account-dialog" id="modal_pengguna" aria-label="Tambah data pengguna">
         <div style="background:#fff;border-radius:12px;max-width:520px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden">
             <div style="padding:14px 20px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between">
                 <h3 style="margin:0;font-size:16px;color:#fff"><i class="fas fa-user-plus" style="margin-right:8px"></i>Tambah Data Pengguna</h3>
-                <button type="button" onclick="tutupModalTambah()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer">&times;</button>
+                <button type="button" aria-label="Tutup dialog" onclick="tutupModalTambah()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer">&times;</button>
             </div>
             <form method="POST" action="{{ route('admin.users.store') }}" style="padding:20px">
                 @csrf
@@ -408,10 +397,10 @@
                 </div>
             </form>
         </div>
-    </div>
+    </dialog>
 
     {{-- Modal Hasil Reset Password Instan (ala SweetAlert2 e-Rapor SD) --}}
-    <div id="modal_reset_pass" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
+    <dialog class="account-dialog" id="modal_reset_pass" aria-label="Hasil reset kata sandi">
         <div style="background:#fff;border-radius:12px;max-width:460px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.25)">
             <div style="width:56px;height:56px;border-radius:50%;background:#ECFDF5;color:#059669;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px">
                 <i class="fas fa-check-circle"></i>
@@ -427,14 +416,14 @@
                     <i class="fas fa-share-nodes"></i> Salin Info Login (WA)
                 </button>
             </div>
-            <button type="button" onclick="document.getElementById('modal_reset_pass').style.display='none'" class="btn btn-primary" style="min-width:120px;justify-content:center">
+            <button type="button" onclick="document.getElementById('modal_reset_pass').close()" class="btn btn-primary" style="min-width:120px;justify-content:center">
                 OK, Sudah Dicatat
             </button>
         </div>
-    </div>
+    </dialog>
 
     {{-- Modal Konfirmasi & Hasil Generate Semua Pengguna (ala SweetAlert2 e-Rapor SD) --}}
-    <div id="modal_generate_semua" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
+    <dialog class="account-dialog" id="modal_generate_semua" aria-label="Generate semua pengguna">
         <div style="background:#fff;border-radius:12px;max-width:480px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.25)">
             <div id="gen_icon_wrap" style="width:56px;height:56px;border-radius:50%;background:#FEF3C7;color:#D97706;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px">
                 <i id="gen_icon" class="fas fa-exclamation-triangle"></i>
@@ -457,13 +446,13 @@
                 </button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div id="modalResetMassal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:1000;align-items:center;justify-content:center;padding:16px">
+    <dialog class="account-dialog" id="modalResetMassal" aria-label="Reset dan ekspor sandi massal">
         <div style="background:#fff;border-radius:14px;max-width:540px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.25)">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
                 <h3 style="margin:0;font-size:17px;font-weight:800;color:#1F3864">Reset &amp; Ekspor Sandi Massal</h3>
-                <button type="button" onclick="document.getElementById('modalResetMassal').style.display='none'" style="background:none;border:none;font-size:18px;cursor:pointer">&times;</button>
+                <button type="button" aria-label="Tutup dialog" onclick="document.getElementById('modalResetMassal').close()" style="background:none;border:none;font-size:18px;cursor:pointer">&times;</button>
             </div>
             <form method="POST" action="{{ route('admin.users.reset-massal') }}" id="formResetMassal">
                 @csrf
@@ -497,166 +486,37 @@
                 <div style="margin-bottom:14px;padding:10px 12px;border-radius:8px;background:#FEF3C7;border:1px solid #F59E0B;font-size:12px;color:#92400E">
                     Password tidak dapat dilihat lagi; unduh dan bagikan dengan aman. Jika unduhan gagal, jalankan reset ulang untuk akun yang sama dengan opsi sertakan.
                 </div>
-                <div style="display:flex;justify-content:space-between;gap:10px">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px">
+                    <button type="button" autofocus onclick="this.closest('dialog').close()" class="btn btn-secondary btn-sm">Batal</button>
                     <button type="button" onclick="pratinjauResetMassal()" class="btn btn-secondary btn-sm">Pratinjau Jumlah</button>
                     <button type="submit" class="btn btn-primary btn-sm">Reset &amp; Siapkan Ekspor</button>
                 </div>
             </form>
         </div>
-    </div>
+    </dialog>
 @endsection
 
 @push('scripts')
 <script>
-    const tabTitles = {
-        'all': 'Semua Akun',
-        'admin': 'Data Pengguna — Administrator',
-        'guru': 'Data Pengguna — Guru',
-        'siswa': 'Data Pengguna — Siswa',
-        'ortu': 'Data Pengguna — Orang Tua',
-        'kepsek': 'Data Pengguna — Kepala Sekolah',
-        'tendik': 'Data Pengguna — Tenaga Kependidikan',
-        'tanpa-akun': 'Siswa Belum Punya Akun'
-    };
 
-    let currentPage = 1;
 
-    function switchTab(tab) {
-        document.querySelectorAll('.tab-btn').forEach(b => {
-            b.classList.remove('active-tab');
-            b.classList.add('btn-ghost');
-            b.setAttribute('aria-selected', 'false');
-        });
-        const activeBtn = document.getElementById('tab-' + tab);
-        if (activeBtn) {
-            activeBtn.classList.add('active-tab');
-            activeBtn.classList.remove('btn-ghost');
-            activeBtn.setAttribute('aria-selected', 'true');
-        }
-
-        document.getElementById('tableTitle').textContent = tabTitles[tab] || 'Semua Akun';
-        currentPage = 1;
-
-        if (tab === 'tanpa-akun') {
-            document.querySelectorAll('#userBody tr').forEach(r => r.style.display = 'none');
-            document.getElementById('userTable').style.display = 'none';
-            document.getElementById('paginationFooter').style.display = 'none';
-            document.getElementById('siswaTanpaAkunCard').style.display = '';
-            document.getElementById('searchUser').style.display = 'none';
-        } else {
-            document.getElementById('userTable').style.display = '';
-            document.getElementById('paginationFooter').style.display = 'flex';
-            document.getElementById('siswaTanpaAkunCard').style.display = 'none';
-            document.getElementById('searchUser').style.display = '';
-            applyFilterAndLimit();
-        }
-    }
-
-    function filterUsers() {
-        currentPage = 1;
-        applyFilterAndLimit();
-    }
-
-    function onChangePageSize() {
-        currentPage = 1;
-        applyFilterAndLimit();
-    }
-
-    function goToPage(page) {
-        currentPage = page;
-        applyFilterAndLimit();
-    }
-
-    function applyFilterAndLimit() {
-        const s = (document.getElementById('searchUser')?.value || '').toLowerCase();
-        const klsFilter = (document.getElementById('filterKelasSelect')?.value || '').toLowerCase();
-        const activeTab = document.querySelector('.active-tab')?.id?.replace('tab-', '') || 'all';
-        const limit = parseInt(document.getElementById('pageSizeSelect')?.value || '10', 10);
-
-        const allRows = Array.from(document.querySelectorAll('#userBody tr'));
-        const matchedRows = [];
-
-        allRows.forEach(r => {
-            const roleMatch = activeTab === 'all' || r.dataset.role === activeTab;
-            const searchMatch = (r.dataset.search || '').includes(s);
-            const kelasMatch = !klsFilter || (r.dataset.kelas || '') === klsFilter;
-            if (roleMatch && searchMatch && kelasMatch) {
-                matchedRows.push(r);
-            } else {
-                r.style.display = 'none';
+    // Pertahankan Tab di dalam dialog, termasuk saat bidang dinamis berubah.
+    document.querySelectorAll('dialog.account-dialog').forEach(dialog => {
+        dialog.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                event.stopPropagation(); // Biarkan browser menutup dialog teratas.
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const controls = [...dialog.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
+                .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+            const first = controls[0];
+            const last = controls.at(-1);
+            if (!first || event.target === (event.shiftKey ? first : last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first)?.focus();
             }
         });
-
-        const totalMatched = matchedRows.length;
-        const totalPages = Math.max(1, Math.ceil(totalMatched / limit));
-        if (currentPage > totalPages) currentPage = totalPages;
-        if (currentPage < 1) currentPage = 1;
-
-        const startIdx = (currentPage - 1) * limit;
-        const endIdx = Math.min(startIdx + limit, totalMatched);
-
-        matchedRows.forEach((r, idx) => {
-            if (idx >= startIdx && idx < endIdx) {
-                r.style.display = '';
-                const noCell = r.querySelector('.col-no');
-                if (noCell) noCell.textContent = idx + 1;
-            } else {
-                r.style.display = 'none';
-            }
-        });
-
-        document.getElementById('emptyState').style.display = totalMatched === 0 ? 'block' : 'none';
-        renderPagination(totalMatched, startIdx, endIdx, totalPages, limit);
-    }
-
-    function renderPagination(totalMatched, startIdx, endIdx, totalPages, limit) {
-        const infoEl = document.getElementById('paginationInfo');
-        const ctrlEl = document.getElementById('paginationControls');
-        if (!infoEl || !ctrlEl) return;
-
-        if (totalMatched === 0) {
-            infoEl.innerHTML = 'Menampilkan <b>0</b> data';
-            ctrlEl.innerHTML = '';
-            return;
-        }
-
-        infoEl.innerHTML = 'Menampilkan <b>' + (startIdx + 1) + '</b> sampai <b>' + endIdx + '</b> dari <b>' + totalMatched + '</b> data';
-
-        if (limit >= 999999 || totalPages <= 1) {
-            ctrlEl.innerHTML = '';
-            return;
-        }
-
-        let html = '';
-        const prevDisabled = currentPage <= 1;
-        html += '<button type="button" onclick="if(' + (!prevDisabled) + ') goToPage(' + (currentPage - 1) + ')" class="btn btn-xs btn-ghost" ' + (prevDisabled ? 'disabled style="opacity:0.45;cursor:not-allowed"' : '') + '>Sebelumnya</button>';
-
-        const pages = [];
-        for (let p = 1; p <= totalPages; p++) {
-            if (p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)) {
-                pages.push(p);
-            } else if (pages[pages.length - 1] !== '...') {
-                pages.push('...');
-            }
-        }
-
-        pages.forEach(p => {
-            if (p === '...') {
-                html += '<span style="padding:2px 6px;color:#667085;font-size:12px">...</span>';
-            } else {
-                const isActive = p === currentPage;
-                html += '<button type="button" onclick="goToPage(' + p + ')" class="btn btn-xs ' + (isActive ? '' : 'btn-ghost') + '" style="' + (isActive ? 'background:#1F3864;color:#fff;border-color:#1F3864;font-weight:700;' : '') + 'min-width:28px;justify-content:center">' + p + '</button>';
-            }
-        });
-
-        const nextDisabled = currentPage >= totalPages;
-        html += '<button type="button" onclick="if(' + (!nextDisabled) + ') goToPage(' + (currentPage + 1) + ')" class="btn btn-xs btn-ghost" ' + (nextDisabled ? 'disabled style="opacity:0.45;cursor:not-allowed"' : '') + '>Berikutnya</button>';
-
-        ctrlEl.innerHTML = html;
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        applyFilterAndLimit();
     });
 
     // Dropdown Opsi per baris
@@ -668,16 +528,18 @@
         });
         menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
     }
-    document.addEventListener('click', function() {
+    document.addEventListener('click', function(event) {
+        // Pemicu reset harus tetap terlihat agar fokus dapat dikembalikan.
+        if (event.target.closest('[data-reset-trigger], #simantapConfirmModal, #modal_reset_pass')) return;
         document.querySelectorAll('.opsi-dropdown').forEach(d => d.style.display = 'none');
     });
 
     // Modal Tambah Pengguna
     function bukaModalTambah() {
-        document.getElementById('modal_pengguna').style.display = 'flex';
+        document.getElementById('modal_pengguna').showModal();
     }
     function tutupModalTambah() {
-        document.getElementById('modal_pengguna').style.display = 'none';
+        document.getElementById('modal_pengguna').close();
     }
     function onChangeLevelModal(level) {
         document.getElementById('wrap_pilih_guru').style.display = level === 'guru' ? 'block' : 'none';
@@ -725,11 +587,12 @@
         const btnYa = document.getElementById('btn_ya_generate');
         btnYa.disabled = false;
         btnYa.innerHTML = '<i class="fas fa-check"></i> Ya, Buat!';
-        modal.style.display = 'flex';
+        modal.showModal();
+        document.getElementById('btn_batal_generate').focus();
     }
 
     function tutupModalGenerate(cancelled) {
-        document.getElementById('modal_generate_semua').style.display = 'none';
+        document.getElementById('modal_generate_semua').close();
         if (cancelled && typeof showToast === 'function') {
             showToast('Dibatalkan - Batal membuat data pengguna', 'warning');
         }
@@ -763,6 +626,7 @@
             document.getElementById('gen_desc').textContent = d.message || 'Generate selesai.';
             document.getElementById('gen_actions_confirm').style.display = 'none';
             document.getElementById('gen_actions_done').style.display = 'flex';
+            document.querySelector('#gen_actions_done button').focus();
             btnBatal.disabled = false;
             if (typeof showToast === 'function') showToast(d.message || 'Generate selesai', 'success');
         }).catch(err => {
@@ -790,7 +654,7 @@
                 lastResetMeta = { nama: nama || '', username: username || '', password: d.password_baru || '' };
                 document.getElementById('reset_pass_text').textContent = d.message;
                 document.getElementById('reset_pass_code').textContent = d.password_baru;
-                document.getElementById('modal_reset_pass').style.display = 'flex';
+                document.getElementById('modal_reset_pass').showModal();
                 showToast('Password Baru : ' + d.password_baru, 'success');
             } else {
                 showToast(d.message || 'Gagal mereset password.', 'error');
@@ -984,6 +848,17 @@
 </script>
 
 <style>
+    .account-dialog {
+        margin: auto;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: inherit;
+        width: min(540px, calc(100% - 32px));
+        max-height: calc(100dvh - 32px);
+    }
+    .account-dialog > div { margin-inline: auto; }
+    .account-dialog::backdrop { background: rgba(15,23,42,0.55); }
     .active-tab {
         background: #1F3864 !important;
         color: #fff !important;

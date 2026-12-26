@@ -45,6 +45,10 @@ class MultiSchoolStage2FlowsTest extends TestCase
             'subdomain' => $subdomain,
             'domain_kustom' => $customDomain,
             'aktif' => true,
+            'meta' => $customDomain ? [
+                'domain_kustom_verified_at' => now()->toIso8601String(),
+                'domain_kustom_dns_domain' => $customDomain,
+            ] : null,
         ]);
     }
 
@@ -66,13 +70,12 @@ class MultiSchoolStage2FlowsTest extends TestCase
         $this->assertStringContainsString('https://sdnsub01.simantap.sch.id/login', $rendered);
     }
 
-    public function test_pendaftaran_sekolah_mengarahkan_ke_subdomain_saat_session_domain_wildcard_aktif(): void
+    public function test_pendaftaran_sekolah_tidak_auto_login_meski_session_domain_wildcard_aktif(): void
     {
         Mail::fake();
 
         config([
             'simantap.multi_tenant_enabled' => true,
-            'simantap.school_registration_require_approval' => false,
             'app.url' => 'https://simantap.sch.id',
             'session.domain' => '.simantap.sch.id',
         ]);
@@ -90,7 +93,11 @@ class MultiSchoolStage2FlowsTest extends TestCase
             'kata_sandi_confirmation' => 'SandiKuat123!@#',
         ]);
 
-        $response->assertRedirect('https://sdn-nusantara-01.simantap.sch.id/admin/dashboard');
+        $tenant = Tenant::where('npsn', '71000003')->firstOrFail();
+        $response->assertRedirect('https://simantap.sch.id/daftar-sekolah/status/'.$tenant->uuid);
+        $this->assertGuest();
+        $this->assertFalse($tenant->aktif);
+        $this->assertTrue($tenant->isPendingApproval());
     }
 
     public function test_kepsek_multi_sekolah_melihat_menu_peta_kelas_dan_hasil_belajar(): void

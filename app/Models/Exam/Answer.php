@@ -2,11 +2,16 @@
 
 namespace App\Models\Exam;
 
+use App\Modules\Tenant\Traits\BelongsToTenantThroughParent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Answer extends Model
 {
+    use BelongsToTenantThroughParent;
+
+    protected const TENANT_PARENTS = ['attempt_id' => 'exam_attempts'];
+
     protected $table = 'exam_answers';
 
     protected $fillable = ['attempt_id', 'question_id', 'jawaban', 'adalah_benar', 'poin_diperoleh', 'dijawab_at'];

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Guru;
 
+use App\Exceptions\SemesterTerkunciException;
 use App\Http\Controllers\Controller;
 use App\Models\NilaiErapot;
 use App\Models\PengaturanGuru;
@@ -97,6 +98,7 @@ class ImportErapotController extends Controller
             array_shift($rows);
 
             DB::beginTransaction();
+            app(SemesterGuard::class)->lockTerbuka($request->tahun_ajaran, $request->semester);
             $berhasil = 0;
             $errors = [];
 
@@ -173,6 +175,10 @@ class ImportErapotController extends Controller
             DB::commit();
 
             return response()->json(['success' => true, 'message' => "Berhasil import {$berhasil} nilai.", 'berhasil' => $berhasil, 'errors' => $errors]);
+        } catch (SemesterTerkunciException $e) {
+            DB::rollBack();
+
+            throw $e;
         } catch (\Exception $e) {
             DB::rollBack();
 

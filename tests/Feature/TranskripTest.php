@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\MataPelajaran;
+use App\Models\Rombel;
 use App\Models\SekolahSettings;
+use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\TranskripNilai;
 use App\Models\User;
@@ -214,27 +216,27 @@ class TranskripTest extends TestCase
     public function test_cetak_transkrip_hanya_menampilkan_siswa_rombel_kelas_6(): void
     {
         $admin = User::factory()->admin()->create();
-        $sem = \App\Models\Semester::create([
+        $sem = Semester::create([
             'semester_id' => '20261',
             'tahun_ajaran' => '2026/2027',
             'nama_semester' => 'ganjil',
         ]);
 
-        $rombel6 = \App\Models\Rombel::create([
-            'dapodik_id' => (string) \Illuminate\Support\Str::uuid(),
+        $rombel6 = Rombel::create([
+            'dapodik_id' => (string) Str::uuid(),
             'semester_id' => $sem->id,
             'nama_rombel' => 'Kelas VI.A',
             'tingkat' => '6',
         ]);
-        $rombel5 = \App\Models\Rombel::create([
-            'dapodik_id' => (string) \Illuminate\Support\Str::uuid(),
+        $rombel5 = Rombel::create([
+            'dapodik_id' => (string) Str::uuid(),
             'semester_id' => $sem->id,
             'nama_rombel' => 'Kelas V.A',
             'tingkat' => '5',
         ]);
 
         Siswa::create([
-            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'uuid' => (string) Str::uuid(),
             'semester_id' => $sem->id,
             'rombel_id' => $rombel6->id,
             'nis' => 'K601',
@@ -244,7 +246,7 @@ class TranskripTest extends TestCase
             'aktif' => true,
         ]);
         Siswa::create([
-            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'uuid' => (string) Str::uuid(),
             'semester_id' => $sem->id,
             'rombel_id' => $rombel5->id,
             'nis' => 'K501',
@@ -254,7 +256,7 @@ class TranskripTest extends TestCase
             'aktif' => true,
         ]);
         Siswa::create([
-            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'uuid' => (string) Str::uuid(),
             'semester_id' => $sem->id,
             'rombel_id' => null,
             'nis' => 'K001',

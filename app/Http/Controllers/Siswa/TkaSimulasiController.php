@@ -8,9 +8,9 @@ use App\Models\Siswa;
 use App\Models\Tka\AdaptiveSimulation;
 use App\Services\Tka\TkaAdaptiveBankService;
 use App\Services\Tka\TkaCognitiveAnalyticsService;
+use App\Support\SchemaTableCache;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 
 class TkaSimulasiController extends Controller
 {
@@ -268,7 +268,7 @@ class TkaSimulasiController extends Controller
         $riwayatAdaptif = collect();
         $profilKognitif = null;
 
-        if ($siswa && Schema::hasTable('tka_adaptive_simulations')) {
+        if ($siswa && SchemaTableCache::has('tka_adaptive_simulations')) {
             $riwayatAdaptif = AdaptiveSimulation::query()
                 ->where('siswa_id', $siswa->id)
                 ->where('status', 'selesai')
@@ -492,7 +492,7 @@ class TkaSimulasiController extends Controller
 
         // Rekam juga ke basis data agar masuk ke rekap kognitif siswa & laporan orang tua
         $siswa = $this->getSiswa();
-        if ($siswa && Schema::hasTable('tka_adaptive_simulations')) {
+        if ($siswa && SchemaTableCache::has('tka_adaptive_simulations')) {
             $durasiDetik = 60;
             if (! empty($activeSession['started_at'])) {
                 try {
@@ -512,7 +512,7 @@ class TkaSimulasiController extends Controller
                 $durasiDetik
             );
 
-            if (Schema::hasTable('tka_learning_recommendations')) {
+            if (SchemaTableCache::has('tka_learning_recommendations')) {
                 app(TkaCognitiveAnalyticsService::class)->generateRecommendation($siswa);
             }
         }

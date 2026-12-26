@@ -619,7 +619,7 @@ class RaporCetakService
         $rombel = $siswa->rombel_id
             ? Rombel::find($siswa->rombel_id, ['guru_id', 'tingkat'])
             : ($kelasRapor
-                ? app(\App\Services\SemesterAktifService::class)
+                ? app(SemesterAktifService::class)
                     ->scope(Rombel::where('nama_rombel', $kelasRapor))
                     ->first(['guru_id', 'tingkat'])
                 : null);

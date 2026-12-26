@@ -7,114 +7,6 @@ parameters:
 			path: app/Console/Commands/ExamBackfill.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Aktivitas model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Catatan model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Dimensi model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\HasilKuis model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Kehadiran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Kuis model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Materi model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Nilai model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\PengaturanGuru model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\RingkasanGuru model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''kuis'' is not found in App\\Models\\HasilKuis model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Catatan model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Dimensi model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\HasilKuis model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Kebiasaan model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Nilai model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
-			message: '#^Variable \$rows in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Console/Commands/FullSyncSheet.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\DapodikConfig\:\:\$masked_token\.$#'
 			identifier: property.notFound
 			count: 2
@@ -203,12 +95,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 2
 			path: app/Http/Controllers/Admin/BackupController.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\PengaturanGuru model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/BobotController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$violations_count\.$#'
@@ -325,12 +211,6 @@ parameters:
 			path: app/Http/Controllers/Admin/DataReferensiController.php
 
 		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\NilaiErapot model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Admin/DataReferensiController.php
-
-		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 1
@@ -379,12 +259,6 @@ parameters:
 			path: app/Http/Controllers/Admin/KokurikulerController.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Aktivitas model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Admin/LogController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\Admin\\PetaKelasController\:\:tenantScope\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1
@@ -427,184 +301,10 @@ parameters:
 			path: app/Http/Controllers/Admin/PresensiKartuController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Contracts\\Cache\\Lock\:\:acquire\(\)\.$#'
-			identifier: method.notFound
-			count: 3
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
-			message: '#^Offset ''jenis'' on array\{nik\: string, waktu\: Illuminate\\Support\\Carbon, jenis\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
-			message: '#^Offset ''nama'' on array\{nik\: string, waktu\: Illuminate\\Support\\Carbon, jenis\: string\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
-			message: '#^Offset ''nik'' on array\{nik\: string, waktu\: Illuminate\\Support\\Carbon, jenis\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
-			message: '#^Offset ''ok'' on array\{ok\: bool, pesan\: string, path\: string\|null, engine\: string, jumlah_pegawai\?\: int, jumlah_scan\?\: int, terakhir_scan\?\: string\|null\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
-			message: '#^Offset ''ok'' on array\{ok\: bool, pesan\: string, scans\: list\<array\{nik\: string, waktu\: Illuminate\\Support\\Carbon, jenis\: string\}\>\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
-			message: '#^Offset ''pesan'' on array\{ok\: bool, pesan\: string, scans\: list\<array\{nik\: string, waktu\: Illuminate\\Support\\Carbon, jenis\: string\}\>\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
-			message: '#^Offset ''scans'' on array\{ok\: bool, pesan\: string, scans\: list\<array\{nik\: string, waktu\: Illuminate\\Support\\Carbon, jenis\: string\}\>\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
-			message: '#^Offset ''waktu'' on array\{nik\: string, waktu\: Illuminate\\Support\\Carbon, jenis\: string\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/PresensiMesinImportController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Admin/SheetController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_dimensi\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_lengkap\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_peserta_didik\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nis\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Tka\\Dimension\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Tka\\EarlyWarning\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\Tka\\StudentAssessment\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kelas" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 3
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_dimensi" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_lengkap" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_peserta_didik" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nis" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nisn" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tka/TkaAdminController.php
 
 		-
 			message: '#^Relation ''mapel'' is not found in App\\Models\\TranskripNilai model\.$#'
@@ -617,90 +317,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 2
 			path: app/Http/Controllers/Admin/TranskripController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tryout\\StudentAnswer\:\:\$jumlah_benar\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tryout\\StudentAnswer\:\:\$jumlah_kosong\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tryout\\StudentAnswer\:\:\$jumlah_salah\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$question_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Expression on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.expr
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>jumlah_benar" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>jumlah_kosong" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>jumlah_salah" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kelas" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_paket" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_peserta_didik" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_sesi" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nis" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/Tryout/TryoutPackageAdminController.php
 
 		-
 			message: '#^Offset ''guru''\|''ortu''\|''siswa''\|''tendik'' on array\{guru\: ''Guru'', siswa\: ''Siswa'', ortu\: ''Orang Tua'', kepsek\: ''Kepala Sekolah'', tendik\: ''Tenaga Kependidikan'', pengawas\: ''Pengawas Sekolah''\} on left side of \?\? always exists and is not nullable\.$#'
@@ -731,54 +347,6 @@ parameters:
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
 			path: app/Http/Controllers/Api/DapodikSyncController.php
-
-		-
-			message: '#^Constant App\\Http\\Controllers\\Api\\PresensiMesinSyncController\:\:KUNCI_SINKRON_TERAKHIR is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: app/Http/Controllers/Api/PresensiMesinSyncController.php
-
-		-
-			message: '#^Offset ''contoh_nik_tidak…'' on array\{scan\: int, pegawai\: int, dibuat\: int, diperbarui\: int, tetap\: int, dilindungi\: int, nik_tidak_dikenal\: int, contoh_nik_tidak_dikenal\: list\<string\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Http/Controllers/Api/PresensiMesinSyncController.php
-
-		-
-			message: '#^Offset ''dibuat'' on array\{scan\: int, pegawai\: int, dibuat\: int, diperbarui\: int, tetap\: int, dilindungi\: int, nik_tidak_dikenal\: int, contoh_nik_tidak_dikenal\: list\<string\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Http/Controllers/Api/PresensiMesinSyncController.php
-
-		-
-			message: '#^Offset ''dilindungi'' on array\{scan\: int, pegawai\: int, dibuat\: int, diperbarui\: int, tetap\: int, dilindungi\: int, nik_tidak_dikenal\: int, contoh_nik_tidak_dikenal\: list\<string\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Http/Controllers/Api/PresensiMesinSyncController.php
-
-		-
-			message: '#^Offset ''diperbarui'' on array\{scan\: int, pegawai\: int, dibuat\: int, diperbarui\: int, tetap\: int, dilindungi\: int, nik_tidak_dikenal\: int, contoh_nik_tidak_dikenal\: list\<string\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Http/Controllers/Api/PresensiMesinSyncController.php
-
-		-
-			message: '#^Offset ''nik_tidak_dikenal'' on array\{scan\: int, pegawai\: int, dibuat\: int, diperbarui\: int, tetap\: int, dilindungi\: int, nik_tidak_dikenal\: int, contoh_nik_tidak_dikenal\: list\<string\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Http/Controllers/Api/PresensiMesinSyncController.php
-
-		-
-			message: '#^Offset ''tetap'' on array\{scan\: int, pegawai\: int, dibuat\: int, diperbarui\: int, tetap\: int, dilindungi\: int, nik_tidak_dikenal\: int, contoh_nik_tidak_dikenal\: list\<string\>, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Http/Controllers/Api/PresensiMesinSyncController.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between Illuminate\\Support\\Carbon and false will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Http/Controllers/Api/PresensiMesinSyncController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sekolah\.$#'
@@ -865,18 +433,6 @@ parameters:
 			path: app/Http/Controllers/DashboardController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\HasilKuis\:\:\$kuis\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/AnalisisController.php
-
-		-
-			message: '#^Relation ''kuis'' is not found in App\\Models\\HasilKuis model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Guru/AnalisisController.php
-
-		-
 			message: '#^Relation ''hasilKuis'' is not found in App\\Models\\Kuis model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -895,12 +451,6 @@ parameters:
 			path: app/Http/Controllers/Guru/DashboardController.php
 
 		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Dimensi model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/DimensiController.php
-
-		-
 			message: '#^Relation ''orangTua'' is not found in App\\Models\\Siswa model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -913,184 +463,10 @@ parameters:
 			path: app/Http/Controllers/Guru/ErapotGeneratorController.php
 
 		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Kebiasaan model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/GuruKebiasaanController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\NilaiErapot\:\:\$siswa\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Guru/ImportErapotController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\NilaiErapot model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/ImportErapotController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>kelas" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Guru/InputNilaiController.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Kehadiran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/IntegrasiController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Dimensi model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/IntegrasiController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Kebiasaan model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Guru/IntegrasiController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/IntegrasiController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Nilai model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/IntegrasiController.php
-
-		-
-			message: '#^Relation ''orangTua'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/IzinPresensiController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/IzinPresensiController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$_eligibleCount\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$_eligibleIds\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$jumlah_belum_dicatat\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$jumlah_hadir_hari_ini\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$presensi_mapel_terpisah\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\JadwalPelajaran\:\:\$sedang_dibuka\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Kehadiran\:\:\$total\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\KehadiranMapel\:\:\$tercatat\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\KehadiranMapel\:\:\$total\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
-			identifier: larastan.noUnnecessaryCollectionCall
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Guru\\KehadiranController\:\:siswaUntukJadwal\(\) should return Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Siswa\> but returns Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Model\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Relation ''rombel'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\KehadiranMapel model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\PengajuanIzinPresensi model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_rombel" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Kehadiran\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Http/Controllers/Guru/KehadiranController.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\KehadiranMapel\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Http/Controllers/Guru/KehadiranController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kelas_digital_id\.$#'
@@ -1303,12 +679,6 @@ parameters:
 			path: app/Http/Controllers/Kepsek/AktivitasController.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Aktivitas model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Kepsek/AktivitasController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$jumlah\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1321,27 +691,15 @@ parameters:
 			path: app/Http/Controllers/Kepsek/DashboardController.php
 
 		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Aktivitas model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Kepsek/DashboardController.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\Nilai model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Kepsek/HasilBelajarController.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\RingkasanGuru model\.$#'
-			identifier: larastan.relationExistence
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_lengkap\.$#'
+			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Kepsek/HasilBelajarController.php
 
 		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Nilai model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\RingkasanGuru\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
 			path: app/Http/Controllers/Kepsek/HasilBelajarController.php
 
 		-
@@ -1375,12 +733,6 @@ parameters:
 			path: app/Http/Controllers/Kepsek/KebiasaanController.php
 
 		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Kebiasaan model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Kepsek/KebiasaanController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$siswa\.$#'
 			identifier: property.notFound
 			count: 4
@@ -1409,12 +761,6 @@ parameters:
 			identifier: ternary.alwaysTrue
 			count: 1
 			path: app/Http/Controllers/Kepsek/PetaKelasController.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\RingkasanGuru model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/Http/Controllers/Kepsek/RekapController.php
 
 		-
 			message: '#^Relation ''ringkasanGuru'' is not found in App\\Models\\User model\.$#'
@@ -1573,30 +919,6 @@ parameters:
 			path: app/Http/Controllers/SuperAdmin/PlatformNotificationController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_admin\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_akun\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_guru\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_siswa\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kategori\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1625,18 +947,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Tka/TkaParentController.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 1
-			path: app/Http/Controllers/Tryout/TryoutSessionController.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Tryout/TryoutSessionController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>nama_peserta_didik" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1763,12 +1073,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Models/Tryout/Package.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Models/Tryout/Result.php
 
 		-
 			message: '#^Generic type Illuminate\\Database\\Eloquent\\Relations\\HasMany\<App\\Models\\Tryout\\Result\> in PHPDoc tag @return does not specify all template types of class Illuminate\\Database\\Eloquent\\Relations\\HasMany\: TRelatedModel, TDeclaringModel$#'
@@ -1909,198 +1213,6 @@ parameters:
 			path: app/Services/Auth/TotpService.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>alamat" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>jenjang" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kecamatan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kepala_sekolah" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kode_pos" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kota" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_sekolah" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>provinsi" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>telepon" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>tenant_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>website" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspArchive.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\Rombel\:\:restore\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Offset ''is_reguler'' on array\{peserta_didik_id\: non\-empty\-string, rombongan_belajar_id\: string, rombel_id\: int\|null, kelas\: string, tingkat\: string, semester_code\: string, semester_id\: int\<0, max\>, tahun_ajaran\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>alamat" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>jenjang" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kecamatan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kelas" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kepala_sekolah" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kode_pos" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kota" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_lengkap" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>npsn" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>provinsi" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>telepon" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>tenant_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>website" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Backup/EraporXspBackupService.php
-
-		-
-			message: '#^Parameter &\$stats by\-ref type of method App\\Services\\Backup\\EraporXspRecordsImporter\:\:importAcademicRecords\(\) expects array\<string, int\|string\>, array\<string, float\|int\|string\> given\.$#'
-			identifier: parameterByRef.type
-			count: 1
-			path: app/Services/Backup/EraporXspRecordsImporter.php
-
-		-
-			message: '#^Parameter &\$stats by\-ref type of method App\\Services\\Backup\\EraporXspRecordsImporter\:\:importAcademicRecords\(\) expects array\<string, int\|string\>, array\<string, mixed\> given\.$#'
-			identifier: parameterByRef.type
-			count: 4
-			path: app/Services/Backup/EraporXspRecordsImporter.php
-
-		-
-			message: '#^Parameter &\$stats by\-ref type of method App\\Services\\Backup\\EraporXspRecordsImporter\:\:importSupplementaryRecords\(\) expects array\<string, int\|string\>, array\<string, float\|int\|string\> given\.$#'
-			identifier: parameterByRef.type
-			count: 1
-			path: app/Services/Backup/EraporXspRecordsImporter.php
-
-		-
-			message: '#^Parameter &\$stats by\-ref type of method App\\Services\\Backup\\EraporXspRecordsImporter\:\:importSupplementaryRecords\(\) expects array\<string, int\|string\>, array\<string, mixed\> given\.$#'
-			identifier: parameterByRef.type
-			count: 10
-			path: app/Services/Backup/EraporXspRecordsImporter.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\CbtResult\:\:\$session\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2155,66 +1267,6 @@ parameters:
 			path: app/Services/Cetak/RaporCetakService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Kehadiran\:\:\$siswa\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\NilaiErapot\:\:\$siswa\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\NilaiErapot model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>jenjang" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kelompok" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kode" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>semester_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
-			message: '#^Variable \$hari in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: app/Services/Dapodik/DapodikBridgeAcademicSyncService.php
-
-		-
 			message: '#^Method App\\Services\\Dapodik\\DapodikClient\:\:requestPut\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1
@@ -2227,18 +1279,6 @@ parameters:
 			path: app/Services/Dapodik/DapodikClient.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Kehadiran\:\:\$siswa\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\NilaiErapot\:\:\$siswa\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Semester\:\:\$semester\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2247,18 +1287,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$nuptk\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\Kehadiran model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/Dapodik/DapodikPushService.php
-
-		-
-			message: '#^Relation ''siswa'' is not found in App\\Models\\NilaiErapot model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Services/Dapodik/DapodikPushService.php
 
@@ -2437,124 +1465,10 @@ parameters:
 			path: app/Services/Exam/LegacyExamMapper.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$adalah_benar\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$isi_opsi\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$urutan\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Exam/LegacyExamMapper.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between int and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>analisis_kelemahan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>detail_per_section" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>kelas" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 4
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>lulus" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 4
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_paket" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_peserta_didik" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 4
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_sesi" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nilai_maksimal" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nilai_total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nis" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>persentase" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/Exam/TryoutResultProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>rekomendasi" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Exam/TryoutResultProvider.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>durasi_total_menit" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -2881,132 +1795,6 @@ parameters:
 			path: app/Services/Platform/PlatformSettingService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$qr_generation_nonce\.$#'
-			identifier: property.notFound
-			count: 7
-			path: app/Services/Presensi/IdentityCardService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$qr_revoked\.$#'
-			identifier: property.notFound
-			count: 6
-			path: app/Services/Presensi/IdentityCardService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Siswa\:\:\$qr_version_counter\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Presensi/IdentityCardService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$qr_generation_nonce\.$#'
-			identifier: property.notFound
-			count: 6
-			path: app/Services/Presensi/IdentityCardService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$qr_revoked\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Services/Presensi/IdentityCardService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$qr_version_counter\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Presensi/IdentityCardService.php
-
-		-
-			message: '#^Match arm comparison between ''P'' and ''P'' is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Services/Presensi/IdentityCardService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_rombel" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Presensi/IdentityCardService.php
-
-		-
-			message: '#^Match arm comparison between ''A''\|''I''\|''S''\|null and ''HADIR'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Match arm comparison between ''A''\|''I''\|null and ''SAKIT'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Match arm comparison between ''A''\|null and ''IZIN'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Match arm comparison between null and ''ALPA'' is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
-			count: 1
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''A'' and ''A'' will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 3
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''A'' and ''IZIN'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 3
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''A''\|''I'' and ''SAKIT'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 3
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''A''\|''I''\|''S'' and ''HADIR'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 3
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between \*NEVER\* and ''ALPA'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 3
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>keterangan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\PresensiPegawai\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Presensi/Laporan/PresensiRekapQuery.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$jenjang\.$#'
 			identifier: property.notFound
 			count: 2
@@ -3157,20 +1945,8 @@ parameters:
 			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_semester\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$skor\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
 			count: 1
 			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
 
@@ -3185,18 +1961,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Variable \$tanggal on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: app/Services/Tka/TkaCognitiveAnalyticsService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Tryout/TryoutItemAnalysisService.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama\.$#'
@@ -3219,12 +1983,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sumber_id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/TryoutEngineBridge.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
 			count: 1
 			path: app/Services/TryoutEngineBridge.php
 
@@ -3277,18 +2035,6 @@ parameters:
 			path: app/Services/TryoutResultDetailService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$huruf\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/TryoutScoring.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$isi_opsi\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/TryoutScoring.php
-
-		-
 			message: '#^Match arm comparison between ''isian_singkat'' and ''isian_singkat'' is always true\.$#'
 			identifier: match.alwaysTrue
 			count: 1
@@ -3305,9 +2051,3 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Support/SchoolLevel.php
-
-		-
-			message: '#^Relation ''guru'' is not found in App\\Models\\PengaturanGuru model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/helpers.php

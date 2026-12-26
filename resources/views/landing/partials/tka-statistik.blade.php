@@ -51,16 +51,18 @@
                 <div class="col-md-6">
                     <div class="tka-card">
                         <div class="tka-card-header"><i class="fas fa-chart-line"></i> <h6>Grafik Calon Peserta Harian</h6></div>
-                        <div style="padding:16px"><canvas id="tka-chart-capes-harian" height="200"></canvas></div>
+                        <div style="padding:16px"><canvas role="img" aria-label="Calon peserta per hari, data tersedia dalam tabel harian" id="tka-chart-capes-harian" height="200"></canvas></div>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="tka-card">
                         <div class="tka-card-header"><i class="fas fa-chart-area"></i> <h6>Grafik Kumulatif Pendaftar</h6></div>
-                        <div style="padding:16px"><canvas id="tka-chart-kumulatif" height="200"></canvas></div>
+                        <div style="padding:16px"><canvas role="img" aria-label="Jumlah kumulatif pendaftar, data tersedia dalam tabel harian" id="tka-chart-kumulatif" height="200"></canvas></div>
                     </div>
                 </div>
             </div>
+
+            @include('landing.partials.tka-daily')
 
             {{-- Stat Cards --}}
             <div class="row g-3 mb-4" data-aos="fade-up" data-aos-delay="150">
@@ -227,7 +229,7 @@
                                     @if(($ps['data'][0] ?? 0) > 0)
                                     <div class="tka-pie-card">
                                         <div class="tka-pie-title">{{ $ps['title'] }}</div>
-                                        <canvas class="tka-pie-canvas" data-values="{{ json_encode($ps['data']) }}" height="130"></canvas>
+                                        <canvas role="img" aria-label="{{ $ps['title'] }} — Mandiri {{ $ps['data'][0] }}, menumpang {{ $ps['data'][1] ?? 0 }}, belum ditetapkan {{ $ps['data'][2] ?? 0 }}" class="tka-pie-canvas" data-values="{{ json_encode($ps['data']) }}" height="130"></canvas>
                                         <div style="display:flex;justify-content:center;gap:12px;margin-top:8px;font-size:11px;color:var(--text-muted)">
                                             <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#10B981;margin-right:3px"></span>Mandiri</span>
                                             <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#F59E0B;margin-right:3px"></span>Menumpang</span>
@@ -250,7 +252,7 @@
                                     @if(($pm['data'][0] ?? 0) > 0)
                                     <div class="tka-pie-card">
                                         <div class="tka-pie-title">{{ $pm['title'] }}</div>
-                                        <canvas class="tka-moda-canvas" data-values="{{ json_encode($pm['data']) }}" height="130"></canvas>
+                                        <canvas role="img" aria-label="{{ $pm['title'] }} — Online {{ $pm['data'][0] }}, semi online {{ $pm['data'][1] ?? 0 }}, belum ditentukan {{ $pm['data'][2] ?? 0 }}" class="tka-moda-canvas" data-values="{{ json_encode($pm['data']) }}" height="130"></canvas>
                                         <div style="display:flex;justify-content:center;gap:12px;margin-top:8px;font-size:11px;color:var(--text-muted)">
                                             <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#3B82F6;margin-right:3px"></span>Online</span>
                                             <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#8B5CF6;margin-right:3px"></span>Semi Online</span>
@@ -314,14 +316,14 @@
             @endif
 
             {{-- Actions --}}
-            <div class="text-center mt-4" data-aos="fade-up" data-aos-delay="350">
+            <div class="text-center mt-4" data-aos="fade-up" data-aos-delay="350" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">
                 <a href="{{ route('tka.statistik') }}" class="btn-hero btn-hero-secondary">
                     <i class="fas fa-chart-line"></i> Lihat Statistik Lengkap
                 </a>
-                <a href="https://tka.kemendikdasmen.go.id/hasiltka/" target="_blank" class="btn-hero btn-hero-primary" style="margin-left:8px">
+                <a href="https://tka.kemendikdasmen.go.id/hasiltka/" target="_blank" class="btn-hero btn-hero-primary">
                     <i class="fas fa-search"></i> Cek Hasil TKA Sekolah
                 </a>
-                <a href="https://tka.kemendikdasmen.go.id" target="_blank" class="btn-hero btn-hero-secondary" style="margin-left:8px">
+                <a href="https://tka.kemendikdasmen.go.id" target="_blank" class="btn-hero btn-hero-secondary">
                     <i class="fas fa-external-link-alt"></i> Situs Resmi TKA
                 </a>
             </div>

@@ -6,7 +6,16 @@ use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
+/**
+ * @property bool $presensi_mapel_terpisah
+ * @property bool $sedang_dibuka
+ * @property int $jumlah_hadir_hari_ini
+ * @property int $jumlah_belum_dicatat
+ * @property int $_eligibleCount
+ * @property Collection<int, int> $_eligibleIds
+ */
 class JadwalPelajaran extends Model
 {
     use BelongsToTenant;

@@ -41,6 +41,7 @@ class TryoutQuestion extends Model
         return $this->belongsTo(Subject::class, 'tryout_subject_id');
     }
 
+    /** @return HasMany<TryoutQuestionOption, $this> */
     public function options(): HasMany
     {
         return $this->hasMany(TryoutQuestionOption::class, 'question_id');

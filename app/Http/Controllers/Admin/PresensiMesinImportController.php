@@ -161,7 +161,7 @@ class PresensiMesinImportController extends Controller
         // Hasilnya tercatat di Aktivitas oleh TarikKaryawanMesinJob.
         $lock = Cache::lock(TarikKaryawanMesinJob::lockKey(), TarikKaryawanMesinJob::TTL_LOCK);
 
-        if (! $lock->acquire()) {
+        if (! $lock->get()) {
             return back()->withErrors(['mesin' => 'Tarik NIK karyawan sedang berjalan. Tunggu hingga selesai, lalu muat ulang halaman.']);
         }
 
@@ -236,7 +236,7 @@ class PresensiMesinImportController extends Controller
         // tandaiTerakhirTarik oleh TarikPresensiRentangJob.
         $lock = Cache::lock(TarikPresensiRentangJob::lockKey(), TarikPresensiRentangJob::TTL_LOCK);
 
-        if (! $lock->acquire()) {
+        if (! $lock->get()) {
             return back()
                 ->withErrors(['mesin' => 'Tarik data mesin sedang berjalan. Tunggu hingga selesai, lalu muat ulang halaman.'])
                 ->withInput();
@@ -275,7 +275,7 @@ class PresensiMesinImportController extends Controller
         // Aktivitas + tandaiTerakhirTarik oleh TarikSemuaPresensiJob.
         $lock = Cache::lock(TarikSemuaPresensiJob::lockKey(), TarikSemuaPresensiJob::TTL_LOCK);
 
-        if (! $lock->acquire()) {
+        if (! $lock->get()) {
             return back()->withErrors(['mesin' => 'Tarik semua data sedang berjalan. Tunggu hingga selesai, lalu muat ulang halaman.']);
         }
 
@@ -299,7 +299,7 @@ class PresensiMesinImportController extends Controller
     {
         $status = $reader->status();
 
-        if ($status['ok'] ?? false) {
+        if ($status['ok']) {
             try {
                 $rentang = $reader->rentang();
                 if ($rentang['maks'] !== null) {
@@ -327,16 +327,16 @@ class PresensiMesinImportController extends Controller
         $hasil = $reader->bacaLive();
 
         return response()->json([
-            'ok' => (bool) ($hasil['ok'] ?? false),
-            'pesan' => (string) ($hasil['pesan'] ?? ''),
+            'ok' => $hasil['ok'],
+            'pesan' => $hasil['pesan'],
             'scans' => array_map(
                 fn (array $scan): array => [
-                    'nik' => (string) ($scan['nik'] ?? ''),
-                    'nama' => (string) ($scan['nama'] ?? ''),
-                    'waktu' => isset($scan['waktu']) ? (string) $scan['waktu']->toDateTimeString() : null,
-                    'jenis' => (string) ($scan['jenis'] ?? 'masuk'),
+                    'nik' => $scan['nik'],
+                    'nama' => '',
+                    'waktu' => $scan['waktu']->toDateTimeString(),
+                    'jenis' => $scan['jenis'],
                 ],
-                (array) ($hasil['scans'] ?? []),
+                $hasil['scans'],
             ),
         ]);
     }
@@ -355,7 +355,7 @@ class PresensiMesinImportController extends Controller
 
         try {
             $sekolah = SekolahSettings::query()->first();
-            $pengaturan = is_array($sekolah?->pengaturan ?? null) ? $sekolah->pengaturan : [];
+            $pengaturan = is_array($sekolah->pengaturan ?? null) ? $sekolah->pengaturan : [];
             $pengaturan['presensi_mesin_engine'] = $engine;
 
             if ($sekolah) {

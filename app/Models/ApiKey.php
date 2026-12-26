@@ -2,11 +2,18 @@
 
 namespace App\Models;
 
+use App\Modules\Tenant\Traits\BelongsToTenantThroughParent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class ApiKey extends Model
 {
+    use BelongsToTenantThroughParent;
+
+    private const TENANT_PARENTS = [
+        'user_id' => 'users',
+    ];
+
     protected $table = 'api_keys';
 
     protected $fillable = [

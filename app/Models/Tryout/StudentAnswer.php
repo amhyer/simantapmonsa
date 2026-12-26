@@ -3,12 +3,25 @@
 namespace App\Models\Tryout;
 
 use App\Models\Siswa;
+use App\Modules\Tenant\Traits\BelongsToTenantThroughParent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
+/**
+ * @property int $jumlah_benar
+ * @property int $jumlah_salah
+ * @property int $jumlah_kosong
+ */
 class StudentAnswer extends Model
 {
+    use BelongsToTenantThroughParent;
+
+    protected const TENANT_PARENTS = [
+        'tryout_session_id' => 'tryout_sessions',
+        'siswa_id' => 'siswa',
+    ];
+
     protected $table = 'tryout_student_answers';
 
     protected $fillable = [

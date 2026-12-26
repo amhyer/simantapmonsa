@@ -14,6 +14,9 @@ use Illuminate\Support\Str;
 
 /**
  * @property int|null $tenant_id
+ * @property string|null $qr_generation_nonce
+ * @property bool $qr_revoked
+ * @property int $qr_version_counter
  */
 class Siswa extends Model
 {

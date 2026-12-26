@@ -2,12 +2,14 @@
 
 namespace Tests;
 
+use App\Support\SchemaTableCache;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
     protected function setUp(): void
     {
+        SchemaTableCache::flush();
         parent::setUp();
 
         // Suite tidak boleh bergantung pada hasil `npm run build`.

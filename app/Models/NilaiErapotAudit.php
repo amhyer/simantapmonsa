@@ -2,11 +2,18 @@
 
 namespace App\Models;
 
+use App\Modules\Tenant\Traits\BelongsToTenantThroughParent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class NilaiErapotAudit extends Model
 {
+    use BelongsToTenantThroughParent;
+
+    private const TENANT_PARENTS = [
+        'nilai_erapor_id' => 'nilai_erapor',
+    ];
+
     protected $table = 'nilai_erapor_audit_logs';
 
     protected $fillable = [

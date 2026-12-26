@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\ApiKey;
 use App\Models\CbtQuestion;
 use App\Models\CbtQuestionBank;
 use App\Models\CbtResult;
@@ -17,29 +18,35 @@ use App\Models\PlatformNotification;
 use App\Models\PlatformNotificationReceipt;
 use App\Models\SchoolSupportTicket;
 use App\Models\SekolahSettings;
+use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\TenantInvoice;
 use App\Models\Tka\Kesiapan\TindakLanjut;
 use App\Models\Tka\StudentAssessment;
 use App\Models\Tryout\Result;
 use App\Models\Tryout\Session;
+use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Support\TenantExistenceCache;
 use App\Observers\NilaiErapotObserver;
+use App\Policies\ApiKeyPolicy;
 use App\Policies\CbtQuestionBankPolicy;
 use App\Policies\CbtQuestionPolicy;
 use App\Policies\CbtResultPolicy;
 use App\Policies\CbtTestSessionPolicy;
 use App\Policies\PegawaiFotoPolicy;
 use App\Policies\PembelajaranMendalamPolicy;
+use App\Policies\SemesterPolicy;
 use App\Policies\SiswaFotoPolicy;
 use App\Policies\TkaAssessmentPolicy;
 use App\Policies\TkaKesiapanPolicy;
 use App\Policies\TryoutResultPolicy;
 use App\Policies\TryoutSessionPolicy;
+use App\Policies\UserPolicy;
 use App\Services\Navigation\RoleTaskSummaryService;
+use App\Support\SchemaTableCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Model;
@@ -142,6 +149,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(CbtQuestion::class, CbtQuestionPolicy::class);
         Gate::policy(CbtTestSession::class, CbtTestSessionPolicy::class);
         Gate::policy(Siswa::class, SiswaFotoPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Semester::class, SemesterPolicy::class);
+        Gate::policy(ApiKey::class, ApiKeyPolicy::class);
         Gate::define('view-pegawai-foto', [PegawaiFotoPolicy::class, 'viewFoto']);
         Gate::policy(CbtResult::class, CbtResultPolicy::class);
         Gate::policy(Session::class, TryoutSessionPolicy::class);
@@ -157,6 +167,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(KokurikulerPm::class, PembelajaranMendalamPolicy::class);
         Gate::policy(HariLibur::class, PembelajaranMendalamPolicy::class);
 
+        // Bersihkan memo per-request saat siklus selesai & saat metadata tenant berubah.
+        $this->app->terminating(static fn () => SchemaTableCache::flush());
+        Tenant::saved(static fn (Tenant $t) => SchemaTableCache::forget('tenant_features', (string) $t->id));
+
         // Jejak audit nilai e-Rapor: observer memastikan input guru, import,
         // dan sinkronisasi memakai rantai hash yang sama.
         NilaiErapot::observe(NilaiErapotObserver::class);
@@ -171,7 +185,7 @@ class AppServiceProvider extends ServiceProvider
             $foto = null;
 
             if ($user) {
-                $foto = Cache::remember(
+                $foto = SchemaTableCache::remember('layout_foto', (string) $user->id, fn () => Cache::remember(
                     'layout-foto-v2-'.$user->id,
                     300,
                     function () use ($user) {
@@ -188,7 +202,7 @@ class AppServiceProvider extends ServiceProvider
 
                         return $siswa?->fotoUrl();
                     }
-                );
+                ));
             }
 
             // Nama sekolah dinamis sesuai tenant sekolah yang sedang aktif/login
@@ -201,7 +215,7 @@ class AppServiceProvider extends ServiceProvider
             if ($user && $user->peran === 'super_admin' && ! TenantContext::check()) {
                 $namaSekolah = 'Administrator Sistem';
             } elseif ($activeTenantId !== null) {
-                $namaSekolah = Cache::remember(
+                $namaSekolah = SchemaTableCache::remember('tenant_nama', (string) $activeTenantId, fn () => Cache::remember(
                     'tenant-nama-'.$activeTenantId,
                     300,
                     function () use ($activeTenantId, $defaultNamaSekolah) {
@@ -219,7 +233,7 @@ class AppServiceProvider extends ServiceProvider
 
                         return $settings->nama_sekolah ?? $defaultNamaSekolah;
                     }
-                );
+                ));
             } elseif ($user) {
                 $namaSekolah = Cache::remember(
                     'root-sekolah-nama',
@@ -328,7 +342,7 @@ class AppServiceProvider extends ServiceProvider
                 : ($user?->getAttribute('tenant_id') !== null ? (int) $user->getAttribute('tenant_id') : null);
 
             $cacheKey = 'sidebar-admin-platform-notifs-v1:'.($currTenantId ?? 'single');
-            $summary = Cache::remember($cacheKey, 60, static function () use ($currTenantId): array {
+            $summary = SchemaTableCache::remember('sidebar_platform_notifs', $cacheKey, static fn (): array => Cache::remember($cacheKey, 60, static function () use ($currTenantId): array {
                 $default = [
                     'unreadPlatformCount' => 0,
                     'hasCriticalUnread' => false,
@@ -336,7 +350,7 @@ class AppServiceProvider extends ServiceProvider
                 ];
 
                 try {
-                    if (! Schema::hasTable('platform_notifications')) {
+                    if (! SchemaTableCache::has('platform_notifications')) {
                         return $default;
                     }
 
@@ -377,7 +391,7 @@ class AppServiceProvider extends ServiceProvider
                 } catch (\Throwable) {
                     return $default;
                 }
-            });
+            }));
 
             $view->with($summary);
         });

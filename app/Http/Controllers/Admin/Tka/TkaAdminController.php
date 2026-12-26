@@ -508,14 +508,15 @@ class TkaAdminController extends Controller
      */
     private function assessmentRows($assessments): array
     {
-        return $assessments->values()->map(function (StudentAssessment $assessment, int $index): array {
-            return [
+        $rows = [];
+        foreach ($assessments->values() as $index => $assessment) {
+            $rows[] = [
                 $index + 1,
-                $assessment->siswa?->nama_peserta_didik ?? 'Siswa dihapus',
-                $assessment->siswa?->nis ?? '-',
-                $assessment->siswa?->nisn ?? '-',
-                $assessment->siswa?->kelas ?? '-',
-                $assessment->semester?->label ?? '-',
+                $assessment->siswa->nama_peserta_didik ?? 'Siswa dihapus',
+                $assessment->siswa->nis ?? '-',
+                $assessment->siswa->nisn ?? '-',
+                $assessment->siswa->kelas ?? '-',
+                $assessment->semester->label ?? '-',
                 $assessment->tanggal_penilaian?->format('Y-m-d') ?? '-',
                 $assessment->total_score,
                 $assessment->max_score,
@@ -523,23 +524,21 @@ class TkaAdminController extends Controller
                 $this->readinessLabel($assessment->status_kesiapan),
                 $this->dimensionScoreSummary($assessment->skor_per_dimensi),
             ];
-        })->all();
+        }
+
+        return $rows;
     }
 
     /** @param array<int, array<string, mixed>>|null $scores */
     private function dimensionScoreSummary(?array $scores): string
     {
-        return collect($scores ?? [])->map(function ($score): ?string {
-            if (! is_array($score)) {
-                return null;
-            }
-
+        return collect($scores ?? [])->map(function (array $score): string {
             $name = (string) ($score['nama_dimensi'] ?? 'Dimensi');
             $earned = number_format((float) ($score['total_skor'] ?? 0), 1, '.', '');
             $maximum = number_format((float) ($score['maksimal'] ?? 0), 1, '.', '');
 
             return "{$name}: {$earned}/{$maximum}";
-        })->filter()->implode('; ');
+        })->implode('; ');
     }
 
     private function readinessLabel(?string $status): string
@@ -580,21 +579,24 @@ class TkaAdminController extends Controller
                 'Tingkat peringatan', 'Status', 'Alasan', 'Rekomendasi tindakan',
                 'Ditangani oleh', 'Dibuat pada', 'Selesai pada',
             ];
-            $rows = $warnings->values()->map(fn (EarlyWarning $warning, int $index): array => [
-                $index + 1,
-                $warning->siswa?->nama_peserta_didik ?? 'Siswa dihapus',
-                $warning->siswa?->nis ?? '-',
-                $warning->siswa?->kelas ?? '-',
-                $warning->semester?->label ?? '-',
-                $warning->dimension?->nama_dimensi ?? '-',
-                ucfirst($warning->tingkat_peringatan),
-                str_replace('_', ' ', ucfirst($warning->status)),
-                $warning->alasan_peringatan,
-                $warning->rekomendasi_tindakan,
-                $warning->handler?->nama_lengkap ?? '-',
-                $warning->created_at?->format('Y-m-d H:i:s') ?? '-',
-                $warning->tanggal_selesai?->format('Y-m-d H:i:s') ?? '-',
-            ])->all();
+            $rows = [];
+            foreach ($warnings->values() as $index => $warning) {
+                $rows[] = [
+                    $index + 1,
+                    $warning->siswa->nama_peserta_didik ?? 'Siswa dihapus',
+                    $warning->siswa->nis ?? '-',
+                    $warning->siswa->kelas ?? '-',
+                    $warning->semester->label ?? '-',
+                    $warning->dimension->nama_dimensi ?? '-',
+                    ucfirst($warning->tingkat_peringatan),
+                    str_replace('_', ' ', ucfirst($warning->status)),
+                    $warning->alasan_peringatan,
+                    $warning->rekomendasi_tindakan,
+                    $warning->handler->nama_lengkap ?? '-',
+                    $warning->created_at?->format('Y-m-d H:i:s') ?? '-',
+                    $warning->tanggal_selesai?->format('Y-m-d H:i:s') ?? '-',
+                ];
+            }
 
             return ['Early Warning TKA', 'Early Warning', $headers, $rows];
         }
@@ -609,18 +611,21 @@ class TkaAdminController extends Controller
             'No', 'Kode dimensi', 'Nama dimensi', 'Kategori', 'Semester',
             'Bobot', 'Ambang siap', 'Jumlah indikator', 'Status', 'Deskripsi',
         ];
-        $rows = $dimensions->values()->map(fn (Dimension $dimension, int $index): array => [
-            $index + 1,
-            $dimension->kode_dimensi,
-            $dimension->nama_dimensi,
-            str_replace('_', ' ', ucfirst($dimension->kategori)),
-            $dimension->semester?->label ?? '-',
-            $dimension->bobot,
-            $dimension->threshold_siap,
-            $dimension->assessment_items_count,
-            $dimension->aktif ? 'Aktif' : 'Nonaktif',
-            $dimension->deskripsi ?? '-',
-        ])->all();
+        $rows = [];
+        foreach ($dimensions->values() as $index => $dimension) {
+            $rows[] = [
+                $index + 1,
+                $dimension->kode_dimensi,
+                $dimension->nama_dimensi,
+                str_replace('_', ' ', ucfirst($dimension->kategori)),
+                $dimension->semester->label ?? '-',
+                $dimension->bobot,
+                $dimension->threshold_siap,
+                $dimension->assessment_items_count,
+                $dimension->aktif ? 'Aktif' : 'Nonaktif',
+                $dimension->deskripsi ?? '-',
+            ];
+        }
 
         return ['Dimensi TKA', 'Dimensi TKA', $headers, $rows];
     }

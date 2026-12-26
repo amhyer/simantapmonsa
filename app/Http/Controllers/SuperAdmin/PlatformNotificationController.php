@@ -7,9 +7,9 @@ use App\Models\PlatformNotification;
 use App\Models\SchoolSupportTicket;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\AktivitasService;
+use App\Support\SchemaTableCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class PlatformNotificationController extends Controller
@@ -24,7 +24,7 @@ class PlatformNotificationController extends Controller
             ->latest()
             ->paginate(15);
 
-        $supportTickets = Schema::hasTable('school_support_tickets')
+        $supportTickets = SchemaTableCache::has('school_support_tickets')
             ? SchoolSupportTicket::query()
                 ->with(['tenant:id,uuid,nama_sekolah,npsn', 'sender:id,nama_lengkap', 'replier:id,nama_lengkap'])
                 ->orderByRaw("case when status = 'menunggu' then 0 when status = 'diproses' then 1 else 2 end")

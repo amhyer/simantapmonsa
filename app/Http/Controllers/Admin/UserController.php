@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ResetMassalPasswordRequest;
+use App\Http\Requests\Admin\UserIndexRequest;
 use App\Jobs\ProsesAkunMassalJob;
-use App\Models\Ptk;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
@@ -13,6 +13,7 @@ use App\Services\Admin\InitialPasswordExportService;
 use App\Services\Admin\MassPasswordResetService;
 use App\Services\Admin\UserAccountService;
 use App\Services\Admin\UserBulkGeneratorService;
+use App\Services\Admin\UserIndexService;
 use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -26,33 +27,23 @@ class UserController extends Controller
         private readonly UserBulkGeneratorService $bulkGenerator,
     ) {}
 
-    public function index()
+    private function authorizeAccount(User $user): void
     {
-        $this->accounts->normalizeLegacyEmails();
+        // Sembunyikan keberadaan akun sekolah lain di mode multi-tenant.
+        if (config('simantap.multi_tenant_enabled')) {
+            $this->accounts->ensureAccountAccessible($user);
+            $this->authorize('manage', $user);
 
-        $users = $this->accounts->accountsQuery()
-            ->select('id', 'uuid', 'nama_lengkap', 'nama_pengguna', 'email', 'peran', 'terhubung_dengan', 'kelas_mata_pelajaran', 'aktif', 'terakhir_masuk', 'dapodik_id', 'created_at')
-            ->orderBy('peran')
-            ->orderBy('nama_lengkap')
-            ->get();
-        $semesterService = app(SemesterAktifService::class);
-        $activeSemesterId = $semesterService->currentId();
-        $siswa = $semesterService->scopeSiswa(
-            Siswa::select('id', 'nama_peserta_didik', 'nis', 'nisn', 'kelas', 'guru_id'),
-            $activeSemesterId
-        )
-            ->with('guru:id,nama_lengkap')
-            ->orderBy('nama_peserta_didik')
-            ->get();
-        $ptkList = $semesterService->scope(
-            Ptk::select('id', 'nama', 'nip', 'nuptk', 'gelar_depan', 'gelar_belakang'),
-            null,
-            $activeSemesterId
-        )
-            ->orderBy('nama')
-            ->get();
+            return;
+        }
 
-        $response = response()->view('admin.users.index', compact('users', 'siswa', 'ptkList'));
+        $this->authorize('manage', $user);
+        $this->accounts->ensureAccountAccessible($user);
+    }
+
+    public function index(UserIndexRequest $request, UserIndexService $index)
+    {
+        $response = response()->view('admin.users.index', $index->page($request->validated()));
         if (session()->has('ekspor_sandi_url')) {
             $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
         }
@@ -99,7 +90,7 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        $this->accounts->ensureAccountAccessible($user);
+        $this->authorizeAccount($user);
 
         // Daftar siswa tidak dipakai form Ubah Akun (lihat create()).
         return view('admin.users.edit', compact('user'));
@@ -107,7 +98,7 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        $this->accounts->ensureAccountAccessible($user);
+        $this->authorizeAccount($user);
         $usernameRule = Rule::unique('users', 'nama_pengguna')
             ->ignore($user->id)
             ->where(fn ($q) => TenantContext::check()
@@ -143,7 +134,7 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
-        $this->accounts->ensureAccountAccessible($user);
+        $this->authorizeAccount($user);
         if ($user->nama_pengguna === 'admin') {
             return redirect()->back()->with('error', 'Akun admin utama tidak dapat dihapus.');
         }
@@ -233,6 +224,7 @@ class UserController extends Controller
      */
     public function updateDataSiswa(Request $request, Siswa $siswa)
     {
+        $this->authorize('manage', $siswa);
         $this->accounts->accountsQuery();
         $validated = $request->validate([
             'tempat_lahir' => 'nullable|string|max:100',
@@ -329,20 +321,39 @@ class UserController extends Controller
      */
     public function resetPasswordInstan(Request $request, User $user)
     {
-        $this->accounts->ensureAccountAccessible($user);
+        $this->authorizeAccount($user);
         $hasil = $this->accounts->resetPasswordInstan($user, $request->user()?->id);
 
         if ($request->expectsJson() || $request->ajax()) {
+            // Respons memuat kredensial (sandi baru). Cegah penyimpanan pada cache
+            // browser, proxy, atau riwayat lampiran — setara InitialPasswordExportService::streamOnce.
             return response()->json([
                 'success' => true,
                 'nama' => $user->nama_lengkap,
                 'username' => $user->nama_pengguna,
                 'password_baru' => $hasil['password_baru'],
                 'message' => $hasil['message'],
-            ]);
+            ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
         }
 
-        return back()->with('success', $hasil['message']);
+        // Jalur non-AJAX (form biasa): JANGAN pernah menaruh sandi plaintext di session flash
+        // (session store database/file = penyimpanan permanen). Kredensial dialirkan lewat
+        // tautan unduhan sekali-pakai terenkripsi, sama seperti ekspor sandi awal.
+        $eksporUrl = app(InitialPasswordExportService::class)->store(
+            (int) $request->user()?->id,
+            TenantContext::id(),
+            [[
+                'nama' => $user->nama_lengkap,
+                'kelas' => '-',
+                'username' => $user->nama_pengguna,
+                'password' => $hasil['password_baru'],
+            ]]
+        );
+
+        return redirect()->route('admin.users.index')
+            ->with('success', 'Sandi pengguna berhasil direset. Sandi baru tidak disimpan di sesi.')
+            ->with('ekspor_sandi_url', $eksporUrl)
+            ->with('ekspor_sandi_catatan', "Sandi baru untuk {$user->nama_lengkap} hanya tersedia pada tautan unduhan sekali-pakai di bawah ini (berlaku 10 menit).");
     }
 
     /**
@@ -350,7 +361,7 @@ class UserController extends Controller
      */
     public function toggleAktif(Request $request, User $user)
     {
-        $this->accounts->ensureAccountAccessible($user);
+        $this->authorizeAccount($user);
 
         if ($user->nama_pengguna === 'admin' || $user->id === $request->user()?->id) {
             $msg = 'Akun administrator utama / sedang login tidak dapat dinonaktifkan.';
@@ -425,7 +436,9 @@ class UserController extends Controller
             : null;
 
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'peringatan_sandi' => $warning] + $result);
+            // Respons memuat `ekspor_url` (tautan unduhan kredensial sekali pakai).
+            return response()->json(['success' => true, 'peringatan_sandi' => $warning] + $result)
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
         }
 
         $redirect = redirect()->route('admin.users.index')->with('success', $result['message']);

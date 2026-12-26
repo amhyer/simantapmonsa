@@ -22,11 +22,11 @@ use App\Services\Admin\InputProgressService;
 use App\Services\Admin\StatusKerjaAdminService;
 use App\Services\Backup\BackupDirectory;
 use App\Services\SemesterAktifService;
+use App\Support\SchemaTableCache;
 use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -121,10 +121,10 @@ class DashboardController extends Controller
                 ];
             }
 
-            $backupAntre = ($canSeeGlobalQueue && Schema::hasTable('jobs'))
+            $backupAntre = ($canSeeGlobalQueue && SchemaTableCache::has('jobs'))
                 ? DB::table('jobs')->where('payload', 'like', '%ExportBackupJob%')->count()
                 : 0;
-            $jobGagal = ($canSeeGlobalQueue && Schema::hasTable('failed_jobs'))
+            $jobGagal = ($canSeeGlobalQueue && SchemaTableCache::has('failed_jobs'))
                 ? DB::table('failed_jobs')->count()
                 : 0;
             $backupInfo = [

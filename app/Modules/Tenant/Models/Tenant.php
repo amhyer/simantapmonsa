@@ -131,7 +131,8 @@ class Tenant extends Model
     {
         $meta = is_array($this->meta) ? $this->meta : [];
 
-        return ! empty($meta['npsn_verified']) || preg_match('/^(?!(\d)\1{7}$)[1-9]\d{7}$/', (string) $this->npsn) === 1;
+        // Format 8 digit saja bukan bukti verifikasi kepemilikan NPSN.
+        return ! empty($meta['npsn_verified']);
     }
 
     public function hasFeature(string $feature): bool
@@ -142,6 +143,23 @@ class Tenant extends Model
         }
 
         return (bool) $features[$feature];
+    }
+
+    public function hasVerifiedCustomDomain(): bool
+    {
+        $domain = strtolower(trim((string) ($this->domain_kustom ?? '')));
+        if ($domain === '') {
+            return false;
+        }
+
+        $meta = is_array($this->meta) ? $this->meta : [];
+        if (empty($meta['domain_kustom_verified_at'])) {
+            return false;
+        }
+
+        $verifiedDomain = strtolower(trim((string) ($meta['domain_kustom_dns_domain'] ?? $domain)));
+
+        return $verifiedDomain === $domain;
     }
 
     /**
@@ -162,7 +180,7 @@ class Tenant extends Model
 
         if (config('simantap.multi_tenant_enabled', false) && $isCentralDomain) {
             $customDomain = strtolower(trim((string) ($this->domain_kustom ?? '')));
-            if ($customDomain !== '') {
+            if ($customDomain !== '' && $this->hasVerifiedCustomDomain()) {
                 return "{$scheme}://{$customDomain}{$normalizedPath}";
             }
 

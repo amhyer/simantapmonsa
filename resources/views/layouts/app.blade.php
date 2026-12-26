@@ -64,6 +64,8 @@
             $userFoto = $layoutUserFoto ?? null;
             $brandHref = ($currentUser && $currentUser->peran === 'super_admin') ? route('superadmin.dashboard') : route('home');
         @endphp
+        <button type="button" id="sidebarClose" onclick="toggleSidebar()" aria-label="Tutup menu navigasi" hidden
+                style="align-self:flex-end;padding:10px 16px;background:transparent;color:inherit;border:0;font-size:20px;cursor:pointer">&times;</button>
         <div class="sidebar-brand">
             <a href="{{ $brandHref }}" style="display:flex;align-items:center;gap:10px;text-decoration:none">
                 <img src="{{ asset('images/logo-128.png') }}" alt="Logo {{ platformBrandName() }}" style="width:38px;height:38px;border-radius:10px;object-fit:cover;border:1.5px solid #B8860B;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.15)">
@@ -350,19 +352,52 @@
     <div class="toast-container" id="toastContainer"></div>
     
     <script>
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const isOpen = sidebar.classList.toggle('open');
-            document.getElementById('sidebarOverlay').classList.toggle('active', isOpen);
-            const toggleBtn = document.getElementById('sidebarToggleBtn');
-            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        const sidebarMedia = window.matchMedia('(max-width: 768px)');
+        const sidebarPanel = document.getElementById('sidebar');
+        const sidebarCloseButton = document.getElementById('sidebarClose');
+        const sidebarTrigger = document.getElementById('sidebarToggleBtn');
+        let sidebarOpener = null;
+
+        function setSidebarOpen(open) {
+            const mobile = sidebarMedia.matches;
+            const expanded = mobile && open;
+            sidebarPanel.inert = mobile && !expanded;
+            sidebarPanel.classList.toggle('open', expanded);
+            sidebarCloseButton.hidden = !expanded;
+            document.getElementById('sidebarOverlay').classList.toggle('active', expanded);
+            document.querySelectorAll('#sidebarToggleBtn, .mobile-bottom-nav [onclick*="toggleSidebar"]').forEach(button => {
+                button.setAttribute('aria-expanded', String(expanded));
+                button.setAttribute('aria-controls', 'sidebar');
+            });
+            if (expanded) {
+                sidebarOpener = document.activeElement.closest('button') || sidebarTrigger;
+                sidebarCloseButton.focus();
+            } else if (sidebarOpener) {
+                if (mobile) sidebarOpener.focus();
+                sidebarOpener = null;
+            }
         }
-        window.addEventListener('resize', function() {
-            if (window.innerWidth > 768) {
-                document.getElementById('sidebar').classList.remove('open');
-                document.getElementById('sidebarOverlay').classList.remove('active');
-                const toggleBtn = document.getElementById('sidebarToggleBtn');
-                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        function toggleSidebar() {
+            setSidebarOpen(!sidebarPanel.classList.contains('open'));
+        }
+        sidebarMedia.addEventListener('change', () => setSidebarOpen(false));
+        document.addEventListener('DOMContentLoaded', () => setSidebarOpen(false));
+        document.addEventListener('keydown', function(event) {
+            if (!sidebarPanel.classList.contains('open') || event.defaultPrevented ||
+                document.querySelector('dialog[open], #simantapConfirmModal:not([hidden])')) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                setSidebarOpen(false);
+            } else if (event.key === 'Tab') {
+                const last = sidebarPanel.querySelector('.logout-btn');
+                if (event.shiftKey && document.activeElement === sidebarCloseButton) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    sidebarCloseButton.focus();
+                }
             }
         });
         function closeTopbarPanels(restoreFocusFor) {

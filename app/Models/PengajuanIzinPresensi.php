@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\HasSchoolOwnership;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PengajuanIzinPresensi extends Model
 {
@@ -18,12 +19,14 @@ class PengajuanIzinPresensi extends Model
         return ['tanggal' => 'date', 'diperiksa_at' => 'datetime'];
     }
 
-    public function siswa()
+    /** @return BelongsTo<Siswa, $this> */
+    public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
     }
 
-    public function orangTua()
+    /** @return BelongsTo<User, $this> */
+    public function orangTua(): BelongsTo
     {
         return $this->belongsTo(User::class, 'orang_tua_id')->forSchool();
     }

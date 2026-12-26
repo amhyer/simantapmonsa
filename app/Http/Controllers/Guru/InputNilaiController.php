@@ -7,6 +7,7 @@ use App\Models\Kuis;
 use App\Models\Nilai;
 use App\Models\PengaturanGuru;
 use App\Models\Rombel;
+use App\Models\Semester;
 use App\Models\Siswa;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\NilaiService;
@@ -17,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class InputNilaiController extends Controller
 {
@@ -115,16 +117,24 @@ class InputNilaiController extends Controller
     {
         $user = Auth::user();
         $tenantId = TenantContext::id() ?? $user?->tenant_id;
-        $tenantScope = fn ($q) => $tenantId !== null ? $q->where('tenant_id', $tenantId) : $q->whereNull('tenant_id');
-
         $validated = $request->validate([
             // 'UH' diterima demi kompatibilitas UI lama, lalu dinormalkan.
             'jenis' => ['required', 'string', Rule::in([...self::JENIS_VALID, 'UH'])],
             'judul_penilaian' => 'nullable|string|max:255',
             'nilai' => 'required|array',
-            'nilai.*.siswa_id' => ['required', Rule::exists('siswa', 'id')->where($tenantScope)],
+            'nilai.*.siswa_id' => ['required', 'integer', 'min:1'],
             'nilai.*.nilai' => 'nullable|numeric|between:0,100',
         ]);
+
+        $studentIds = array_column($validated['nilai'], 'siswa_id');
+        $schoolIds = Siswa::where('tenant_id', $tenantId)->whereIntegerInRaw('id', $studentIds)->pluck('id')->flip();
+        foreach ($validated['nilai'] as $index => $item) {
+            if (! $schoolIds->has((int) $item['siswa_id'])) {
+                throw ValidationException::withMessages([
+                    "nilai.$index.siswa_id" => 'Siswa tidak tersedia di sekolah ini.',
+                ]);
+            }
+        }
 
         if ($request->filled('kelas') && Rombel::apakahTerkunciUntukKelas((string) $request->input('kelas'))) {
             return response()->json([
@@ -133,10 +143,9 @@ class InputNilaiController extends Controller
             ], 423);
         }
 
-        // Nilai masuk ke semester AKTIF dan dicek kuncinya terhadap semester itu.
-        $semesterTarget = app(SemesterGuard::class)->resolveSemester();
+        // Nilai masuk ke semester AKTIF; validasi cepat sebelum pre-read, lalu kunci
+        // baris semester (`FOR SHARE`) di dalam transaksi tulis agar bebas TOCTOU.
         app(SemesterGuard::class)->assertTerbuka();
-        $semesterTargetId = $semesterTarget?->id !== null ? (int) $semesterTarget->id : null;
 
         $jenis = $validated['jenis'] === 'UH' ? 'Ulangan Harian' : $validated['jenis'];
 
@@ -145,25 +154,38 @@ class InputNilaiController extends Controller
             $q->where('guru_id', $user->id)
                 ->orWhereNotNull('dapodik_id')
                 ->orWhereNull('guru_id');
-        })->where('aktif', true)->whereNull('archived_at')->get(['id', 'nama_peserta_didik', 'kelas']);
+        })->where('tenant_id', $tenantId)->whereIntegerInRaw('id', $studentIds)->where('aktif', true)->whereNull('archived_at')->get(['id', 'nama_peserta_didik', 'kelas']);
         $ownedSiswaIds = $ownedSiswa->pluck('id')->toArray();
         $namaBySiswa = $ownedSiswa->pluck('nama_peserta_didik', 'id');
         $kelasBySiswa = $ownedSiswa->pluck('kelas', 'id');
 
+        $classes = [];
         foreach ($validated['nilai'] as $item) {
             if ($item['nilai'] === null || $item['nilai'] === '') {
                 continue;
             }
             $kelasSiswa = $kelasBySiswa[$item['siswa_id']] ?? null;
-            if ($kelasSiswa && Rombel::apakahTerkunciUntukKelas((string) $kelasSiswa)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Input nilai untuk kelas {$kelasSiswa} sedang dikunci oleh Admin Sekolah.",
-                ], 423);
+            if ($kelasSiswa) {
+                $classes[$kelasSiswa] = $kelasSiswa;
             }
         }
+        $lockedClass = Rombel::firstLockedClass(array_values($classes));
+        if ($lockedClass !== null) {
+            return response()->json([
+                'success' => false,
+                'message' => "Input nilai untuk kelas {$lockedClass} sedang dikunci oleh Admin Sekolah.",
+            ], 423);
+        }
 
-        DB::transaction(function () use ($validated, $user, $ownedSiswaIds, $namaBySiswa, $jenis, $semesterTargetId, &$saved) {
+        app(SemesterGuard::class)->dalamTransaksiTerbuka(function (?Semester $semesterTarget) use ($validated, $user, $ownedSiswaIds, $namaBySiswa, $jenis, &$saved) {
+            $semesterTargetId = $semesterTarget?->id !== null ? (int) $semesterTarget->id : null;
+            $existingByStudent = Nilai::where('guru_id', $user->id)
+                ->whereIntegerInRaw('siswa_id', $ownedSiswaIds)
+                ->where('jenis', $jenis)
+                ->where('judul_penilaian', $validated['judul_penilaian'] ?? '')
+                ->where(fn ($query) => $query->whereNull('semester_id')->orWhere('semester_id', $semesterTargetId))
+                ->orderByRaw('CASE WHEN semester_id IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('id')->get()->unique('siswa_id')->keyBy('siswa_id');
             foreach ($validated['nilai'] as $item) {
                 if ($item['nilai'] === null || $item['nilai'] === '') {
                     continue;
@@ -189,15 +211,12 @@ class InputNilaiController extends Controller
 
                 // Baris dicocokkan per semester; baris lama tanpa semester_id (belum
                 // di-backfill) diadopsi ke semester aktif alih-alih diduplikasi.
-                $existing = ($semesterTargetId !== null
-                    ? Nilai::where($kunci)->where('semester_id', $semesterTargetId)->first()
-                    : null)
-                    ?? Nilai::where($kunci)->whereNull('semester_id')->first();
+                $existing = $existingByStudent->get($item['siswa_id']);
 
                 if ($existing !== null) {
                     $existing->update($nilaiBaru);
                 } else {
-                    Nilai::create($kunci + $nilaiBaru);
+                    $existingByStudent->put($item['siswa_id'], Nilai::create($kunci + $nilaiBaru));
                 }
                 $saved++;
             }

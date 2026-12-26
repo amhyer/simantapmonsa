@@ -89,7 +89,8 @@ class NilaiErapot extends Model
         return $query->whereRaw('LOWER(semester) = ?', [mb_strtolower(trim($semester))]);
     }
 
-    public function siswa()
+    /** @return BelongsTo<Siswa, $this> */
+    public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class);
     }

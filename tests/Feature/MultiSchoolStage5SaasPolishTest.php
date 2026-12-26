@@ -139,7 +139,6 @@ class MultiSchoolStage5SaasPolishTest extends TestCase
         config([
             'simantap.multi_tenant_enabled' => true,
             'simantap.school_registration_enabled' => true,
-            'simantap.school_registration_require_approval' => false,
         ]);
 
         // 1. Jalur daftar mandiri
@@ -159,8 +158,10 @@ class MultiSchoolStage5SaasPolishTest extends TestCase
             '_reg_ts' => (string) (now()->timestamp - 10),
         ]);
 
-        $resSelf->assertRedirect();
         $tenantSelf = Tenant::where('npsn', '75000101')->firstOrFail();
+        $resSelf->assertRedirect(route('sekolah.status', $tenantSelf->uuid));
+        $this->assertFalse($tenantSelf->aktif);
+        $this->assertTrue($tenantSelf->isPendingApproval());
         $semesterSelf = Semester::withoutGlobalScope(TenantScope::class)
             ->where('tenant_id', $tenantSelf->id)
             ->first();

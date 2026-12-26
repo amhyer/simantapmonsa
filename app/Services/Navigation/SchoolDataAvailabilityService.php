@@ -4,6 +4,7 @@ namespace App\Services\Navigation;
 
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Support\TenantMode;
+use App\Support\SchemaTableCache;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -36,9 +37,6 @@ class SchoolDataAvailabilityService
     /** @var array<string, array<string, bool>> */
     private static array $tableMapMemo = [];
 
-    /** @var array<string, bool> */
-    private static array $columnMemo = [];
-
     /**
      * Ambil peta status tabel & ketersediaan data untuk sekolah yang sedang aktif.
      *
@@ -57,7 +55,7 @@ class SchoolDataAvailabilityService
         $reqAttrKey = self::REQUEST_ATTR_PREFIX.($normalizedTenantId ?? 'single').':'.($isMultiSchool ? 'm' : 's');
 
         $req = app()->bound('request') ? request() : null;
-        if ($req && ! app()->runningUnitTests() && $req->attributes->has($reqAttrKey)) {
+        if ($req && $req->attributes->has($reqAttrKey)) {
             /** @var array<string, bool> $cachedInRequest */
             $cachedInRequest = $req->attributes->get($reqAttrKey);
 
@@ -70,7 +68,7 @@ class SchoolDataAvailabilityService
             ? $compute()
             : Cache::remember(self::cacheKey($normalizedTenantId), 60, $compute);
 
-        if ($req && ! app()->runningUnitTests()) {
+        if ($req) {
             $req->attributes->set($reqAttrKey, $resolved);
         }
 
@@ -120,7 +118,6 @@ class SchoolDataAvailabilityService
     public static function flushSchemaMemo(): void
     {
         self::$tableMapMemo = [];
-        self::$columnMemo = [];
     }
 
     /**
@@ -302,26 +299,12 @@ class SchoolDataAvailabilityService
             return true;
         }
 
-        try {
-            return Schema::hasTable($table);
-        } catch (\Throwable) {
-            return false;
-        }
+        return SchemaTableCache::has($table);
     }
 
     private static function hasColumn(string $table, string $column): bool
     {
-        $conn = DB::getDefaultConnection();
-        $key = $conn.':'.strtolower($table).':'.strtolower($column);
-        if (array_key_exists($key, self::$columnMemo)) {
-            return self::$columnMemo[$key];
-        }
-
-        try {
-            return self::$columnMemo[$key] = Schema::hasColumn($table, $column);
-        } catch (\Throwable) {
-            return false;
-        }
+        return SchemaTableCache::hasColumn($table, $column);
     }
 
     private static function scopedQuery(string $table, ?int $tenantId, bool $isMultiSchool, bool $excludeSoftDeleted = false): Builder

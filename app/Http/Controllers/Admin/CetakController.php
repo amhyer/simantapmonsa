@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Cetak\RaporCetakService;
+use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -187,6 +188,7 @@ class CetakController extends Controller
 
     public function showNilai(Request $request, Siswa $siswa)
     {
+        $this->authorize('viewAkademik', $siswa);
         $validated = $request->validate([
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',
@@ -359,7 +361,7 @@ class CetakController extends Controller
         $raporConfig = self::ambilConfigRapor($sekolah);
         $ttdWaliMap = ($sekolah?->pengaturan ?? [])['ttd_wali_kelas'] ?? [];
 
-        $waliGuruIds = app(\App\Services\SemesterAktifService::class)
+        $waliGuruIds = app(SemesterAktifService::class)
             ->scope(Rombel::whereNotNull('guru_id'))
             ->distinct()
             ->pluck('guru_id')
@@ -447,6 +449,7 @@ class CetakController extends Controller
 
     public function showPts(Request $request, Siswa $siswa)
     {
+        $this->authorize('viewAkademik', $siswa);
         $validated = $request->validate([
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',
@@ -467,7 +470,7 @@ class CetakController extends Controller
         $rombel = $siswa->rombel_id
             ? Rombel::find($siswa->rombel_id, ['guru_id'])
             : ($siswa->kelas
-                ? app(\App\Services\SemesterAktifService::class)
+                ? app(SemesterAktifService::class)
                     ->scope(Rombel::where('nama_rombel', $siswa->kelas))
                     ->first(['guru_id'])
                 : null);
@@ -668,6 +671,7 @@ class CetakController extends Controller
 
     public function showBukuInduk(Siswa $siswa)
     {
+        $this->authorize('viewAkademik', $siswa);
         $sekolah = SekolahSettings::first();
         $raporConfig = self::ambilConfigRapor($sekolah);
         $riwayatNilai = NilaiErapot::where('siswa_id', $siswa->id)
@@ -682,6 +686,7 @@ class CetakController extends Controller
 
     public function showP5bk(Request $request, Siswa $siswa)
     {
+        $this->authorize('viewAkademik', $siswa);
         $validated = $request->validate([
             'semester' => 'nullable|in:Ganjil,Genap',
             'tahun_ajaran' => 'nullable|string|max:9',

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\AktivitasService;
 use App\Support\InitialPassword;
+use App\Support\SchemaTableCache;
 use App\Support\SessionSecurity;
 use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\JsonResponse;
@@ -15,7 +16,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -26,9 +26,9 @@ class PlatformSystemController extends Controller
         $search = trim((string) $request->query('q', ''));
         $tenantFilter = $request->query('tenant_id');
 
-        $pendingJobs = Schema::hasTable('jobs') ? DB::table('jobs')->count() : 0;
-        $failedJobs = Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->count() : 0;
-        $activeSessions = Schema::hasTable('sessions')
+        $pendingJobs = SchemaTableCache::has('jobs') ? DB::table('jobs')->count() : 0;
+        $failedJobs = SchemaTableCache::has('failed_jobs') ? DB::table('failed_jobs')->count() : 0;
+        $activeSessions = SchemaTableCache::has('sessions')
             ? DB::table('sessions')->where('last_activity', '>=', now()->subMinutes(30)->timestamp)->count()
             : 0;
 

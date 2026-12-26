@@ -21,6 +21,7 @@ use App\Services\Referensi\FotoSiswaReferensiService;
 use App\Services\SemesterAktifService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -251,20 +252,29 @@ class DataReferensiController extends Controller
             ->whereNull('jadwal_pelajaran_id')
             ->orderBy('id')
             ->chunkById(250, function ($scores) use ($resolver, &$checked, &$matched): void {
+                $scheduleIds = $resolver->resolveBatch($scores);
+                /** @var array<int, list<int>> $scoreIdsByJadwal */
+                $scoreIdsByJadwal = [];
+
                 foreach ($scores as $score) {
                     $checked++;
-                    $jadwalId = $resolver->resolve($score);
+                    $jadwalId = $scheduleIds[$score->id] ?? null;
 
                     if ($jadwalId === null) {
                         continue;
                     }
 
+                    $scoreIdsByJadwal[(int) $jadwalId][] = (int) $score->getKey();
+                }
+
+                $now = now();
+                foreach ($scoreIdsByJadwal as $jadwalId => $ids) {
                     $matched += NilaiErapot::query()
-                        ->whereKey($score->getKey())
+                        ->whereIn('id', $ids)
                         ->whereNull('jadwal_pelajaran_id')
                         ->update([
                             'jadwal_pelajaran_id' => $jadwalId,
-                            'updated_at' => now(),
+                            'updated_at' => $now,
                         ]);
                 }
             });
@@ -389,13 +399,28 @@ class DataReferensiController extends Controller
 
         \Log::info('Mapel meta diperbarui', ['jumlah_mapel' => count($validated['mapel'])]);
 
-        foreach ($validated['mapel'] as $id => $row) {
-            MataPelajaran::where('id', $id)->update([
-                'kelompok' => $row['kelompok'] ?? null,
-                'urutan' => $row['urutan'] ?? 0,
-                'masuk_transkrip' => (bool) ($row['masuk_transkrip'] ?? false),
-            ]);
-        }
+        DB::transaction(function () use ($validated): void {
+            $mapelMap = MataPelajaran::whereIn('id', array_keys($validated['mapel']))
+                ->get()
+                ->keyBy('id');
+
+            foreach ($validated['mapel'] as $id => $row) {
+                $mapel = $mapelMap->get($id);
+                if (! $mapel) {
+                    continue;
+                }
+
+                $mapel->fill([
+                    'kelompok' => $row['kelompok'] ?? null,
+                    'urutan' => (int) ($row['urutan'] ?? 0),
+                    'masuk_transkrip' => (bool) ($row['masuk_transkrip'] ?? false),
+                ]);
+
+                if ($mapel->isDirty()) {
+                    $mapel->save();
+                }
+            }
+        });
 
         return back()->with('success', 'Kelompok, urutan, dan status transkrip mapel berhasil disimpan.');
     }
@@ -436,6 +461,14 @@ class DataReferensiController extends Controller
         $ids = array_keys($validated['ptk']);
         $ptkById = Ptk::whereIn('id', $ids)->get()->keyBy('id');
         abort_unless(count($ids) === $ptkById->count(), 404);
+        $nips = $ptkById->pluck('nip')->filter();
+        $logins = $ptkById->map(fn ($ptk) => Str::slug($ptk->nama, ''))->merge($nips)->filter();
+        $linkedUsers = User::forSchool()->where(fn ($query) => $query
+            ->whereIn('dapodik_id', $ptkById->pluck('dapodik_id')->filter())
+            ->orWhereIn('nip', $nips)->orWhereIn('nama_pengguna', $logins))->get();
+        $byDapodik = $linkedUsers->keyBy('dapodik_id');
+        $byNip = $linkedUsers->keyBy('nip');
+        $byLogin = $linkedUsers->keyBy('nama_pengguna');
         foreach ($validated['ptk'] as $id => $row) {
             $ptkModel = $ptkById->get($id);
             if (! $ptkModel) {
@@ -460,21 +493,11 @@ class DataReferensiController extends Controller
             $ptkModel->update($dataToUpdate);
 
             // Sinkronkan NIP, nama bergelar, peran, & jabatan ke akun User terkait jika ada
-            $linkedUser = null;
-            if (! empty($ptkModel->dapodik_id)) {
-                $linkedUser = User::forSchool()->where('dapodik_id', $ptkModel->dapodik_id)->first();
+            $linkedUser = $ptkModel->dapodik_id ? $byDapodik->get($ptkModel->dapodik_id) : null;
+            if (! $linkedUser && $oldNip) {
+                $linkedUser = $byNip->get($oldNip) ?? $byLogin->get($oldNip);
             }
-            if (! $linkedUser && ! empty($oldNip)) {
-                $linkedUser = User::forSchool()->where(function ($q) use ($oldNip) {
-                    $q->where('nip', $oldNip)->orWhere('nama_pengguna', $oldNip);
-                })->first();
-            }
-            if (! $linkedUser) {
-                $slug = Str::slug($ptkModel->nama, '');
-                if ($slug !== '') {
-                    $linkedUser = User::forSchool()->where('nama_pengguna', $slug)->first();
-                }
-            }
+            $linkedUser ??= $byLogin->get(Str::slug($ptkModel->nama, ''));
             if ($linkedUser) {
                 $peranSync = 'guru';
                 if ($ptkModel->isKepsek()) {
@@ -650,6 +673,7 @@ class DataReferensiController extends Controller
 
     public function storeFotoSiswaSatuan(Request $request, Siswa $siswa, SiswaFotoStorage $fotoStorage)
     {
+        $this->authorize('manage', $siswa);
         $request->validate([
             'foto' => 'required|image|mimes:jpeg,jpg,png,webp|max:2048',
         ], [
@@ -702,6 +726,7 @@ class DataReferensiController extends Controller
 
     public function destroyFotoSiswa(Siswa $siswa, SiswaFotoStorage $fotoStorage)
     {
+        $this->authorize('manage', $siswa);
         $fotoStorage->deleteFromAllDisks($siswa->foto);
         $siswa->update(['foto' => null]);
 

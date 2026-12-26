@@ -6,6 +6,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use App\Services\SemesterGuard;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -21,7 +22,6 @@ class Nilai extends Model
     protected $table = 'nilai';
 
     protected $fillable = [
-        'tenant_id',
         'uuid',
         'guru_id',
         'siswa_id',
@@ -74,12 +74,12 @@ class Nilai extends Model
         return $this->belongsTo(Semester::class, 'semester_id');
     }
 
-    public function guru()
+    public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
     }
 
-    public function siswa()
+    public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class, 'siswa_id');
     }

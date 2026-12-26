@@ -44,7 +44,7 @@ Akun hasil seed (hanya untuk pengembangan): `admin/admin123`, `guru/guru123`,
 Saat `SIMANTAP_MULTI_TENANT=true`, satu instalasi melayani banyak sekolah secara terisolasi per `tenant_id` (`SuperAdmin` mengelola lintas sekolah di `/superadmin/tenants`):
 
 - **Lintas jenjang penuh (`SD`, `MI`, `SMP`, `MTs`, `SMA`, `MA`, `SMK`, `SLB`):** Tingkat `1–12` dan Fase Kurikulum Merdeka `A–F` menyesuaikan otomatis dengan jenjang masing-masing sekolah.
-- **Pendaftaran mandiri sekolah (`/daftar-sekolah`):** Mengatur masa uji coba dan kuota awal bawaan melalui `SIMANTAP_SCHOOL_TRIAL_DAYS`, `SIMANTAP_SCHOOL_DEFAULT_PAKET`, `SIMANTAP_SCHOOL_DEFAULT_KUOTA_SISWA`, dan `SIMANTAP_SCHOOL_DEFAULT_KUOTA_STORAGE_MB`.
+- **Pendaftaran mandiri sekolah (`/daftar-sekolah`):** Pendaftaran baru berstatus `pending` dan akun sekolah **nonaktif** sampai email operator terverifikasi dan (secara bawaan, `SIMANTAP_SCHOOL_REGISTRATION_REQUIRE_APPROVAL=true`) disetujui Super Admin; tidak ada auto-login sebelum aktivasi. Masa uji coba dan kuota awal bawaan diatur melalui `SIMANTAP_SCHOOL_TRIAL_DAYS`, `SIMANTAP_SCHOOL_DEFAULT_PAKET`, `SIMANTAP_SCHOOL_DEFAULT_KUOTA_SISWA`, dan `SIMANTAP_SCHOOL_DEFAULT_KUOTA_STORAGE_MB`.
 - **Penegakan kuota & masa aktif langganan:** Kuota siswa (`kuota_siswa`), penyimpanan berkas (`kuota_storage_mb`), dan kuota AI harian per paket ditegakkan otomatis; pengingat jatuh tempo dijalankan harian oleh scheduler melalui `php artisan tenants:send-expiry-reminders`.
 
 ---
@@ -120,7 +120,9 @@ CI terdiri dari dua workflow:
 
 - Sandi di-hash dengan bcrypt (`BCRYPT_ROUNDS=12`); kolom `kata_sandi` ada di `$hidden`.
 - Login dibatasi 5 percobaan per IP (decay 300 detik); akun nonaktif/terarsip ditolak.
-- Pendaftaran publik membuat akun **nonaktif** — admin yang mengaktifkan.
+- Pendaftaran publik membuat tenant dan akun admin berstatus **pending/nonaktif**;
+  verifikasi email operator diperlukan dan persetujuan Super Admin (default) yang
+  mengaktifkan sekolah. Format NPSN saja tidak dianggap terverifikasi.
 - Sandi yang dibuat/direset admin memicu `force_password_change` pada pemilik akun.
 - Reset sandi mandiri memakai email opsional; akun tanpa email tetap direset admin.
   Permintaan dibatasi 5/menit, token sekali pakai dan kedaluwarsa 60 menit.

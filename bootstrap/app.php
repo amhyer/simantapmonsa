@@ -91,11 +91,22 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json(['message' => $pesan], 413);
             }
 
+            // Jangan pernah memercayai `Referer` lintas-host sebagai tujuan redirect (CWE-601).
+            // `url()->previous()` dapat berasal dari header Referer yang dikendalikan penyerang.
             $target = url()->previous();
-            if (! $target || $target === $request->fullUrl()) {
+            $targetHost = is_string($target) ? parse_url($target, PHP_URL_HOST) : null;
+            $targetScheme = is_string($target) ? strtolower((string) parse_url($target, PHP_URL_SCHEME)) : '';
+            $tujuanAman = is_string($target)
+                && $target !== ''
+                && $target !== $request->fullUrl()
+                && $targetHost !== null
+                && $targetHost === $request->getHost()
+                && in_array($targetScheme, ['http', 'https'], true);
+
+            if (! $tujuanAman) {
                 $target = route('admin.backup.index');
             }
 
-            return redirect($target)->with('error', $pesan);
+            return redirect()->to($target)->with('error', $pesan);
         });
     })->create();

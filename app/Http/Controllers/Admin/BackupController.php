@@ -15,6 +15,7 @@ use App\Services\BackupRestoreService;
 use App\Services\Navigation\SchoolDataAvailabilityService;
 use App\Services\NilaiErapotAuditService;
 use App\Support\BackupTables;
+use App\Support\SchemaTableCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,7 @@ class BackupController extends Controller
     private function resolveTenantScope(): array
     {
         $tenantId = auth()->user()?->tenant_id ?? TenantContext::id();
-        $hasTenants = Schema::hasTable('tenants') && Tenant::hasAnyTenant();
+        $hasTenants = SchemaTableCache::has('tenants') && Tenant::hasAnyTenant();
         $isMultiTenant = config('simantap.multi_tenant_enabled', false) || $tenantId !== null || $hasTenants;
 
         if ($isMultiTenant && $tenantId === null) {
@@ -71,10 +72,10 @@ class BackupController extends Controller
         })->sortByDesc('date')->values();
 
         $namaSekolah = null;
-        if ($tenantId !== null && Schema::hasTable('tenants')) {
+        if ($tenantId !== null && SchemaTableCache::has('tenants')) {
             $namaSekolah = Tenant::where('id', $tenantId)->value('nama_sekolah');
         }
-        if (! $namaSekolah && Schema::hasTable('sekolah_settings')) {
+        if (! $namaSekolah && SchemaTableCache::has('sekolah_settings')) {
             $namaSekolah = SekolahSettings::first()?->nama_sekolah;
         }
 
@@ -377,7 +378,7 @@ class BackupController extends Controller
 
         $dihapus = [];
         $tenantId = auth()->user()?->tenant_id ?? TenantContext::id();
-        $hasTenants = Schema::hasTable('tenants') && Tenant::hasAnyTenant();
+        $hasTenants = SchemaTableCache::has('tenants') && Tenant::hasAnyTenant();
         $isMultiTenant = config('simantap.multi_tenant_enabled', false) || $tenantId !== null || $hasTenants;
 
         if ($isMultiTenant && $tenantId === null) {
@@ -392,17 +393,17 @@ class BackupController extends Controller
             DB::transaction(function () use ($tabelData, $isMultiTenant, $tenantId, $driver, &$dihapus): void {
                 // Kunci baris induk tenant terlebih dahulu agar baris baru tidak lolos di tengah wipe.
                 if ($isMultiTenant) {
-                    if (Schema::hasTable('siswa') && Schema::hasColumn('siswa', 'tenant_id')) {
+                    if (SchemaTableCache::has('siswa') && SchemaTableCache::hasColumn('siswa', 'tenant_id')) {
                         DB::table('siswa')->where('tenant_id', $tenantId)->lockForUpdate()->pluck('id');
                     }
-                    if (Schema::hasTable('users') && Schema::hasColumn('users', 'tenant_id')) {
+                    if (SchemaTableCache::has('users') && SchemaTableCache::hasColumn('users', 'tenant_id')) {
                         DB::table('users')->where('tenant_id', $tenantId)->lockForUpdate()->pluck('id');
                     }
                 }
 
                 // Snapshot projek P5 yang terhubung lewat p5_siswa sebelum p5_siswa dihapus.
                 $p5ProjekViaSiswa = ($isMultiTenant
-                    && Schema::hasTable('p5_siswa') && Schema::hasTable('siswa') && Schema::hasColumn('siswa', 'tenant_id'))
+                    && SchemaTableCache::has('p5_siswa') && SchemaTableCache::has('siswa') && SchemaTableCache::hasColumn('siswa', 'tenant_id'))
                     ? DB::table('p5_siswa')
                         ->whereIn('siswa_id', fn ($q) => $q->select('id')->from('siswa')->where('tenant_id', $tenantId))
                         ->pluck('projek_id')
@@ -418,7 +419,7 @@ class BackupController extends Controller
                 try {
                     // Hapus dalam urutan terbalik (anak -> induk) agar aman terhadap FK di PostgreSQL.
                     foreach (array_reverse($tabelData) as $tabel) {
-                        if (! Schema::hasTable($tabel)) {
+                        if (! SchemaTableCache::has($tabel)) {
                             continue;
                         }
                         if ($isMultiTenant) {

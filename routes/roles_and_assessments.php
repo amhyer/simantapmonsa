@@ -257,6 +257,9 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:admin',
         Route::get('/{bank}/edit', [CbtBankController::class, 'edit'])->name('edit');
         Route::put('/{bank}', [CbtBankController::class, 'update'])->name('update');
         Route::delete('/{bank}', [CbtBankController::class, 'destroy'])->name('destroy');
+        Route::post('/{bank}/questions', [CbtBankController::class, 'storeQuestion'])->name('questions.store');
+        Route::put('/{bank}/questions/{question}', [CbtBankController::class, 'updateQuestion'])->name('questions.update');
+        Route::delete('/{bank}/questions/{question}', [CbtBankController::class, 'destroyQuestion'])->name('questions.destroy');
         Route::get('/api/statistics', [CbtBankController::class, 'statistics'])->name('statistics');
     });
 

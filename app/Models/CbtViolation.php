@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Modules\Tenant\Traits\BelongsToTenantThroughParent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 class CbtViolation extends Model
 {
+    use BelongsToTenantThroughParent;
+
+    protected const TENANT_PARENTS = ['result_id' => 'cbt_results'];
+
     protected $table = 'cbt_violations';
 
     protected $fillable = ['id', 'result_id', 'type'];

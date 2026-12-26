@@ -168,7 +168,7 @@ class EraporXspArchive
 
     public function exportToXsp(?int $tenantId = null, ?string $outputPath = null): string
     {
-        $tenantId = $tenantId ?? auth()->user()?->tenant_id ?? TenantContext::id();
+        $tenantId = $tenantId ?? auth()->user()->tenant_id ?? TenantContext::id();
         $sekolah = SekolahSettings::withoutGlobalScope(TenantScope::class)
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->first();
@@ -195,18 +195,18 @@ class EraporXspArchive
 
         $sekolahRows = [[
             'sekolah_id' => $idSekolah,
-            'nama' => $sekolah?->nama_sekolah ?? 'SIMANTAP Sekolah',
+            'nama' => $sekolah->nama_sekolah ?? 'SIMANTAP Sekolah',
             'npsn' => $npsn,
-            'alamat' => $sekolah?->alamat ?? '',
-            'kd_pos' => $sekolah?->kode_pos ?? '',
-            'telepon' => $sekolah?->telepon ?? '',
-            'kecamatan' => $sekolah?->kecamatan ?? '',
-            'kab_kota' => $sekolah?->kota ?? '',
-            'propinsi' => $sekolah?->provinsi ?? '',
-            'website' => $sekolah?->website ?? '',
-            'email' => $sekolah?->email ?? '',
-            'nm_kepsek' => $sekolah?->kepala_sekolah ?? '',
-            'jenjang' => $sekolah?->jenjang ?? 'SD',
+            'alamat' => $sekolah->alamat ?? '',
+            'kd_pos' => $sekolah->kode_pos ?? '',
+            'telepon' => $sekolah->telepon ?? '',
+            'kecamatan' => $sekolah->kecamatan ?? '',
+            'kab_kota' => $sekolah->kota ?? '',
+            'propinsi' => $sekolah->provinsi ?? '',
+            'website' => $sekolah->website ?? '',
+            'email' => $sekolah->email ?? '',
+            'nm_kepsek' => $sekolah->kepala_sekolah ?? '',
+            'jenjang' => $sekolah->jenjang ?? 'SD',
         ]];
 
         $ptkRows = Ptk::withoutGlobalScope('schoolOwnership')

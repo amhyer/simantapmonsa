@@ -75,6 +75,7 @@ class ApiKeyController extends Controller
 
     public function destroy(ApiKey $apiKey)
     {
+        $this->authorize('manage', $apiKey);
         $this->ensureKeyAccessible($apiKey);
         $apiKey->delete();
 
@@ -84,6 +85,7 @@ class ApiKeyController extends Controller
 
     public function toggle(ApiKey $apiKey)
     {
+        $this->authorize('manage', $apiKey);
         $this->ensureKeyAccessible($apiKey);
         $apiKey->update(['active' => ! $apiKey->active]);
 

@@ -38,6 +38,7 @@
     <style>
         :root {
             --navy: #1F3864; --navy-dark: #152A4A; --navy-light: #2B4A80;
+            --button-gold: linear-gradient(135deg, #795407, #906606);
             --gold: #B8860B; --gold-light: #D4A017; --gold-gradient: linear-gradient(135deg, #B8860B, #D4A017);
             --bad: #B42318;
             --white: #FFFFFF; --bg: #F8FAFC; --text: #101828; --text-muted: #667085;
@@ -93,7 +94,12 @@
         .btn-nav { padding: 8px 20px; border-radius: 99px; font-weight: 600; font-size: 13px; text-decoration: none; transition: var(--transition); }
         .btn-nav-outline { border: 1.5px solid var(--navy); color: var(--navy); background: transparent; }
         .btn-nav-outline:hover { background: var(--navy); color: #fff; }
-        .btn-nav-primary { background: var(--gold-gradient); color: #fff; border: none; }
+        :is(.btn-nav-primary, .btn-hero-primary, .btn-quiz-finish, .project-updates-link, .btn-cta-primary):focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 7px #172554;
+        }
+        .btn-nav-primary { background: var(--button-gold); color: #fff; border: none; }
         .btn-nav-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(184,134,11,0.35); }
         .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
         .hamburger span { width: 28px; height: 3px; background: var(--navy); border-radius: 99px; transition: var(--transition); }
@@ -110,7 +116,7 @@
         .hero-content p { font-size: 18px; color: var(--text-muted); max-width: 520px; line-height: 1.7; margin-bottom: 32px; }
         .hero-content .cta-group { display: flex; gap: 12px; flex-wrap: wrap; }
         .btn-hero { padding: 14px 32px; border-radius: 99px; font-weight: 700; font-size: 15px; text-decoration: none; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; }
-        .btn-hero-primary { background: var(--gold-gradient); color: #fff; box-shadow: 0 8px 30px rgba(184,134,11,0.3); }
+        .btn-hero-primary { background: var(--button-gold); color: #fff; box-shadow: 0 8px 30px rgba(184,134,11,0.3); }
         .btn-hero-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(184,134,11,0.4); }
         .btn-hero-secondary { background: rgba(255,255,255,0.8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--navy); border: 1.5px solid rgba(31,56,100,0.15); }
         .btn-hero-secondary:hover { background: #fff; border-color: var(--navy); transform: translateY(-3px); }
@@ -196,7 +202,7 @@
         .quiz-nav .btn-quiz { padding: 10px 24px; border-radius: 99px; font-weight: 600; font-size: 14px; border: none; cursor: pointer; transition: var(--transition); }
         .quiz-nav .btn-quiz-prev { background: var(--line); color: var(--text-muted); }
         .quiz-nav .btn-quiz-next { background: var(--navy); color: #fff; }
-        .quiz-nav .btn-quiz-finish { background: var(--gold-gradient); color: #fff; }
+        .quiz-nav .btn-quiz-finish { background: var(--button-gold); color: #fff; }
 
         /* HOW IT WORKS */
         .how-it-works { background: #fff; }
@@ -210,6 +216,7 @@
         /* MODULES */
         .modules { background: var(--bg); }
         .modules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .modules-grid > .module-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
         .module-card { display: flex; gap: 16px; padding: 20px 24px; background: #fff; border-radius: var(--radius); border: 1px solid var(--line); align-items: flex-start; transition: var(--transition); }
         .module-card:hover { border-color: var(--gold); box-shadow: var(--shadow); }
         .module-card .icon { font-size: 28px; flex-shrink: 0; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-radius: 10px; }
@@ -253,7 +260,7 @@
         .project-updates-content { text-align: center; max-width: 600px; margin: 0 auto; }
         .project-updates-content h3 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
         .project-updates-content p { font-size: 16px; color: rgba(255,255,255,0.7); margin-bottom: 24px; }
-        .project-updates-link { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 99px; background: var(--gold-gradient); color: #fff; font-weight: 700; text-decoration: none; transition: var(--transition); }
+        .project-updates-link { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 99px; background: var(--button-gold); color: #fff; font-weight: 700; text-decoration: none; transition: var(--transition); }
         .project-updates-link:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(184, 134, 11, 0.3); color: #fff; }
 
         /* DEDIKASI & UCAPAN TERIMA KASIH */
@@ -291,7 +298,7 @@
         .cta-section p { font-size: 18px; color: rgba(255,255,255,0.7); max-width: 560px; margin: 0 auto 32px; line-height: 1.7; }
         .cta-section .cta-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
         .btn-cta { padding: 14px 36px; border-radius: 99px; font-weight: 700; font-size: 16px; text-decoration: none; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; }
-        .btn-cta-primary { background: var(--gold-gradient); color: #fff; box-shadow: 0 8px 30px rgba(184,134,11,0.3); }
+        .btn-cta-primary { background: var(--button-gold); color: #fff; box-shadow: 0 8px 30px rgba(184,134,11,0.3); }
         .btn-cta-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(184,134,11,0.4); }
         .btn-cta-secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1.5px solid rgba(255,255,255,0.2); }
         .btn-cta-secondary:hover { background: rgba(255,255,255,0.2); transform: translateY(-3px); }
@@ -375,7 +382,7 @@
         @media (max-width: 1024px) {
             .features-grid, .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
             .blog-grid { grid-template-columns: repeat(2, 1fr); }
-            .hero .container { grid-template-columns: 1fr; text-align: center; }
+            .hero .container { grid-template-columns: minmax(0, 1fr); text-align: center; }
             .hero-content p { margin: 0 auto 32px; }
             .hero-content .cta-group, .hero-content .trust { justify-content: center; }
             .hero-image .mockup { max-width: 480px; margin: 0 auto; }
@@ -384,12 +391,20 @@
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
             section { padding: 70px 30px; }
         }
-        @media (max-width: 768px) {
+        @media (max-width: 1100px) {
             .navbar { padding: 12px 20px; }
             .navbar.scrolled { padding: 10px 20px; }
+            .navbar .container { gap: 8px; }
+            .navbar .logo { min-width: 0; }
+            .navbar .logo img { flex-shrink: 0; }
+            .navbar .logo-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .navbar .nav-actions { flex-shrink: 0; gap: 8px; }
             .navbar .nav-links { display: none; }
             .navbar .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: #fff; padding: 20px; box-shadow: var(--shadow-lg); gap: 16px; border-bottom: 2px solid var(--gold); }
-            .hamburger { display: flex; }
+            .navbar .nav-links.open { max-height: calc(100dvh - 76px); overflow-y: auto; }
+            .hamburger { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+        }
+        @media (max-width: 768px) {
             section { padding: 50px 20px; }
             .hero { padding: 90px 20px 40px; min-height: auto; }
             .hero-content h1 { font-size: 30px; }
@@ -401,13 +416,17 @@
             .cta-section p { font-size: 15px; }
             .help-text { display: none; }
             .help-float { padding: 10px 14px; bottom: 20px; right: 16px; border-radius: 50%; width: 48px; height: 48px; justify-content: center; }
-            .dark-toggle { bottom: 80px; right: 16px; width: 40px; height: 40px; font-size: 16px; }
+            .dark-toggle { position: static; width: 40px; height: 40px; font-size: 16px; }
             .scroll-top { bottom: 20px; left: 16px; }
             .cookie-consent { flex-direction: column; text-align: center; padding: 14px 16px; }
-            .navbar .nav-actions { gap: 8px; }
             .btn-nav { font-size: 12px; padding: 6px 14px; }
         }
         @media (max-width: 480px) {
+            .navbar, .navbar.scrolled { padding-inline: 12px; }
+            .navbar .nav-actions > a.btn-nav-outline { display: none; }
+            .navbar .nav-actions .btn-nav { padding-inline: 10px; }
+            .navbar .logo-text { font-size: 17px; }
+            .navbar .logo:has(~ .nav-actions form) .logo-text { display: none; }
             .hero-content h1 { font-size: 26px; }
             .stat-item .number { font-size: 32px; }
             .btn-hero { padding: 12px 20px; font-size: 13px; width: 100%; justify-content: center; }
@@ -417,13 +436,15 @@
             .cta-buttons { flex-direction: column; align-items: center; }
             .btn-cta { width: 100%; justify-content: center; text-align: center; }
             .project-updates { padding: 40px 20px; }
+            .project-updates-content h3 { font-size: 24px; overflow-wrap: anywhere; }
+            .project-updates-link { max-width: 100%; font-size: 14px; }
+            .hero-content .trust { flex-wrap: wrap; gap: 10px 16px; }
             .dedikasi-section { padding: 50px 16px; }
             .dedikasi-hero-card { padding: 24px 16px; }
             .dedikasi-quote { font-size: 15px; }
         }
     </style>
-    <!-- Chart.js for TKA statistics -->
-    @vite('resources/js/charts.js')
+
 </head>
 <body>
 
@@ -463,12 +484,14 @@
                 @endif
                 <a href="{{ route('login') }}" class="btn-nav btn-nav-primary">Login</a>
             @endauth
-            <button type="button" class="hamburger" id="hamburger" aria-label="Menu">
+            <button type="button" class="hamburger" id="hamburger" aria-label="Menu navigasi" aria-controls="navLinks" aria-expanded="false">
                 <span></span><span></span><span></span>
             </button>
         </div>
     </div>
 </nav>
+
+<main id="main-content">
 
 <!-- HERO -->
 <section class="hero" id="hero">
@@ -624,7 +647,7 @@
                 ['🗒️', 'Catatan Siswa', 'Catatan apresiasi, perhatian, dan umum. Terbaca oleh orang tua.'],
                 ['🏡', '7 Kebiasaan Anak Indonesia Hebat', 'Laporan harian dari orang tua: Bangun Pagi, Beribadah, Berolahraga, Makan Sehat, Gemar Belajar, Bermasyarakat, Tidur Cepat.'],
             ] as $i => $modul)
-                <div class="module-card" data-aos="fade-up" data-aos-delay="{{ $i * 100 }}" style="{{ $i === 6 ? 'grid-column: span 2;' : '' }}">
+                <div class="module-card" data-aos="fade-up" data-aos-delay="{{ $i * 100 }}">
                     <div class="icon">{{ $modul[0] }}</div>
                     <div class="content">
                         <h4>{{ $modul[1] }}</h4>
@@ -911,7 +934,11 @@
     }
 </style>
 
+@if(!isset($tkaData['error']))
+    @vite('resources/js/charts.js')
+@endif
 @include('landing.partials.tka-statistik')
+</main>
 
 @include('landing.partials.faq-footer')
 
@@ -972,12 +999,24 @@ document.addEventListener('DOMContentLoaded', function() {
     // Dark Mode
     var darkToggle = document.getElementById('darkToggle');
     if (darkToggle) {
+        const mobileTheme = window.matchMedia('(max-width: 768px)');
+        const originalParent = darkToggle.parentNode;
+        const originalNext = darkToggle.nextSibling;
+        function placeThemeToggle() {
+            if (mobileTheme.matches) document.getElementById('hamburger').before(darkToggle);
+            else originalParent.insertBefore(darkToggle, originalNext);
+        }
+        placeThemeToggle();
+        mobileTheme.addEventListener('change', placeThemeToggle);
+        darkToggle.setAttribute('aria-label', 'Mode gelap');
         var savedTheme = readBrowserPreference('simantap-theme');
+        darkToggle.setAttribute('aria-pressed', String(savedTheme === 'dark'));
         if (savedTheme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); darkToggle.innerHTML = '<i class="fas fa-sun"></i>'; }
         darkToggle.addEventListener('click', function() {
             var current = document.documentElement.getAttribute('data-theme');
             var newTheme = current === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', newTheme);
+            this.setAttribute('aria-pressed', String(newTheme === 'dark'));
             saveBrowserPreference('simantap-theme', newTheme);
             this.innerHTML = newTheme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
             showToast(newTheme === 'dark' ? '🌙 Mode Gelap aktif' : '☀️ Mode Terang aktif', 'success');
@@ -1028,8 +1067,26 @@ document.addEventListener('DOMContentLoaded', function() {
     // Hamburger
     var hamburger = document.getElementById('hamburger'), navLinks = document.getElementById('navLinks');
     if (hamburger && navLinks) {
-        hamburger.addEventListener('click', function() { navLinks.classList.toggle('open'); this.classList.toggle('active'); });
-        navLinks.querySelectorAll('a').forEach(function(link) { link.addEventListener('click', function() { navLinks.classList.remove('open'); hamburger.classList.remove('active'); }); });
+        function setMenuOpen(open) {
+            navLinks.classList.toggle('open', open);
+            hamburger.classList.toggle('active', open);
+            hamburger.setAttribute('aria-expanded', String(open));
+            if (open) navLinks.querySelector('a').focus();
+        }
+        hamburger.addEventListener('click', function() {
+            setMenuOpen(!navLinks.classList.contains('open'));
+        });
+        navLinks.addEventListener('click', function(event) {
+            if (event.target.closest('a')) setMenuOpen(false);
+        });
+        document.addEventListener('keydown', function(event) {
+            if (event.key !== 'Escape' || !navLinks.classList.contains('open')) return;
+            setMenuOpen(false);
+            hamburger.focus();
+        });
+        window.matchMedia('(max-width: 1100px)').addEventListener('change', function() {
+            setMenuOpen(false);
+        });
     }
 
     // Counter Animation

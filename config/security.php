@@ -119,24 +119,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Content-Security-Policy (Report-Only)
+    | Content-Security-Policy (Self-Hosted & Report-Only / Enforce)
     |--------------------------------------------------------------------------
     |
-    | Mode observasi (TIDAK memblokir browser). Aktifkan lewat
-    | SIMANTAP_CSP_REPORT_ONLY=true untuk mengumpulkan laporan pelanggaran
-    | ke POST /csp-report (channel log 'csp', retensi 14 hari).
+    | Mode observasi (TIDAK memblokir browser): SIMANTAP_CSP_REPORT_ONLY=true
+    | untuk mengumpulkan laporan pelanggaran ke POST /csp-report (channel log
+    | 'csp', retensi 14 hari).
+    |
+    | Mode penegakan (enforce): SIMANTAP_CSP_ENFORCE=true menerapkan directive
+    | self-hosted di bawah sebagai header `Content-Security-Policy` (sekaligus
+    | menonaktifkan header Report-Only agar tidak terjadi header ganda).
+    | Jika `SECURITY_CSP` diisi, nilai tersebut menjadi override penuh.
     |
     */
 
     'csp' => [
         'enabled' => (bool) env('SIMANTAP_CSP_REPORT_ONLY', false),
+        'enforce' => (bool) env('SIMANTAP_CSP_ENFORCE', false),
         'report_uri' => '/csp-report',
         'directives' => [
             'default-src' => ["'self'"],
-            'script-src' => ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'https://cdn.jsdelivr.net', 'https://unpkg.com'],
-            'style-src' => ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+            'script-src' => ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+            'style-src' => ["'self'", "'unsafe-inline'"],
             'font-src' => ["'self'", 'data:'],
             'img-src' => ["'self'", 'data:', 'blob:'],
+            'media-src' => ["'self'", 'blob:'],
             'connect-src' => ["'self'"],
             'frame-src' => ["'self'", 'https://www.youtube-nocookie.com'],
             'frame-ancestors' => ["'self'"],
