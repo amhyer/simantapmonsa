@@ -148,10 +148,9 @@ class TkaInovasiController extends Controller
             'catatan_guru' => 'nullable|string|max:1000',
         ]);
 
-        $recommendation->update([
-            'status_tindak_lanjut' => $validated['status_tindak_lanjut'],
-            'catatan_guru' => $validated['catatan_guru'] ?? null,
-        ]);
+        $recommendation->status_tindak_lanjut = $validated['status_tindak_lanjut'];
+        $recommendation->catatan_guru = $validated['catatan_guru'] ?? null;
+        $recommendation->save();
 
         return back()->with('success', 'Status tindak lanjut pembelajaran berhasil disimpan.');
     }

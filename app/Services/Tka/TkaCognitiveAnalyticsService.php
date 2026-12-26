@@ -369,32 +369,34 @@ class TkaCognitiveAnalyticsService
             ->first();
 
         if ($existing) {
-            $existing->update([
-                'dibuat_oleh' => $actorId ?? $existing->dibuat_oleh,
-                'zona_kemampuan' => $profile['zona_kemampuan'],
-                'skor_kognitif' => $profile['skor_kognitif'],
-                'rata_rata_pembanding' => $profile['rata_rata_pembanding'],
-                'indikator_lemah' => $lemah,
-                'indikator_kuat' => $kuat,
-                'paket_tindak_lanjut' => $paketTindakLanjut,
-            ]);
+            $existing->dibuat_oleh = $actorId ?? $existing->dibuat_oleh;
+            $existing->zona_kemampuan = $profile['zona_kemampuan'];
+            $existing->skor_kognitif = $profile['skor_kognitif'];
+            $existing->rata_rata_pembanding = $profile['rata_rata_pembanding'];
+            $existing->indikator_lemah = $lemah;
+            $existing->indikator_kuat = $kuat;
+            $existing->paket_tindak_lanjut = $paketTindakLanjut;
+            $existing->save();
 
             return $existing->fresh();
         }
 
-        return LearningRecommendation::create([
-            'tenant_id' => $siswa->tenant_id,
-            'siswa_id' => $siswa->id,
+        $recommendation = new LearningRecommendation([
             'semester_id' => $resolvedSemesterId,
-            'dibuat_oleh' => $actorId,
-            'zona_kemampuan' => $profile['zona_kemampuan'],
-            'skor_kognitif' => $profile['skor_kognitif'],
-            'rata_rata_pembanding' => $profile['rata_rata_pembanding'],
             'indikator_lemah' => $lemah,
             'indikator_kuat' => $kuat,
             'paket_tindak_lanjut' => $paketTindakLanjut,
-            'status_tindak_lanjut' => 'direkomendasikan',
         ]);
+        $recommendation->tenant_id = $siswa->tenant_id;
+        $recommendation->siswa_id = $siswa->id;
+        $recommendation->dibuat_oleh = $actorId;
+        $recommendation->zona_kemampuan = $profile['zona_kemampuan'];
+        $recommendation->skor_kognitif = $profile['skor_kognitif'];
+        $recommendation->rata_rata_pembanding = $profile['rata_rata_pembanding'];
+        $recommendation->status_tindak_lanjut = 'direkomendasikan';
+        $recommendation->save();
+
+        return $recommendation;
     }
 
     /**

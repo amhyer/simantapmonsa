@@ -27,10 +27,12 @@ use App\Models\SchoolSupportTicket;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\TenantInvoice;
+use App\Models\Tka\AdaptiveSimulation;
 use App\Models\Tka\AssessmentItem;
 use App\Models\Tka\Dimension;
 use App\Models\Tka\EarlyWarning;
 use App\Models\Tka\Kesiapan\TindakLanjut;
+use App\Models\Tka\LearningRecommendation;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
@@ -343,6 +345,28 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($tindakLanjut->disunting_guru);
         $this->assertNull($tindakLanjut->dibuat_oleh);
         $this->assertNull($tindakLanjut->diubah_oleh);
+
+        $rekomendasi = new LearningRecommendation;
+        $rekomendasi->fill([
+            'semester_id' => 3,
+            'catatan_guru' => 'Catatan pendampingan sah',
+            'tenant_id' => 999,
+            'siswa_id' => 44,
+            'dibuat_oleh' => 55,
+            'status_tindak_lanjut' => 'tuntas',
+            'zona_kemampuan' => 'di_atas_rata_rata',
+            'skor_kognitif' => 99.5,
+            'rata_rata_pembanding' => 99.5,
+        ]);
+        $this->assertSame(3, $rekomendasi->semester_id);
+        $this->assertSame('Catatan pendampingan sah', $rekomendasi->catatan_guru);
+        $this->assertNull($rekomendasi->tenant_id);
+        $this->assertNull($rekomendasi->siswa_id);
+        $this->assertNull($rekomendasi->dibuat_oleh);
+        $this->assertNull($rekomendasi->status_tindak_lanjut);
+        $this->assertNull($rekomendasi->zona_kemampuan);
+        $this->assertNull($rekomendasi->skor_kognitif);
+        $this->assertNull($rekomendasi->rata_rata_pembanding);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -1875,5 +1899,161 @@ class ModelMassAssignmentHardeningTest extends TestCase
         } finally {
             Carbon::setTestNow();
         }
+    }
+
+    public function test_http_tka_learning_recommendation_melindungi_kepemilikan_analitik_dan_regenerasi(): void
+    {
+        config(['tenant.multi_tenant' => true]);
+
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Rekomendasi MA A',
+            'npsn' => '40320121',
+            'subdomain' => 'rekomendasi-ma-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Rekomendasi MA B',
+            'npsn' => '40320122',
+            'subdomain' => 'rekomendasi-ma-b',
+            'aktif' => true,
+        ]);
+
+        Semester::create([
+            'semester_id' => '20261',
+            'tahun_ajaran' => '2026/2027',
+            'nama_semester' => 'ganjil',
+        ]);
+
+        $guruA1 = User::factory()->guru()->create(['tenant_id' => $tenantA->id]);
+        $guruA2 = User::factory()->guru()->create(['tenant_id' => $tenantA->id]);
+        $guruB = User::factory()->guru()->create(['tenant_id' => $tenantB->id]);
+
+        $siswaA = TenantContext::run($tenantA->id, function () use ($guruA1): Siswa {
+            $siswa = Siswa::create([
+                'uuid' => (string) Str::uuid(),
+                'guru_id' => $guruA1->id,
+                'nama_guru' => $guruA1->nama_lengkap,
+                'nis' => 'LR-MA-001',
+                'nama_peserta_didik' => 'Siswa Rekomendasi A',
+                'kelas' => '6A',
+                'jenis_kelamin' => 'L',
+                'aktif' => true,
+            ]);
+
+            AdaptiveSimulation::create([
+                'siswa_id' => $siswa->id,
+                'paket_kode' => 'logika',
+                'paket_judul' => 'Simulasi Logika A',
+                'mode_simulasi' => 'adaptif',
+                'tingkat_awal' => 'sedang',
+                'tingkat_akhir' => 'mudah',
+                'target_soal' => 6,
+                'total_soal' => 6,
+                'benar' => 3,
+                'skor_akhir' => 50,
+                'level_capaian' => 'Dasar',
+                'durasi_detik' => 180,
+                'skor_indikator' => ['Logika & Penalaran Kritis' => 50],
+                'status' => 'selesai',
+                'submitted_at' => now()->subDay(),
+            ]);
+
+            return $siswa;
+        });
+
+        $siswaB = TenantContext::run($tenantB->id, function () use ($guruB): Siswa {
+            return Siswa::create([
+                'uuid' => (string) Str::uuid(),
+                'guru_id' => $guruB->id,
+                'nama_guru' => $guruB->nama_lengkap,
+                'nis' => 'LR-MA-002',
+                'nama_peserta_didik' => 'Siswa Rekomendasi B',
+                'kelas' => '6A',
+                'jenis_kelamin' => 'P',
+                'aktif' => true,
+            ]);
+        });
+
+        // 1. Generate rekomendasi oleh guruA1 menetapkan 7 atribut sensitif secara eksplisit dari server
+        $this->actingAs($guruA1)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('guru.tka.rekomendasi.generate'), ['siswa_uuid' => $siswaA->uuid])
+            ->assertRedirect();
+
+        $rekomendasi = LearningRecommendation::withoutGlobalScopes()
+            ->where('siswa_id', $siswaA->id)
+            ->firstOrFail();
+
+        $this->assertSame($tenantA->id, (int) $rekomendasi->tenant_id);
+        $this->assertSame($siswaA->id, (int) $rekomendasi->siswa_id);
+        $this->assertSame($guruA1->id, (int) $rekomendasi->dibuat_oleh);
+        $this->assertSame('direkomendasikan', $rekomendasi->status_tindak_lanjut);
+        $zonaAwal = $rekomendasi->zona_kemampuan;
+        $skorAwal = (float) $rekomendasi->skor_kognitif;
+        $rataAwal = (float) $rekomendasi->rata_rata_pembanding;
+
+        // 2. Guru pemilik memperbarui status & catatan sambil mencoba menyuntikkan kepemilikan & metrik analitik
+        $this->actingAs($guruA1)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('guru.tka.rekomendasi.update', $rekomendasi), [
+                'status_tindak_lanjut' => 'berjalan',
+                'catatan_guru' => 'Pendampingan klinik logika tiap Rabu.',
+                'tenant_id' => $tenantB->id,
+                'siswa_id' => $siswaB->id,
+                'dibuat_oleh' => $guruB->id,
+                'zona_kemampuan' => 'di_atas_rata_rata',
+                'skor_kognitif' => 99.5,
+                'rata_rata_pembanding' => 99.5,
+            ])
+            ->assertRedirect();
+
+        $rekomendasi->refresh();
+        $this->assertSame('berjalan', $rekomendasi->status_tindak_lanjut);
+        $this->assertSame('Pendampingan klinik logika tiap Rabu.', $rekomendasi->catatan_guru);
+        $this->assertSame($tenantA->id, (int) $rekomendasi->tenant_id);
+        $this->assertSame($siswaA->id, (int) $rekomendasi->siswa_id);
+        $this->assertSame($guruA1->id, (int) $rekomendasi->dibuat_oleh);
+        $this->assertSame($zonaAwal, $rekomendasi->zona_kemampuan);
+        $this->assertEquals($skorAwal, (float) $rekomendasi->skor_kognitif);
+        $this->assertEquals($rataAwal, (float) $rekomendasi->rata_rata_pembanding);
+
+        // 3. Regenerasi rekomendasi tidak menggandakan record & tidak menimpa status maupun catatan guru
+        $idAwal = $rekomendasi->id;
+        $this->actingAs($guruA1)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('guru.tka.rekomendasi.generate'), ['siswa_uuid' => $siswaA->uuid])
+            ->assertRedirect();
+
+        $this->assertSame(1, LearningRecommendation::withoutGlobalScopes()->where('siswa_id', $siswaA->id)->count());
+        $rekomendasi->refresh();
+        $this->assertSame($idAwal, $rekomendasi->id);
+        $this->assertSame('berjalan', $rekomendasi->status_tindak_lanjut);
+        $this->assertSame('Pendampingan klinik logika tiap Rabu.', $rekomendasi->catatan_guru);
+
+        // 4. Guru lain di sekolah sama ditolak 403
+        $this->actingAs($guruA2)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('guru.tka.rekomendasi.update', $rekomendasi), [
+                'status_tindak_lanjut' => 'tuntas',
+                'catatan_guru' => 'Percobaan guru lain',
+            ])
+            ->assertForbidden();
+
+        $rekomendasi->refresh();
+        $this->assertSame('berjalan', $rekomendasi->status_tindak_lanjut);
+
+        // 5. Guru tenant lain ditolak 404
+        $this->actingAs($guruB)
+            ->withSession(['active_tenant_id' => $tenantB->id])
+            ->post(route('guru.tka.rekomendasi.update', $rekomendasi), [
+                'status_tindak_lanjut' => 'tuntas',
+                'catatan_guru' => 'Percobaan lintas tenant',
+            ])
+            ->assertNotFound();
+
+        $rekomendasi->refresh();
+        $this->assertSame('berjalan', $rekomendasi->status_tindak_lanjut);
     }
 }

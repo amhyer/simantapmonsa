@@ -18,17 +18,10 @@ class LearningRecommendation extends Model
 
     protected $fillable = [
         'uuid',
-        'tenant_id',
-        'siswa_id',
         'semester_id',
-        'dibuat_oleh',
-        'zona_kemampuan',
-        'skor_kognitif',
-        'rata_rata_pembanding',
         'indikator_lemah',
         'indikator_kuat',
         'paket_tindak_lanjut',
-        'status_tindak_lanjut',
         'catatan_guru',
     ];
 
