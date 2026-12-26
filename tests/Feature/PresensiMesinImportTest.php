@@ -138,7 +138,7 @@ class PresensiMesinImportTest extends TestCase
             'nik' => '7309082109930003',
         ]);
 
-        PresensiPegawai::create([
+        PresensiPegawai::forceCreate([
             'user_id' => $guru->id,
             'tanggal' => '2026-06-04',
             'status' => 'hadir',

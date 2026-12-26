@@ -127,7 +127,7 @@ class AuditTahap1P0FixTest extends TestCase
             'aktif' => true,
         ]);
 
-        $record = PresensiPegawai::create([
+        $record = PresensiPegawai::forceCreate([
             'tenant_id' => $tenantA->id,
             'user_id' => $guru->id,
             'tanggal' => '2026-12-10',

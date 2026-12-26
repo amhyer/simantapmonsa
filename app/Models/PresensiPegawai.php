@@ -13,7 +13,6 @@ class PresensiPegawai extends Model
     protected $table = 'presensi_pegawai';
 
     protected $fillable = [
-        'tenant_id',
         'user_id',
         'tanggal',
         'status',
@@ -30,8 +29,6 @@ class PresensiPegawai extends Model
         'metode',
         'metode_masuk',
         'metode_pulang',
-        'diperbarui_oleh',
-        'alasan_koreksi',
     ];
 
     protected function casts(): array

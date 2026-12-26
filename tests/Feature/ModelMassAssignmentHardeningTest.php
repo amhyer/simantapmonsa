@@ -14,7 +14,9 @@ use App\Models\Elearning\KelasDigitalPertemuan;
 use App\Models\Elearning\KelasDigitalTugas;
 use App\Models\Nilai;
 use App\Models\PembelajaranMendalam\SupervisiPm;
+use App\Models\PresensiLokasi;
 use App\Models\PresensiMesinSyncLog;
+use App\Models\PresensiPegawai;
 use App\Models\Rombel;
 use App\Models\SchoolSupportTicket;
 use App\Models\Semester;
@@ -26,8 +28,10 @@ use App\Models\Tka\EarlyWarning;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\PresensiMesinService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -226,6 +230,23 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($warning->status);
         $this->assertNull($warning->ditangani_oleh);
         $this->assertNull($warning->tanggal_selesai);
+
+        $presensi = new PresensiPegawai;
+        $presensi->fill([
+            'user_id' => 12,
+            'tanggal' => '2026-10-20',
+            'status' => 'hadir',
+            'metode' => 'gps',
+            'tenant_id' => 999,
+            'diperbarui_oleh' => 77,
+            'alasan_koreksi' => 'Koreksi palsu lewat mass assignment',
+        ]);
+        $this->assertSame(12, $presensi->user_id);
+        $this->assertSame('hadir', $presensi->status);
+        $this->assertSame('gps', $presensi->metode);
+        $this->assertNull($presensi->tenant_id);
+        $this->assertNull($presensi->diperbarui_oleh);
+        $this->assertNull($presensi->alasan_koreksi);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -1006,5 +1027,155 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertSame('selesai', $warning->status);
         $this->assertSame($adminA->id, (int) $warning->ditangani_oleh);
         $this->assertNotNull($warning->tanggal_selesai);
+    }
+
+    public function test_http_dan_mesin_presensi_pegawai_melindungi_tenant_dan_audit_koreksi(): void
+    {
+        config(['tenant.multi_tenant' => true]);
+
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Presensi MA A',
+            'npsn' => '40320071',
+            'subdomain' => 'presensi-ma-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Presensi MA B',
+            'npsn' => '40320072',
+            'subdomain' => 'presensi-ma-b',
+            'aktif' => true,
+        ]);
+
+        $adminA = User::factory()->admin()->create(['tenant_id' => $tenantA->id]);
+        $guruA = User::factory()->guru()->create([
+            'tenant_id' => $tenantA->id,
+            'nik' => '7309082109930071',
+        ]);
+        $guruB = User::factory()->guru()->create([
+            'tenant_id' => $tenantB->id,
+            'nik' => '7309082109930072',
+        ]);
+
+        TenantContext::run($tenantA->id, function () use ($adminA): void {
+            PresensiLokasi::create([
+                'nama' => 'Halaman Sekolah A',
+                'latitude' => -5.147665,
+                'longitude' => 119.432732,
+                'radius_meter' => 250,
+                'akurasi_maksimal_meter' => 100,
+                'aktif' => true,
+                'dibuat_oleh' => $adminA->id,
+            ]);
+        });
+
+        // 1. Jalur Pegawai mencoba menyuntikkan tenant_id, diperbarui_oleh, dan alasan_koreksi
+        $this->actingAs($guruA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->postJson(route('presensi.pegawai.masuk'), [
+                'latitude' => -5.147665,
+                'longitude' => 119.432732,
+                'accuracy' => 10,
+                'tenant_id' => $tenantB->id,
+                'diperbarui_oleh' => $adminA->id,
+                'alasan_koreksi' => 'Injeksi pegawai',
+            ])
+            ->assertOk();
+
+        $recordGps = PresensiPegawai::withoutGlobalScopes()
+            ->where('user_id', $guruA->id)
+            ->whereDate('tanggal', now()->toDateString())
+            ->firstOrFail();
+
+        $this->assertSame($tenantA->id, (int) $recordGps->tenant_id);
+        $this->assertNull($recordGps->diperbarui_oleh);
+        $this->assertNull($recordGps->alasan_koreksi);
+
+        // 2. Jalur Mesin menetapkan diperbarui_oleh secara eksplisit & menghormati isolasi tenant
+        $hasilMesin = TenantContext::run($tenantA->id, function () use ($adminA): array {
+            return app(PresensiMesinService::class)->importScans([
+                [
+                    'nik' => '7309082109930071',
+                    'waktu' => Carbon::parse('2026-08-21 07:05:00'),
+                    'jenis' => 'masuk',
+                ],
+                [
+                    'nik' => '7309082109930072',
+                    'waktu' => Carbon::parse('2026-08-21 07:06:00'),
+                    'jenis' => 'masuk',
+                ],
+            ], $adminA->id);
+        });
+
+        $this->assertSame(1, $hasilMesin['dibuat']);
+        $this->assertSame(1, $hasilMesin['nik_tidak_dikenal']);
+
+        $recordMesin = PresensiPegawai::withoutGlobalScopes()
+            ->where('user_id', $guruA->id)
+            ->whereDate('tanggal', '2026-08-21')
+            ->firstOrFail();
+
+        $this->assertSame($tenantA->id, (int) $recordMesin->tenant_id);
+        $this->assertSame($adminA->id, (int) $recordMesin->diperbarui_oleh);
+        $this->assertNull($recordMesin->alasan_koreksi);
+
+        $terlihatDiTenantB = TenantContext::run($tenantB->id, function () use ($recordMesin): bool {
+            return PresensiPegawai::whereKey($recordMesin->id)->exists();
+        });
+        $this->assertFalse($terlihatDiTenantB);
+
+        // 3. Jalur Koreksi Manual Admin menyimpan diperbarui_oleh & alasan_koreksi pada tenant sah
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.presensi.pegawai.koreksi'), [
+                'user_id' => $guruA->id,
+                'tanggal' => '2026-08-22',
+                'status' => 'hadir',
+                'jam_masuk' => '07:45',
+                'jam_pulang' => '15:00',
+                'alasan_koreksi' => 'Koreksi sah oleh admin sekolah.',
+                'tenant_id' => $tenantB->id,
+            ])
+            ->assertRedirect();
+
+        $recordAdmin = PresensiPegawai::withoutGlobalScopes()
+            ->where('user_id', $guruA->id)
+            ->whereDate('tanggal', '2026-08-22')
+            ->firstOrFail();
+
+        $this->assertSame($tenantA->id, (int) $recordAdmin->tenant_id);
+        $this->assertSame('admin', $recordAdmin->metode);
+        $this->assertSame($adminA->id, (int) $recordAdmin->diperbarui_oleh);
+        $this->assertSame('Koreksi sah oleh admin sekolah.', $recordAdmin->alasan_koreksi);
+
+        // 4. Scan mesin tidak menimpa koreksi manual admin maupun alasan_koreksi
+        $hasilLindungi = TenantContext::run($tenantA->id, function () use ($adminA): array {
+            return app(PresensiMesinService::class)->importScans([
+                [
+                    'nik' => '7309082109930071',
+                    'waktu' => Carbon::parse('2026-08-22 06:30:00'),
+                    'jenis' => 'masuk',
+                ],
+            ], $adminA->id);
+        });
+
+        $this->assertSame(1, $hasilLindungi['dilindungi']);
+        $recordAdmin->refresh();
+        $this->assertSame('admin', $recordAdmin->metode);
+        $this->assertSame('07:45:00', $recordAdmin->waktu_masuk->format('H:i:s'));
+        $this->assertSame('Koreksi sah oleh admin sekolah.', $recordAdmin->alasan_koreksi);
+
+        // 5. Admin tenant A ditolak mengoreksi pegawai milik tenant B
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.presensi.pegawai.koreksi'), [
+                'user_id' => $guruB->id,
+                'tanggal' => '2026-08-22',
+                'status' => 'hadir',
+                'jam_masuk' => '07:45',
+                'alasan_koreksi' => 'Percobaan lintas tenant',
+            ])
+            ->assertNotFound();
     }
 }
