@@ -14,8 +14,7 @@ class TindakLanjutRevisi extends Model
     protected $table = 'tka_kesiapan_tindak_lanjut_revisi';
 
     protected $fillable = [
-        'tenant_id', 'tindak_lanjut_id', 'user_id', 'status_sebelum', 'status_sesudah',
-        'rekomendasi_sebelum', 'rekomendasi_sesudah', 'catatan', 'alasan',
+        'catatan', 'alasan',
     ];
 
     public function user(): BelongsTo

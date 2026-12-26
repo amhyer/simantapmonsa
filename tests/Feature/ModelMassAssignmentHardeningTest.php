@@ -32,6 +32,7 @@ use App\Models\Tka\AssessmentItem;
 use App\Models\Tka\Dimension;
 use App\Models\Tka\EarlyWarning;
 use App\Models\Tka\Kesiapan\TindakLanjut;
+use App\Models\Tka\Kesiapan\TindakLanjutRevisi;
 use App\Models\Tka\LearningRecommendation;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
@@ -367,6 +368,28 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($rekomendasi->zona_kemampuan);
         $this->assertNull($rekomendasi->skor_kognitif);
         $this->assertNull($rekomendasi->rata_rata_pembanding);
+
+        $revisi = new TindakLanjutRevisi;
+        $revisi->fill([
+            'catatan' => 'Catatan revisi sah',
+            'alasan' => 'Alasan revisi sah',
+            'tenant_id' => 999,
+            'tindak_lanjut_id' => 88,
+            'user_id' => 77,
+            'status_sebelum' => 'selesai',
+            'status_sesudah' => 'ditolak',
+            'rekomendasi_sebelum' => 'Snapshot sebelum palsu',
+            'rekomendasi_sesudah' => 'Snapshot sesudah palsu',
+        ]);
+        $this->assertSame('Catatan revisi sah', $revisi->catatan);
+        $this->assertSame('Alasan revisi sah', $revisi->alasan);
+        $this->assertNull($revisi->tenant_id);
+        $this->assertNull($revisi->tindak_lanjut_id);
+        $this->assertNull($revisi->user_id);
+        $this->assertNull($revisi->status_sebelum);
+        $this->assertNull($revisi->status_sesudah);
+        $this->assertNull($revisi->rekomendasi_sebelum);
+        $this->assertNull($revisi->rekomendasi_sesudah);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -1829,6 +1852,12 @@ class ModelMassAssignmentHardeningTest extends TestCase
                     'alasan' => 'Tinjauan awal wali kelas',
                     'tenant_id' => $tenantB->id,
                     'siswa_id' => $siswaB->id,
+                    'tindak_lanjut_id' => 99999,
+                    'user_id' => $guruB->id,
+                    'status_sebelum' => 'selesai',
+                    'status_sesudah' => 'ditolak',
+                    'rekomendasi_sebelum' => 'Snapshot palsu sebelum',
+                    'rekomendasi_sesudah' => 'Snapshot palsu sesudah',
                     'dibuat_oleh' => $guruB->id,
                     'diubah_oleh' => $guruB->id,
                     'disunting_guru' => true,
@@ -1844,9 +1873,15 @@ class ModelMassAssignmentHardeningTest extends TestCase
             $this->assertSame($guruA->id, (int) $tl->diubah_oleh);
 
             $revisi1 = $tl->revisi()->withoutGlobalScopes()->firstOrFail();
+            $this->assertSame($tenantA->id, (int) $revisi1->tenant_id);
+            $this->assertSame($tl->id, (int) $revisi1->tindak_lanjut_id);
+            $this->assertSame($guruA->id, (int) $revisi1->user_id);
             $this->assertSame('disarankan', $revisi1->status_sebelum);
             $this->assertSame('ditinjau', $revisi1->status_sesudah);
-            $this->assertSame($guruA->id, (int) $revisi1->user_id);
+            $this->assertSame($teksAwal, $revisi1->rekomendasi_sebelum);
+            $this->assertSame($teksAwal, $revisi1->rekomendasi_sesudah);
+            $this->assertSame('Ditinjau awal', $revisi1->catatan);
+            $this->assertSame('Tinjauan awal wali kelas', $revisi1->alasan);
 
             // 3. Perbarui teks rekomendasi -> disunting_guru menjadi true meski payload menyuntikkan false
             $this->actingAs($guruA)
@@ -1858,6 +1893,12 @@ class ModelMassAssignmentHardeningTest extends TestCase
                     'alasan' => 'Diselaraskan jadwal remedial',
                     'tenant_id' => $tenantB->id,
                     'siswa_id' => $siswaB->id,
+                    'tindak_lanjut_id' => 88888,
+                    'user_id' => $guruB->id,
+                    'status_sebelum' => 'ditolak',
+                    'status_sesudah' => 'selesai',
+                    'rekomendasi_sebelum' => 'Snapshot palsu #2',
+                    'rekomendasi_sesudah' => 'Snapshot palsu #2 akhir',
                     'diubah_oleh' => $guruB->id,
                     'disunting_guru' => false,
                 ])
@@ -1872,6 +1913,17 @@ class ModelMassAssignmentHardeningTest extends TestCase
             $this->assertSame($guruA->id, (int) $tl->dibuat_oleh);
             $this->assertSame($guruA->id, (int) $tl->diubah_oleh);
             $this->assertSame(2, $tl->revisi()->withoutGlobalScopes()->count());
+
+            $revisi2 = $tl->revisi()->withoutGlobalScopes()->firstOrFail();
+            $this->assertSame($tenantA->id, (int) $revisi2->tenant_id);
+            $this->assertSame($tl->id, (int) $revisi2->tindak_lanjut_id);
+            $this->assertSame($guruA->id, (int) $revisi2->user_id);
+            $this->assertSame('ditinjau', $revisi2->status_sebelum);
+            $this->assertSame('berjalan', $revisi2->status_sesudah);
+            $this->assertSame($teksAwal, $revisi2->rekomendasi_sebelum);
+            $this->assertSame('Latihan intensif pecahan 2x sepekan.', $revisi2->rekomendasi_sesudah);
+            $this->assertSame('Didampingi kelompok kecil', $revisi2->catatan);
+            $this->assertSame('Diselaraskan jadwal remedial', $revisi2->alasan);
 
             // 4. Pemanggilan susun() ulang tidak menimpa suntingan manual guru
             $this->actingAs($guruA)

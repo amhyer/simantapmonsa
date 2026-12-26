@@ -142,17 +142,18 @@ class RekomendasiService
             $catatan = array_key_exists('catatan_guru', $data) ? $data['catatan_guru'] : $tl->catatan_guru;
             $alasan = isset($data['alasan']) && trim((string) $data['alasan']) !== '' ? trim((string) $data['alasan']) : null;
 
-            TindakLanjutRevisi::create([
-                'tenant_id' => $tl->tenant_id,
-                'tindak_lanjut_id' => $tl->id,
-                'user_id' => $guru->id,
-                'status_sebelum' => $tl->status,
-                'status_sesudah' => $statusBaru,
-                'rekomendasi_sebelum' => $tl->rekomendasi,
-                'rekomendasi_sesudah' => $teksBaru,
+            $revisi = new TindakLanjutRevisi([
                 'catatan' => $catatan,
                 'alasan' => $alasan,
             ]);
+            $revisi->tenant_id = $tl->tenant_id;
+            $revisi->tindak_lanjut_id = $tl->id;
+            $revisi->user_id = $guru->id;
+            $revisi->status_sebelum = $tl->status;
+            $revisi->status_sesudah = $statusBaru;
+            $revisi->rekomendasi_sebelum = $tl->rekomendasi;
+            $revisi->rekomendasi_sesudah = $teksBaru;
+            $revisi->save();
 
             $teksBerubah = $teksBaru !== $tl->rekomendasi;
             $tl->status = $statusBaru;
