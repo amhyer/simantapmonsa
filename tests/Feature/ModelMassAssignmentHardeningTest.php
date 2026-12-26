@@ -7,9 +7,15 @@ use App\Models\CbtResult;
 use App\Models\DapodikConfig;
 use App\Models\DapodikImportLog;
 use App\Models\DapodikSyncLog;
+use App\Models\Elearning\KelasDigital;
+use App\Models\Elearning\KelasDigitalModul;
+use App\Models\Elearning\KelasDigitalPengumpulan;
+use App\Models\Elearning\KelasDigitalPertemuan;
+use App\Models\Elearning\KelasDigitalTugas;
 use App\Models\Nilai;
 use App\Models\PembelajaranMendalam\SupervisiPm;
 use App\Models\PresensiMesinSyncLog;
+use App\Models\Rombel;
 use App\Models\SchoolSupportTicket;
 use App\Models\Semester;
 use App\Models\Siswa;
@@ -183,6 +189,26 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($supervisi->pengawas_id);
         $this->assertNull($supervisi->status_pengawas);
         $this->assertNull($supervisi->diverifikasi_pengawas_at);
+
+        $pengumpulan = new KelasDigitalPengumpulan;
+        $pengumpulan->fill([
+            'jawaban_teks' => 'Jawaban sah siswa',
+            'tenant_id' => 999,
+            'status' => 'dinilai',
+            'nilai' => 100,
+            'catatan_guru' => 'Nilai palsu',
+            'dinilai_oleh' => 33,
+            'dinilai_pada' => now(),
+            'nilai_id' => 444,
+        ]);
+        $this->assertSame('Jawaban sah siswa', $pengumpulan->jawaban_teks);
+        $this->assertNull($pengumpulan->tenant_id);
+        $this->assertNull($pengumpulan->status);
+        $this->assertNull($pengumpulan->nilai);
+        $this->assertNull($pengumpulan->catatan_guru);
+        $this->assertNull($pengumpulan->dinilai_oleh);
+        $this->assertNull($pengumpulan->dinilai_pada);
+        $this->assertNull($pengumpulan->nilai_id);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -671,5 +697,161 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertSame($pengawasA->id, (int) $sup2->pengawas_id);
         $this->assertSame(SupervisiPm::PENGAWAS_PEMBINAAN, $sup2->status_pengawas);
         $this->assertNotNull($sup2->diverifikasi_pengawas_at);
+    }
+
+    public function test_http_kelas_digital_pengumpulan_memisahkan_kewenangan_siswa_guru_dan_mengabaikan_injeksi(): void
+    {
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Kelas Digital MA A',
+            'npsn' => '40320051',
+            'subdomain' => 'kelas-digital-ma-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Kelas Digital MA B',
+            'npsn' => '40320052',
+            'subdomain' => 'kelas-digital-ma-b',
+            'aktif' => true,
+        ]);
+
+        $guruA = User::factory()->guru()->create(['tenant_id' => $tenantA->id]);
+
+        [$semesterA, $rombelA, $siswaA, $kelasA, $tugasA] = TenantContext::run($tenantA->id, function () use ($guruA): array {
+            $semester = Semester::create([
+                'semester_id' => '20261',
+                'tahun_ajaran' => '2026/2027',
+                'nama_semester' => 'ganjil',
+            ]);
+            $rombel = Rombel::create([
+                'dapodik_id' => (string) Str::uuid(),
+                'semester_id' => $semester->id,
+                'nama_rombel' => 'Kelas 5A',
+                'tingkat' => 5,
+                'guru_id' => $guruA->id,
+            ]);
+            $siswa = Siswa::create([
+                'uuid' => (string) Str::uuid(),
+                'guru_id' => $guruA->id,
+                'nama_guru' => $guruA->nama_lengkap,
+                'rombel_id' => $rombel->id,
+                'nis' => 'KD-MA-001',
+                'nisn' => '0050010011',
+                'nama_peserta_didik' => 'Siswa Kelas Digital A',
+                'kelas' => 'Kelas 5A',
+                'jenis_kelamin' => 'L',
+                'aktif' => true,
+            ]);
+            $kelas = KelasDigital::create([
+                'guru_id' => $guruA->id,
+                'rombel_id' => $rombel->id,
+                'semester_id' => $semester->id,
+                'nama_kelas' => 'Matematika 5A',
+                'mata_pelajaran' => 'Matematika',
+                'kelas' => 'Kelas 5A',
+                'aktif' => true,
+            ]);
+            $modul = KelasDigitalModul::create([
+                'kelas_digital_id' => $kelas->id,
+                'judul' => 'Bab 1 Pecahan',
+                'urutan' => 1,
+                'dipublikasikan' => true,
+            ]);
+            $pertemuan = KelasDigitalPertemuan::create([
+                'modul_id' => $modul->id,
+                'judul' => 'Pertemuan 1',
+                'urutan' => 1,
+                'dipublikasikan' => true,
+            ]);
+            $tugas = KelasDigitalTugas::create([
+                'kelas_digital_id' => $kelas->id,
+                'pertemuan_id' => $pertemuan->id,
+                'guru_id' => $guruA->id,
+                'judul' => 'Latihan Pecahan',
+                'instruksi' => 'Jawab soal pecahan.',
+                'tipe_pengumpulan' => 'teks',
+                'nilai_maksimal' => 100,
+                'sinkron_ke_nilai' => true,
+            ]);
+
+            return [$semester, $rombel, $siswa, $kelas, $tugas];
+        });
+
+        $userSiswaA = User::factory()->siswa()->create([
+            'tenant_id' => $tenantA->id,
+            'terhubung_dengan' => [$siswaA->id],
+        ]);
+
+        // 1. Siswa mengumpulkan tugas sambil mencoba menyuntikkan nilai, status=dinilai, penilai, & tenant lain
+        $this->actingAs($userSiswaA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('siswa.kelas-digital.tugas.kumpul', [$kelasA, $tugasA]), [
+                'jawaban_teks' => 'Jawaban pertama siswa',
+                'tenant_id' => $tenantB->id,
+                'status' => 'dinilai',
+                'nilai' => 100,
+                'catatan_guru' => 'Nilai palsu dari siswa',
+                'dinilai_oleh' => $guruA->id,
+                'dinilai_pada' => now()->toDateTimeString(),
+                'nilai_id' => 9999,
+            ])
+            ->assertRedirect();
+
+        $pengumpulan = KelasDigitalPengumpulan::withoutGlobalScopes()->latest('id')->firstOrFail();
+        $this->assertSame($tenantA->id, (int) $pengumpulan->tenant_id);
+        $this->assertSame('dikumpulkan', $pengumpulan->status);
+        $this->assertSame('Jawaban pertama siswa', $pengumpulan->jawaban_teks);
+        $this->assertNull($pengumpulan->nilai);
+        $this->assertNull($pengumpulan->catatan_guru);
+        $this->assertNull($pengumpulan->dinilai_oleh);
+        $this->assertNull($pengumpulan->dinilai_pada);
+        $this->assertNull($pengumpulan->nilai_id);
+
+        // 2. Siswa memperbarui pengumpulan: tenant_id lama tidak berubah & kolom penilaian tetap null
+        $this->actingAs($userSiswaA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('siswa.kelas-digital.tugas.kumpul', [$kelasA, $tugasA]), [
+                'jawaban_teks' => 'Jawaban revisi siswa',
+                'tenant_id' => $tenantB->id,
+                'status' => 'dinilai',
+                'nilai' => 99,
+                'catatan_guru' => 'Bypass revisi',
+                'dinilai_oleh' => $guruA->id,
+            ])
+            ->assertRedirect();
+
+        $pengumpulan->refresh();
+        $this->assertSame($tenantA->id, (int) $pengumpulan->tenant_id);
+        $this->assertSame('dikumpulkan', $pengumpulan->status);
+        $this->assertSame('Jawaban revisi siswa', $pengumpulan->jawaban_teks);
+        $this->assertNull($pengumpulan->nilai);
+        $this->assertNull($pengumpulan->catatan_guru);
+        $this->assertNull($pengumpulan->dinilai_oleh);
+        $this->assertNull($pengumpulan->dinilai_pada);
+        $this->assertNull($pengumpulan->nilai_id);
+
+        // 3. Guru menilai secara sah -> status, nilai, catatan, penilai, timestamp, dan sinkron Nilai tersimpan
+        $this->actingAs($guruA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('guru.kelas-digital.tugas.nilai', [$kelasA, $tugasA, $pengumpulan]), [
+                'nilai' => 88.5,
+                'catatan_guru' => 'Langkah penyelesaian tepat.',
+                'status' => 'dinilai',
+            ])
+            ->assertRedirect();
+
+        $pengumpulan->refresh();
+        $this->assertSame($tenantA->id, (int) $pengumpulan->tenant_id);
+        $this->assertSame('dinilai', $pengumpulan->status);
+        $this->assertEquals(88.5, (float) $pengumpulan->nilai);
+        $this->assertSame('Langkah penyelesaian tepat.', $pengumpulan->catatan_guru);
+        $this->assertSame($guruA->id, (int) $pengumpulan->dinilai_oleh);
+        $this->assertNotNull($pengumpulan->dinilai_pada);
+        $this->assertNotNull($pengumpulan->nilai_id);
+
+        $nilaiRecord = Nilai::withoutGlobalScopes()->findOrFail($pengumpulan->nilai_id);
+        $this->assertSame($tenantA->id, (int) $nilaiRecord->tenant_id);
+        $this->assertEquals(88.5, (float) $nilaiRecord->nilai);
     }
 }

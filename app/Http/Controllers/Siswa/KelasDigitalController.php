@@ -241,23 +241,23 @@ class KelasDigitalController extends Controller
                 $existing->restore();
             }
 
-            $existing->update([
+            $existing->fill([
                 'jawaban_teks' => $jawabanTeks !== '' ? $jawabanTeks : $existing->jawaban_teks,
                 'file_path' => $fileMeta['path'] ?? $existing->file_path,
                 'file_nama_asli' => $fileMeta['original_name'] ?? $existing->file_nama_asli,
                 'file_mime' => $fileMeta['mime'] ?? $existing->file_mime,
                 'file_ukuran' => $fileMeta['size'] ?? $existing->file_ukuran,
-                'status' => $status,
                 'dikumpulkan_pada' => now(),
             ]);
+            $existing->status = $status;
+            $existing->save();
 
             if ($fileMeta && $oldPath && $oldPath !== $fileMeta['path']) {
                 $this->files->deleteQuietly($oldPath);
             }
         } else {
-            KelasDigitalPengumpulan::create([
+            $pengumpulan = new KelasDigitalPengumpulan([
                 'uuid' => (string) Str::uuid(),
-                'tenant_id' => $kelasDigital->tenant_id,
                 'tugas_id' => $tugas->id,
                 'siswa_id' => $siswa->id,
                 'jawaban_teks' => $jawabanTeks !== '' ? $jawabanTeks : null,
@@ -265,9 +265,11 @@ class KelasDigitalController extends Controller
                 'file_nama_asli' => $fileMeta['original_name'] ?? null,
                 'file_mime' => $fileMeta['mime'] ?? null,
                 'file_ukuran' => $fileMeta['size'] ?? null,
-                'status' => $status,
                 'dikumpulkan_pada' => now(),
             ]);
+            $pengumpulan->tenant_id = $kelasDigital->tenant_id;
+            $pengumpulan->status = $status;
+            $pengumpulan->save();
         }
 
         return redirect()

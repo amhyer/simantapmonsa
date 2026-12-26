@@ -19,7 +19,6 @@ class KelasDigitalPengumpulan extends Model
 
     protected $fillable = [
         'uuid',
-        'tenant_id',
         'tugas_id',
         'siswa_id',
         'jawaban_teks',
@@ -27,13 +26,7 @@ class KelasDigitalPengumpulan extends Model
         'file_nama_asli',
         'file_mime',
         'file_ukuran',
-        'status',
         'dikumpulkan_pada',
-        'nilai',
-        'catatan_guru',
-        'dinilai_oleh',
-        'dinilai_pada',
-        'nilai_id',
     ];
 
     protected function casts(): array
@@ -52,6 +45,9 @@ class KelasDigitalPengumpulan extends Model
         static::creating(function (self $model): void {
             if (! $model->uuid) {
                 $model->uuid = (string) Str::uuid();
+            }
+            if (! $model->status) {
+                $model->status = 'dikumpulkan';
             }
         });
     }
