@@ -30,6 +30,7 @@ use App\Models\TenantInvoice;
 use App\Models\Tka\AssessmentItem;
 use App\Models\Tka\Dimension;
 use App\Models\Tka\EarlyWarning;
+use App\Models\Tka\Kesiapan\TindakLanjut;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
@@ -38,6 +39,7 @@ use App\Services\PresensiMesinService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -315,6 +317,32 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($visitasi->tenant_id);
         $this->assertNull($visitasi->pengawas_id);
         $this->assertNull($visitasi->guru_id);
+
+        $tindakLanjut = new TindakLanjut;
+        $tindakLanjut->fill([
+            'tahun_ajaran' => '2026/2027',
+            'semester' => 'Genap',
+            'indikator_kode' => 'matematika',
+            'rekomendasi' => 'Latihan terarah pecahan',
+            'catatan_guru' => 'Catatan sah guru',
+            'tenant_id' => 999,
+            'siswa_id' => 55,
+            'status' => 'selesai',
+            'disunting_guru' => true,
+            'dibuat_oleh' => 66,
+            'diubah_oleh' => 77,
+        ]);
+        $this->assertSame('2026/2027', $tindakLanjut->tahun_ajaran);
+        $this->assertSame('Genap', $tindakLanjut->semester);
+        $this->assertSame('matematika', $tindakLanjut->indikator_kode);
+        $this->assertSame('Latihan terarah pecahan', $tindakLanjut->rekomendasi);
+        $this->assertSame('Catatan sah guru', $tindakLanjut->catatan_guru);
+        $this->assertNull($tindakLanjut->tenant_id);
+        $this->assertNull($tindakLanjut->siswa_id);
+        $this->assertNull($tindakLanjut->status);
+        $this->assertNull($tindakLanjut->disunting_guru);
+        $this->assertNull($tindakLanjut->dibuat_oleh);
+        $this->assertNull($tindakLanjut->diubah_oleh);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -1654,5 +1682,198 @@ class ModelMassAssignmentHardeningTest extends TestCase
 
         $this->assertDatabaseMissing('pm_visitasi_pengawas', ['id' => $visitasiA->id]);
         $this->assertDatabaseHas('pm_visitasi_pengawas', ['id' => $visitasiB->id]);
+    }
+
+    public function test_http_tka_kesiapan_tindak_lanjut_melindungi_workflow_kepemilikan_dan_suntingan_guru(): void
+    {
+        config(['tenant.multi_tenant' => true]);
+        Carbon::setTestNow('2027-02-15 08:00:00');
+
+        try {
+            $tenantA = Tenant::create([
+                'uuid' => (string) Str::uuid(),
+                'nama_sekolah' => 'SDN Kesiapan MA A',
+                'npsn' => '40320111',
+                'subdomain' => 'kesiapan-ma-a',
+                'aktif' => true,
+            ]);
+            $tenantB = Tenant::create([
+                'uuid' => (string) Str::uuid(),
+                'nama_sekolah' => 'SDN Kesiapan MA B',
+                'npsn' => '40320112',
+                'subdomain' => 'kesiapan-ma-b',
+                'aktif' => true,
+            ]);
+
+            $semester = Semester::create([
+                'semester_id' => '20262',
+                'tahun_ajaran' => '2026/2027',
+                'nama_semester' => 'genap',
+            ]);
+
+            $guruA = User::factory()->guru()->create(['tenant_id' => $tenantA->id]);
+            $guruB = User::factory()->guru()->create(['tenant_id' => $tenantB->id]);
+
+            $siswaA = TenantContext::run($tenantA->id, function () use ($guruA, $semester): Siswa {
+                $rombel = Rombel::create([
+                    'dapodik_id' => 'R-TL-6A',
+                    'semester_id' => $semester->id,
+                    'nama_rombel' => '6A',
+                    'tingkat' => '6',
+                    'guru_id' => $guruA->id,
+                ]);
+                $siswa = Siswa::create([
+                    'uuid' => (string) Str::uuid(),
+                    'guru_id' => $guruA->id,
+                    'rombel_id' => $rombel->id,
+                    'nama_guru' => $guruA->nama_lengkap,
+                    'nis' => 'TL-MA-001',
+                    'nama_peserta_didik' => 'Siswa Tindak Lanjut A',
+                    'kelas' => '6A',
+                    'jenis_kelamin' => 'P',
+                    'aktif' => true,
+                ]);
+
+                foreach (['2027-01-10', '2027-01-17', '2027-01-24'] as $tgl) {
+                    DB::table('nilai')->insert([
+                        'uuid' => (string) Str::uuid(),
+                        'tenant_id' => $siswa->tenant_id,
+                        'guru_id' => $guruA->id,
+                        'siswa_id' => $siswa->id,
+                        'nama_guru' => $guruA->nama_lengkap,
+                        'nama_siswa' => $siswa->nama_peserta_didik,
+                        'tanggal' => $tgl,
+                        'jenis' => 'Ulangan Harian',
+                        'judul_penilaian' => 'UH Matematika',
+                        'mata_pelajaran' => 'Matematika',
+                        'nilai' => 45,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+
+                return $siswa;
+            });
+
+            $siswaB = TenantContext::run($tenantB->id, function () use ($guruB, $semester): Siswa {
+                $rombel = Rombel::create([
+                    'dapodik_id' => 'R-TL-6B',
+                    'semester_id' => $semester->id,
+                    'nama_rombel' => '6B',
+                    'tingkat' => '6',
+                    'guru_id' => $guruB->id,
+                ]);
+
+                return Siswa::create([
+                    'uuid' => (string) Str::uuid(),
+                    'guru_id' => $guruB->id,
+                    'rombel_id' => $rombel->id,
+                    'nama_guru' => $guruB->nama_lengkap,
+                    'nis' => 'TL-MA-002',
+                    'nama_peserta_didik' => 'Siswa Tindak Lanjut B',
+                    'kelas' => '6B',
+                    'jenis_kelamin' => 'L',
+                    'aktif' => true,
+                ]);
+            });
+
+            // 1. Susun rekomendasi awal menetapkan seluruh atribut sensitif dari konteks server
+            $this->actingAs($guruA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->post(route('guru.tka-kesiapan.susun', $siswaA->uuid))
+                ->assertRedirect();
+
+            $tl = TindakLanjut::withoutGlobalScopes()
+                ->where('siswa_id', $siswaA->id)
+                ->firstOrFail();
+
+            $this->assertSame($tenantA->id, (int) $tl->tenant_id);
+            $this->assertSame($siswaA->id, (int) $tl->siswa_id);
+            $this->assertSame('disarankan', $tl->status);
+            $this->assertFalse($tl->disunting_guru);
+            $this->assertSame($guruA->id, (int) $tl->dibuat_oleh);
+            $this->assertSame($guruA->id, (int) $tl->diubah_oleh);
+            $teksAwal = $tl->rekomendasi;
+
+            // 2. Perbarui status tanpa mengubah teks rekomendasi sambil menyuntikkan atribut sensitif
+            $this->actingAs($guruA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->patch(route('guru.tka-kesiapan.perbarui', $tl->uuid), [
+                    'status' => 'ditinjau',
+                    'rekomendasi' => $teksAwal,
+                    'catatan_guru' => 'Ditinjau awal',
+                    'alasan' => 'Tinjauan awal wali kelas',
+                    'tenant_id' => $tenantB->id,
+                    'siswa_id' => $siswaB->id,
+                    'dibuat_oleh' => $guruB->id,
+                    'diubah_oleh' => $guruB->id,
+                    'disunting_guru' => true,
+                ])
+                ->assertRedirect();
+
+            $tl->refresh();
+            $this->assertSame($tenantA->id, (int) $tl->tenant_id);
+            $this->assertSame($siswaA->id, (int) $tl->siswa_id);
+            $this->assertSame('ditinjau', $tl->status);
+            $this->assertFalse($tl->disunting_guru);
+            $this->assertSame($guruA->id, (int) $tl->dibuat_oleh);
+            $this->assertSame($guruA->id, (int) $tl->diubah_oleh);
+
+            $revisi1 = $tl->revisi()->withoutGlobalScopes()->firstOrFail();
+            $this->assertSame('disarankan', $revisi1->status_sebelum);
+            $this->assertSame('ditinjau', $revisi1->status_sesudah);
+            $this->assertSame($guruA->id, (int) $revisi1->user_id);
+
+            // 3. Perbarui teks rekomendasi -> disunting_guru menjadi true meski payload menyuntikkan false
+            $this->actingAs($guruA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->patch(route('guru.tka-kesiapan.perbarui', $tl->uuid), [
+                    'status' => 'berjalan',
+                    'rekomendasi' => 'Latihan intensif pecahan 2x sepekan.',
+                    'catatan_guru' => 'Didampingi kelompok kecil',
+                    'alasan' => 'Diselaraskan jadwal remedial',
+                    'tenant_id' => $tenantB->id,
+                    'siswa_id' => $siswaB->id,
+                    'diubah_oleh' => $guruB->id,
+                    'disunting_guru' => false,
+                ])
+                ->assertRedirect();
+
+            $tl->refresh();
+            $this->assertSame($tenantA->id, (int) $tl->tenant_id);
+            $this->assertSame($siswaA->id, (int) $tl->siswa_id);
+            $this->assertSame('berjalan', $tl->status);
+            $this->assertTrue($tl->disunting_guru);
+            $this->assertSame('Latihan intensif pecahan 2x sepekan.', $tl->rekomendasi);
+            $this->assertSame($guruA->id, (int) $tl->dibuat_oleh);
+            $this->assertSame($guruA->id, (int) $tl->diubah_oleh);
+            $this->assertSame(2, $tl->revisi()->withoutGlobalScopes()->count());
+
+            // 4. Pemanggilan susun() ulang tidak menimpa suntingan manual guru
+            $this->actingAs($guruA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->post(route('guru.tka-kesiapan.susun', $siswaA->uuid))
+                ->assertRedirect();
+
+            $tl->refresh();
+            $this->assertSame(1, TindakLanjut::withoutGlobalScopes()->where('siswa_id', $siswaA->id)->count());
+            $this->assertSame('Latihan intensif pecahan 2x sepekan.', $tl->rekomendasi);
+            $this->assertTrue($tl->disunting_guru);
+
+            // 5. Guru tenant lain ditolak 404 saat mencoba memperbarui tindak lanjut milik tenant A
+            $this->actingAs($guruB)
+                ->withSession(['active_tenant_id' => $tenantB->id])
+                ->patch(route('guru.tka-kesiapan.perbarui', $tl->uuid), [
+                    'status' => 'ditolak',
+                    'rekomendasi' => 'Percobaan lintas tenant',
+                ])
+                ->assertNotFound();
+
+            $tl->refresh();
+            $this->assertSame('berjalan', $tl->status);
+            $this->assertSame('Latihan intensif pecahan 2x sepekan.', $tl->rekomendasi);
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

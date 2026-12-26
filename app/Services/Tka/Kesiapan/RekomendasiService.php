@@ -6,6 +6,7 @@ use App\Models\Siswa;
 use App\Models\Tka\Kesiapan\TindakLanjut;
 use App\Models\Tka\Kesiapan\TindakLanjutRevisi;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -45,25 +46,53 @@ class RekomendasiService
 
             $teks = $this->teks($kode, $i, $acuan);
 
-            $tl = TindakLanjut::query()->firstOrNew([
-                'siswa_id' => $siswa->id,
-                'tahun_ajaran' => $tahunAjaran,
-                'semester' => $semester,
-                'indikator_kode' => $kode,
-            ]);
+            $tl = TindakLanjut::query()
+                ->where('siswa_id', $siswa->id)
+                ->where('tahun_ajaran', $tahunAjaran)
+                ->where('semester', $semester)
+                ->where('indikator_kode', $kode)
+                ->first();
 
-            if (! $tl->exists) {
-                $tl->fill([
-                    'tenant_id' => $siswa->tenant_id,
+            if (! $tl) {
+                $tl = new TindakLanjut([
+                    'tahun_ajaran' => $tahunAjaran,
+                    'semester' => $semester,
+                    'indikator_kode' => $kode,
                     'rekomendasi' => $teks,
                     'bukti_ref' => $acuan,
-                    'status' => 'disarankan',
-                    'dibuat_oleh' => $guru->id,
-                    'diubah_oleh' => $guru->id,
-                ])->save();
-                $baru++;
+                ]);
+                $tl->tenant_id = $siswa->tenant_id;
+                $tl->siswa_id = $siswa->id;
+                $tl->status = 'disarankan';
+                $tl->disunting_guru = false;
+                $tl->dibuat_oleh = $guru->id;
+                $tl->diubah_oleh = $guru->id;
+
+                try {
+                    $tl->save();
+                    $baru++;
+                } catch (UniqueConstraintViolationException $e) {
+                    $existing = TindakLanjut::query()
+                        ->where('siswa_id', $siswa->id)
+                        ->where('tahun_ajaran', $tahunAjaran)
+                        ->where('semester', $semester)
+                        ->where('indikator_kode', $kode)
+                        ->first();
+
+                    if (! $existing) {
+                        throw $e;
+                    }
+
+                    if (! $existing->disunting_guru && $existing->status === 'disarankan') {
+                        $existing->rekomendasi = $teks;
+                        $existing->bukti_ref = $acuan;
+                        $existing->save();
+                    }
+                }
             } elseif (! $tl->disunting_guru && $tl->status === 'disarankan') {
-                $tl->update(['rekomendasi' => $teks, 'bukti_ref' => $acuan]);
+                $tl->rekomendasi = $teks;
+                $tl->bukti_ref = $acuan;
+                $tl->save();
             }
         }
 
@@ -125,13 +154,13 @@ class RekomendasiService
                 'alasan' => $alasan,
             ]);
 
-            $tl->update([
-                'status' => $statusBaru,
-                'rekomendasi' => $teksBaru,
-                'catatan_guru' => $catatan,
-                'disunting_guru' => $tl->disunting_guru || $teksBaru !== $tl->rekomendasi,
-                'diubah_oleh' => $guru->id,
-            ]);
+            $teksBerubah = $teksBaru !== $tl->rekomendasi;
+            $tl->status = $statusBaru;
+            $tl->rekomendasi = $teksBaru;
+            $tl->catatan_guru = $catatan;
+            $tl->disunting_guru = $tl->disunting_guru || $teksBerubah;
+            $tl->diubah_oleh = $guru->id;
+            $tl->save();
 
             return $tl->refresh();
         });
