@@ -187,24 +187,25 @@ class KuisController extends Controller
                     return;
                 }
 
-                HasilKuis::create([
+                $hasil = new HasilKuis([
                     'uuid' => Str::uuid(),
-                    'guru_id' => $kuis->guru_id ?? $siswa->guru_id,
-                    'kuis_id' => $kuis->id,
-                    'siswa_id' => $siswa->id,
                     'nama_guru' => $kuis->nama_guru,
                     'judul_kuis' => $kuis->judul,
                     'nama_siswa' => $siswa->nama_peserta_didik,
                     'waktu' => now(),
-                    'benar' => $benar,
-                    'total' => $total,
-                    'skor' => $skor,
-                    'tuntas' => $tuntas,
                     'durasi' => $validated['durasi'] ?? 0,
                     'sumber_soal' => $kuis->sumber,
-                    'diisi_oleh' => 'siswa',
                     'jawaban' => $jawabanDetail,
                 ]);
+                $hasil->guru_id = $kuis->guru_id ?? $siswa->guru_id;
+                $hasil->kuis_id = $kuis->id;
+                $hasil->siswa_id = $siswa->id;
+                $hasil->benar = $benar;
+                $hasil->total = $total;
+                $hasil->skor = $skor;
+                $hasil->tuntas = $tuntas;
+                $hasil->diisi_oleh = 'siswa';
+                $hasil->save();
             });
         } catch (UniqueConstraintViolationException $e) {
             // Hanya pelanggaran unique hasil_kuis (kuis_id, siswa_id) yang

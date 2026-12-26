@@ -14,22 +14,13 @@ class HasilKuis extends Model
     protected $table = 'hasil_kuis';
 
     protected $fillable = [
-        'tenant_id',
         'uuid',
-        'guru_id',
-        'kuis_id',
-        'siswa_id',
         'nama_guru',
         'judul_kuis',
         'nama_siswa',
         'waktu',
-        'benar',
-        'total',
-        'skor',
-        'tuntas',
         'durasi',
         'sumber_soal',
-        'diisi_oleh',
         'catatan_siswa',
         'jawaban',
         'rekaman',

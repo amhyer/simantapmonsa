@@ -12,6 +12,8 @@ use App\Models\Elearning\KelasDigitalModul;
 use App\Models\Elearning\KelasDigitalPengumpulan;
 use App\Models\Elearning\KelasDigitalPertemuan;
 use App\Models\Elearning\KelasDigitalTugas;
+use App\Models\HasilKuis;
+use App\Models\Kuis;
 use App\Models\Nilai;
 use App\Models\PembelajaranMendalam\SupervisiPm;
 use App\Models\PresensiLokasi;
@@ -28,6 +30,7 @@ use App\Models\Tka\EarlyWarning;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\NilaiService;
 use App\Services\PresensiMesinService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -247,6 +250,34 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($presensi->tenant_id);
         $this->assertNull($presensi->diperbarui_oleh);
         $this->assertNull($presensi->alasan_koreksi);
+
+        $hasilKuis = new HasilKuis;
+        $hasilKuis->fill([
+            'judul_kuis' => 'Kuis Matematika',
+            'durasi' => 120,
+            'catatan_siswa' => 'Catatan sah siswa',
+            'tenant_id' => 999,
+            'guru_id' => 11,
+            'kuis_id' => 22,
+            'siswa_id' => 33,
+            'benar' => 10,
+            'total' => 10,
+            'skor' => 100,
+            'tuntas' => true,
+            'diisi_oleh' => 'admin',
+        ]);
+        $this->assertSame('Kuis Matematika', $hasilKuis->judul_kuis);
+        $this->assertSame(120, $hasilKuis->durasi);
+        $this->assertSame('Catatan sah siswa', $hasilKuis->catatan_siswa);
+        $this->assertNull($hasilKuis->tenant_id);
+        $this->assertNull($hasilKuis->guru_id);
+        $this->assertNull($hasilKuis->kuis_id);
+        $this->assertNull($hasilKuis->siswa_id);
+        $this->assertNull($hasilKuis->benar);
+        $this->assertNull($hasilKuis->total);
+        $this->assertNull($hasilKuis->skor);
+        $this->assertNull($hasilKuis->tuntas);
+        $this->assertNull($hasilKuis->diisi_oleh);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -1177,5 +1208,167 @@ class ModelMassAssignmentHardeningTest extends TestCase
                 'alasan_koreksi' => 'Percobaan lintas tenant',
             ])
             ->assertNotFound();
+    }
+
+    public function test_http_submit_hasil_kuis_melindungi_skor_identitas_tenant_dan_nilai_service(): void
+    {
+        config(['tenant.multi_tenant' => true]);
+
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN HasilKuis MA A',
+            'npsn' => '40320081',
+            'subdomain' => 'hasilkuis-ma-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN HasilKuis MA B',
+            'npsn' => '40320082',
+            'subdomain' => 'hasilkuis-ma-b',
+            'aktif' => true,
+        ]);
+
+        $guruA = User::factory()->guru()->create(['tenant_id' => $tenantA->id]);
+        $guruB = User::factory()->guru()->create(['tenant_id' => $tenantB->id]);
+
+        [$siswaA, $kuisA] = TenantContext::run($tenantA->id, function () use ($guruA): array {
+            $siswa = Siswa::create([
+                'uuid' => (string) Str::uuid(),
+                'guru_id' => $guruA->id,
+                'nama_guru' => $guruA->nama_lengkap,
+                'nis' => 'HK-MA-001',
+                'nama_peserta_didik' => 'Siswa Kuis A',
+                'kelas' => '6A',
+                'jenis_kelamin' => 'L',
+                'aktif' => true,
+            ]);
+            $kuis = Kuis::create([
+                'uuid' => (string) Str::uuid(),
+                'guru_id' => $guruA->id,
+                'nama_guru' => $guruA->nama_lengkap,
+                'tanggal' => now()->toDateString(),
+                'judul' => 'Kuis Pecahan A',
+                'mata_pelajaran' => 'Matematika',
+                'kelas' => '6A',
+                'kkm' => 75,
+                'aktif' => true,
+                'sumber' => 'lokal',
+                'cara_nilai' => 'guru',
+                'soal' => [
+                    ['pertanyaan' => '1 + 1 = ?', 'kunci' => '2'],
+                    ['pertanyaan' => '2 + 2 = ?', 'kunci' => '4'],
+                ],
+                'jumlah_soal' => 2,
+            ]);
+
+            return [$siswa, $kuis];
+        });
+
+        [$siswaB, $kuisB] = TenantContext::run($tenantB->id, function () use ($guruB): array {
+            $siswa = Siswa::create([
+                'uuid' => (string) Str::uuid(),
+                'guru_id' => $guruB->id,
+                'nama_guru' => $guruB->nama_lengkap,
+                'nis' => 'HK-MA-002',
+                'nama_peserta_didik' => 'Siswa Kuis B',
+                'kelas' => '6A',
+                'jenis_kelamin' => 'P',
+                'aktif' => true,
+            ]);
+            $kuis = Kuis::create([
+                'uuid' => (string) Str::uuid(),
+                'guru_id' => $guruB->id,
+                'nama_guru' => $guruB->nama_lengkap,
+                'tanggal' => now()->toDateString(),
+                'judul' => 'Kuis Pecahan B',
+                'mata_pelajaran' => 'Matematika',
+                'kelas' => '6A',
+                'kkm' => 75,
+                'aktif' => true,
+                'sumber' => 'lokal',
+                'cara_nilai' => 'guru',
+                'soal' => [
+                    ['pertanyaan' => '3 + 3 = ?', 'kunci' => '6'],
+                ],
+                'jumlah_soal' => 1,
+            ]);
+
+            return [$siswa, $kuis];
+        });
+
+        $userSiswaA = User::factory()->siswa()->create([
+            'tenant_id' => $tenantA->id,
+            'nama_pengguna' => 'HK-MA-001',
+            'terhubung_dengan' => [$siswaA->id],
+        ]);
+
+        // 1. Siswa mengirim 1 benar + 1 salah sambil menyuntikkan 9 kolom sensitif
+        $this->actingAs($userSiswaA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('siswa.kuis.submit', $kuisA->id), [
+                'jawaban' => [0 => '2', 1 => '999'],
+                'durasi' => 45,
+                'tenant_id' => $tenantB->id,
+                'guru_id' => $guruB->id,
+                'kuis_id' => $kuisB->id,
+                'siswa_id' => $siswaB->id,
+                'benar' => 2,
+                'total' => 2,
+                'skor' => 100,
+                'tuntas' => true,
+                'diisi_oleh' => 'guru',
+            ])
+            ->assertRedirect(route('siswa.kuis.index'))
+            ->assertSessionHas('success');
+
+        $hasil = HasilKuis::withoutGlobalScopes()
+            ->where('kuis_id', $kuisA->id)
+            ->where('siswa_id', $siswaA->id)
+            ->firstOrFail();
+
+        $this->assertSame($tenantA->id, (int) $hasil->tenant_id);
+        $this->assertSame($guruA->id, (int) $hasil->guru_id);
+        $this->assertSame($kuisA->id, (int) $hasil->kuis_id);
+        $this->assertSame($siswaA->id, (int) $hasil->siswa_id);
+        $this->assertSame(1, (int) $hasil->benar);
+        $this->assertSame(2, (int) $hasil->total);
+        $this->assertSame(50, (int) $hasil->skor);
+        $this->assertFalse($hasil->tuntas);
+        $this->assertSame('siswa', $hasil->diisi_oleh);
+
+        // 2. Submit ulang ditolak & tidak mengubah hasil sebelumnya
+        $this->actingAs($userSiswaA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('siswa.kuis.submit', $kuisA->id), [
+                'jawaban' => [0 => '2', 1 => '4'],
+                'durasi' => 15,
+            ])
+            ->assertRedirect(route('siswa.kuis.index'))
+            ->assertSessionHas('error');
+
+        $this->assertSame(1, HasilKuis::withoutGlobalScopes()->count());
+        $hasil->refresh();
+        $this->assertSame(50, (int) $hasil->skor);
+        $this->assertFalse($hasil->tuntas);
+
+        // 3. Siswa tenant A ditolak mengirim kuis milik tenant B
+        $this->actingAs($userSiswaA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('siswa.kuis.submit', $kuisB->id), [
+                'jawaban' => [0 => '6'],
+                'durasi' => 10,
+            ])
+            ->assertNotFound();
+
+        $this->assertSame(1, HasilKuis::withoutGlobalScopes()->count());
+
+        // 4. NilaiService tetap menghitung nilai akhir menggunakan skor hasil kuis tersimpan
+        $nilaiAkhir = TenantContext::run($tenantA->id, function () use ($siswaA): array {
+            return app(NilaiService::class)->hitungNilaiAkhir($siswaA->id);
+        });
+
+        $this->assertEquals(50.0, (float) $nilaiAkhir['nilai_akhir']);
+        $this->assertEquals(0.20, (float) $nilaiAkhir['total_bobot']);
     }
 }
