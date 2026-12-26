@@ -919,30 +919,6 @@ parameters:
 			path: app/Http/Controllers/SuperAdmin/PlatformNotificationController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_admin\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_akun\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_guru\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Tenant\\Models\\Tenant\:\:\$total_siswa\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/TenantController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$kategori\.$#'
 			identifier: property.notFound
 			count: 1

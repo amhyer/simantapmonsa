@@ -26,6 +26,7 @@ class UserIndexService
         $siswaUsers = (clone $accounts)->where('peran', 'siswa')->get(['id', 'nama_pengguna', 'terhubung_dengan', 'kelas_mata_pelajaran']);
         $semesterService = $this->semesterService;
         $activeSemesterId = $semesterService->currentId();
+        /** @var Collection<int, Siswa> $siswa */
         $siswa = $semesterService->scopeSiswa(
             Siswa::select('id', 'nama_peserta_didik', 'nis', 'nisn', 'kelas'),
             $activeSemesterId

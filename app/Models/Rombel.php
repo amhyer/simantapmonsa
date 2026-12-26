@@ -65,7 +65,7 @@ class Rombel extends Model
             return false;
         }
 
-        return static::lockedClasses([$kelas])->exists();
+        return self::lockedClasses([$kelas])->exists();
     }
 
     /** @param list<string> $classes */
@@ -77,7 +77,7 @@ class Rombel extends Model
 
         return static::apakahTerkunciGlobal()
             ? $classes[0]
-            : static::lockedClasses($classes)->value('nama_rombel');
+            : self::lockedClasses($classes)->value('nama_rombel');
     }
 
     private static function lockedClasses(array $classes): Builder

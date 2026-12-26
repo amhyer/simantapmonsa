@@ -74,7 +74,7 @@ class EraporXspSubjectImporter
                 $mapelCodeToName[$kode] = $nama;
                 $mapelCodeToModelId[$kode] = $mapel->id;
             }
-            $stats['mata_pelajaran']++;
+            $stats['mata_pelajaran'] = (int) $stats['mata_pelajaran'] + 1;
         }
 
         foreach ($sklMapelMeta as $kodeSkl => $meta) {

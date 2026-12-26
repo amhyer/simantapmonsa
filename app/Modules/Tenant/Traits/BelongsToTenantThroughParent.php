@@ -17,7 +17,7 @@ trait BelongsToTenantThroughParent
             if ($tenant === null) {
                 return;
             }
-            foreach (static::TENANT_PARENTS as $column => $table) {
+            foreach (self::TENANT_PARENTS as $column => $table) {
                 $query->whereIn($query->getModel()->qualifyColumn($column),
                     DB::table($table)->select('id')->where('tenant_id', $tenant));
             }
@@ -28,7 +28,7 @@ trait BelongsToTenantThroughParent
             if ($tenant === null) {
                 return;
             }
-            foreach (static::TENANT_PARENTS as $column => $table) {
+            foreach (self::TENANT_PARENTS as $column => $table) {
                 $ids = [$model->getAttribute($column)];
                 if ($model->exists && $model->isDirty($column)) {
                     $ids[] = $model->getOriginal($column);

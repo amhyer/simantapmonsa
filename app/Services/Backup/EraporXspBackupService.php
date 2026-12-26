@@ -95,7 +95,7 @@ class EraporXspBackupService
     {
         $tables = $this->extractTablesFromXsp($xspFilePath);
 
-        $tenantId = $tenantId ?? auth()->user()?->tenant_id ?? TenantContext::id();
+        $tenantId = $tenantId ?? auth()->user()->tenant_id ?? TenantContext::id();
         $sekolahRows = $tables['public.tabel_sekolah']['rows'] ?? [];
         $sekolahRow = $sekolahRows[0] ?? [];
         $npsn = trim((string) ($sekolahRow['npsn'] ?? ''));
@@ -235,7 +235,7 @@ class EraporXspBackupService
             if ((string) ($row['periode_aktif'] ?? '') === '1' || $activeSemesterCode === null || $code > $activeSemesterCode) {
                 $activeSemesterCode = $code;
             }
-            $stats['semesters']++;
+            $stats['semesters'] = (int) $stats['semesters'] + 1;
         }
 
         return [$semesterMetaMap, $activeSemesterCode];
@@ -363,7 +363,7 @@ class EraporXspBackupService
 
             $user = $this->upsertPtkUser($tenantId, $ptkUuid, $nip, $nuptk, $nama, $gelarDepan, $gelarBelakang, $defaultPasswordHash);
             $ptkUuidToUserId[$ptkUuid] = $user->id;
-            $stats['ptk']++;
+            $stats['ptk'] = (int) $stats['ptk'] + 1;
         }
 
         $ptkTerdaftarToUserId = [];
@@ -502,7 +502,7 @@ class EraporXspBackupService
                 'nama_semester' => $semMeta['nama_semester'],
                 'guru_id' => $walasUserId,
             ];
-            $stats['rombel']++;
+            $stats['rombel'] = (int) $stats['rombel'] + 1;
         }
 
         return $rombelUuidToInfo;
@@ -710,7 +710,7 @@ class EraporXspBackupService
                 'mata_pelajaran' => $mapelNama,
                 'kelas' => $kelasNama,
             ];
-            $stats['jadwal_pelajaran']++;
+            $stats['jadwal_pelajaran'] = (int) $stats['jadwal_pelajaran'] + 1;
         }
 
         return $jadwalLookup;

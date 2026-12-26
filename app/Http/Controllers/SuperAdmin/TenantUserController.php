@@ -88,6 +88,7 @@ class TenantUserController extends Controller
             ->select('wilayah', DB::raw('count(id) as total_sekolah'))
             ->groupBy('wilayah')
             ->orderBy('wilayah')
+            ->toBase()
             ->get()
             ->map(function ($rw) {
                 $tenantIds = Tenant::where('wilayah', $rw->wilayah)->pluck('id');

@@ -13,8 +13,8 @@ class ApiKeyPolicy
             return false;
         }
 
-        $owner = $apiKey->relationLoaded('user') ? $apiKey->user : $apiKey->user()->withTrashed()->first();
-        if (! $owner || $owner->peran === 'super_admin') {
+        $owner = $apiKey->relationLoaded('user') ? $apiKey->getRelation('user') : $apiKey->user()->withTrashed()->first();
+        if (! $owner instanceof User || $owner->peran === 'super_admin') {
             return false;
         }
 
