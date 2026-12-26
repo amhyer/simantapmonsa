@@ -8,6 +8,8 @@ use App\Models\DapodikConfig;
 use App\Models\DapodikImportLog;
 use App\Models\DapodikSyncLog;
 use App\Models\Nilai;
+use App\Models\PresensiMesinSyncLog;
+use App\Models\SchoolSupportTicket;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\TenantInvoice;
@@ -118,9 +120,48 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($invoice->created_by);
         $this->assertNull($invoice->catatan_superadmin);
 
+        $ticket = new SchoolSupportTicket;
+        $ticket->fill([
+            'subjek' => 'Permohonan Uji',
+            'tenant_id' => 999,
+            'status' => 'selesai',
+            'balasan_pusat' => 'Balasan palsu',
+            'replied_by_id' => 55,
+            'replied_at' => now(),
+        ]);
+        $this->assertSame('Permohonan Uji', $ticket->subjek);
+        $this->assertNull($ticket->tenant_id);
+        $this->assertNull($ticket->status);
+        $this->assertNull($ticket->balasan_pusat);
+        $this->assertNull($ticket->replied_by_id);
+        $this->assertNull($ticket->replied_at);
+
+        $presensiSyncLog = new PresensiMesinSyncLog;
+        $presensiSyncLog->fill([
+            'tenant_id' => 999,
+            'tenant_owned' => true,
+            'source' => 'presensi-bridge',
+        ]);
+        $this->assertNull($presensiSyncLog->tenant_id);
+        $this->assertNull($presensiSyncLog->tenant_owned);
+        $this->assertSame('presensi-bridge', $presensiSyncLog->source);
+
         $user = new User;
-        $user->fill(['email_verified_at' => now(), 'nama_lengkap' => 'Uji']);
+        $user->fill([
+            'email_verified_at' => now(),
+            'qr_previous_token_hash' => hash('sha256', 'qr-user-injected'),
+            'nama_lengkap' => 'Uji',
+        ]);
         $this->assertNull($user->email_verified_at);
+        $this->assertNull($user->qr_previous_token_hash);
+
+        $siswa = new Siswa;
+        $siswa->fill([
+            'nama_peserta_didik' => 'Siswa Uji',
+            'qr_previous_token_hash' => hash('sha256', 'qr-siswa-injected'),
+        ]);
+        $this->assertSame('Siswa Uji', $siswa->nama_peserta_didik);
+        $this->assertNull($siswa->qr_previous_token_hash);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -416,5 +457,96 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertSame('paid', $invoicePusat->status);
         $this->assertSame($superAdmin->id, (int) $invoicePusat->verified_by);
         $this->assertSame('Terverifikasi lunas', $invoicePusat->catatan_superadmin);
+    }
+
+    public function test_tiket_bantuan_log_presensi_dan_qr_tetap_bekerja_setelah_hardening_fillable(): void
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Tiket MA A',
+            'npsn' => '40320031',
+            'subdomain' => 'tiket-ma-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Tiket MA B',
+            'npsn' => '40320032',
+            'subdomain' => 'tiket-ma-b',
+            'aktif' => true,
+        ]);
+        $adminA = User::factory()->admin()->create(['tenant_id' => $tenantA->id]);
+
+        // 1. Admin A mengajukan tiket sambil mencoba menyuntikkan kolom sensitif
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.pemberitahuan.ticket.store'), [
+                'kategori' => 'kuota',
+                'subjek' => 'Minta Tambah Kuota',
+                'pesan' => 'Jumlah siswa bertambah di semester baru.',
+                'tenant_id' => $tenantB->id,
+                'status' => 'selesai',
+                'balasan_pusat' => 'Disetujui sepihak',
+                'replied_by_id' => $adminA->id,
+                'replied_at' => now()->toDateTimeString(),
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $ticket = SchoolSupportTicket::withoutGlobalScopes()->latest('id')->firstOrFail();
+        $this->assertSame($tenantA->id, (int) $ticket->tenant_id);
+        $this->assertSame('menunggu', $ticket->status);
+        $this->assertNull($ticket->balasan_pusat);
+        $this->assertNull($ticket->replied_by_id);
+        $this->assertNull($ticket->replied_at);
+
+        // 2. SuperAdmin membalas tiket secara resmi
+        $this->actingAs($superAdmin)
+            ->post(route('superadmin.notifications.reply-ticket', $ticket->uuid), [
+                'status' => 'selesai',
+                'balasan_pusat' => 'Kuota sekolah Anda telah ditambahkan.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $ticket->refresh();
+        $this->assertSame('selesai', $ticket->status);
+        $this->assertSame('Kuota sekolah Anda telah ditambahkan.', $ticket->balasan_pusat);
+        $this->assertSame($superAdmin->id, (int) $ticket->replied_by_id);
+        $this->assertNotNull($ticket->replied_at);
+
+        // 3. PresensiMesinSyncLog tetap mengisi tenant dari TenantContext & mengabaikan injeksi
+        TenantContext::run($tenantA->id, function () use ($tenantA, $tenantB, $adminA): void {
+            $log = PresensiMesinSyncLog::create([
+                'tenant_id' => $tenantB->id,
+                'user_id' => $adminA->id,
+                'source' => 'presensi-bridge',
+                'status' => 'berhasil',
+                'jumlah_scan' => 5,
+            ]);
+            $this->assertSame($tenantA->id, (int) $log->tenant_id);
+            $this->assertTrue((bool) $log->tenant_owned);
+
+            // 4. Kredensial qr_previous_token_hash tetap dapat diperbarui via forceFill()
+            $guru = User::factory()->guru()->create(['tenant_id' => $tenantA->id]);
+            $siswa = Siswa::create([
+                'uuid' => (string) Str::uuid(),
+                'guru_id' => $guru->id,
+                'nis' => 'QR-MA-001',
+                'nama_peserta_didik' => 'Siswa QR MA',
+                'kelas' => '4A',
+                'jenis_kelamin' => 'L',
+                'aktif' => true,
+            ]);
+
+            $hashUser = hash('sha256', 'prev-qr-user');
+            $hashSiswa = hash('sha256', 'prev-qr-siswa');
+            $guru->forceFill(['qr_previous_token_hash' => $hashUser])->save();
+            $siswa->forceFill(['qr_previous_token_hash' => $hashSiswa])->save();
+
+            $this->assertSame($hashUser, $guru->fresh()->qr_previous_token_hash);
+            $this->assertSame($hashSiswa, $siswa->fresh()->qr_previous_token_hash);
+        });
     }
 }

@@ -69,7 +69,6 @@ class Siswa extends Model
         'penerima_kip',
         'no_kip',
         'qr_card_version',
-        'qr_previous_token_hash',
         'printed_at',
         'printed_version',
         'archived_at',

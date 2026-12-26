@@ -61,14 +61,15 @@ class SchoolNotificationController extends Controller
             'pesan.required' => 'Rincian kendala atau permohonan wajib diisi.',
         ]);
 
-        SchoolSupportTicket::create([
-            'tenant_id' => $tenantId,
+        $ticket = new SchoolSupportTicket([
             'user_id' => auth()->id(),
             'kategori' => $validated['kategori'],
             'subjek' => trim($validated['subjek']),
             'pesan' => trim($validated['pesan']),
-            'status' => 'menunggu',
         ]);
+        $ticket->tenant_id = $tenantId;
+        $ticket->status = 'menunggu';
+        $ticket->save();
 
         return back()->with('success', 'Permohonan bantuan berhasil dikirim ke Super Admin. Balasan akan tampil di halaman ini.');
     }

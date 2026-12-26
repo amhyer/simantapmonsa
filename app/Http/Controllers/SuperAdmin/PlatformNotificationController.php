@@ -53,12 +53,11 @@ class PlatformNotificationController extends Controller
             'balasan_pusat.required' => 'Isi balasan ke Admin Sekolah wajib diisi.',
         ]);
 
-        $ticket->update([
-            'status' => $validated['status'],
-            'balasan_pusat' => trim($validated['balasan_pusat']),
-            'replied_by_id' => auth()->id(),
-            'replied_at' => now(),
-        ]);
+        $ticket->status = $validated['status'];
+        $ticket->balasan_pusat = trim($validated['balasan_pusat']);
+        $ticket->replied_by_id = auth()->id();
+        $ticket->replied_at = now();
+        $ticket->save();
 
         return back()->with('success', 'Balasan tiket bantuan berhasil dikirim ke Admin Sekolah.');
     }

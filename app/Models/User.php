@@ -55,7 +55,6 @@ class User extends Authenticatable
         'nik',
         'foto',
         'qr_card_version',
-        'qr_previous_token_hash',
         'printed_at',
         'printed_version',
     ];
