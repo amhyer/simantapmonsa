@@ -7,8 +7,6 @@ use Illuminate\Http\UploadedFile;
 
 class ImportPresensiMesinRequest extends FormRequest
 {
-    private const EKSTENSI_DIIZINKAN = ['xls', 'xlsx', 'csv', 'txt'];
-
     /**
      * Daftar MIME server-side (hasil inspeksi finfo) yang diizinkan per ekstensi.
      *
@@ -70,7 +68,7 @@ class ImportPresensiMesinRequest extends FormRequest
                     }
 
                     $ext = strtolower((string) $value->getClientOriginalExtension());
-                    if (! in_array($ext, self::EKSTENSI_DIIZINKAN, true)) {
+                    if (! isset(self::MIME_PER_EKSTENSI[$ext])) {
                         $fail('Format file harus XLS, XLSX, CSV, atau TXT.');
 
                         return;

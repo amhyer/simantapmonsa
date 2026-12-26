@@ -184,7 +184,7 @@ class ExamTryoutTenantIsolationTest extends TestCase
             'kelas' => '6A',
             'tanggal_mulai' => now()->subMinutes(10),
             'tanggal_selesai' => now()->addHour(),
-            'status' => 'berlangsung',
+            'status' => 'ongoing',
         ]);
         $answer = StudentAnswer::create([
             'tryout_session_id' => $session->id,
