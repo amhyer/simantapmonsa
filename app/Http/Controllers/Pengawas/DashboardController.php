@@ -285,10 +285,7 @@ class DashboardController extends Controller
             }
         }
 
-        VisitasiPengawas::create([
-            'tenant_id' => $tenantId,
-            'pengawas_id' => $pengawas->id,
-            'guru_id' => $guruId,
+        $visitasi = new VisitasiPengawas([
             'tahun_ajaran' => $data['tahun_ajaran'],
             'semester' => (int) $data['semester'],
             'tanggal_visitasi' => $data['tanggal_visitasi'],
@@ -303,6 +300,10 @@ class DashboardController extends Controller
             'rekomendasi' => trim($data['rekomendasi']),
             'tindak_lanjut' => ! empty($data['tindak_lanjut']) ? trim($data['tindak_lanjut']) : null,
         ]);
+        $visitasi->tenant_id = $tenantId;
+        $visitasi->pengawas_id = $pengawas->id;
+        $visitasi->guru_id = $guruId;
+        $visitasi->save();
 
         return back()->with('success', 'Berita Acara Visitasi & Instrumen Observasi Kelas berhasil disimpan.');
     }

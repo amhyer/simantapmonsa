@@ -30,9 +30,6 @@ class VisitasiPengawas extends Model
 
     protected $fillable = [
         'uuid',
-        'tenant_id',
-        'pengawas_id',
-        'guru_id',
         'tahun_ajaran',
         'semester',
         'tanggal_visitasi',

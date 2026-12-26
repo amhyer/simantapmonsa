@@ -16,6 +16,7 @@ use App\Models\HasilKuis;
 use App\Models\Kuis;
 use App\Models\Nilai;
 use App\Models\PembelajaranMendalam\SupervisiPm;
+use App\Models\PembelajaranMendalam\VisitasiPengawas;
 use App\Models\PlatformNotification;
 use App\Models\PlatformNotificationReceipt;
 use App\Models\PresensiLokasi;
@@ -298,6 +299,22 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($receipt->read_at);
         $this->assertNull($receipt->acknowledged_at);
         $this->assertNull($receipt->replied_at);
+
+        $visitasi = new VisitasiPengawas;
+        $visitasi->fill([
+            'tahun_ajaran' => '2026/2027',
+            'semester' => 1,
+            'temuan' => 'Temuan observasi sah',
+            'tenant_id' => 999,
+            'pengawas_id' => 77,
+            'guru_id' => 88,
+        ]);
+        $this->assertSame('2026/2027', $visitasi->tahun_ajaran);
+        $this->assertSame(1, $visitasi->semester);
+        $this->assertSame('Temuan observasi sah', $visitasi->temuan);
+        $this->assertNull($visitasi->tenant_id);
+        $this->assertNull($visitasi->pengawas_id);
+        $this->assertNull($visitasi->guru_id);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -1497,5 +1514,145 @@ class ModelMassAssignmentHardeningTest extends TestCase
             ->assertForbidden();
 
         $this->assertSame(1, PlatformNotificationReceipt::withoutGlobalScopes()->count());
+    }
+
+    public function test_http_visitasi_pengawas_melindungi_kepemilikan_multi_sekolah_dan_otorisasi_hapus(): void
+    {
+        config(['tenant.multi_tenant' => true]);
+
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Visitasi MA A',
+            'npsn' => '40320101',
+            'subdomain' => 'visitasi-ma-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Visitasi MA B',
+            'npsn' => '40320102',
+            'subdomain' => 'visitasi-ma-b',
+            'aktif' => true,
+        ]);
+        $tenantC = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Visitasi MA C',
+            'npsn' => '40320103',
+            'subdomain' => 'visitasi-ma-c',
+            'aktif' => true,
+        ]);
+
+        TenantContext::run($tenantA->id, function (): void {
+            Semester::create([
+                'semester_id' => '20261',
+                'tahun_ajaran' => '2026/2027',
+                'nama_semester' => 'ganjil',
+            ]);
+        });
+        TenantContext::run($tenantB->id, function (): void {
+            Semester::create([
+                'semester_id' => '20261',
+                'tahun_ajaran' => '2026/2027',
+                'nama_semester' => 'ganjil',
+            ]);
+        });
+
+        $pengawas1 = User::factory()->pengawas()->create([
+            'tenant_id' => $tenantA->id,
+            'terhubung_dengan' => [$tenantB->id],
+        ]);
+        $pengawas2 = User::factory()->pengawas()->create([
+            'tenant_id' => $tenantA->id,
+        ]);
+        $guruB = User::factory()->guru()->create(['tenant_id' => $tenantB->id]);
+        $guruC = User::factory()->guru()->create(['tenant_id' => $tenantC->id]);
+
+        // 1. Pengawas 1 di sekolah binaan 1 menyuntikkan tenant_id, pengawas_id, dan guru_id sekolah lain
+        $this->actingAs($pengawas1)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('pengawas.visitasi.store'), [
+                'tahun_ajaran' => '2026/2027',
+                'semester' => 1,
+                'tanggal_visitasi' => '2026-11-22',
+                'jenis_pendampingan' => 'supervisi_akademik',
+                'guru_id' => $guruC->id,
+                'tenant_id' => $tenantC->id,
+                'pengawas_id' => $pengawas2->id,
+                'skor_berkesadaran' => 4,
+                'skor_bermakna' => 4,
+                'skor_menggembirakan' => 3,
+                'skor_memahami' => 4,
+                'skor_mengaplikasi' => 3,
+                'skor_merefleksi' => 4,
+                'temuan' => 'Temuan di sekolah binaan 1.',
+                'rekomendasi' => 'Rekomendasi binaan 1.',
+            ])
+            ->assertRedirect();
+
+        $visitasiA = VisitasiPengawas::withoutGlobalScopes()
+            ->where('temuan', 'Temuan di sekolah binaan 1.')
+            ->firstOrFail();
+
+        $this->assertSame($tenantA->id, (int) $visitasiA->tenant_id);
+        $this->assertSame($pengawas1->id, (int) $visitasiA->pengawas_id);
+        $this->assertNull($visitasiA->guru_id);
+
+        // 2. Pengawas 1 berpindah ke sekolah binaan kedua dan menyimpan visitasi untuk guru sah di sana
+        $this->actingAs($pengawas1)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('pengawas.sekolah.ganti'), ['tenant_id' => $tenantB->id])
+            ->assertRedirect();
+
+        $this->actingAs($pengawas1)
+            ->withSession([
+                'active_tenant_id' => $tenantA->id,
+                'pengawas_active_tenant_id' => $tenantB->id,
+            ])
+            ->post(route('pengawas.visitasi.store'), [
+                'tahun_ajaran' => '2026/2027',
+                'semester' => 1,
+                'tanggal_visitasi' => '2026-11-23',
+                'jenis_pendampingan' => 'pendampingan_kurikulum',
+                'guru_id' => $guruB->id,
+                'tenant_id' => $tenantC->id,
+                'pengawas_id' => $pengawas2->id,
+                'skor_berkesadaran' => 3,
+                'skor_bermakna' => 4,
+                'skor_menggembirakan' => 4,
+                'skor_memahami' => 3,
+                'skor_mengaplikasi' => 4,
+                'skor_merefleksi' => 3,
+                'temuan' => 'Temuan di sekolah binaan 2.',
+                'rekomendasi' => 'Rekomendasi binaan 2.',
+            ])
+            ->assertRedirect();
+
+        $visitasiB = VisitasiPengawas::withoutGlobalScopes()
+            ->where('temuan', 'Temuan di sekolah binaan 2.')
+            ->firstOrFail();
+
+        $this->assertSame($tenantB->id, (int) $visitasiB->tenant_id);
+        $this->assertSame($pengawas1->id, (int) $visitasiB->pengawas_id);
+        $this->assertSame($guruB->id, (int) $visitasiB->guru_id);
+
+        // 3. Pengawas lain (bukan pemilik) ditolak 403 saat mencoba menghapus visitasi milik pengawas1
+        $this->actingAs($pengawas2)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->delete(route('pengawas.visitasi.destroy', $visitasiA->uuid))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('pm_visitasi_pengawas', ['id' => $visitasiA->id]);
+
+        // 4. Pemilik sah (pengawas1) kembali ke sekolah binaan 1 dan dapat menghapus visitasinya
+        $this->actingAs($pengawas1)
+            ->withSession([
+                'active_tenant_id' => $tenantA->id,
+                'pengawas_active_tenant_id' => $tenantA->id,
+            ])
+            ->delete(route('pengawas.visitasi.destroy', $visitasiA->uuid))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('pm_visitasi_pengawas', ['id' => $visitasiA->id]);
+        $this->assertDatabaseHas('pm_visitasi_pengawas', ['id' => $visitasiB->id]);
     }
 }
