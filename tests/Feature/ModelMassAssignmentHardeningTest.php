@@ -16,6 +16,8 @@ use App\Models\HasilKuis;
 use App\Models\Kuis;
 use App\Models\Nilai;
 use App\Models\PembelajaranMendalam\SupervisiPm;
+use App\Models\PlatformNotification;
+use App\Models\PlatformNotificationReceipt;
 use App\Models\PresensiLokasi;
 use App\Models\PresensiMesinSyncLog;
 use App\Models\PresensiPegawai;
@@ -278,6 +280,24 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($hasilKuis->skor);
         $this->assertNull($hasilKuis->tuntas);
         $this->assertNull($hasilKuis->diisi_oleh);
+
+        $receipt = new PlatformNotificationReceipt;
+        $receipt->fill([
+            'tanggapan_sekolah' => 'Tanggapan sah sekolah',
+            'notification_id' => 55,
+            'tenant_id' => 999,
+            'read_by_user_id' => 66,
+            'read_at' => '2020-01-01 00:00:00',
+            'acknowledged_at' => '2020-01-01 00:00:00',
+            'replied_at' => '2020-01-01 00:00:00',
+        ]);
+        $this->assertSame('Tanggapan sah sekolah', $receipt->tanggapan_sekolah);
+        $this->assertNull($receipt->notification_id);
+        $this->assertNull($receipt->tenant_id);
+        $this->assertNull($receipt->read_by_user_id);
+        $this->assertNull($receipt->read_at);
+        $this->assertNull($receipt->acknowledged_at);
+        $this->assertNull($receipt->replied_at);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -1370,5 +1390,112 @@ class ModelMassAssignmentHardeningTest extends TestCase
 
         $this->assertEquals(50.0, (float) $nilaiAkhir['nilai_akhir']);
         $this->assertEquals(0.20, (float) $nilaiAkhir['total_bobot']);
+    }
+
+    public function test_http_acknowledge_platform_notification_melindungi_receipt_dan_mencegah_duplikasi(): void
+    {
+        config(['tenant.multi_tenant' => true]);
+
+        $superAdmin = User::factory()->superAdmin()->create();
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Receipt MA A',
+            'npsn' => '40320091',
+            'subdomain' => 'receipt-ma-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Receipt MA B',
+            'npsn' => '40320092',
+            'subdomain' => 'receipt-ma-b',
+            'aktif' => true,
+        ]);
+
+        $adminA = User::factory()->admin()->create(['tenant_id' => $tenantA->id]);
+        $adminB = User::factory()->admin()->create(['tenant_id' => $tenantB->id]);
+
+        $notifA = PlatformNotification::create([
+            'tenant_id' => $tenantA->id,
+            'sender_id' => $superAdmin->id,
+            'judul' => 'Notif Wajib Tenant A',
+            'pesan' => 'Harap konfirmasi tindak lanjut.',
+            'tingkat' => 'critical',
+            'wajib_tindak_lanjut' => true,
+            'aktif' => true,
+        ]);
+        $notifB = PlatformNotification::create([
+            'tenant_id' => $tenantB->id,
+            'sender_id' => $superAdmin->id,
+            'judul' => 'Notif Wajib Tenant B',
+            'pesan' => 'Khusus tenant B.',
+            'tingkat' => 'critical',
+            'wajib_tindak_lanjut' => true,
+            'aktif' => true,
+        ]);
+
+        // 1. Admin A mengonfirmasi notifA sambil menyuntikkan 6 kolom sensitif
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.pemberitahuan.acknowledge', $notifA->uuid), [
+                'tanggapan_sekolah' => 'Tindak lanjut tahap 1.',
+                'notification_id' => $notifB->id,
+                'tenant_id' => $tenantB->id,
+                'read_by_user_id' => $adminB->id,
+                'read_at' => '2020-01-01 00:00:00',
+                'acknowledged_at' => '2020-01-01 00:00:00',
+                'replied_at' => '2020-01-01 00:00:00',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $receipt = PlatformNotificationReceipt::withoutGlobalScopes()->firstOrFail();
+        $this->assertSame($notifA->id, (int) $receipt->notification_id);
+        $this->assertSame($tenantA->id, (int) $receipt->tenant_id);
+        $this->assertSame($adminA->id, (int) $receipt->read_by_user_id);
+        $this->assertSame('Tindak lanjut tahap 1.', $receipt->tanggapan_sekolah);
+        $this->assertNotNull($receipt->read_at);
+        $this->assertNotNull($receipt->acknowledged_at);
+        $this->assertNotNull($receipt->replied_at);
+        $this->assertNotSame('2020', $receipt->read_at->format('Y'));
+        $this->assertNotSame('2020', $receipt->acknowledged_at->format('Y'));
+        $this->assertNotSame('2020', $receipt->replied_at->format('Y'));
+
+        // 2. Konfirmasi ulang dengan tanggapan baru memperbarui record yang sama tanpa duplikasi
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.pemberitahuan.acknowledge', $notifA->uuid), [
+                'tanggapan_sekolah' => 'Tindak lanjut tahap 2 selesai.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, PlatformNotificationReceipt::withoutGlobalScopes()->count());
+        $receipt->refresh();
+        $this->assertSame('Tindak lanjut tahap 2 selesai.', $receipt->tanggapan_sekolah);
+        $this->assertSame($tenantA->id, (int) $receipt->tenant_id);
+
+        // 3. Konfirmasi ulang tanpa tanggapan baru tetap mempertahankan tanggapan sebelumnya & tidak duplikat
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.pemberitahuan.acknowledge', $notifA->uuid), [
+                'tanggapan_sekolah' => '',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, PlatformNotificationReceipt::withoutGlobalScopes()->count());
+        $receipt->refresh();
+        $this->assertSame('Tindak lanjut tahap 2 selesai.', $receipt->tanggapan_sekolah);
+
+        // 4. Admin A ditolak (403) saat mencoba mengonfirmasi notifikasi milik tenant B
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.pemberitahuan.acknowledge', $notifB->uuid), [
+                'tanggapan_sekolah' => 'Percobaan lintas tenant.',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame(1, PlatformNotificationReceipt::withoutGlobalScopes()->count());
     }
 }
