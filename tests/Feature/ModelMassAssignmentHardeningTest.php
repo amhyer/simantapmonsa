@@ -10,10 +10,13 @@ use App\Models\DapodikSyncLog;
 use App\Models\Nilai;
 use App\Models\Semester;
 use App\Models\Siswa;
+use App\Models\TenantInvoice;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -98,6 +101,22 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertSame('Bridge Uji', $apiKey->name);
         $this->assertNull($apiKey->key);
         $this->assertNull($apiKey->key_hash);
+
+        $invoice = new TenantInvoice;
+        $invoice->fill([
+            'judul' => 'Tagihan Uji',
+            'tenant_id' => 999,
+            'status' => 'paid',
+            'verified_by' => 77,
+            'created_by' => 88,
+            'catatan_superadmin' => 'Lunas palsu',
+        ]);
+        $this->assertSame('Tagihan Uji', $invoice->judul);
+        $this->assertNull($invoice->tenant_id);
+        $this->assertNull($invoice->status);
+        $this->assertNull($invoice->verified_by);
+        $this->assertNull($invoice->created_by);
+        $this->assertNull($invoice->catatan_superadmin);
 
         $user = new User;
         $user->fill(['email_verified_at' => now(), 'nama_lengkap' => 'Uji']);
@@ -278,5 +297,124 @@ class ModelMassAssignmentHardeningTest extends TestCase
             $this->assertTrue($apiKey->verifyKey($plaintext));
             $this->assertFalse($apiKey->verifyKey('salah-kunci'));
         });
+    }
+
+    public function test_http_billing_mengabaikan_injeksi_kolom_sensitif_dan_alur_superadmin_tetap_bekerja(): void
+    {
+        Storage::fake('local');
+
+        $superAdmin = User::factory()->superAdmin()->create();
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Billing MA A',
+            'npsn' => '40320021',
+            'subdomain' => 'billing-ma-a',
+            'paket' => 'standar',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Billing MA B',
+            'npsn' => '40320022',
+            'subdomain' => 'billing-ma-b',
+            'paket' => 'standar',
+            'aktif' => true,
+        ]);
+        $adminA = User::factory()->admin()->create(['tenant_id' => $tenantA->id]);
+
+        // 1. Admin sekolah meminta invoice sambil mencoba menyuntikkan kolom sensitif
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.tagihan.request'), [
+                'paket' => 'pro',
+                'durasi_bulan' => 6,
+                'catatan_sekolah' => 'Pengajuan SPJ BOS',
+                'tenant_id' => $tenantB->id,
+                'status' => 'paid',
+                'verified_by' => $adminA->id,
+                'created_by' => $superAdmin->id,
+                'catatan_superadmin' => 'Bypass lunas',
+            ])
+            ->assertRedirect();
+
+        $invoice = TenantInvoice::withoutGlobalScopes()->latest('id')->firstOrFail();
+        $this->assertSame($tenantA->id, (int) $invoice->tenant_id);
+        $this->assertSame('unpaid', $invoice->status);
+        $this->assertNull($invoice->verified_by);
+        $this->assertSame($adminA->id, (int) $invoice->created_by);
+        $this->assertNull($invoice->catatan_superadmin);
+
+        // 2. Admin sekolah unggah bukti bayar sambil mencoba menyuntikkan status=paid & verified_by
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.tagihan.upload-proof', $invoice->uuid), [
+                'metode_bayar' => 'Transfer BOS',
+                'pengirim_nama' => 'Bendahara A',
+                'bukti_bayar' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
+                'tenant_id' => $tenantB->id,
+                'status' => 'paid',
+                'verified_by' => $adminA->id,
+                'catatan_superadmin' => 'Hack verifikasi',
+            ])
+            ->assertRedirect();
+
+        $invoice->refresh();
+        $this->assertSame($tenantA->id, (int) $invoice->tenant_id);
+        $this->assertSame('waiting_verification', $invoice->status);
+        $this->assertNull($invoice->verified_by);
+        $this->assertNull($invoice->catatan_superadmin);
+
+        // 3. SuperAdmin reject -> unpaid, lalu cancel -> cancelled
+        $this->actingAs($superAdmin)
+            ->post(route('superadmin.billing.verify', $invoice->uuid), [
+                'keputusan' => 'reject',
+                'catatan_superadmin' => 'Nominal belum jelas',
+            ])
+            ->assertRedirect();
+
+        $invoice->refresh();
+        $this->assertSame('unpaid', $invoice->status);
+        $this->assertSame('Nominal belum jelas', $invoice->catatan_superadmin);
+
+        $this->actingAs($superAdmin)
+            ->post(route('superadmin.billing.verify', $invoice->uuid), [
+                'keputusan' => 'cancel',
+                'catatan_superadmin' => 'Diganti invoice baru',
+            ])
+            ->assertRedirect();
+
+        $invoice->refresh();
+        $this->assertSame('cancelled', $invoice->status);
+        $this->assertSame('Diganti invoice baru', $invoice->catatan_superadmin);
+
+        // 4. SuperAdmin menerbitkan invoice baru & menyetujui lunas
+        $this->actingAs($superAdmin)
+            ->post(route('superadmin.billing.store'), [
+                'tenant_id' => $tenantA->id,
+                'judul' => 'Invoice Resmi Pusat',
+                'paket' => 'enterprise',
+                'durasi_bulan' => 12,
+                'nominal' => 7200000,
+                'catatan_superadmin' => 'Catatan awal pusat',
+            ])
+            ->assertRedirect();
+
+        $invoicePusat = TenantInvoice::withoutGlobalScopes()->where('judul', 'Invoice Resmi Pusat')->firstOrFail();
+        $this->assertSame($tenantA->id, (int) $invoicePusat->tenant_id);
+        $this->assertSame('unpaid', $invoicePusat->status);
+        $this->assertSame($superAdmin->id, (int) $invoicePusat->created_by);
+        $this->assertSame('Catatan awal pusat', $invoicePusat->catatan_superadmin);
+
+        $this->actingAs($superAdmin)
+            ->post(route('superadmin.billing.verify', $invoicePusat->uuid), [
+                'keputusan' => 'approve',
+                'catatan_superadmin' => 'Terverifikasi lunas',
+            ])
+            ->assertRedirect();
+
+        $invoicePusat->refresh();
+        $this->assertSame('paid', $invoicePusat->status);
+        $this->assertSame($superAdmin->id, (int) $invoicePusat->verified_by);
+        $this->assertSame('Terverifikasi lunas', $invoicePusat->catatan_superadmin);
     }
 }

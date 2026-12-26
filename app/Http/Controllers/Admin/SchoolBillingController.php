@@ -58,19 +58,20 @@ class SchoolBillingController extends Controller
         $tarifBulanan = self::HARGA_PER_BULAN[$paket] ?? 150000;
         $nominal = $tarifBulanan * $durasi;
 
-        $invoice = TenantInvoice::create([
-            'tenant_id' => $tenant->id,
+        $invoice = new TenantInvoice([
             'nomor_invoice' => TenantInvoice::generateNomorInvoice($tenant->id),
             'judul' => 'Perpanjangan Layanan Aplikasi SIMANTAP Paket '.strtoupper($paket)." ({$durasi} Bulan)",
             'paket' => $paket,
             'durasi_bulan' => $durasi,
             'nominal' => $nominal,
-            'status' => 'unpaid',
             'tgl_terbit' => now()->toDateString(),
             'tgl_jatuh_tempo' => now()->addDays(14)->toDateString(),
             'catatan_sekolah' => $validated['catatan_sekolah'] ?? null,
-            'created_by' => auth()->id(),
         ]);
+        $invoice->tenant_id = $tenant->id;
+        $invoice->status = 'unpaid';
+        $invoice->created_by = auth()->id();
+        $invoice->save();
 
         return back()->with('success', "Invoice resmi {$invoice->nomor_invoice} berhasil diterbitkan. Silakan unduh PDF untuk pengajuan SPJ BOS atau unggah bukti transfer.");
     }
@@ -95,14 +96,15 @@ class SchoolBillingController extends Controller
 
         $path = $request->file('bukti_bayar')->store("private/bukti-bayar-tenant/{$tenantId}", 'local');
 
-        $invoice->update([
-            'status' => 'waiting_verification',
+        $invoice->fill([
             'tgl_bayar' => now(),
             'metode_bayar' => $validated['metode_bayar'],
             'pengirim_nama' => $validated['pengirim_nama'],
             'bukti_bayar_path' => $path,
             'catatan_sekolah' => $validated['catatan_sekolah'] ?? $invoice->catatan_sekolah,
         ]);
+        $invoice->status = 'waiting_verification';
+        $invoice->save();
 
         return back()->with('success', "Bukti pembayaran untuk {$invoice->nomor_invoice} berhasil dikirim dan sedang menunggu verifikasi Pengelola Platform.");
     }
