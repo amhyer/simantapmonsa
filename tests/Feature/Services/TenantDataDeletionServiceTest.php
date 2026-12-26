@@ -145,7 +145,7 @@ class TenantDataDeletionServiceTest extends TestCase
             'guru_id' => $guru->id,
             'nama_sekolah' => 'SDN Uji Detach',
         ]);
-        $supervisi = SupervisiPm::create([
+        $supervisi = SupervisiPm::forceCreate([
             'tenant_id' => $tenant->id,
             'guru_id' => $guru->id,
             'kepsek_id' => $kepsek->id,

@@ -8,6 +8,7 @@ use App\Models\DapodikConfig;
 use App\Models\DapodikImportLog;
 use App\Models\DapodikSyncLog;
 use App\Models\Nilai;
+use App\Models\PembelajaranMendalam\SupervisiPm;
 use App\Models\PresensiMesinSyncLog;
 use App\Models\SchoolSupportTicket;
 use App\Models\Semester;
@@ -162,6 +163,26 @@ class ModelMassAssignmentHardeningTest extends TestCase
         ]);
         $this->assertSame('Siswa Uji', $siswa->nama_peserta_didik);
         $this->assertNull($siswa->qr_previous_token_hash);
+
+        $supervisi = new SupervisiPm;
+        $supervisi->fill([
+            'catatan_kepsek' => 'Catatan sah',
+            'tenant_id' => 999,
+            'kepsek_id' => 11,
+            'status' => SupervisiPm::STATUS_DISETUJUI,
+            'disetujui_at' => now(),
+            'pengawas_id' => 22,
+            'status_pengawas' => SupervisiPm::PENGAWAS_TERVERIFIKASI,
+            'diverifikasi_pengawas_at' => now(),
+        ]);
+        $this->assertSame('Catatan sah', $supervisi->catatan_kepsek);
+        $this->assertNull($supervisi->tenant_id);
+        $this->assertNull($supervisi->kepsek_id);
+        $this->assertNull($supervisi->status);
+        $this->assertNull($supervisi->disetujui_at);
+        $this->assertNull($supervisi->pengawas_id);
+        $this->assertNull($supervisi->status_pengawas);
+        $this->assertNull($supervisi->diverifikasi_pengawas_at);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -548,5 +569,107 @@ class ModelMassAssignmentHardeningTest extends TestCase
             $this->assertSame($hashUser, $guru->fresh()->qr_previous_token_hash);
             $this->assertSame($hashSiswa, $siswa->fresh()->qr_previous_token_hash);
         });
+    }
+
+    public function test_http_supervisi_pm_memisahkan_kewenangan_kepsek_pengawas_dan_mengabaikan_injeksi(): void
+    {
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Supervisi MA A',
+            'npsn' => '40320041',
+            'subdomain' => 'supervisi-ma-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Supervisi MA B',
+            'npsn' => '40320042',
+            'subdomain' => 'supervisi-ma-b',
+            'aktif' => true,
+        ]);
+
+        $kepsekA = User::factory()->kepsek()->create(['tenant_id' => $tenantA->id]);
+        $pengawasA = User::factory()->pengawas()->create(['tenant_id' => $tenantA->id]);
+        $guruA = User::factory()->guru()->create(['tenant_id' => $tenantA->id]);
+
+        // 1. Kepsek A menyetujui supervisi sambil mencoba menyuntikkan atribut Pengawas & tenant lain
+        $this->actingAs($kepsekA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('kepsek.supervisi-pm.keputusan', $guruA->uuid), [
+                'tahun_ajaran' => '2026/2027',
+                'semester' => 1,
+                'status' => SupervisiPm::STATUS_DISETUJUI,
+                'catatan_kepsek' => 'Disetujui Kepsek A',
+                'tenant_id' => $tenantB->id,
+                'pengawas_id' => $pengawasA->id,
+                'status_pengawas' => SupervisiPm::PENGAWAS_TERVERIFIKASI,
+                'diverifikasi_pengawas_at' => now()->toDateTimeString(),
+            ])
+            ->assertRedirect();
+
+        $sup1 = SupervisiPm::withoutGlobalScopes()
+            ->where('guru_id', $guruA->id)
+            ->where('semester', 1)
+            ->firstOrFail();
+
+        $this->assertSame($tenantA->id, (int) $sup1->tenant_id);
+        $this->assertSame($kepsekA->id, (int) $sup1->kepsek_id);
+        $this->assertSame(SupervisiPm::STATUS_DISETUJUI, $sup1->status);
+        $this->assertNotNull($sup1->disetujui_at);
+        $this->assertNull($sup1->pengawas_id);
+        $this->assertSame(SupervisiPm::PENGAWAS_MENUNGGU, $sup1->status_pengawas);
+        $this->assertNull($sup1->diverifikasi_pengawas_at);
+
+        // 2. Pengawas A memverifikasi sambil mencoba menyuntikkan atribut Kepsek & tenant lain
+        $disetujuiAtSebelumnya = $sup1->disetujui_at->toDateTimeString();
+        $this->actingAs($pengawasA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('pengawas.supervisi.verifikasi', $guruA->uuid), [
+                'tahun_ajaran' => '2026/2027',
+                'semester' => 1,
+                'status_pengawas' => SupervisiPm::PENGAWAS_TERVERIFIKASI,
+                'catatan_pengawas' => 'Terverifikasi Pengawas A',
+                'rekomendasi_rtl' => 'Pertahankan kualitas.',
+                'tenant_id' => $tenantB->id,
+                'kepsek_id' => $pengawasA->id,
+                'status' => SupervisiPm::STATUS_REVISI,
+                'disetujui_at' => null,
+            ])
+            ->assertRedirect();
+
+        $sup1->refresh();
+        $this->assertSame($tenantA->id, (int) $sup1->tenant_id);
+        $this->assertSame($kepsekA->id, (int) $sup1->kepsek_id);
+        $this->assertSame(SupervisiPm::STATUS_DISETUJUI, $sup1->status);
+        $this->assertSame($disetujuiAtSebelumnya, $sup1->disetujui_at?->toDateTimeString());
+        $this->assertSame($pengawasA->id, (int) $sup1->pengawas_id);
+        $this->assertSame(SupervisiPm::PENGAWAS_TERVERIFIKASI, $sup1->status_pengawas);
+        $this->assertNotNull($sup1->diverifikasi_pengawas_at);
+
+        // 3. Pengawas A membuat baris supervisi baru (semester 2) yang belum dinilai Kepsek
+        $this->actingAs($pengawasA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('pengawas.supervisi.verifikasi', $guruA->uuid), [
+                'tahun_ajaran' => '2026/2027',
+                'semester' => 2,
+                'status_pengawas' => SupervisiPm::PENGAWAS_PEMBINAAN,
+                'catatan_pengawas' => 'Perlu pendampingan awal',
+                'tenant_id' => $tenantB->id,
+                'status' => SupervisiPm::STATUS_DISETUJUI,
+            ])
+            ->assertRedirect();
+
+        $sup2 = SupervisiPm::withoutGlobalScopes()
+            ->where('guru_id', $guruA->id)
+            ->where('semester', 2)
+            ->firstOrFail();
+
+        $this->assertSame($tenantA->id, (int) $sup2->tenant_id);
+        $this->assertSame(SupervisiPm::STATUS_MENUNGGU, $sup2->status);
+        $this->assertNull($sup2->kepsek_id);
+        $this->assertNull($sup2->disetujui_at);
+        $this->assertSame($pengawasA->id, (int) $sup2->pengawas_id);
+        $this->assertSame(SupervisiPm::PENGAWAS_PEMBINAAN, $sup2->status_pengawas);
+        $this->assertNotNull($sup2->diverifikasi_pengawas_at);
     }
 }

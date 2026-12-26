@@ -128,7 +128,7 @@ class AuditPass2Pr3PmForeignKeysTest extends TestCase
             'kegiatan' => 'Eksplorasi bilangan cacah',
         ]);
 
-        $supervisi = SupervisiPm::create([
+        $supervisi = SupervisiPm::forceCreate([
             'tenant_id' => $this->tenant->id,
             'guru_id' => $guru->id,
             'kepsek_id' => $kepsek->id,

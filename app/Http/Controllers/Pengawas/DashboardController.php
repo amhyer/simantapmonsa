@@ -166,32 +166,38 @@ class DashboardController extends Controller
         $semester = (int) $data['semester'];
         $detail = $this->supervisi->detailGuru($tenantId, $guru, $data['tahun_ajaran'], $semester);
 
-        $existing = SupervisiPm::query()
-            ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
+        $supervisi = SupervisiPm::query()
+            ->when(
+                $tenantId !== null,
+                fn ($q) => $q->where('tenant_id', $tenantId),
+                fn ($q) => $q->whereNull('tenant_id')
+            )
             ->where('guru_id', $guru->id)
             ->where('tahun_ajaran', $data['tahun_ajaran'])
             ->where('semester', $semester)
             ->first();
 
-        SupervisiPm::updateOrCreate(
-            [
-                'tenant_id' => $tenantId,
+        if ($supervisi === null) {
+            $supervisi = new SupervisiPm([
                 'guru_id' => $guru->id,
                 'tahun_ajaran' => $data['tahun_ajaran'],
                 'semester' => $semester,
-            ],
-            [
-                'status' => $existing?->status ?? SupervisiPm::STATUS_MENUNGGU,
-                'skor_kelengkapan' => $detail['persen'],
-                'pengawas_id' => $pengawas->id,
-                'status_pengawas' => $data['status_pengawas'],
-                'catatan_pengawas' => trim((string) ($data['catatan_pengawas'] ?? '')) ?: null,
-                'rekomendasi_rtl' => trim((string) ($data['rekomendasi_rtl'] ?? '')) ?: null,
-                'diverifikasi_pengawas_at' => in_array($data['status_pengawas'], [SupervisiPm::PENGAWAS_TERVERIFIKASI, SupervisiPm::PENGAWAS_PEMBINAAN], true)
-                    ? now()
-                    : null,
-            ]
-        );
+            ]);
+            $supervisi->tenant_id = $tenantId;
+            $supervisi->status = SupervisiPm::STATUS_MENUNGGU;
+        }
+
+        $supervisi->fill([
+            'skor_kelengkapan' => $detail['persen'],
+            'catatan_pengawas' => trim((string) ($data['catatan_pengawas'] ?? '')) ?: null,
+            'rekomendasi_rtl' => trim((string) ($data['rekomendasi_rtl'] ?? '')) ?: null,
+        ]);
+        $supervisi->pengawas_id = $pengawas->id;
+        $supervisi->status_pengawas = $data['status_pengawas'];
+        $supervisi->diverifikasi_pengawas_at = in_array($data['status_pengawas'], [SupervisiPm::PENGAWAS_TERVERIFIKASI, SupervisiPm::PENGAWAS_PEMBINAAN], true)
+            ? now()
+            : null;
+        $supervisi->save();
 
         $label = SupervisiPm::PENGAWAS_LABELS[$data['status_pengawas']] ?? $data['status_pengawas'];
 
