@@ -20,6 +20,9 @@ use App\Models\SchoolSupportTicket;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\TenantInvoice;
+use App\Models\Tka\AssessmentItem;
+use App\Models\Tka\Dimension;
+use App\Models\Tka\EarlyWarning;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
@@ -209,6 +212,20 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($pengumpulan->dinilai_oleh);
         $this->assertNull($pengumpulan->dinilai_pada);
         $this->assertNull($pengumpulan->nilai_id);
+
+        $warning = new EarlyWarning;
+        $warning->fill([
+            'tingkat_peringatan' => 'tinggi',
+            'alasan_peringatan' => 'Skor di bawah threshold',
+            'status' => 'selesai',
+            'ditangani_oleh' => 44,
+            'tanggal_selesai' => now(),
+        ]);
+        $this->assertSame('tinggi', $warning->tingkat_peringatan);
+        $this->assertSame('Skor di bawah threshold', $warning->alasan_peringatan);
+        $this->assertNull($warning->status);
+        $this->assertNull($warning->ditangani_oleh);
+        $this->assertNull($warning->tanggal_selesai);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -853,5 +870,141 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $nilaiRecord = Nilai::withoutGlobalScopes()->findOrFail($pengumpulan->nilai_id);
         $this->assertSame($tenantA->id, (int) $nilaiRecord->tenant_id);
         $this->assertEquals(88.5, (float) $nilaiRecord->nilai);
+    }
+
+    public function test_http_tka_early_warning_melindungi_status_penangan_dan_hanya_admin_berwenang_dapat_memperbarui(): void
+    {
+        config(['simantap.cbt_enabled' => true]);
+
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN TKA Warning MA A',
+            'npsn' => '40320061',
+            'subdomain' => 'tka-warning-ma-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN TKA Warning MA B',
+            'npsn' => '40320062',
+            'subdomain' => 'tka-warning-ma-b',
+            'aktif' => true,
+        ]);
+
+        $adminA = User::factory()->admin()->create(['tenant_id' => $tenantA->id]);
+        $guruA = User::factory()->guru()->create(['tenant_id' => $tenantA->id]);
+        $guruB = User::factory()->guru()->create(['tenant_id' => $tenantB->id]);
+
+        [$semesterA, $siswaA, $itemA] = TenantContext::run($tenantA->id, function () use ($guruA): array {
+            $semester = Semester::create([
+                'semester_id' => '20261',
+                'tahun_ajaran' => '2026/2027',
+                'nama_semester' => 'ganjil',
+            ]);
+            $siswa = Siswa::create([
+                'uuid' => (string) Str::uuid(),
+                'guru_id' => $guruA->id,
+                'nama_guru' => $guruA->nama_lengkap,
+                'nis' => 'TKA-MA-001',
+                'nama_peserta_didik' => 'Siswa Warning A',
+                'kelas' => '6A',
+                'jenis_kelamin' => 'L',
+                'aktif' => true,
+            ]);
+            $dimension = Dimension::create([
+                'semester_id' => $semester->id,
+                'kode_dimensi' => 'DIM-MA-1',
+                'nama_dimensi' => 'Bernalar Kritis',
+                'kategori' => 'bernalar_kritis',
+                'threshold_siap' => 3.0,
+                'aktif' => true,
+                'rubrik_penilaian' => [1 => 'belum', 2 => 'sedang', 3 => 'baik', 4 => 'sangat baik'],
+            ]);
+            $item = AssessmentItem::create([
+                'dimension_id' => $dimension->id,
+                'urutan' => 1,
+                'indikator' => 'Menganalisis informasi sederhana',
+                'pertanyaan_penilaian' => 'Apakah siswa mampu menganalisis informasi sederhana?',
+                'tipe_jawaban' => 'skala_1_4',
+                'bobot_item' => 1.0,
+            ]);
+
+            return [$semester, $siswa, $item];
+        });
+
+        // 1. Guru menyimpan asesmen skor rendah sambil mencoba menyuntikkan status/penangan/tanggal_selesai
+        $this->actingAs($guruA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('tka.assessments.store'), [
+                'siswa_id' => $siswaA->id,
+                'semester_id' => $semesterA->id,
+                'tanggal_penilaian' => '2026-08-20',
+                'responses' => [
+                    ['assessment_item_id' => $itemA->id, 'skor' => 1, 'catatan_guru' => 'Perlu bimbingan'],
+                ],
+                'status' => 'selesai',
+                'ditangani_oleh' => $guruA->id,
+                'tanggal_selesai' => now()->toDateTimeString(),
+            ])
+            ->assertRedirect();
+
+        $warning = EarlyWarning::withoutGlobalScopes()->latest('id')->firstOrFail();
+        $this->assertSame('pending', $warning->status);
+        $this->assertNull($warning->ditangani_oleh);
+        $this->assertNull($warning->tanggal_selesai);
+
+        // 2. Guru (bukan admin) ditolak memperbarui status early warning
+        $this->actingAs($guruA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.tka.warnings.update-status', $warning), [
+                'status' => 'selesai',
+                'ditangani_oleh' => $guruA->id,
+            ])
+            ->assertForbidden();
+
+        $warning->refresh();
+        $this->assertSame('pending', $warning->status);
+        $this->assertNull($warning->ditangani_oleh);
+        $this->assertNull($warning->tanggal_selesai);
+
+        // 3. Admin ditolak menetapkan penangan dari tenant lain
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.tka.warnings.update-status', $warning), [
+                'status' => 'sedang_diproses',
+                'ditangani_oleh' => $guruB->id,
+            ])
+            ->assertSessionHasErrors('ditangani_oleh');
+
+        $warning->refresh();
+        $this->assertSame('pending', $warning->status);
+        $this->assertNull($warning->ditangani_oleh);
+
+        // 4. Admin memperbarui status ke sedang_diproses dengan penangan sah di sekolah yang sama
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.tka.warnings.update-status', $warning), [
+                'status' => 'sedang_diproses',
+                'ditangani_oleh' => $guruA->id,
+            ])
+            ->assertRedirect();
+
+        $warning->refresh();
+        $this->assertSame('sedang_diproses', $warning->status);
+        $this->assertSame($guruA->id, (int) $warning->ditangani_oleh);
+        $this->assertNull($warning->tanggal_selesai);
+
+        // 5. Admin menandai selesai tanpa ditangani_oleh -> fallback ke admin aktif & tanggal_selesai terisi
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.tka.warnings.update-status', $warning), [
+                'status' => 'selesai',
+            ])
+            ->assertRedirect();
+
+        $warning->refresh();
+        $this->assertSame('selesai', $warning->status);
+        $this->assertSame($adminA->id, (int) $warning->ditangani_oleh);
+        $this->assertNotNull($warning->tanggal_selesai);
     }
 }

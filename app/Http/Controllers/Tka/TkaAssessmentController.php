@@ -208,7 +208,7 @@ class TkaAssessmentController extends Controller
                         $tingkat = 'sedang';
                     }
 
-                    EarlyWarning::create([
+                    $warning = new EarlyWarning([
                         'uuid' => Str::uuid(),
                         'siswa_id' => $validated['siswa_id'],
                         'semester_id' => $validated['semester_id'],
@@ -216,8 +216,9 @@ class TkaAssessmentController extends Controller
                         'tingkat_peringatan' => $tingkat,
                         'alasan_peringatan' => "Skor dimensi {$dimension->nama_dimensi} di bawah threshold ({$avgDimScore} < {$dimension->threshold_siap})",
                         'rekomendasi_tindakan' => "Perlu bimbingan intensif untuk dimensi {$dimension->nama_dimensi}",
-                        'status' => 'pending',
                     ]);
+                    $warning->status = 'pending';
+                    $warning->save();
                 }
             }
 

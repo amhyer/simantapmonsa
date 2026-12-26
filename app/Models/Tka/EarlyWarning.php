@@ -25,7 +25,6 @@ class EarlyWarning extends Model
     protected $fillable = [
         'uuid', 'siswa_id', 'semester_id', 'dimension_id',
         'tingkat_peringatan', 'alasan_peringatan', 'rekomendasi_tindakan',
-        'status', 'ditangani_oleh', 'tanggal_selesai',
     ];
 
     protected $casts = [
@@ -38,6 +37,9 @@ class EarlyWarning extends Model
         static::creating(function ($model) {
             if (! $model->uuid) {
                 $model->uuid = Str::uuid();
+            }
+            if (! $model->status) {
+                $model->status = 'pending';
             }
         });
     }

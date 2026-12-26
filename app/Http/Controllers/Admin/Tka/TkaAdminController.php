@@ -379,11 +379,10 @@ class TkaAdminController extends Controller
             'ditangani_oleh' => ['nullable', 'integer', $handlerRule],
         ]);
 
-        $warning->update([
-            'status' => $validated['status'],
-            'ditangani_oleh' => $validated['ditangani_oleh'] ?? auth()->id(),
-            'tanggal_selesai' => $validated['status'] === 'selesai' ? now() : null,
-        ]);
+        $warning->status = $validated['status'];
+        $warning->ditangani_oleh = $validated['ditangani_oleh'] ?? auth()->id();
+        $warning->tanggal_selesai = $validated['status'] === 'selesai' ? now() : null;
+        $warning->save();
 
         return back()->with('success', 'Status early warning berhasil diperbarui');
     }
