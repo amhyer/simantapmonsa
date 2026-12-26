@@ -2,10 +2,11 @@
 
 namespace App\Jobs;
 
-use App\Models\SekolahSettings;
+use App\Jobs\Concerns\GuardsGoogleSheetTenant;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\GoogleSheetsService;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Support\Facades\Cache;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Log;
  */
 class SyncGoogleSheetBatchJob implements ShouldQueue
 {
-    use Queueable;
+    use GuardsGoogleSheetTenant, Queueable;
 
     public int $tries = 3;
 
@@ -55,21 +56,20 @@ class SyncGoogleSheetBatchJob implements ShouldQueue
 
     public function handle(): void
     {
-        if ($this->modelKeys === []) {
+        if ($this->modelKeys === [] || ! $this->hasValidSheetTenant()) {
             return;
         }
 
         TenantContext::run($this->tenantId, function (): void {
             $modelClass = $this->modelClass;
-            if (! class_exists($modelClass)) {
+            if (! is_a($modelClass, Model::class, true)) {
                 Log::warning("SyncGoogleSheetBatchJob: kelas model tidak ditemukan {$modelClass}");
 
                 return;
             }
 
-            $settings = SekolahSettings::first();
-            $googleSheet = $settings->pengaturan['google_sheet'] ?? null;
-            if (! $googleSheet || empty($googleSheet['terhubung']) || empty($googleSheet['spreadsheet_id'])) {
+            $spreadsheetId = $this->spreadsheetIdForTenant();
+            if ($spreadsheetId === null) {
                 return;
             }
 
@@ -80,8 +80,8 @@ class SyncGoogleSheetBatchJob implements ShouldQueue
                 return;
             }
 
-            $spreadsheetId = (string) $googleSheet['spreadsheet_id'];
-            $models = $modelClass::whereKey($this->modelKeys)->get();
+            $models = $modelClass::whereKey($this->modelKeys)->get()
+                ->filter(fn (Model $model): bool => $this->belongsToSheetTenant($model));
             if ($models->isEmpty()) {
                 return;
             }
