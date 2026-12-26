@@ -20,14 +20,12 @@ class Kehadiran extends Model
 
     protected $fillable = [
         'uuid',
-        'tenant_id',
         'guru_id',
         'siswa_id',
         'tanggal',
         'status',
         'waktu_masuk',
         'jadwal_pelajaran_id',
-        'dicatat_oleh',
         'metode',
         'keterangan',
         'rekaman',

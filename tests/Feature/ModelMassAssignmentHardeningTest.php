@@ -13,10 +13,13 @@ use App\Models\Elearning\KelasDigitalPengumpulan;
 use App\Models\Elearning\KelasDigitalPertemuan;
 use App\Models\Elearning\KelasDigitalTugas;
 use App\Models\HasilKuis;
+use App\Models\JadwalPelajaran;
+use App\Models\Kehadiran;
 use App\Models\Kuis;
 use App\Models\Nilai;
 use App\Models\PembelajaranMendalam\SupervisiPm;
 use App\Models\PembelajaranMendalam\VisitasiPengawas;
+use App\Models\PengajuanIzinPresensi;
 use App\Models\PlatformNotification;
 use App\Models\PlatformNotificationReceipt;
 use App\Models\PresensiLokasi;
@@ -390,6 +393,20 @@ class ModelMassAssignmentHardeningTest extends TestCase
         $this->assertNull($revisi->status_sesudah);
         $this->assertNull($revisi->rekomendasi_sebelum);
         $this->assertNull($revisi->rekomendasi_sesudah);
+
+        $kehadiran = new Kehadiran;
+        $kehadiran->fill([
+            'status' => 'H',
+            'metode' => 'manual',
+            'keterangan' => 'Hadir tepat waktu',
+            'tenant_id' => 999,
+            'dicatat_oleh' => 77,
+        ]);
+        $this->assertSame('H', $kehadiran->status);
+        $this->assertSame('manual', $kehadiran->metode);
+        $this->assertSame('Hadir tepat waktu', $kehadiran->keterangan);
+        $this->assertNull($kehadiran->tenant_id);
+        $this->assertNull($kehadiran->dicatat_oleh);
     }
 
     public function test_http_store_nilai_mengabaikan_tenant_id_palsu_dan_tetap_memakai_tenant_aktif(): void
@@ -2107,5 +2124,227 @@ class ModelMassAssignmentHardeningTest extends TestCase
 
         $rekomendasi->refresh();
         $this->assertSame('berjalan', $rekomendasi->status_tindak_lanjut);
+    }
+
+    public function test_http_kehadiran_seluruh_jalur_melindungi_tenant_dan_dicatat_oleh(): void
+    {
+        config(['tenant.multi_tenant' => true]);
+        Carbon::setTestNow(Carbon::parse('2026-10-19 08:30:00', config('app.timezone')));
+
+        try {
+            $tenantA = Tenant::create([
+                'uuid' => (string) Str::uuid(),
+                'nama_sekolah' => 'SDN Kehadiran MA A',
+                'npsn' => '40320141',
+                'subdomain' => 'kehadiran-ma-a',
+                'aktif' => true,
+            ]);
+            $tenantB = Tenant::create([
+                'uuid' => (string) Str::uuid(),
+                'nama_sekolah' => 'SDN Kehadiran MA B',
+                'npsn' => '40320142',
+                'subdomain' => 'kehadiran-ma-b',
+                'aktif' => true,
+            ]);
+
+            $semester = Semester::create([
+                'semester_id' => '20261',
+                'tahun_ajaran' => '2026/2027',
+                'nama_semester' => 'ganjil',
+            ]);
+
+            $adminA = User::factory()->admin()->create(['tenant_id' => $tenantA->id]);
+            $guruA = User::factory()->guru()->create(['tenant_id' => $tenantA->id]);
+            $guruB = User::factory()->guru()->create(['tenant_id' => $tenantB->id]);
+
+            [$jadwalA, $siswa1, $siswa2, $siswa3, $siswa4] = TenantContext::run($tenantA->id, function () use ($guruA, $semester): array {
+                $rombel = Rombel::create([
+                    'dapodik_id' => 'RB-KH-MA-A',
+                    'semester_id' => $semester->id,
+                    'nama_rombel' => '6A',
+                    'tingkat' => '6',
+                    'guru_id' => $guruA->id,
+                ]);
+                $jadwal = JadwalPelajaran::create([
+                    'guru_id' => $guruA->id,
+                    'semester_id' => $semester->id,
+                    'rombel_id' => $rombel->id,
+                    'kelas' => '6A',
+                    'mata_pelajaran' => 'Matematika',
+                    'hari' => 'Senin',
+                    'jam_mulai' => '08:00:00',
+                    'jam_selesai' => '09:00:00',
+                ]);
+                $buatSiswa = fn (string $nis, string $nama): Siswa => Siswa::create([
+                    'uuid' => (string) Str::uuid(),
+                    'guru_id' => $guruA->id,
+                    'rombel_id' => $rombel->id,
+                    'nama_guru' => $guruA->nama_lengkap,
+                    'nis' => $nis,
+                    'nama_peserta_didik' => $nama,
+                    'kelas' => '6A',
+                    'jenis_kelamin' => 'L',
+                    'aktif' => true,
+                ]);
+
+                return [
+                    $jadwal,
+                    $buatSiswa('KH-MA-001', 'Siswa Scan Create'),
+                    $buatSiswa('KH-MA-002', 'Siswa Scan Update'),
+                    $buatSiswa('KH-MA-003', 'Siswa Tandai Semua'),
+                    $buatSiswa('KH-MA-004', 'Siswa Izin Ortu'),
+                ];
+            });
+
+            // Bind QR untuk siswa1 dan siswa2
+            $this->actingAs($adminA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->postJson(route('admin.presensi.kartu.bind', $siswa1), ['qr_payload' => 'SIMANTAP-KH-MA-001'])
+                ->assertOk();
+            $this->actingAs($adminA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->postJson(route('admin.presensi.kartu.bind', $siswa2), ['qr_payload' => 'SIMANTAP-KH-MA-002'])
+                ->assertOk();
+
+            // 1. Jalur scan() — create dengan payload injeksi tenant_id & dicatat_oleh
+            $this->actingAs($guruA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->postJson(route('guru.kehadiran.scan', $jadwalA), [
+                    'qr_payload' => 'SIMANTAP-KH-MA-001',
+                    'tenant_id' => $tenantB->id,
+                    'dicatat_oleh' => $guruB->id,
+                ])
+                ->assertOk();
+
+            $rec1 = Kehadiran::withoutGlobalScopes()->where('siswa_id', $siswa1->id)->firstOrFail();
+            $this->assertSame($tenantA->id, (int) $rec1->tenant_id);
+            $this->assertSame($guruA->id, (int) $rec1->dicatat_oleh);
+            $this->assertSame('H', $rec1->status);
+            $this->assertSame('qr', $rec1->metode);
+
+            // 2. Jalur store() dengan payload injeksi, lalu jalur scan() — update pada siswa2
+            $this->actingAs($guruA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->postJson(route('guru.kehadiran.store'), [
+                    'jadwal_pelajaran_id' => $jadwalA->id,
+                    'siswa_id' => $siswa2->id,
+                    'status' => 'A',
+                    'keterangan' => 'Belum datang',
+                    'tenant_id' => $tenantB->id,
+                    'dicatat_oleh' => $guruB->id,
+                ])
+                ->assertOk();
+
+            $rec2 = Kehadiran::withoutGlobalScopes()->where('siswa_id', $siswa2->id)->firstOrFail();
+            $this->assertSame($tenantA->id, (int) $rec2->tenant_id);
+            $this->assertSame($guruA->id, (int) $rec2->dicatat_oleh);
+            $this->assertSame('A', $rec2->status);
+
+            // Kosongkan dicatat_oleh di DB secara paksa untuk memastikan scan() update benar-benar menuliskannya lagi
+            DB::table('kehadiran')->where('id', $rec2->id)->update(['dicatat_oleh' => null]);
+
+            $this->actingAs($guruA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->postJson(route('guru.kehadiran.scan', $jadwalA), [
+                    'qr_payload' => 'SIMANTAP-KH-MA-002',
+                    'tenant_id' => $tenantB->id,
+                    'dicatat_oleh' => $guruB->id,
+                ])
+                ->assertOk();
+
+            $rec2->refresh();
+            $this->assertSame($tenantA->id, (int) $rec2->tenant_id);
+            $this->assertSame($guruA->id, (int) $rec2->dicatat_oleh);
+            $this->assertSame('H', $rec2->status);
+            $this->assertSame('qr', $rec2->metode);
+
+            // 3. Jalur setStatus() (guru.kehadiran.status) dengan payload injeksi
+            DB::table('kehadiran')->where('id', $rec1->id)->update(['dicatat_oleh' => null]);
+
+            $this->actingAs($guruA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->postJson(route('guru.kehadiran.status', [$jadwalA, $siswa1]), [
+                    'cakupan' => 'harian',
+                    'status' => 'I',
+                    'keterangan' => 'Izin keperluan keluarga',
+                    'tenant_id' => $tenantB->id,
+                    'dicatat_oleh' => $guruB->id,
+                ])
+                ->assertOk();
+
+            $rec1->refresh();
+            $this->assertSame($tenantA->id, (int) $rec1->tenant_id);
+            $this->assertSame($guruA->id, (int) $rec1->dicatat_oleh);
+            $this->assertSame('I', $rec1->status);
+
+            // 4. Jalur izin review() (guru.kehadiran.izin.review) pada siswa4
+            $ortuA = User::factory()->ortu()->create([
+                'tenant_id' => $tenantA->id,
+                'terhubung_dengan' => [$siswa4->id],
+            ]);
+            $izin = TenantContext::run($tenantA->id, function () use ($siswa4, $ortuA): PengajuanIzinPresensi {
+                $pengajuan = new PengajuanIzinPresensi([
+                    'siswa_id' => $siswa4->id,
+                    'orang_tua_id' => $ortuA->id,
+                    'tanggal' => now()->toDateString(),
+                    'jenis' => 'S',
+                    'alasan' => 'Demam ringan',
+                ]);
+                $pengajuan->status = 'menunggu';
+                $pengajuan->save();
+
+                return $pengajuan;
+            });
+
+            $this->actingAs($guruA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->post(route('guru.kehadiran.izin.review', $izin->id), [
+                    'keputusan' => 'setujui',
+                    'tenant_id' => $tenantB->id,
+                    'dicatat_oleh' => $guruB->id,
+                ])
+                ->assertRedirect();
+
+            $rec4 = Kehadiran::withoutGlobalScopes()->where('siswa_id', $siswa4->id)->firstOrFail();
+            $this->assertSame($tenantA->id, (int) $rec4->tenant_id);
+            $this->assertSame($guruA->id, (int) $rec4->dicatat_oleh);
+            $this->assertSame('S', $rec4->status);
+
+            // 5. Jalur tandaiSemuaHadir() (guru.kehadiran.tandai-semua) pada siswa3 yang belum tercatat
+            $this->actingAs($guruA)
+                ->withSession(['active_tenant_id' => $tenantA->id])
+                ->post(route('guru.kehadiran.tandai-semua', $jadwalA), [
+                    'tenant_id' => $tenantB->id,
+                    'dicatat_oleh' => $guruB->id,
+                ])
+                ->assertRedirect();
+
+            $rec3 = Kehadiran::withoutGlobalScopes()->where('siswa_id', $siswa3->id)->firstOrFail();
+            $this->assertSame($tenantA->id, (int) $rec3->tenant_id);
+            $this->assertSame($guruA->id, (int) $rec3->dicatat_oleh);
+            $this->assertSame('H', $rec3->status);
+
+            // 6. Guru tenant lain ditolak (404) saat mencoba mengakses jadwal & izin tenant A
+            $this->actingAs($guruB)
+                ->withSession(['active_tenant_id' => $tenantB->id])
+                ->postJson(route('guru.kehadiran.scan', $jadwalA), ['qr_payload' => 'SIMANTAP-KH-MA-001'])
+                ->assertNotFound();
+
+            $this->actingAs($guruB)
+                ->withSession(['active_tenant_id' => $tenantB->id])
+                ->postJson(route('guru.kehadiran.store'), [
+                    'jadwal_pelajaran_id' => $jadwalA->id,
+                    'siswa_id' => $siswa3->id,
+                    'status' => 'A',
+                ])
+                ->assertNotFound();
+
+            $this->actingAs($guruB)
+                ->withSession(['active_tenant_id' => $tenantB->id])
+                ->post(route('guru.kehadiran.izin.review', $izin->id), ['keputusan' => 'tolak', 'catatan' => 'Lintas tenant'])
+                ->assertNotFound();
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

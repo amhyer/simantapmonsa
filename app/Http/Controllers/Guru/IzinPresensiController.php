@@ -62,9 +62,10 @@ class IzinPresensiController extends Controller
                     $record ??= new Kehadiran(['siswa_id' => $item->siswa_id, 'tanggal' => $item->tanggal]);
                     $record->fill([
                         'guru_id' => auth()->id(), 'status' => $item->jenis,
-                        'waktu_masuk' => null, 'dicatat_oleh' => auth()->id(), 'metode' => 'manual',
+                        'waktu_masuk' => null, 'metode' => 'manual',
                         'keterangan' => 'Izin orang tua diverifikasi wali kelas.',
                     ]);
+                    $record->dicatat_oleh = auth()->id();
                     $record->save();
                     AktivitasService::log('kehadiran', 'Verifikasi izin siswa', null, 'kehadiran', $record->id, $before, ['status' => $record->status, 'pengajuan_id' => $item->id]);
                 }
