@@ -10,6 +10,7 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Services\Platform\PlatformSettingService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class SchoolBillingController extends Controller
 {
@@ -86,6 +87,10 @@ class SchoolBillingController extends Controller
             return back()->with('info', 'Tagihan ini sudah terverifikasi lunas.');
         }
 
+        if ($invoice->status === 'cancelled') {
+            return back()->with('error', 'Tagihan ini sudah dibatalkan dan tidak dapat diunggah bukti pembayarannya.');
+        }
+
         $validated = $request->validate([
             'metode_bayar' => 'required|string|max:100',
             'pengirim_nama' => 'required|string|max:150',
@@ -93,6 +98,7 @@ class SchoolBillingController extends Controller
             'catatan_sekolah' => 'nullable|string|max:500',
         ]);
 
+        $oldPath = $invoice->bukti_bayar_path;
         $path = $request->file('bukti_bayar')->store("private/bukti-bayar-tenant/{$tenantId}", 'local');
 
         $invoice->update([
@@ -103,6 +109,16 @@ class SchoolBillingController extends Controller
             'bukti_bayar_path' => $path,
             'catatan_sekolah' => $validated['catatan_sekolah'] ?? $invoice->catatan_sekolah,
         ]);
+
+        if (
+            $oldPath
+            && $oldPath !== $path
+            && str_starts_with($oldPath, 'private/bukti-bayar-tenant/')
+            && ! str_contains($oldPath, '..')
+            && Storage::disk('local')->exists($oldPath)
+        ) {
+            Storage::disk('local')->delete($oldPath);
+        }
 
         return back()->with('success', "Bukti pembayaran untuk {$invoice->nomor_invoice} berhasil dikirim dan sedang menunggu verifikasi Pengelola Platform.");
     }

@@ -1543,24 +1543,6 @@ parameters:
 			path: app/Http/Controllers/Siswa/RaporController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$catatan_langganan\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/PlatformBillingController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nama_sekolah\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/PlatformBillingController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tgl_kedaluwarsa\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/SuperAdmin/PlatformBillingController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>kepala_sekolah" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1

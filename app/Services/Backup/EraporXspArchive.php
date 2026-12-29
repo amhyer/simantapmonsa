@@ -22,16 +22,21 @@ class EraporXspArchive
     /** Batas ukuran terurai satu entri ZIP .xsp (100 MB) — anti zip-bomb. */
     private const MAX_ENTRY_BYTES = 100 * 1024 * 1024;
 
+    /** Batas akumulasi total byte terurai dalam satu arsip .xsp (256 MB) — anti aggregate zip-bomb. */
+    public const MAX_TOTAL_BYTES = 256 * 1024 * 1024;
+
     /** Batas jumlah entri .enc dalam satu arsip .xsp. */
     private const MAX_ENTRIES = 1000;
 
-    private function assertEntryWithinLimit(ZipArchive $zip, int $index): void
+    private function assertEntryWithinLimit(ZipArchive $zip, int $index): int
     {
         $stat = $zip->statIndex($index);
-        $size = (int) ($stat['size'] ?? 0);
+        $size = max(0, (int) ($stat['size'] ?? 0));
         if ($size > self::MAX_ENTRY_BYTES) {
             throw new RuntimeException('Entri arsip .xsp melebihi batas ukuran aman (100 MB). File kemungkinan rusak atau berbahaya.');
         }
+
+        return $size;
     }
 
     public function keyBinary(?string $customKeyHex = null): string
@@ -78,7 +83,7 @@ class EraporXspArchive
     /**
      * @return array<string, array{entry: string, meta: array<string, mixed>, rows: array<int, array<string, mixed>>}>
      */
-    public function extractTablesFromXsp(string $xspFilePath, ?string $keyBin = null): array
+    public function extractTablesFromXsp(string $xspFilePath, ?string $keyBin = null, int $maxTotalBytes = self::MAX_TOTAL_BYTES): array
     {
         if (! is_file($xspFilePath)) {
             throw new RuntimeException('File .xsp tidak ditemukan.');
@@ -120,16 +125,31 @@ class EraporXspArchive
             }
 
             $tables = [];
+            $totalUncompressedBytes = 0;
             for ($i = 0; $i < $activeZip->numFiles; $i++) {
                 $entryName = (string) $activeZip->getNameIndex($i);
                 if (str_ends_with($entryName, '/') || ! str_ends_with(strtolower($entryName), '.enc')) {
                     continue;
                 }
 
-                $this->assertEntryWithinLimit($activeZip, $i);
+                $declaredSize = $this->assertEntryWithinLimit($activeZip, $i);
+                if (($totalUncompressedBytes + $declaredSize) > $maxTotalBytes) {
+                    throw new RuntimeException('Total ukuran isi arsip .xsp melebihi batas aman agregat. File kemungkinan rusak atau berbahaya.');
+                }
+
                 $encContent = $activeZip->getFromIndex($i);
                 if ($encContent === false || trim($encContent) === '') {
                     continue;
+                }
+
+                $actualSize = strlen($encContent);
+                if ($actualSize > self::MAX_ENTRY_BYTES) {
+                    throw new RuntimeException('Entri arsip .xsp melebihi batas ukuran aman (100 MB). File kemungkinan rusak atau berbahaya.');
+                }
+
+                $totalUncompressedBytes += $actualSize;
+                if ($totalUncompressedBytes > $maxTotalBytes) {
+                    throw new RuntimeException('Total ukuran isi arsip .xsp melebihi batas aman agregat. File kemungkinan rusak atau berbahaya.');
                 }
 
                 $plain = $this->decryptEntry($encContent, $key);

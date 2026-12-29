@@ -102,4 +102,12 @@ return [
         'show_demo_video' => (bool) env('SIMANTAP_LANDING_DEMO_VIDEO', false),
         'show_newsletter' => (bool) env('SIMANTAP_LANDING_NEWSLETTER', false),
     ],
+
+    // Kunci rahasia HMAC-SHA256 untuk rantai hash jejak audit nilai e-Rapor.
+    // Jika dikosongkan, otomatis memakai kunci aplikasi (`app.key`).
+    'audit_hmac_key' => env('SIMANTAP_AUDIT_HMAC_KEY'),
+
+    // Izinkan verifikasi entri audit lama (plain SHA-256 sebelum peningkatan HMAC).
+    // Default false agar pemalsuan plain SHA-256 oleh akses tulis DB langsung ditolak.
+    'audit_accept_legacy_sha256' => (bool) env('SIMANTAP_AUDIT_ACCEPT_LEGACY_SHA256', false),
 ];

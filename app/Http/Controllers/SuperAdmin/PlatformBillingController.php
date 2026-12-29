@@ -10,6 +10,7 @@ use App\Services\AktivitasService;
 use App\Services\Platform\PlatformSettingService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class PlatformBillingController extends Controller
@@ -114,66 +115,160 @@ class PlatformBillingController extends Controller
             'catatan_superadmin' => 'nullable|string|max:1000',
         ]);
 
-        $tenant = $invoice->tenant;
+        /** @var array{flash: string, message: string, audit: bool, tenant_name: ?string, invoice_no: string, durasi: int, tenant_id: int} $outcome */
+        $outcome = DB::transaction(function () use ($invoice, $validated): array {
+            $lockedInvoice = TenantInvoice::query()
+                ->whereKey($invoice->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($validated['keputusan'] === 'approve') {
-            $wasAlreadyPaid = $invoice->status === 'paid';
-            $invoice->update([
-                'status' => 'paid',
-                'tgl_bayar' => $invoice->tgl_bayar ?? now(),
-                'verified_by' => auth()->id(),
-                'catatan_superadmin' => $validated['catatan_superadmin'] ?: 'Pembayaran telah diverifikasi lunas oleh Pengelola Platform.',
-            ]);
+            $tenant = Tenant::query()
+                ->whereKey($lockedInvoice->tenant_id)
+                ->lockForUpdate()
+                ->first();
 
-            if ($tenant && ! $wasAlreadyPaid) {
-                $baseDate = ($tenant->tgl_kedaluwarsa && $tenant->tgl_kedaluwarsa->isFuture())
-                    ? $tenant->tgl_kedaluwarsa->copy()
-                    : now()->startOfDay();
+            if ($validated['keputusan'] === 'approve') {
+                if ($lockedInvoice->status === 'cancelled') {
+                    return [
+                        'flash' => 'error',
+                        'message' => "Invoice {$lockedInvoice->nomor_invoice} sudah dibatalkan dan tidak dapat disetujui.",
+                        'audit' => false,
+                        'tenant_name' => $tenant?->nama_sekolah,
+                        'invoice_no' => $lockedInvoice->nomor_invoice,
+                        'durasi' => (int) $lockedInvoice->durasi_bulan,
+                        'tenant_id' => (int) $lockedInvoice->tenant_id,
+                    ];
+                }
 
-                $newExpiry = $baseDate->addMonths((int) $invoice->durasi_bulan)->toDateString();
-                $catatanBaru = trim(($tenant->catatan_langganan ? $tenant->catatan_langganan."\n" : '')."[LUNAS {$invoice->nomor_invoice}] +{$invoice->durasi_bulan} bln s.d. {$newExpiry}");
+                if ($lockedInvoice->status === 'paid') {
+                    return [
+                        'flash' => 'info',
+                        'message' => "Pembayaran {$lockedInvoice->nomor_invoice} sudah terverifikasi LUNAS sebelumnya.",
+                        'audit' => false,
+                        'tenant_name' => $tenant?->nama_sekolah,
+                        'invoice_no' => $lockedInvoice->nomor_invoice,
+                        'durasi' => (int) $lockedInvoice->durasi_bulan,
+                        'tenant_id' => (int) $lockedInvoice->tenant_id,
+                    ];
+                }
 
-                $tenant->update([
-                    'paket' => $invoice->paket,
-                    'tgl_kedaluwarsa' => $newExpiry,
-                    'aktif' => true,
-                    'catatan_langganan' => mb_substr($catatanBaru, -950),
+                $lockedInvoice->update([
+                    'status' => 'paid',
+                    'tgl_bayar' => $lockedInvoice->tgl_bayar ?? now(),
+                    'verified_by' => auth()->id(),
+                    'catatan_superadmin' => ($validated['catatan_superadmin'] ?? null) ?: 'Pembayaran telah diverifikasi lunas oleh Pengelola Platform.',
                 ]);
+
+                if ($tenant) {
+                    $baseDate = ($tenant->tgl_kedaluwarsa && $tenant->tgl_kedaluwarsa->isFuture())
+                        ? $tenant->tgl_kedaluwarsa->copy()
+                        : now()->startOfDay();
+
+                    $newExpiry = $baseDate->addMonths((int) $lockedInvoice->durasi_bulan)->toDateString();
+                    $catatanBaru = trim(($tenant->catatan_langganan ? $tenant->catatan_langganan."\n" : '')."[LUNAS {$lockedInvoice->nomor_invoice}] +{$lockedInvoice->durasi_bulan} bln s.d. {$newExpiry}");
+
+                    $tenant->update([
+                        'paket' => $lockedInvoice->paket,
+                        'tgl_kedaluwarsa' => $newExpiry,
+                        'aktif' => true,
+                        'catatan_langganan' => mb_substr($catatanBaru, -950),
+                    ]);
+                }
+
+                return [
+                    'flash' => 'success',
+                    'message' => "Pembayaran {$lockedInvoice->nomor_invoice} disetujui LUNAS dan masa aktif sekolah otomatis diperpanjang +{$lockedInvoice->durasi_bulan} bulan.",
+                    'audit' => true,
+                    'tenant_name' => $tenant?->nama_sekolah,
+                    'invoice_no' => $lockedInvoice->nomor_invoice,
+                    'durasi' => (int) $lockedInvoice->durasi_bulan,
+                    'tenant_id' => (int) $lockedInvoice->tenant_id,
+                ];
             }
 
-            AktivitasService::auditPlatform(
-                'Verifikasi Lunas Tagihan Sekolah',
-                "Menyetujui pelunasan {$invoice->nomor_invoice} dan memperpanjang langganan {$tenant?->nama_sekolah} (+{$invoice->durasi_bulan} bulan)",
-                $invoice->tenant_id
-            );
+            if ($lockedInvoice->status === 'paid') {
+                return [
+                    'flash' => 'error',
+                    'message' => "Invoice {$lockedInvoice->nomor_invoice} yang sudah LUNAS tidak dapat diubah statusnya.",
+                    'audit' => false,
+                    'tenant_name' => $tenant?->nama_sekolah,
+                    'invoice_no' => $lockedInvoice->nomor_invoice,
+                    'durasi' => (int) $lockedInvoice->durasi_bulan,
+                    'tenant_id' => (int) $lockedInvoice->tenant_id,
+                ];
+            }
 
-            return back()->with('success', "Pembayaran {$invoice->nomor_invoice} disetujui LUNAS dan masa aktif sekolah otomatis diperpanjang +{$invoice->durasi_bulan} bulan.");
-        }
+            if ($validated['keputusan'] === 'cancel') {
+                $lockedInvoice->update([
+                    'status' => 'cancelled',
+                    'catatan_superadmin' => ($validated['catatan_superadmin'] ?? null) ?: 'Dibatalkan oleh Super Admin.',
+                ]);
 
-        if ($validated['keputusan'] === 'cancel') {
-            $invoice->update([
-                'status' => 'cancelled',
-                'catatan_superadmin' => $validated['catatan_superadmin'] ?: 'Dibatalkan oleh Super Admin.',
+                return [
+                    'flash' => 'success',
+                    'message' => "Invoice {$lockedInvoice->nomor_invoice} telah dibatalkan.",
+                    'audit' => false,
+                    'tenant_name' => $tenant?->nama_sekolah,
+                    'invoice_no' => $lockedInvoice->nomor_invoice,
+                    'durasi' => (int) $lockedInvoice->durasi_bulan,
+                    'tenant_id' => (int) $lockedInvoice->tenant_id,
+                ];
+            }
+
+            if ($lockedInvoice->status === 'cancelled') {
+                return [
+                    'flash' => 'error',
+                    'message' => "Invoice {$lockedInvoice->nomor_invoice} sudah dibatalkan.",
+                    'audit' => false,
+                    'tenant_name' => $tenant?->nama_sekolah,
+                    'invoice_no' => $lockedInvoice->nomor_invoice,
+                    'durasi' => (int) $lockedInvoice->durasi_bulan,
+                    'tenant_id' => (int) $lockedInvoice->tenant_id,
+                ];
+            }
+
+            $lockedInvoice->update([
+                'status' => 'unpaid',
+                'catatan_superadmin' => ($validated['catatan_superadmin'] ?? null) ?: 'Bukti pembayaran belum sesuai, silakan unggah ulang bukti transfer yang jelas.',
             ]);
 
-            return back()->with('success', "Invoice {$invoice->nomor_invoice} telah dibatalkan.");
+            return [
+                'flash' => 'success',
+                'message' => "Bukti bayar {$lockedInvoice->nomor_invoice} dikembalikan ke sekolah untuk diperbaiki.",
+                'audit' => false,
+                'tenant_name' => $tenant?->nama_sekolah,
+                'invoice_no' => $lockedInvoice->nomor_invoice,
+                'durasi' => (int) $lockedInvoice->durasi_bulan,
+                'tenant_id' => (int) $lockedInvoice->tenant_id,
+            ];
+        });
+
+        if ($outcome['audit']) {
+            AktivitasService::auditPlatform(
+                'Verifikasi Lunas Tagihan Sekolah',
+                "Menyetujui pelunasan {$outcome['invoice_no']} dan memperpanjang langganan {$outcome['tenant_name']} (+{$outcome['durasi']} bulan)",
+                $outcome['tenant_id']
+            );
         }
 
-        $invoice->update([
-            'status' => 'unpaid',
-            'catatan_superadmin' => $validated['catatan_superadmin'] ?: 'Bukti pembayaran belum sesuai, silakan unggah ulang bukti transfer yang jelas.',
-        ]);
-
-        return back()->with('success', "Bukti bayar {$invoice->nomor_invoice} dikembalikan ke sekolah untuk diperbaiki.");
+        return back()->with($outcome['flash'], $outcome['message']);
     }
 
     public function downloadProof(TenantInvoice $invoice)
     {
-        if (! $invoice->bukti_bayar_path || ! Storage::disk('local')->exists($invoice->bukti_bayar_path)) {
+        $path = $invoice->bukti_bayar_path;
+        if (
+            ! $path
+            || ! str_starts_with($path, 'private/bukti-bayar-tenant/')
+            || str_contains($path, '..')
+            || ! Storage::disk('local')->exists($path)
+        ) {
             abort(404, 'Berkas bukti pembayaran tidak ditemukan.');
         }
 
-        return Storage::disk('local')->response($invoice->bukti_bayar_path);
+        return Storage::disk('local')->download($path, basename($path), [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function cetakPdf(Request $request, TenantInvoice $invoice)

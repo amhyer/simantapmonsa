@@ -9,6 +9,7 @@ use App\Services\Auth\TotpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
@@ -51,31 +52,51 @@ class MfaChallengeController extends Controller
         ]);
 
         $input = trim((string) $validated['code']);
-        $verified = false;
-        $usedRecovery = false;
 
-        $matchedWindow = $totp->verifyCode(
-            (string) $user->mfa_secret,
-            $input,
-            $user->mfa_last_used_window !== null ? (int) $user->mfa_last_used_window : null
-        );
+        /** @var array{verified: bool, used_recovery: bool, user: ?User} $result */
+        $result = DB::transaction(function () use ($user, $totp, $input): array {
+            $lockedUser = User::withTrashed()
+                ->whereNull('deleted_at')
+                ->whereKey($user->id)
+                ->lockForUpdate()
+                ->first();
 
-        if ($matchedWindow !== null) {
-            $user->forceFill([
-                'mfa_last_used_window' => $matchedWindow,
-            ])->save();
-            $verified = true;
-        } else {
-            $storedHashes = is_array($user->mfa_recovery_codes) ? $user->mfa_recovery_codes : [];
+            if (! $lockedUser || ! $lockedUser->aktif || $lockedUser->archived_at !== null || ! $lockedUser->hasMfaEnabled()) {
+                return ['verified' => false, 'used_recovery' => false, 'user' => null];
+            }
+
+            $matchedWindow = $totp->verifyCode(
+                (string) $lockedUser->mfa_secret,
+                $input,
+                $lockedUser->mfa_last_used_window !== null ? (int) $lockedUser->mfa_last_used_window : null
+            );
+
+            if ($matchedWindow !== null) {
+                $lockedUser->forceFill([
+                    'mfa_last_used_window' => $matchedWindow,
+                ])->save();
+
+                return ['verified' => true, 'used_recovery' => false, 'user' => $lockedUser];
+            }
+
+            $storedHashes = is_array($lockedUser->mfa_recovery_codes) ? $lockedUser->mfa_recovery_codes : [];
             $remaining = $totp->consumeRecoveryCode($storedHashes, $input);
 
             if ($remaining !== null) {
-                $user->forceFill([
+                $lockedUser->forceFill([
                     'mfa_recovery_codes' => $remaining,
                 ])->save();
-                $verified = true;
-                $usedRecovery = true;
+
+                return ['verified' => true, 'used_recovery' => true, 'user' => $lockedUser];
             }
+
+            return ['verified' => false, 'used_recovery' => false, 'user' => $lockedUser];
+        });
+
+        $verified = $result['verified'];
+        $usedRecovery = $result['used_recovery'];
+        if ($result['user'] instanceof User) {
+            $user = $result['user'];
         }
 
         if (! $verified) {

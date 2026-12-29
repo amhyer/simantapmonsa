@@ -179,6 +179,7 @@ class LoginController extends Controller
             ->where('peran', 'admin')
             ->where('aktif', false)
             ->whereNotNull('tenant_id')
+            ->when(TenantContext::check(), fn ($q) => $q->where('tenant_id', TenantContext::id()))
             ->with('tenant')
             ->get()
             ->first(fn (User $u) => Hash::check($credentials['kata_sandi'], (string) $u->kata_sandi));

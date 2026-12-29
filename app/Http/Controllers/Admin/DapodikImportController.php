@@ -66,15 +66,15 @@ class DapodikImportController extends Controller
         abort_if(! TenantContext::check() && (config('simantap.multi_tenant_enabled', false) || Tenant::hasAnyTenant()), 403, 'Akun admin belum terhubung ke sekolah.');
         $validator = Validator::make($request->all(), [
             'sekolah' => 'required|array',
-            'sekolah.npsn' => 'required|string',
-            'sekolah.nama' => 'required|string',
-            'siswa' => 'required|array|min:1',
+            'sekolah.npsn' => 'required|string|max:30',
+            'sekolah.nama' => 'required|string|max:255',
+            'siswa' => 'required|array|min:1|max:2000',
             'siswa.*.nama' => 'required|string|max:255',
             'siswa.*.nisn' => 'nullable|string|max:20',
             'siswa.*.jenis_kelamin' => 'required|in:L,P',
             'siswa.*.kelas' => 'required|string|max:50',
-            'tahun_ajaran' => 'nullable|string',
-            'semester' => 'nullable|string',
+            'tahun_ajaran' => 'nullable|string|max:20',
+            'semester' => 'nullable|string|max:20',
             'tipe_sync' => 'nullable|in:baru,update,semua',
         ]);
 

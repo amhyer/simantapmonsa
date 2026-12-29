@@ -6,6 +6,7 @@ use App\Models\NilaiErapot;
 use App\Models\NilaiErapotAudit;
 use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 /**
  * Mencatat dan memverifikasi jejak audit nilai e-Rapor.
@@ -105,8 +106,10 @@ class NilaiErapotAuditService
     /**
      * @return array{ok: bool, diperiksa: int, masalah: array<int, array<string, mixed>>}
      */
-    public function verifikasi(?int $nilaiErapotId = null, ?int $tenantId = null): array
+    public function verifikasi(?int $nilaiErapotId = null, ?int $tenantId = null, ?bool $acceptLegacyPlainHash = null): array
     {
+        $allowLegacy = $acceptLegacyPlainHash ?? (bool) config('simantap.audit_accept_legacy_sha256', false);
+
         $query = NilaiErapotAudit::query()
             ->orderBy('nilai_erapor_id')
             ->orderBy('id');
@@ -150,12 +153,16 @@ class NilaiErapotAuditService
                 dicatatAt: $audit->created_at?->format('Y-m-d H:i:s'),
             );
 
-            if (! hash_equals((string) $audit->hash, $this->hash($payload))) {
+            $expectedHash = $this->hash($payload);
+            $validHash = hash_equals((string) $audit->hash, $expectedHash)
+                || ($allowLegacy && hash_equals((string) $audit->hash, $this->legacyPlainHash($payload)));
+
+            if (! $validHash) {
                 $masalah[] = [
                     'audit_id' => $audit->id,
                     'nilai_erapor_id' => $audit->nilai_erapor_id,
                     'jenis' => 'hash_tidak_cocok',
-                    'diharapkan' => $this->hash($payload),
+                    'diharapkan' => $expectedHash,
                     'tersimpan' => $audit->hash,
                 ];
             }
@@ -216,12 +223,41 @@ class NilaiErapotAuditService
     /** @param array<string, mixed> $payload */
     private function hash(array $payload): string
     {
+        return hash_hmac('sha256', $this->encodePayload($payload), $this->hmacKey());
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function legacyPlainHash(array $payload): string
+    {
+        return hash('sha256', $this->encodePayload($payload));
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function encodePayload(array $payload): string
+    {
         $this->urutkan($payload);
 
-        return hash('sha256', json_encode(
+        return json_encode(
             $payload,
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR
-        ));
+        );
+    }
+
+    private function hmacKey(): string
+    {
+        $raw = trim((string) (config('simantap.audit_hmac_key') ?: config('app.key', '')));
+        if ($raw === '') {
+            throw new RuntimeException('Kunci HMAC audit nilai e-Rapor (APP_KEY / SIMANTAP_AUDIT_HMAC_KEY) belum dikonfigurasi.');
+        }
+
+        if (str_starts_with($raw, 'base64:')) {
+            $decoded = base64_decode(substr($raw, 7), true);
+            if ($decoded !== false && $decoded !== '') {
+                return $decoded;
+            }
+        }
+
+        return $raw;
     }
 
     /** @param array<string, mixed> $data */

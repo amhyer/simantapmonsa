@@ -53,6 +53,7 @@ class DapodikClient
         }
 
         $request = Http::timeout(30)
+            ->withoutRedirecting()
             ->withOptions($options)
             ->withHeaders([
                 'Authorization' => 'Bearer '.$this->token,
