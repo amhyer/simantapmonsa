@@ -124,33 +124,58 @@ class AlokasiWaktuController extends Controller
         $mapelByName = $this->ctx->daftarMapel()->keyBy('nama');
         $tingkatList = SchoolLevel::tingkatForJenjang(SchoolLevel::current($tenantId));
 
-        foreach ($alokasi as $namaMapel => $perTingkat) {
-            $namaMapel = trim((string) $namaMapel);
-            if ($namaMapel === '' || ! is_array($perTingkat)) {
-                continue;
+        DB::transaction(function () use ($alokasi, $mapelByName, $tingkatList, $tenantId, $tahunAjaran, $guru): void {
+            $existingMap = [];
+            $existingQuery = AlokasiWaktu::where('tahun_ajaran', $tahunAjaran);
+            if ($tenantId !== null) {
+                $existingQuery->where('tenant_id', $tenantId);
+            } else {
+                $existingQuery->whereNull('tenant_id');
             }
-            $mapelId = $mapelByName->get($namaMapel)?->id;
-
-            foreach ($tingkatList as $t) {
-                $intra = max(0, min(30, (int) ($perTingkat[$t]['intra'] ?? 0)));
-                $ko = max(0, min(20, (int) ($perTingkat[$t]['ko'] ?? 0)));
-
-                AlokasiWaktu::updateOrCreate(
-                    [
-                        'tenant_id' => $tenantId,
-                        'nama_mapel' => $namaMapel,
-                        'tingkat' => $t,
-                        'tahun_ajaran' => $tahunAjaran,
-                    ],
-                    [
-                        'mata_pelajaran_id' => $mapelId,
-                        'jp_intra' => $intra,
-                        'jp_kokurikuler' => $ko,
-                        'updated_by' => $guru->id,
-                    ]
-                );
+            foreach ($existingQuery->get() as $existingRow) {
+                $existingMap[$existingRow->nama_mapel][(int) $existingRow->tingkat] = $existingRow;
             }
-        }
+
+            foreach ($alokasi as $namaMapel => $perTingkat) {
+                $namaMapel = trim((string) $namaMapel);
+                if ($namaMapel === '' || ! is_array($perTingkat)) {
+                    continue;
+                }
+                $mapelId = $mapelByName->get($namaMapel)?->id;
+
+                foreach ($tingkatList as $t) {
+                    $intra = max(0, min(30, (int) ($perTingkat[$t]['intra'] ?? 0)));
+                    $ko = max(0, min(20, (int) ($perTingkat[$t]['ko'] ?? 0)));
+                    $existing = $existingMap[$namaMapel][(int) $t] ?? null;
+
+                    if ($existing !== null) {
+                        if (
+                            $existing->mata_pelajaran_id !== $mapelId
+                            || (int) $existing->jp_intra !== $intra
+                            || (int) $existing->jp_kokurikuler !== $ko
+                        ) {
+                            $existing->update([
+                                'mata_pelajaran_id' => $mapelId,
+                                'jp_intra' => $intra,
+                                'jp_kokurikuler' => $ko,
+                                'updated_by' => $guru->id,
+                            ]);
+                        }
+                    } else {
+                        $existingMap[$namaMapel][(int) $t] = AlokasiWaktu::create([
+                            'tenant_id' => $tenantId,
+                            'nama_mapel' => $namaMapel,
+                            'tingkat' => $t,
+                            'tahun_ajaran' => $tahunAjaran,
+                            'mata_pelajaran_id' => $mapelId,
+                            'jp_intra' => $intra,
+                            'jp_kokurikuler' => $ko,
+                            'updated_by' => $guru->id,
+                        ]);
+                    }
+                }
+            }
+        });
 
         return redirect()
             ->route('admin.pm.alokasi.index', ['tahun_ajaran' => $tahunAjaran])
@@ -170,6 +195,17 @@ class AlokasiWaktuController extends Controller
         $jenjang = SchoolLevel::current($tenantId);
 
         DB::transaction(function () use ($jenjang, $daftarMapel, $tenantId, $tahunAjaran, $guru): void {
+            $existingMap = [];
+            $existingQuery = AlokasiWaktu::where('tahun_ajaran', $tahunAjaran);
+            if ($tenantId !== null) {
+                $existingQuery->where('tenant_id', $tenantId);
+            } else {
+                $existingQuery->whereNull('tenant_id');
+            }
+            foreach ($existingQuery->get() as $existingRow) {
+                $existingMap[$existingRow->nama_mapel][(int) $existingRow->tingkat] = $existingRow;
+            }
+
             foreach (AlokasiWaktu::standarUntukJenjang($jenjang) as $namaStandar => $perTingkat) {
                 // Cocokkan dengan nama mapel aktual sekolah (misal: "Matematika" -> "Matematika (Umum)")
                 $matched = $daftarMapel->first(function ($m) use ($namaStandar): bool {
@@ -183,20 +219,33 @@ class AlokasiWaktuController extends Controller
                 $mapelId = $matched?->id;
 
                 foreach ($perTingkat as $tingkat => [$intra, $ko]) {
-                    AlokasiWaktu::updateOrCreate(
-                        [
+                    $existing = $existingMap[$namaTarget][(int) $tingkat] ?? null;
+
+                    if ($existing !== null) {
+                        if (
+                            $existing->mata_pelajaran_id !== $mapelId
+                            || (int) $existing->jp_intra !== (int) $intra
+                            || (int) $existing->jp_kokurikuler !== (int) $ko
+                        ) {
+                            $existing->update([
+                                'mata_pelajaran_id' => $mapelId,
+                                'jp_intra' => $intra,
+                                'jp_kokurikuler' => $ko,
+                                'updated_by' => $guru->id,
+                            ]);
+                        }
+                    } else {
+                        $existingMap[$namaTarget][(int) $tingkat] = AlokasiWaktu::create([
                             'tenant_id' => $tenantId,
                             'nama_mapel' => $namaTarget,
                             'tingkat' => $tingkat,
                             'tahun_ajaran' => $tahunAjaran,
-                        ],
-                        [
                             'mata_pelajaran_id' => $mapelId,
                             'jp_intra' => $intra,
                             'jp_kokurikuler' => $ko,
                             'updated_by' => $guru->id,
-                        ]
-                    );
+                        ]);
+                    }
                 }
             }
         });

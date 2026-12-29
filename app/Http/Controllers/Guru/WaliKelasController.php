@@ -247,24 +247,48 @@ class WaliKelasController extends Controller
         $allowedSet = array_flip($siswa->pluck('id')->all());
 
         DB::transaction(function () use ($validated, $allowedSet) {
+            $targetIds = array_values(array_filter(
+                array_map('intval', array_keys($validated['nilai'])),
+                fn (int $id) => isset($allowedSet[$id])
+            ));
+
+            $existingBySiswa = $targetIds === []
+                ? collect()
+                : P5Penilaian::whereIn('siswa_id', $targetIds)
+                    ->where('tema', $validated['tema'])
+                    ->where('dimensi', $validated['dimensi'])
+                    ->where('semester', $validated['semester'])
+                    ->where('tahun_ajaran', $validated['tahun_ajaran'])
+                    ->get()
+                    ->keyBy('siswa_id');
+
             foreach ($validated['nilai'] as $siswaId => $row) {
                 $id = (int) $siswaId;
                 if (! isset($allowedSet[$id])) {
                     continue;
                 }
-                P5Penilaian::updateOrCreate(
-                    [
+                $predikat = $row['predikat'];
+                $catatan = $row['catatan'] ?? null;
+                $existing = $existingBySiswa->get($id);
+
+                if ($existing !== null) {
+                    if ($existing->predikat !== $predikat || $existing->catatan !== $catatan) {
+                        $existing->update([
+                            'predikat' => $predikat,
+                            'catatan' => $catatan,
+                        ]);
+                    }
+                } else {
+                    $existingBySiswa->put($id, P5Penilaian::create([
                         'siswa_id' => $id,
                         'tema' => $validated['tema'],
                         'dimensi' => $validated['dimensi'],
                         'semester' => $validated['semester'],
                         'tahun_ajaran' => $validated['tahun_ajaran'],
-                    ],
-                    [
-                        'predikat' => $row['predikat'],
-                        'catatan' => $row['catatan'] ?? null,
-                    ]
-                );
+                        'predikat' => $predikat,
+                        'catatan' => $catatan,
+                    ]));
+                }
             }
         });
 
@@ -419,29 +443,50 @@ class WaliKelasController extends Controller
             return back()->with('error', 'Input nilai rapor sedang dikunci oleh Admin Sekolah.');
         }
 
-        app(SemesterGuard::class)->assertTerbuka();
-
         $siswa = $this->siswaKelas($validated['kelas'] ?? null);
         $allowedSet = array_flip($siswa->pluck('id')->all());
 
         DB::transaction(function () use ($validated, $allowedSet) {
+            $targetIds = array_values(array_filter(
+                array_map('intval', array_keys($validated['keputusan'])),
+                fn (int $id) => isset($allowedSet[$id])
+            ));
+
+            $existingBySiswa = $targetIds === []
+                ? collect()
+                : KenaikanKelas::whereIn('siswa_id', $targetIds)
+                    ->where('tahun_ajaran', $validated['tahun_ajaran'])
+                    ->where('semester', $validated['semester'])
+                    ->get()
+                    ->keyBy('siswa_id');
+
             foreach ($validated['keputusan'] as $siswaId => $row) {
                 $id = (int) $siswaId;
                 if (! isset($allowedSet[$id])) {
                     continue;
                 }
-                KenaikanKelas::updateOrCreate(
-                    [
+                $naikKelas = $row['naik_kelas'] === '1';
+                $catatan = $row['catatan'] ?? null;
+                $existing = $existingBySiswa->get($id);
+
+                if ($existing !== null) {
+                    if ((bool) $existing->naik_kelas !== $naikKelas || $existing->catatan !== $catatan) {
+                        $existing->update([
+                            'naik_kelas' => $naikKelas,
+                            'catatan' => $catatan,
+                            'updated_by' => auth()->id(),
+                        ]);
+                    }
+                } else {
+                    $existingBySiswa->put($id, KenaikanKelas::create([
                         'siswa_id' => $id,
                         'tahun_ajaran' => $validated['tahun_ajaran'],
                         'semester' => $validated['semester'],
-                    ],
-                    [
-                        'naik_kelas' => $row['naik_kelas'] === '1',
-                        'catatan' => $row['catatan'] ?? null,
+                        'naik_kelas' => $naikKelas,
+                        'catatan' => $catatan,
                         'updated_by' => auth()->id(),
-                    ]
-                );
+                    ]));
+                }
             }
         });
 
@@ -609,6 +654,13 @@ class WaliKelasController extends Controller
         $nilaiInput = $validated['nilai'] ?? [];
         $mapelById = MataPelajaran::whereIn('id', array_map('intval', array_keys($nilaiInput)))->get()->keyBy('id');
         DB::transaction(function () use ($nilaiInput, $siswa, $mapelById) {
+            $existingByMapel = $mapelById->isEmpty()
+                ? collect()
+                : TranskripNilai::where('siswa_id', $siswa->id)
+                    ->whereIn('mata_pelajaran_id', $mapelById->keys()->all())
+                    ->get()
+                    ->keyBy('mata_pelajaran_id');
+
             foreach ($nilaiInput as $mapelId => $mentah) {
                 if ($mentah === null || $mentah === '') {
                     continue;
@@ -618,14 +670,21 @@ class WaliKelasController extends Controller
                     continue;
                 }
                 $angka = round((float) $mentah, 2);
-                TranskripNilai::updateOrCreate(
-                    ['siswa_id' => $siswa->id, 'mata_pelajaran_id' => $mapel->id],
-                    [
-                        'nama_mapel' => $mapel->nama,
-                        'nilai_akhir' => $angka,
-                        'predikat' => TranskripNilai::tentukanPredikat($angka),
-                    ]
-                );
+                $payload = [
+                    'nama_mapel' => $mapel->nama,
+                    'nilai_akhir' => $angka,
+                    'predikat' => TranskripNilai::tentukanPredikat($angka),
+                ];
+
+                $existing = $existingByMapel->get($mapel->id);
+                if ($existing !== null) {
+                    $existing->update($payload);
+                } else {
+                    $existingByMapel->put($mapel->id, TranskripNilai::create([
+                        'siswa_id' => $siswa->id,
+                        'mata_pelajaran_id' => $mapel->id,
+                    ] + $payload));
+                }
             }
         });
 

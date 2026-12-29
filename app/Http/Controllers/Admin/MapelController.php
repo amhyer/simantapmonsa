@@ -425,16 +425,23 @@ class MapelController extends Controller
 
         $defaults = $allDefaults[$jenjangSekolah] ?? $allDefaults['SD'];
 
+        $existingNames = array_flip(
+            MataPelajaran::where('jenjang', $jenjangSekolah)
+                ->whereIn('nama', array_keys($defaults))
+                ->pluck('nama')
+                ->all()
+        );
+
         $added = 0;
         foreach ($defaults as $nama => $kode) {
-            $exists = MataPelajaran::where('nama', $nama)->where('jenjang', $jenjangSekolah)->exists();
-            if (! $exists) {
+            if (! isset($existingNames[$nama])) {
                 MataPelajaran::create([
                     'nama' => $nama,
                     'kode' => $kode,
                     'jenjang' => $jenjangSekolah,
                     'aktif' => true,
                 ]);
+                $existingNames[$nama] = true;
                 $added++;
             }
         }

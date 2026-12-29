@@ -112,23 +112,46 @@ class RaporMerdekaController extends Controller
         $allowedSet = array_flip($siswaIds);
 
         DB::transaction(function () use ($validated, $allowedSet) {
+            $targetIds = array_values(array_filter(
+                array_map('intval', array_keys($validated['keputusan'])),
+                fn (int $id) => isset($allowedSet[$id])
+            ));
+
+            $existingBySiswa = $targetIds === []
+                ? collect()
+                : KenaikanKelas::whereIn('siswa_id', $targetIds)
+                    ->where('tahun_ajaran', $validated['tahun_ajaran'])
+                    ->where('semester', $validated['semester'])
+                    ->get()
+                    ->keyBy('siswa_id');
+
             foreach ($validated['keputusan'] as $siswaId => $row) {
                 $id = (int) $siswaId;
                 if (! isset($allowedSet[$id])) {
                     continue;
                 }
-                KenaikanKelas::updateOrCreate(
-                    [
+                $naikKelas = $row['naik_kelas'] === '1';
+                $catatan = $row['catatan'] ?? null;
+                $existing = $existingBySiswa->get($id);
+
+                if ($existing !== null) {
+                    if ((bool) $existing->naik_kelas !== $naikKelas || $existing->catatan !== $catatan) {
+                        $existing->update([
+                            'naik_kelas' => $naikKelas,
+                            'catatan' => $catatan,
+                            'updated_by' => auth()->id(),
+                        ]);
+                    }
+                } else {
+                    $existingBySiswa->put($id, KenaikanKelas::create([
                         'siswa_id' => $id,
                         'tahun_ajaran' => $validated['tahun_ajaran'],
                         'semester' => $validated['semester'],
-                    ],
-                    [
-                        'naik_kelas' => $row['naik_kelas'] === '1',
-                        'catatan' => $row['catatan'] ?? null,
+                        'naik_kelas' => $naikKelas,
+                        'catatan' => $catatan,
                         'updated_by' => auth()->id(),
-                    ]
-                );
+                    ]));
+                }
             }
         });
 
@@ -221,13 +244,34 @@ class RaporMerdekaController extends Controller
         $belajar = $validated['belajar'] ?? [];
 
         DB::transaction(function () use ($siswaIds, $validated, $belajar) {
+            if ($siswaIds === [] || $validated['mapel_list'] === []) {
+                return;
+            }
+
+            $existingMap = [];
+            $existingRows = SiswaBelajar::whereIn('siswa_id', $siswaIds)
+                ->whereIn('mata_pelajaran', $validated['mapel_list'])
+                ->get();
+            foreach ($existingRows as $existingRow) {
+                $existingMap[(int) $existingRow->siswa_id][$existingRow->mata_pelajaran] = $existingRow;
+            }
+
             foreach ($siswaIds as $siswaId) {
                 foreach ($validated['mapel_list'] as $mapel) {
                     $aktif = ! empty($belajar[$siswaId][$mapel]);
-                    SiswaBelajar::updateOrCreate(
-                        ['siswa_id' => $siswaId, 'mata_pelajaran' => $mapel],
-                        ['aktif' => $aktif]
-                    );
+                    $existing = $existingMap[(int) $siswaId][$mapel] ?? null;
+
+                    if ($existing !== null) {
+                        if ((bool) $existing->aktif !== $aktif) {
+                            $existing->update(['aktif' => $aktif]);
+                        }
+                    } else {
+                        $existingMap[(int) $siswaId][$mapel] = SiswaBelajar::create([
+                            'siswa_id' => $siswaId,
+                            'mata_pelajaran' => $mapel,
+                            'aktif' => $aktif,
+                        ]);
+                    }
                 }
             }
         });
@@ -313,24 +357,48 @@ class RaporMerdekaController extends Controller
         $allowedSet = array_flip($siswaIds);
 
         DB::transaction(function () use ($validated, $allowedSet) {
+            $targetIds = array_values(array_filter(
+                array_map('intval', array_keys($validated['nilai'])),
+                fn (int $id) => isset($allowedSet[$id])
+            ));
+
+            $existingBySiswa = $targetIds === []
+                ? collect()
+                : P5Penilaian::whereIn('siswa_id', $targetIds)
+                    ->where('tema', $validated['tema'])
+                    ->where('dimensi', $validated['dimensi'])
+                    ->where('semester', $validated['semester'])
+                    ->where('tahun_ajaran', $validated['tahun_ajaran'])
+                    ->get()
+                    ->keyBy('siswa_id');
+
             foreach ($validated['nilai'] as $siswaId => $row) {
                 $id = (int) $siswaId;
                 if (! isset($allowedSet[$id])) {
                     continue;
                 }
-                P5Penilaian::updateOrCreate(
-                    [
+                $predikat = $row['predikat'];
+                $catatan = $row['catatan'] ?? null;
+                $existing = $existingBySiswa->get($id);
+
+                if ($existing !== null) {
+                    if ($existing->predikat !== $predikat || $existing->catatan !== $catatan) {
+                        $existing->update([
+                            'predikat' => $predikat,
+                            'catatan' => $catatan,
+                        ]);
+                    }
+                } else {
+                    $existingBySiswa->put($id, P5Penilaian::create([
                         'siswa_id' => $id,
                         'tema' => $validated['tema'],
                         'dimensi' => $validated['dimensi'],
                         'semester' => $validated['semester'],
                         'tahun_ajaran' => $validated['tahun_ajaran'],
-                    ],
-                    [
-                        'predikat' => $row['predikat'],
-                        'catatan' => $row['catatan'] ?? null,
-                    ]
-                );
+                        'predikat' => $predikat,
+                        'catatan' => $catatan,
+                    ]));
+                }
             }
         });
 

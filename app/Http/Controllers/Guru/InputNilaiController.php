@@ -164,6 +164,44 @@ class InputNilaiController extends Controller
         }
 
         DB::transaction(function () use ($validated, $user, $ownedSiswaIds, $namaBySiswa, $jenis, $semesterTargetId, &$saved) {
+            $judulPenilaian = $validated['judul_penilaian'] ?? '';
+            $targetSiswaIds = collect($validated['nilai'])
+                ->filter(fn (array $item) => $item['nilai'] !== null && $item['nilai'] !== '' && in_array($item['siswa_id'], $ownedSiswaIds))
+                ->pluck('siswa_id')
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values()
+                ->all();
+
+            $existingBySemester = collect();
+            $existingLegacy = collect();
+            if ($targetSiswaIds !== []) {
+                $existingRows = Nilai::where('guru_id', $user->id)
+                    ->where('jenis', $jenis)
+                    ->where('judul_penilaian', $judulPenilaian)
+                    ->whereIn('siswa_id', $targetSiswaIds)
+                    ->where(function ($q) use ($semesterTargetId) {
+                        if ($semesterTargetId !== null) {
+                            $q->where('semester_id', $semesterTargetId)->orWhereNull('semester_id');
+                        } else {
+                            $q->whereNull('semester_id');
+                        }
+                    })
+                    ->orderBy('id')
+                    ->get();
+
+                foreach ($existingRows as $row) {
+                    $sid = (int) $row->siswa_id;
+                    if ($semesterTargetId !== null && $row->semester_id !== null && (int) $row->semester_id === $semesterTargetId) {
+                        if (! $existingBySemester->has($sid)) {
+                            $existingBySemester->put($sid, $row);
+                        }
+                    } elseif ($row->semester_id === null && ! $existingLegacy->has($sid)) {
+                        $existingLegacy->put($sid, $row);
+                    }
+                }
+            }
+
             foreach ($validated['nilai'] as $item) {
                 if ($item['nilai'] === null || $item['nilai'] === '') {
                     continue;
@@ -172,11 +210,12 @@ class InputNilaiController extends Controller
                     continue;
                 }
 
+                $sid = (int) $item['siswa_id'];
                 $kunci = [
                     'guru_id' => $user->id,
                     'siswa_id' => $item['siswa_id'],
                     'jenis' => $jenis,
-                    'judul_penilaian' => $validated['judul_penilaian'] ?? '',
+                    'judul_penilaian' => $judulPenilaian,
                 ];
                 $nilaiBaru = [
                     'nilai' => $item['nilai'],
@@ -189,15 +228,21 @@ class InputNilaiController extends Controller
 
                 // Baris dicocokkan per semester; baris lama tanpa semester_id (belum
                 // di-backfill) diadopsi ke semester aktif alih-alih diduplikasi.
-                $existing = ($semesterTargetId !== null
-                    ? Nilai::where($kunci)->where('semester_id', $semesterTargetId)->first()
-                    : null)
-                    ?? Nilai::where($kunci)->whereNull('semester_id')->first();
+                $existing = ($semesterTargetId !== null ? $existingBySemester->get($sid) : null)
+                    ?? $existingLegacy->get($sid);
 
                 if ($existing !== null) {
                     $existing->update($nilaiBaru);
+                    if ($semesterTargetId !== null) {
+                        $existingBySemester->put($sid, $existing);
+                    }
                 } else {
-                    Nilai::create($kunci + $nilaiBaru);
+                    $created = Nilai::create($kunci + $nilaiBaru);
+                    if ($semesterTargetId !== null) {
+                        $existingBySemester->put($sid, $created);
+                    } else {
+                        $existingLegacy->put($sid, $created);
+                    }
                 }
                 $saved++;
             }

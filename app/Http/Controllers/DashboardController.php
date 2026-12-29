@@ -58,10 +58,6 @@ class DashboardController extends Controller
             $guru = User::where('peran', 'guru')->where('aktif', true)->count();
             $rombel = $semesterService->scope(Rombel::query(), null, $activeSemesterId)->count();
 
-            $sekolahSettings = SekolahSettings::first();
-            $semesterAktif = $semesterService->current();
-            $syncLogs = DapodikSyncLog::orderByDesc('created_at')->take(5)->get();
-            $lastSync = $syncLogs->first();
             $syncedSiswa = $semesterService->scopeSiswa(Siswa::whereNotNull('dapodik_id'), $activeSemesterId)->count();
             $syncedGuru = User::where('peran', 'guru')->whereNotNull('dapodik_id')->count();
 
@@ -103,8 +99,6 @@ class DashboardController extends Controller
             $statusKerja = $statusKerjaBuild['items'];
             $terkirimErapor = NilaiErapot::where('terkirim_erapor', true)->exists();
             $progresKerja = $statusKerjaBuild['progres'];
-
-            $aktivitasTerbaru = Aktivitas::orderByDesc('created_at')->take(6)->get();
 
             // Rincian akun per peran (1 query agregat, portable lintas driver).
             $peranRows = User::selectRaw('peran, count(*) as total, sum(case when aktif then 1 else 0 end) as aktif')

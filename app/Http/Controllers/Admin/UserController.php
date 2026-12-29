@@ -189,9 +189,10 @@ class UserController extends Controller
 
     public function akunMassal()
     {
-        $this->accounts->accountsQuery();
+        $users = $this->accounts->accountsQuery()
+            ->where('peran', 'siswa')
+            ->get(['id', 'peran', 'terhubung_dengan']);
         $siswa = app(SemesterAktifService::class)->scopeSiswa(Siswa::with('guru'))->get();
-        $users = $this->accounts->accountsQuery()->get();
 
         return view('admin.users.massal', compact('siswa', 'users'));
     }
@@ -222,7 +223,9 @@ class UserController extends Controller
 
     public function siswaIndex()
     {
-        $users = $this->accounts->accountsQuery()->get();
+        $users = $this->accounts->accountsQuery()
+            ->whereIn('peran', ['siswa', 'ortu'])
+            ->get(['id', 'peran', 'nama_pengguna', 'terhubung_dengan']);
         $siswa = app(SemesterAktifService::class)->scopeSiswa(Siswa::with('guru'))->orderBy('kelas')->orderBy('nama_peserta_didik')->get();
 
         return view('admin.users.siswa', compact('users', 'siswa'));

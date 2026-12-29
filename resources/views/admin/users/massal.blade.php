@@ -24,12 +24,20 @@
                     <button type="button" class="btn btn-ghost btn-sm" onclick="centangSemua()">Centang Semua</button>
                     <button type="button" class="btn btn-ghost btn-sm" onclick="batalCentang()">Batal Centang</button>
                 </div>
+                @php
+                    $siswaLinkedSet = [];
+                    foreach ($users as $u) {
+                        if ($u->peran === 'siswa' && is_array($u->terhubung_dengan)) {
+                            foreach ($u->terhubung_dengan as $sid) {
+                                $siswaLinkedSet[(int) $sid] = true;
+                            }
+                        }
+                    }
+                @endphp
                 <div id="siswaList" role="group" aria-labelledby="lbl-pilih-siswa-massal" style="max-height:400px;overflow-y:auto;border:1px solid #E4E7EC;border-radius:8px">
                     @forelse($siswa as $s)
                         @php
-                            $hasUser = $users->contains(function ($u) use ($s) {
-                                return $u->peran === 'siswa' && is_array($u->terhubung_dengan) && in_array($s->id, $u->terhubung_dengan);
-                            });
+                            $hasUser = isset($siswaLinkedSet[(int) $s->id]);
                         @endphp
                         <div class="siswa-item" style="padding:8px 12px;border-bottom:1px solid #F2F4F7;display:flex;align-items:center;gap:10px">
                             <input type="checkbox" id="siswa-check-{{ $s->id }}" class="siswa-check" data-id="{{ $s->id }}" value="{{ $s->id }}" {{ $hasUser ? 'disabled checked' : '' }}>
