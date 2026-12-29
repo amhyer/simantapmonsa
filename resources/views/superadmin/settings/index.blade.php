@@ -77,8 +77,12 @@
                     </div>
                     <div class="form-group" style="margin:0">
                         <label for="sa-bill-wa" class="form-label">Nomor WhatsApp Helpdesk Pusat</label>
-                        <input id="sa-bill-wa" type="text" name="billing_kontak_wa" class="form-control" value="{{ old('billing_kontak_wa', $billing['kontak_wa']) }}">
+                        <input id="sa-bill-wa" type="text" name="billing_kontak_wa" class="form-control" value="{{ old('billing_kontak_wa', $billing['kontak_wa']) }}" placeholder="Contoh: 0812-3456-7890">
                     </div>
+                </div>
+                <div class="form-group" style="margin:10px 0 0">
+                    <label for="sa-support-email" class="form-label">Email Dukungan / Bantuan Publik (Opsional)</label>
+                    <input id="sa-support-email" type="email" name="support_email" class="form-control" value="{{ old('support_email', $supportEmail ?? '') }}" placeholder="Contoh: support@simantap.sch.id (tampil di footer & halaman legal bila diisi)">
                 </div>
             </div>
         </div>

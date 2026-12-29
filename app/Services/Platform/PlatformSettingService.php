@@ -188,4 +188,40 @@ class PlatformSettingService
     {
         return self::getEncrypted('gemini_shared_api_key');
     }
+
+    /**
+     * Kontak bantuan resmi yang ditampilkan secara dinamis di footer publik & halaman legal.
+     * Mengabaikan nilai kosong atau nomor placeholder bawaan agar tidak menampilkan tautan palsu.
+     *
+     * @return array{whatsapp_raw: string, whatsapp_url: string|null, email: string}
+     */
+    public static function supportContact(): array
+    {
+        $all = self::allPlain();
+        $waRaw = trim((string) ($all['billing_kontak_wa'] ?? ''));
+        $email = trim((string) ($all['support_email'] ?? ''));
+
+        $digits = preg_replace('/\D+/', '', $waRaw) ?? '';
+        $isPlaceholder = $digits === '' || $digits === '081200000000' || $digits === '6281200000000' || strlen($digits) < 9;
+
+        $waUrl = null;
+        if (! $isPlaceholder) {
+            $normalized = str_starts_with($digits, '0')
+                ? '62'.substr($digits, 1)
+                : (str_starts_with($digits, '62') ? $digits : '62'.$digits);
+            $waUrl = 'https://wa.me/'.$normalized;
+        } else {
+            $waRaw = '';
+        }
+
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $email = '';
+        }
+
+        return [
+            'whatsapp_raw' => $waRaw,
+            'whatsapp_url' => $waUrl,
+            'email' => $email,
+        ];
+    }
 }

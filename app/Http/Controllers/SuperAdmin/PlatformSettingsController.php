@@ -23,6 +23,7 @@ class PlatformSettingsController extends Controller
             'defaults' => $defaults,
             'banner' => $banner,
             'platformName' => $plain['platform_name'] ?? '',
+            'supportEmail' => $plain['support_email'] ?? '',
             'graceDays' => PlatformSettingService::subscriptionGraceDays(),
             'hasSharedGeminiKey' => $hasSharedGeminiKey,
             'envGeminiConfigured' => trim((string) config('services.gemini.api_key', '')) !== '',
@@ -42,6 +43,7 @@ class PlatformSettingsController extends Controller
             'billing_bank_rekening' => 'required|string|max:80',
             'billing_bank_atas_nama' => 'required|string|max:150',
             'billing_kontak_wa' => 'nullable|string|max:50',
+            'support_email' => 'nullable|email|max:150',
             'default_kuota_siswa' => 'required|integer|min:10|max:100000',
             'default_kuota_storage_mb' => 'required|integer|min:100|max:1048576',
             'default_kuota_ai_harian' => 'required|integer|min:10|max:50000',
@@ -69,6 +71,9 @@ class PlatformSettingsController extends Controller
 
         if ($request->exists('platform_name')) {
             $pairs['platform_name'] = trim((string) ($validated['platform_name'] ?? ''));
+        }
+        if ($request->exists('support_email')) {
+            $pairs['support_email'] = trim((string) ($validated['support_email'] ?? ''));
         }
         if ($request->filled('subscription_grace_days')) {
             $pairs['subscription_grace_days'] = (string) ((int) $validated['subscription_grace_days']);

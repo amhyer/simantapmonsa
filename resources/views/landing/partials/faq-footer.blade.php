@@ -1,6 +1,7 @@
 @php
     $brandName = platformBrandName();
     $isMultiSchoolLanding = \App\Modules\Tenant\Support\TenantMode::isMultiSchool();
+    $supportContact = \App\Services\Platform\PlatformSettingService::supportContact();
 @endphp
 <!-- PEMBARUAN PROYEK -->
 @if(config('simantap.landing.show_newsletter'))
@@ -72,7 +73,20 @@
                     <a href="{{ route('sekolah.register') }}">Pendaftaran Akun Sekolah</a>
                 @endif
             </div>
-            <div class="footer-col"><h4>Bantuan &amp; Legal</h4><a href="#how-it-works">Panduan Memulai</a><a href="#faq">Pertanyaan Umum</a><a href="{{ route('legal.privasi') }}">Kebijakan Privasi</a><a href="{{ route('legal.syarat') }}">Syarat &amp; Ketentuan</a><a href="https://github.com/amhyer/simantapmonsa" target="_blank" rel="noopener noreferrer">Repositori GitHub</a></div>
+            <div class="footer-col">
+                <h4>Bantuan &amp; Legal</h4>
+                <a href="#how-it-works">Panduan Memulai</a>
+                <a href="#faq">Pertanyaan Umum</a>
+                <a href="{{ route('legal.privasi') }}">Kebijakan Privasi</a>
+                <a href="{{ route('legal.syarat') }}">Syarat &amp; Ketentuan</a>
+                @if(!empty($supportContact['whatsapp_url']))
+                    <a href="{{ $supportContact['whatsapp_url'] }}" target="_blank" rel="noopener noreferrer">WhatsApp Bantuan ({{ $supportContact['whatsapp_raw'] }})</a>
+                @endif
+                @if(!empty($supportContact['email']))
+                    <a href="mailto:{{ $supportContact['email'] }}">{{ $supportContact['email'] }}</a>
+                @endif
+                <a href="https://github.com/amhyer/simantapmonsa" target="_blank" rel="noopener noreferrer">Repositori GitHub</a>
+            </div>
         </div>
         <div class="footer-bottom">
             <span>&copy; {{ date('Y') }} {{ $brandName }} — {{ $isMultiSchoolLanding ? 'Platform Pendidikan Multi-Sekolah (Diinisiasi dari Bimtek BBGTK Sulawesi Selatan)' : 'UPTD SD Negeri Unggulan Mongisidi 1 & Tim Kerja 4 BBGTK Sulawesi Selatan' }}</span>

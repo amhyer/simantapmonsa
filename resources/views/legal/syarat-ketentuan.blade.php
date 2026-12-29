@@ -1,5 +1,6 @@
 @php
     $brandName = platformBrandName();
+    $supportContact = \App\Services\Platform\PlatformSettingService::supportContact();
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -28,6 +29,7 @@
         .legal-nav a { color: #1F3864; font-weight: 600; font-size: 14px; text-decoration: none; }
         .legal-nav a:hover { text-decoration: underline; }
     </style>
+    <script>try{if(window.localStorage.getItem('simantap-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
     <main class="legal-wrap">
@@ -66,8 +68,21 @@
             <h2>5. Ketersediaan &amp; Batasan Tanggung Jawab</h2>
             <p>Pengelola berupaya menjaga ketersediaan dan keamanan layanan secara optimal, namun tidak bertanggung jawab atas gangguan yang berasal dari koneksi internet lokal sekolah, perangkat pengguna, kesalahan input data oleh operator/guru, maupun gangguan layanan pihak ketiga (seperti Dapodik lokal atau layanan Google).</p>
 
-            <h2>6. Privasi Data</h2>
+            <h2>6. Privasi Data &amp; Dukungan</h2>
             <p>Pengelolaan data pribadi tunduk pada <a href="{{ route('legal.privasi') }}">Kebijakan Privasi {{ $brandName }}</a> yang menjadi bagian tidak terpisahkan dari Syarat &amp; Ketentuan ini.</p>
+            @if(!empty($supportContact['email']) || !empty($supportContact['whatsapp_url']))
+                <p style="margin-top:8px">Layanan bantuan pengelola platform:
+                    @if(!empty($supportContact['email']))
+                        <a href="mailto:{{ $supportContact['email'] }}">{{ $supportContact['email'] }}</a>
+                    @endif
+                    @if(!empty($supportContact['email']) && !empty($supportContact['whatsapp_url']))
+                        &bull;
+                    @endif
+                    @if(!empty($supportContact['whatsapp_url']))
+                        <a href="{{ $supportContact['whatsapp_url'] }}" target="_blank" rel="noopener noreferrer">WhatsApp {{ $supportContact['whatsapp_raw'] }}</a>
+                    @endif
+                </p>
+            @endif
         </article>
     </main>
 </body>

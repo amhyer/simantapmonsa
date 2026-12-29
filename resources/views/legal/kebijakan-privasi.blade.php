@@ -1,5 +1,6 @@
 @php
     $brandName = platformBrandName();
+    $supportContact = \App\Services\Platform\PlatformSettingService::supportContact();
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -28,6 +29,7 @@
         .legal-nav a { color: #1F3864; font-weight: 600; font-size: 14px; text-decoration: none; }
         .legal-nav a:hover { text-decoration: underline; }
     </style>
+    <script>try{if(window.localStorage.getItem('simantap-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
     <main class="legal-wrap">
@@ -68,8 +70,21 @@
             <h2>5. Hak Subjek Data &amp; Retensi</h2>
             <p>Permintaan perbaikan, ekspor cadangan data, atau penghapusan data peserta didik, orang tua, maupun pegawai diajukan melalui Administrator Sekolah masing-masing. Administrator Sekolah dapat mengekspor cadangan data kapan saja melalui menu <em>Backup &amp; Restore</em>.</p>
 
-            <h2>6. Perubahan Kebijakan</h2>
+            <h2>6. Perubahan Kebijakan &amp; Kontak</h2>
             <p>Kebijakan ini dapat diperbarui sewaktu-waktu untuk menyesuaikan perkembangan fitur maupun regulasi pendidikan dan pelindungan data yang berlaku.</p>
+            @if(!empty($supportContact['email']) || !empty($supportContact['whatsapp_url']))
+                <p style="margin-top:8px">Pertanyaan terkait privasi dan pelindungan data dapat disampaikan melalui:
+                    @if(!empty($supportContact['email']))
+                        <a href="mailto:{{ $supportContact['email'] }}">{{ $supportContact['email'] }}</a>
+                    @endif
+                    @if(!empty($supportContact['email']) && !empty($supportContact['whatsapp_url']))
+                        &bull;
+                    @endif
+                    @if(!empty($supportContact['whatsapp_url']))
+                        <a href="{{ $supportContact['whatsapp_url'] }}" target="_blank" rel="noopener noreferrer">WhatsApp {{ $supportContact['whatsapp_raw'] }}</a>
+                    @endif
+                </p>
+            @endif
         </article>
     </main>
 </body>
