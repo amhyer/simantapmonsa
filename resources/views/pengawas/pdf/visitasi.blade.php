@@ -23,8 +23,8 @@
     @endphp
 
     <div class="header">
-        <h2>BERITA ACARA VISITASI &amp; INSTRUMEN OBSERVASI KELAS PEMBELAJARAN MENDALAM</h2>
-        <p>{{ $sekolah->nama_sekolah ?? 'Satuan Pendidikan Binaan' }} · Tahun Ajaran {{ $visitasi->tahun_ajaran }} · Semester {{ $visitasi->semester }}</p>
+        <h2>BERITA ACARA VISITASI &amp; INSTRUMEN OBSERVASI PEMBELAJARAN MENDALAM</h2>
+        <p>{{ $sekolah->nama_sekolah ?? ($visitasi->tenant?->nama_sekolah ?? 'Satuan Pendidikan Binaan') }} · Kec. {{ $kecamatan ?? ($sekolah->kecamatan ?? 'Belum Diisi') }} · Tahun Ajaran {{ $visitasi->tahun_ajaran }} · Semester {{ $visitasi->semester }}</p>
     </div>
 
     <table>
@@ -37,8 +37,8 @@
         <tr>
             <th>Jenis Pendampingan</th>
             <td>{{ $visitasi->jenisLabel() }}</td>
-            <th>Sasaran / Guru</th>
-            <td>{{ $visitasi->guru?->nama_lengkap ?? 'Seluruh Satuan Pendidikan (Supervisi Manajerial)' }}</td>
+            <th>Sasaran Diobservasi</th>
+            <td><strong>[{{ $visitasi->sasaranPeranLabel() }}]</strong> {{ $visitasi->sasaranNamaLabel() }}</td>
         </tr>
     </table>
 

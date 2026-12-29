@@ -23,10 +23,16 @@
 
     <div class="header">
         <h2>LAPORAN HASIL KEPENGAWASAN &amp; PEMANTAUAN PEMBELAJARAN MENDALAM</h2>
-        <p>{{ $sekolah->nama_sekolah ?? 'Satuan Pendidikan Binaan' }} · Tahun Ajaran {{ $tahunAjaran }} · Semester {{ $semester }}</p>
+        <p>{{ $sekolah->nama_sekolah ?? 'Satuan Pendidikan Binaan' }} · Kec. {{ $kecamatan ?? ($sekolah->kecamatan ?? 'Belum Diisi') }} · Tahun Ajaran {{ $tahunAjaran }} · Semester {{ $semester }}</p>
     </div>
 
     <h3>I. Ringkasan Eksekutif Radar Mutu Satuan Pendidikan</h3>
+    @php
+        $namaKepsekRingkas = isset($kepsekList) && $kepsekList->isNotEmpty()
+            ? $kepsekList->pluck('nama_lengkap')->implode(', ')
+            : ($ttd['nama_kepsek'] ?: '-');
+        $jumlahGuruDiobservasiKepsek = $kpi['disetujui_kepsek'] + $kpi['revisi_kepsek'];
+    @endphp
     <table>
         <tr>
             <th>Indeks Kesehatan Akademik</th>
@@ -34,11 +40,11 @@
             <th>Rata-rata Kelengkapan PM (9 Dokumen)</th>
             <td><strong>{{ $kpi['rata_kelengkapan_pm'] }}%</strong> ({{ $kpi['total_guru'] }} Guru Aktif)</td>
             <th>SLA Supervisi Kepala Sekolah</th>
-            <td><strong>{{ $kpi['sla_supervisi_kepsek'] }}%</strong> ({{ $kpi['disetujui_kepsek'] }} Disetujui)</td>
+            <td><strong>{{ $kpi['sla_supervisi_kepsek'] }}%</strong> ({{ $jumlahGuruDiobservasiKepsek }} Guru Diobservasi Kepsek)</td>
         </tr>
         <tr>
-            <th>Peserta Didik &amp; Rombel</th>
-            <td>{{ $kpi['total_siswa'] }} Siswa / {{ $kpi['total_rombel'] }} Rombel</td>
+            <th>Kepala Sekolah Sasaran</th>
+            <td>{{ $namaKepsekRingkas }}</td>
             <th>Realisasi Jurnal Mengajar</th>
             <td>{{ $kpi['total_jurnal'] }} Pertemuan Tercatat</td>
             <th>Frekuensi Visitasi Pengawas</th>
@@ -98,7 +104,7 @@
                     <td>{{ $idx + 1 }}</td>
                     <td>{{ $v->tanggal_visitasi->format('d/m/Y') }}</td>
                     <td>{{ $v->jenisLabel() }}</td>
-                    <td>{{ $v->guru?->nama_lengkap ?? 'Satuan Pendidikan' }}</td>
+                    <td>[{{ $v->sasaranPeranLabel() }}] {{ $v->sasaranNamaLabel() }}</td>
                     <td style="text-align:center;font-weight:bold">{{ $v->rataRataSkor() }} / 4.00</td>
                     <td><strong>Temuan:</strong> {{ $v->temuan }}<br><strong>Rekomendasi:</strong> {{ $v->rekomendasi }}</td>
                 </tr>

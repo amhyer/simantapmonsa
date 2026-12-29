@@ -37,10 +37,11 @@
         </div>
     </div>
 
-    {{-- Peta Ketuntasan KKTP & Rata-rata Hasil Belajar Kelas 1 s.d. 6 --}}
+    {{-- Peta Ketuntasan KKTP & Rata-rata Hasil Belajar Agregat Anonim per Tingkat Kelas --}}
     <div class="card" style="margin-bottom:16px">
-        <div class="card-header">
-            <strong>Peta Ketuntasan KKTP &amp; Rata-rata Hasil Belajar per Tingkat Kelas (Kelas 1 s.d. Kelas 6)</strong>
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <strong>Peta Ketuntasan KKTP &amp; Rata-rata Hasil Belajar per Tingkat Kelas</strong>
+            <span style="font-size:12px;color:var(--muted, #667085)">Agregat anonim per tingkat (tanpa nama individu siswa)</span>
         </div>
         <div class="card-body" style="padding:0">
             <div class="table-wrapper">
@@ -49,9 +50,8 @@
                         <tr>
                             <th>Tingkat Kelas</th>
                             <th>Fase Kurikulum</th>
-                            <th style="text-align:center">Jumlah Siswa Aktif</th>
                             <th style="text-align:center">Batas KKTP Rata-rata</th>
-                            <th style="text-align:center">Rata-rata Nilai Siswa</th>
+                            <th style="text-align:center">Rata-rata Capaian Tingkat</th>
                             <th>Status Ketuntasan Kelas</th>
                         </tr>
                     </thead>
@@ -60,7 +60,6 @@
                             <tr>
                                 <td style="font-weight:700">Kelas {{ $pk['tingkat'] }}</td>
                                 <td>Fase {{ $pk['fase'] }}</td>
-                                <td style="text-align:center">{{ $pk['jumlah_siswa'] }} Siswa</td>
                                 <td style="text-align:center;font-weight:600">{{ $pk['kktp_rata'] }}</td>
                                 <td style="text-align:center;font-weight:700;color:{{ $pk['rata_nilai'] >= $pk['kktp_rata'] ? '#027A48' : ($pk['rata_nilai'] > 0 ? 'var(--bad)' : '#667085') }}">
                                     {{ $pk['rata_nilai'] > 0 ? $pk['rata_nilai'] : '—' }}

@@ -2,7 +2,7 @@
 
 @section('title', 'Verifikasi Berjenjang Pembelajaran Mendalam — Pengawas Sekolah')
 @section('page_title', 'Verifikasi Berjenjang Perangkat Pembelajaran Mendalam')
-@section('page_subtitle', 'Inspeksi read-only 9 dokumen guru, status supervisi Kepala Sekolah & pengesahan Pengawas Pembina')
+@section('page_subtitle', ($sekolah->nama_sekolah ?? 'Satuan Pendidikan Binaan') . ' · Kec. ' . ($activeKecamatan ?? 'Belum Diisi') . ' · Inspeksi read-only 9 dokumen guru & status supervisi Kepala Sekolah')
 
 @section('sidebar')
     @include('pengawas.partials.sidebar')
@@ -10,7 +10,7 @@
 
 @section('header_actions')
     <a href="{{ route('pengawas.laporan.pdf', ['tahun_ajaran' => $tahunAjaran, 'semester' => $semester]) }}"
-       target="_blank" class="btn btn-sm">
+       target="_blank" rel="noopener noreferrer" class="btn btn-sm">
         <i class="fas fa-file-pdf"></i> Cetak Laporan Kepengawasan PDF
     </a>
 @endsection
@@ -25,6 +25,10 @@
                 <select name="semester" style="padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
                     <option value="1" {{ $semester === 1 ? 'selected' : '' }}>Semester 1 (Ganjil)</option>
                     <option value="2" {{ $semester === 2 ? 'selected' : '' }}>Semester 2 (Genap)</option>
+                </select>
+                <select name="cakupan" style="padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
+                    <option value="semua" {{ ($cakupan ?? 'semua') === 'semua' ? 'selected' : '' }}>Semua Guru Sekolah Ini</option>
+                    <option value="sudah_kepsek" {{ ($cakupan ?? 'semua') === 'sudah_kepsek' ? 'selected' : '' }}>Sudah Diobservasi Kepsek</option>
                 </select>
                 <select name="status_kepsek" style="padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
                     <option value="">Semua Status Kepsek</option>
@@ -41,7 +45,7 @@
                 <input type="text" name="q" value="{{ $cari }}" placeholder="Cari nama guru..."
                        style="min-width:180px;padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
                 <button type="submit" class="btn btn-sm">Terapkan</button>
-                @if($cari || $statusKepsek || $statusPengawas)
+                @if($cari || $statusKepsek || $statusPengawas || ($cakupan ?? 'semua') !== 'semua')
                     <a href="{{ route('pengawas.supervisi.index', ['tahun_ajaran' => $tahunAjaran, 'semester' => $semester]) }}" class="btn btn-sm btn-ghost">Reset</a>
                 @endif
             </form>
@@ -113,6 +117,17 @@
                                         <a href="{{ route('pengawas.supervisi.show', ['guru' => $row['guru']->uuid, 'tahun_ajaran' => $tahunAjaran, 'semester' => $semester]) }}"
                                            class="btn btn-sm btn-ghost">
                                             <i class="fas fa-clipboard-check"></i> Periksa
+                                        </a>
+                                        <a href="{{ route('pengawas.visitasi.index', array_filter([
+                                            'tahun_ajaran' => $tahunAjaran,
+                                            'semester' => $semester,
+                                            'kecamatan' => $activeKecamatan ?? null,
+                                            'target_tenant_id' => $activeTenantId ?? null,
+                                            'sasaran_id' => $row['guru']->id,
+                                            'jenis_pendampingan' => 'supervisi_akademik',
+                                        ], fn ($v) => $v !== null && $v !== '')) }}"
+                                           class="btn btn-sm">
+                                            <i class="fas fa-eye"></i> Observasi
                                         </a>
                                     </td>
                                 </tr>

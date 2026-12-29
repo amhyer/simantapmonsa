@@ -3,9 +3,11 @@
 namespace App\Models\PembelajaranMendalam;
 
 use App\Models\User;
+use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class VisitasiPengawas extends Model
@@ -85,8 +87,16 @@ class VisitasiPengawas extends Model
      */
     public function resolveRouteBinding($value, $field = null)
     {
-        if (($field ?? $this->getRouteKeyName()) === 'uuid' && ! Str::isUuid((string) $value)) {
+        $column = $field ?? $this->getRouteKeyName();
+        if ($column === 'uuid' && ! Str::isUuid((string) $value)) {
             return null;
+        }
+
+        $authUser = Auth::user();
+        if ($authUser instanceof User && $authUser->peran === 'pengawas') {
+            return static::withoutGlobalScope(TenantScope::class)
+                ->where($column, $value)
+                ->first();
         }
 
         return parent::resolveRouteBinding($value, $field);
@@ -105,6 +115,31 @@ class VisitasiPengawas extends Model
     public function jenisLabel(): string
     {
         return self::JENIS_PENDAMPINGAN[$this->jenis_pendampingan] ?? $this->jenis_pendampingan;
+    }
+
+    public function sasaranPeranLabel(): string
+    {
+        $guru = $this->guru;
+        if ($guru instanceof User) {
+            if ($guru->peran === 'kepsek') {
+                return 'Kepala Sekolah';
+            }
+            if ($guru->peran === 'guru') {
+                return 'Guru';
+            }
+        }
+
+        return 'Satuan Pendidikan';
+    }
+
+    public function sasaranNamaLabel(): string
+    {
+        $guru = $this->guru;
+        if ($guru instanceof User) {
+            return (string) $guru->nama_lengkap;
+        }
+
+        return 'Seluruh Satuan Pendidikan (Manajerial)';
     }
 
     public function rataRataSkor(): float

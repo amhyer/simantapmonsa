@@ -12,6 +12,7 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\PembelajaranMendalam\PembelajaranContextService;
 use App\Services\PembelajaranMendalam\PengawasAnalyticsService;
+use App\Services\PembelajaranMendalam\PengawasObservasiScopeService;
 use App\Services\PembelajaranMendalam\SupervisiPmService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +28,7 @@ class DashboardController extends Controller
         private readonly PembelajaranContextService $ctx,
         private readonly SupervisiPmService $supervisi,
         private readonly PengawasAnalyticsService $analytics,
+        private readonly PengawasObservasiScopeService $observasiScope,
     ) {}
 
     /**
@@ -37,21 +39,41 @@ class DashboardController extends Controller
         /** @var User $pengawas */
         $pengawas = Auth::user();
         $tenantId = $this->activeTenantId($pengawas);
+        $allowedIds = $this->allowedTenantIds($pengawas);
         $tahunAjaran = (string) $request->query('tahun_ajaran', $this->ctx->tahunAjaranAktif());
         $semester = in_array((int) $request->query('semester', 1), [1, 2], true)
             ? (int) $request->query('semester', 1)
             : $this->ctx->semesterAktif();
 
+        $sekolah = $this->ctx->sekolah($tenantId);
         $radar = $this->analytics->radarMutu($tenantId, $tahunAjaran, $semester);
+        $scopeInfo = $this->observasiScope->sekolahBinaanDenganKecamatan($allowedIds, $tenantId);
+        $kepsekList = $this->observasiScope->kepalaSekolahSasaran($tenantId, $sekolah, $tahunAjaran, $semester);
+        $activeKecamatan = $tenantId !== null && isset($scopeInfo['kecamatan_map'][$tenantId])
+            ? $scopeInfo['kecamatan_map'][$tenantId]
+            : $this->observasiScope->resolveKecamatan($sekolah, null);
+
+        $guruRows = $radar['guru_rows'];
+        $guruTerobservasiKepsek = $guruRows->filter(function (array $r): bool {
+            return in_array($r['status'], [SupervisiPm::STATUS_DISETUJUI, SupervisiPm::STATUS_REVISI], true);
+        })->values();
+        $guruBelumDiobservasiKepsek = $guruRows->filter(function (array $r): bool {
+            return ! in_array($r['status'], [SupervisiPm::STATUS_DISETUJUI, SupervisiPm::STATUS_REVISI], true);
+        })->values();
 
         return view('pengawas.dashboard', [
             'tahunAjaran' => $tahunAjaran,
             'semester' => $semester,
-            'sekolah' => $this->ctx->sekolah($tenantId),
-            'sekolahBinaanList' => $this->sekolahBinaanList($pengawas),
+            'sekolah' => $sekolah,
+            'sekolahBinaanList' => $scopeInfo['sekolah_list'],
+            'kecamatanList' => $scopeInfo['kecamatan_list'],
+            'activeKecamatan' => $activeKecamatan,
             'activeTenantId' => $tenantId,
+            'kepsekList' => $kepsekList,
             'kpi' => $radar['kpi'],
-            'guruRows' => $radar['guru_rows'],
+            'guruRows' => $guruRows,
+            'guruTerobservasiKepsek' => $guruTerobservasiKepsek,
+            'guruBelumDiobservasiKepsek' => $guruBelumDiobservasiKepsek,
             'visitasiTerbaru' => $radar['visitasi_terbaru'],
         ]);
     }
@@ -93,9 +115,16 @@ class DashboardController extends Controller
         $cari = trim((string) $request->query('q', ''));
         $statusKepsek = trim((string) $request->query('status_kepsek', ''));
         $statusPengawas = trim((string) $request->query('status_pengawas', ''));
+        $cakupan = trim((string) $request->query('cakupan', 'semua'));
 
         $data = $this->supervisi->ringkasanSemuaGuru($tenantId, $tahunAjaran, $semester, $cari, $statusKepsek);
         $rows = $data['rows'];
+
+        if ($cakupan === 'sudah_kepsek') {
+            $rows = $rows->filter(function (array $r): bool {
+                return in_array($r['status'], [SupervisiPm::STATUS_DISETUJUI, SupervisiPm::STATUS_REVISI], true);
+            })->values();
+        }
 
         if ($statusPengawas !== '' && array_key_exists($statusPengawas, SupervisiPm::PENGAWAS_LABELS)) {
             $rows = $rows->filter(function (array $r) use ($statusPengawas): bool {
@@ -107,10 +136,21 @@ class DashboardController extends Controller
             })->values();
         }
 
+        $sekolah = $this->ctx->sekolah($tenantId);
+        $allowedIds = $this->allowedTenantIds($pengawas);
+        $scopeInfo = $this->observasiScope->sekolahBinaanDenganKecamatan($allowedIds, $tenantId);
+        $activeKecamatan = $tenantId !== null && isset($scopeInfo['kecamatan_map'][$tenantId])
+            ? $scopeInfo['kecamatan_map'][$tenantId]
+            : $this->observasiScope->resolveKecamatan($sekolah, null);
+
         return view('pengawas.supervisi.index', [
             'tahunAjaran' => $tahunAjaran,
             'semester' => $semester,
+            'sekolah' => $sekolah,
+            'activeTenantId' => $tenantId,
+            'activeKecamatan' => $activeKecamatan,
             'cari' => $cari,
+            'cakupan' => $cakupan,
             'statusKepsek' => $statusKepsek,
             'statusPengawas' => $statusPengawas,
             'rows' => $rows,
@@ -206,29 +246,70 @@ class DashboardController extends Controller
 
     /**
      * Modul E-Visitasi & Instrumen Observasi Kelas Pembelajaran Mendalam (Rubrik Mindful, Meaningful, Joyful).
+     * Mendukung observasi Kepala Sekolah dan setiap Guru lintas sekolah binaan & lintas kecamatan.
      */
     public function visitasiIndex(Request $request): View
     {
         /** @var User $pengawas */
         $pengawas = Auth::user();
         $tenantId = $this->activeTenantId($pengawas);
+        $allowedIds = $this->allowedTenantIds($pengawas);
         $tahunAjaran = (string) $request->query('tahun_ajaran', $this->ctx->tahunAjaranAktif());
         $semester = in_array((int) $request->query('semester', 1), [1, 2], true)
             ? (int) $request->query('semester', 1)
             : $this->ctx->semesterAktif();
 
-        $guruList = User::query()
-            ->where('peran', 'guru')
-            ->where('aktif', true)
-            ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
-            ->orderBy('nama_lengkap')
-            ->get(['id', 'uuid', 'nama_lengkap', 'kelas_mata_pelajaran']);
+        $scopeInfo = $this->observasiScope->sekolahBinaanDenganKecamatan($allowedIds, $tenantId);
+        $sasaranPerSekolah = $this->observasiScope->sasaranObservasiPerSekolah($allowedIds, $tenantId, $tahunAjaran, $semester);
 
-        $visitasiList = VisitasiPengawas::query()
-            ->with(['guru:id,nama_lengkap,kelas_mata_pelajaran', 'pengawas:id,nama_lengkap'])
-            ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
+        $filterKecamatan = trim((string) $request->query('kecamatan', ''));
+        $rawTargetTenant = $request->query('target_tenant_id');
+        $filterTenantId = (is_numeric($rawTargetTenant) && in_array((int) $rawTargetTenant, $allowedIds, true))
+            ? (int) $rawTargetTenant
+            : null;
+
+        $selectedTenantId = $filterTenantId ?? $tenantId;
+        $selectedKecamatan = $filterKecamatan !== ''
+            ? $filterKecamatan
+            : ($selectedTenantId !== null && isset($scopeInfo['kecamatan_map'][$selectedTenantId])
+                ? $scopeInfo['kecamatan_map'][$selectedTenantId]
+                : '');
+        $selectedSasaranId = is_numeric($request->query('sasaran_id')) ? (int) $request->query('sasaran_id') : null;
+        $rawJenis = trim((string) $request->query('jenis_pendampingan', ''));
+        $selectedJenis = array_key_exists($rawJenis, VisitasiPengawas::JENIS_PENDAMPINGAN) ? $rawJenis : '';
+
+        $visitasiQuery = VisitasiPengawas::withoutGlobalScope(TenantScope::class)
+            ->with([
+                'guru:id,nama_lengkap,peran,kelas_mata_pelajaran',
+                'pengawas:id,nama_lengkap',
+                'tenant:id,nama_sekolah,wilayah',
+            ])
             ->where('tahun_ajaran', $tahunAjaran)
-            ->where('semester', $semester)
+            ->where('semester', $semester);
+
+        if (! empty($allowedIds)) {
+            $visitasiQuery->whereIn('tenant_id', $allowedIds);
+
+            if ($filterKecamatan !== '') {
+                $tenantIdsInKec = $scopeInfo['sekolah_list']
+                    ->where('kecamatan', $filterKecamatan)
+                    ->pluck('id')
+                    ->all();
+                if (empty($tenantIdsInKec)) {
+                    $visitasiQuery->whereRaw('1 = 0');
+                } else {
+                    $visitasiQuery->whereIn('tenant_id', $tenantIdsInKec);
+                }
+            }
+
+            if ($filterTenantId !== null) {
+                $visitasiQuery->where('tenant_id', $filterTenantId);
+            }
+        } elseif ($tenantId !== null) {
+            $visitasiQuery->where('tenant_id', $tenantId);
+        }
+
+        $visitasiList = $visitasiQuery
             ->orderByDesc('tanggal_visitasi')
             ->orderByDesc('id')
             ->paginate(15)
@@ -237,7 +318,17 @@ class DashboardController extends Controller
         return view('pengawas.visitasi.index', [
             'tahunAjaran' => $tahunAjaran,
             'semester' => $semester,
-            'guruList' => $guruList,
+            'activeTenantId' => $tenantId,
+            'sekolahBinaanList' => $scopeInfo['sekolah_list'],
+            'kecamatanList' => $scopeInfo['kecamatan_list'],
+            'kecamatanMap' => $scopeInfo['kecamatan_map'],
+            'sasaranPerSekolah' => $sasaranPerSekolah,
+            'filterKecamatan' => $filterKecamatan,
+            'filterTenantId' => $filterTenantId,
+            'selectedKecamatan' => $selectedKecamatan,
+            'selectedTenantId' => $selectedTenantId,
+            'selectedSasaranId' => $selectedSasaranId,
+            'selectedJenis' => $selectedJenis,
             'visitasiList' => $visitasiList,
             'jenisLabels' => VisitasiPengawas::JENIS_PENDAMPINGAN,
             'skalaRubrik' => VisitasiPengawas::SKALA_RUBRIK,
@@ -248,11 +339,13 @@ class DashboardController extends Controller
     {
         /** @var User $pengawas */
         $pengawas = Auth::user();
-        $tenantId = $this->activeTenantId($pengawas);
+        $activeTenantId = $this->activeTenantId($pengawas);
+        $allowedIds = $this->allowedTenantIds($pengawas);
 
         $data = $request->validate([
             'tahun_ajaran' => ['required', 'string', 'max:20'],
             'semester' => ['required', 'in:1,2'],
+            'target_tenant_id' => ['nullable', 'integer'],
             'tanggal_visitasi' => ['required', 'date'],
             'jenis_pendampingan' => ['required', 'in:supervisi_akademik,supervisi_manajerial,pendampingan_kurikulum,pemantauan_tka_literasi'],
             'guru_id' => ['nullable', 'integer'],
@@ -267,22 +360,31 @@ class DashboardController extends Controller
             'tindak_lanjut' => ['nullable', 'string', 'max:3000'],
         ]);
 
-        $guruId = null;
+        $targetTenantId = $activeTenantId;
+        if (! empty($data['target_tenant_id'])) {
+            $requestedTenantId = (int) $data['target_tenant_id'];
+            if (! empty($allowedIds) && ! in_array($requestedTenantId, $allowedIds, true)) {
+                abort(403, 'Sekolah tujuan observasi tidak termasuk dalam daftar sekolah binaan Anda.');
+            }
+            $targetTenantId = $requestedTenantId;
+        }
+
+        $sasaranId = null;
         if (! empty($data['guru_id'])) {
-            $guru = User::query()
+            $sasaran = User::query()
                 ->where('id', (int) $data['guru_id'])
-                ->where('peran', 'guru')
-                ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
+                ->whereIn('peran', ['kepsek', 'guru'])
+                ->when($targetTenantId !== null, fn ($q) => $q->where('tenant_id', $targetTenantId))
                 ->first();
-            if ($guru) {
-                $guruId = $guru->id;
+            if ($sasaran) {
+                $sasaranId = $sasaran->id;
             }
         }
 
         VisitasiPengawas::create([
-            'tenant_id' => $tenantId,
+            'tenant_id' => $targetTenantId,
             'pengawas_id' => $pengawas->id,
-            'guru_id' => $guruId,
+            'guru_id' => $sasaranId,
             'tahun_ajaran' => $data['tahun_ajaran'],
             'semester' => (int) $data['semester'],
             'tanggal_visitasi' => $data['tanggal_visitasi'],
@@ -298,7 +400,7 @@ class DashboardController extends Controller
             'tindak_lanjut' => ! empty($data['tindak_lanjut']) ? trim($data['tindak_lanjut']) : null,
         ]);
 
-        return back()->with('success', 'Berita Acara Visitasi & Instrumen Observasi Kelas berhasil disimpan.');
+        return back()->with('success', 'Berita Acara Visitasi & Instrumen Observasi berhasil disimpan.');
     }
 
     public function visitasiDestroy(VisitasiPengawas $visitasi): RedirectResponse
@@ -306,8 +408,13 @@ class DashboardController extends Controller
         /** @var User $pengawas */
         $pengawas = Auth::user();
         $tenantId = $this->activeTenantId($pengawas);
-        if (($tenantId !== null && (int) $visitasi->tenant_id !== $tenantId) || (int) $visitasi->pengawas_id !== (int) $pengawas->id) {
-            abort(403, 'Anda hanya dapat menghapus catatan visitasi milik Anda sendiri.');
+        $allowedIds = $this->allowedTenantIds($pengawas);
+        $tenantAllowed = empty($allowedIds)
+            ? ($tenantId === null || (int) $visitasi->tenant_id === $tenantId)
+            : in_array((int) $visitasi->tenant_id, $allowedIds, true);
+
+        if (! $tenantAllowed || (int) $visitasi->pengawas_id !== (int) $pengawas->id) {
+            abort(403, 'Anda hanya dapat menghapus catatan visitasi milik Anda sendiri pada sekolah binaan.');
         }
 
         $visitasi->delete();
@@ -320,14 +427,24 @@ class DashboardController extends Controller
         /** @var User $pengawas */
         $pengawas = Auth::user();
         $tenantId = $this->activeTenantId($pengawas);
-        if ($tenantId !== null && (int) $visitasi->tenant_id !== $tenantId) {
+        $allowedIds = $this->allowedTenantIds($pengawas);
+        $tenantAllowed = empty($allowedIds)
+            ? ($tenantId === null || (int) $visitasi->tenant_id === $tenantId)
+            : in_array((int) $visitasi->tenant_id, $allowedIds, true);
+
+        if (! $tenantAllowed) {
             abort(403);
         }
 
-        $visitasi->load(['guru', 'pengawas']);
+        $visitasi->load(['guru:id,nama_lengkap,peran,kelas_mata_pelajaran', 'pengawas:id,nama_lengkap,nip', 'tenant:id,nama_sekolah,wilayah']);
+        $visitasiTenantId = $visitasi->tenant_id !== null ? (int) $visitasi->tenant_id : $tenantId;
+        $sekolah = $this->ctx->sekolah($visitasiTenantId);
+        $visitasiTenant = $visitasi->tenant;
+        $kecamatan = $this->observasiScope->resolveKecamatan($sekolah, $visitasiTenant instanceof Tenant ? $visitasiTenant : null);
 
         $pdf = Pdf::loadView('pengawas.pdf.visitasi', [
-            'sekolah' => $this->ctx->sekolah($tenantId),
+            'sekolah' => $sekolah,
+            'kecamatan' => $kecamatan,
             'visitasi' => $visitasi,
             'pengawas' => $pengawas,
         ])->setPaper('a4', 'portrait');
@@ -478,8 +595,15 @@ class DashboardController extends Controller
 
         $radar = $this->analytics->radarMutu($tenantId, $tahunAjaran, $semester);
         $audit = $this->analytics->auditKeselarasan($tenantId, $tahunAjaran, $semester);
+        $sekolah = $this->ctx->sekolah($tenantId);
+        $kepsekList = $this->observasiScope->kepalaSekolahSasaran($tenantId, $sekolah, $tahunAjaran, $semester);
+        $allowedIds = $this->allowedTenantIds($pengawas);
+        $scopeInfo = $this->observasiScope->sekolahBinaanDenganKecamatan($allowedIds, $tenantId);
+        $kecamatan = $tenantId !== null && isset($scopeInfo['kecamatan_map'][$tenantId])
+            ? $scopeInfo['kecamatan_map'][$tenantId]
+            : $this->observasiScope->resolveKecamatan($sekolah, null);
         $visitasiAll = VisitasiPengawas::query()
-            ->with('guru:id,nama_lengkap')
+            ->with('guru:id,nama_lengkap,peran')
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->where('tahun_ajaran', $tahunAjaran)
             ->where('semester', $semester)
@@ -487,7 +611,9 @@ class DashboardController extends Controller
             ->get();
 
         $pdf = Pdf::loadView('pengawas.pdf.laporan-semester', [
-            'sekolah' => $this->ctx->sekolah($tenantId),
+            'sekolah' => $sekolah,
+            'kecamatan' => $kecamatan,
+            'kepsekList' => $kepsekList,
             'pengawas' => $pengawas,
             'tahunAjaran' => $tahunAjaran,
             'semester' => $semester,
@@ -540,16 +666,6 @@ class DashboardController extends Controller
         }
 
         return array_values(array_unique($ids));
-    }
-
-    private function sekolahBinaanList(User $pengawas)
-    {
-        $ids = $this->allowedTenantIds($pengawas);
-        if (empty($ids)) {
-            return collect();
-        }
-
-        return Tenant::query()->whereIn('id', $ids)->orderBy('nama_sekolah')->get(['id', 'nama_sekolah', 'npsn']);
     }
 
     private function authorizeGuruInBinaan(User $guru, ?int $tenantId): void

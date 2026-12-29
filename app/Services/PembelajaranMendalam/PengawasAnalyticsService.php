@@ -79,7 +79,7 @@ class PengawasAnalyticsService
         $totalKebiasaan = Kebiasaan::query()->count();
 
         $visitasiList = VisitasiPengawas::query()
-            ->with(['guru:id,nama_lengkap', 'pengawas:id,nama_lengkap'])
+            ->with(['guru:id,nama_lengkap,peran', 'pengawas:id,nama_lengkap'])
             ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
             ->where('tahun_ajaran', $tahunAjaran)
             ->where('semester', $semester)

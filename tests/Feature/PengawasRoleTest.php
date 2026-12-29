@@ -11,6 +11,7 @@ use App\Models\PembelajaranMendalam\VisitasiPengawas;
 use App\Models\PengaturanGuru;
 use App\Models\SekolahSettings;
 use App\Models\Semester;
+use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
@@ -313,6 +314,163 @@ class PengawasRoleTest extends TestCase
         // Ditolak 403 bila mencoba beralih ke sekolah yang bukan binaannya
         $this->actingAs($this->pengawas)
             ->post(route('pengawas.sekolah.ganti'), ['tenant_id' => $sekolahBukanBinaan->id])
+            ->assertForbidden();
+    }
+
+    public function test_pengawas_tidak_menampilkan_nama_siswa_dan_bisa_observasi_kepsek_serta_guru_lintas_kecamatan(): void
+    {
+        SekolahSettings::where('tenant_id', $this->tenant->id)->update(['kecamatan' => 'Tamalanrea']);
+
+        Siswa::create([
+            'tenant_id' => $this->tenant->id,
+            'guru_id' => $this->guru->id,
+            'nama_peserta_didik' => 'Siswa Rahasia Jangan Tampil',
+            'kelas' => '1',
+            'jenis_kelamin' => 'L',
+            'aktif' => true,
+        ]);
+
+        // Sekolah binaan ke-2 di kecamatan berbeda
+        $sekolahKec2 = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Binaan Panakkukang',
+            'subdomain' => 'sdn-binaan-panakkukang',
+            'wilayah' => 'Panakkukang',
+            'aktif' => true,
+        ]);
+        $kepsekKec2 = User::factory()->kepsek()->create([
+            'tenant_id' => $sekolahKec2->id,
+            'nama_lengkap' => 'Drs. Arman Kepsek Kec 2',
+        ]);
+        $guruKec2 = User::factory()->guru()->create([
+            'tenant_id' => $sekolahKec2->id,
+            'nama_lengkap' => 'Siti Guru Kec 2',
+            'kelas_mata_pelajaran' => 'Kelas 4',
+        ]);
+        SekolahSettings::create([
+            'tenant_id' => $sekolahKec2->id,
+            'guru_id' => $guruKec2->id,
+            'nama_sekolah' => 'SDN Binaan Panakkukang',
+            'kepala_sekolah' => $kepsekKec2->nama_lengkap,
+            'kecamatan' => 'Panakkukang',
+            'kota' => 'Makassar',
+        ]);
+
+        // Sekolah luar binaan untuk verifikasi isolasi 403
+        $sekolahLuar = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SDN Luar Binaan',
+            'subdomain' => 'sdn-luar-binaan',
+            'aktif' => true,
+        ]);
+
+        $this->pengawas->update(['terhubung_dengan' => [$sekolahKec2->id]]);
+
+        // 1. Nama siswa tidak pernah muncul di seluruh halaman akun Pengawas
+        foreach ([
+            route('pengawas.dashboard', ['tahun_ajaran' => '2026/2027', 'semester' => 1]),
+            route('pengawas.supervisi.index', ['tahun_ajaran' => '2026/2027', 'semester' => 1]),
+            route('pengawas.visitasi.index', ['tahun_ajaran' => '2026/2027', 'semester' => 1]),
+            route('pengawas.audit.index', ['tahun_ajaran' => '2026/2027', 'semester' => 1]),
+        ] as $url) {
+            $this->actingAs($this->pengawas)
+                ->get($url)
+                ->assertOk()
+                ->assertDontSee('Siswa Rahasia Jangan Tampil');
+        }
+
+        // 2. Dashboard menampilkan Kepala Sekolah yang akan diobservasi & kecamatan
+        $this->actingAs($this->pengawas)
+            ->get(route('pengawas.dashboard', ['tahun_ajaran' => '2026/2027', 'semester' => 1]))
+            ->assertOk()
+            ->assertSee('Hj. Rahmawati, S.Pd.')
+            ->assertSee('Kec. Tamalanrea');
+
+        // 3. Pengawas dapat mengobservasi Kepala Sekolah secara langsung
+        $this->actingAs($this->pengawas)
+            ->post(route('pengawas.visitasi.store'), [
+                'tahun_ajaran' => '2026/2027',
+                'semester' => 1,
+                'target_tenant_id' => $this->tenant->id,
+                'tanggal_visitasi' => '2026-11-22',
+                'jenis_pendampingan' => 'supervisi_manajerial',
+                'guru_id' => $this->kepsek->id,
+                'skor_berkesadaran' => 4,
+                'skor_bermakna' => 4,
+                'skor_menggembirakan' => 4,
+                'skor_memahami' => 3,
+                'skor_mengaplikasi' => 4,
+                'skor_merefleksi' => 4,
+                'temuan' => 'Kepemimpinan supervisi Kepala Sekolah berjalan terstruktur.',
+                'rekomendasi' => 'Pertahankan jadwal refleksi mingguan bersama guru.',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('pm_visitasi_pengawas', [
+            'tenant_id' => $this->tenant->id,
+            'pengawas_id' => $this->pengawas->id,
+            'guru_id' => $this->kepsek->id,
+            'jenis_pendampingan' => 'supervisi_manajerial',
+        ]);
+
+        // 4. Pengawas dapat mengobservasi guru di sekolah binaan kecamatan berbeda
+        $this->actingAs($this->pengawas)
+            ->post(route('pengawas.visitasi.store'), [
+                'tahun_ajaran' => '2026/2027',
+                'semester' => 1,
+                'target_tenant_id' => $sekolahKec2->id,
+                'tanggal_visitasi' => '2026-11-23',
+                'jenis_pendampingan' => 'supervisi_akademik',
+                'guru_id' => $guruKec2->id,
+                'skor_berkesadaran' => 3,
+                'skor_bermakna' => 4,
+                'skor_menggembirakan' => 4,
+                'skor_memahami' => 3,
+                'skor_mengaplikasi' => 3,
+                'skor_merefleksi' => 4,
+                'temuan' => 'Pembelajaran aktif lintas kelompok di kelas 4 berjalan baik.',
+                'rekomendasi' => 'Tambahkan refleksi tertulis di akhir sesi.',
+            ])
+            ->assertRedirect();
+
+        $visitasiKec2 = VisitasiPengawas::withoutGlobalScope(\App\Modules\Tenant\Scopes\TenantScope::class)
+            ->where('tenant_id', $sekolahKec2->id)
+            ->where('guru_id', $guruKec2->id)
+            ->firstOrFail();
+
+        // Filter E-Visitasi berdasarkan kecamatan menampilkan visitasi sekolah kec 2 & PDF bisa dibuka
+        $this->actingAs($this->pengawas)
+            ->get(route('pengawas.visitasi.index', [
+                'tahun_ajaran' => '2026/2027',
+                'semester' => 1,
+                'kecamatan' => 'Panakkukang',
+            ]))
+            ->assertOk()
+            ->assertSee('SDN Binaan Panakkukang')
+            ->assertSee('Siti Guru Kec 2');
+
+        $this->actingAs($this->pengawas)
+            ->get(route('pengawas.visitasi.pdf', $visitasiKec2->uuid))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        // 5. Ditolak 403 bila mencoba observasi ke sekolah di luar daftar binaan
+        $this->actingAs($this->pengawas)
+            ->post(route('pengawas.visitasi.store'), [
+                'tahun_ajaran' => '2026/2027',
+                'semester' => 1,
+                'target_tenant_id' => $sekolahLuar->id,
+                'tanggal_visitasi' => '2026-11-24',
+                'jenis_pendampingan' => 'supervisi_akademik',
+                'skor_berkesadaran' => 3,
+                'skor_bermakna' => 3,
+                'skor_menggembirakan' => 3,
+                'skor_memahami' => 3,
+                'skor_mengaplikasi' => 3,
+                'skor_merefleksi' => 3,
+                'temuan' => 'Tidak boleh tersimpan.',
+                'rekomendasi' => 'Harus 403.',
+            ])
             ->assertForbidden();
     }
 }
