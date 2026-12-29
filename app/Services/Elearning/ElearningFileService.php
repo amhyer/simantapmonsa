@@ -122,7 +122,7 @@ class ElearningFileService
 
     public function deleteQuietly(?string $path): void
     {
-        if (! $path) {
+        if (! $this->isSafeElearningPath($path)) {
             return;
         }
 
@@ -143,7 +143,7 @@ class ElearningFileService
 
     public function download(?string $path, ?string $originalName = null): StreamedResponse|BinaryFileResponse
     {
-        if (! $path || ! Storage::disk(self::DISK)->exists($path)) {
+        if (! $this->isSafeElearningPath($path) || ! Storage::disk(self::DISK)->exists($path)) {
             abort(404, 'Berkas lampiran tidak ditemukan.');
         }
 
@@ -152,6 +152,19 @@ class ElearningFileService
         return Storage::disk(self::DISK)->download($path, $safeName, [
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    private function isSafeElearningPath(?string $path): bool
+    {
+        if ($path === null || $path === '') {
+            return false;
+        }
+
+        $normalized = str_replace('\\', '/', $path);
+
+        return str_starts_with($normalized, 'elearning/')
+            && ! str_contains($normalized, '..')
+            && ! str_contains($normalized, "\0");
     }
 
     private function sanitizeOriginalName(string $name): string

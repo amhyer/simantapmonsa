@@ -12,6 +12,7 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Services\Auth\TotpService;
 use App\Services\Backup\EraporXspArchive;
 use App\Services\Dapodik\DapodikClient;
+use App\Services\Elearning\ElearningFileService;
 use App\Services\NilaiErapotAuditService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use ReflectionMethod;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 use ZipArchive;
 
@@ -463,5 +465,115 @@ class BackendSecurityAuditTahap3Test extends TestCase
             'konten' => 'Materi lengkap pecahan desimal',
             'tautan' => 'https://belajar.id/materi',
         ])->assertRedirect(route('guru.materi.index'));
+    }
+
+    public function test_9_elearning_file_service_blocks_paths_outside_elearning_prefix(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('private/rahasia.txt', 'secret');
+        Storage::disk('local')->put('elearning/tenant-1/materi/2026/12/ok.txt', 'materi');
+
+        $service = app(ElearningFileService::class);
+
+        // Path valid di bawah elearning/ dapat diunduh
+        $response = $service->download('elearning/tenant-1/materi/2026/12/ok.txt', 'ok.txt');
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+
+        // deleteQuietly tidak boleh menghapus file di luar prefix elearning/
+        $service->deleteQuietly('private/rahasia.txt');
+        $service->deleteQuietly('elearning/../private/rahasia.txt');
+        Storage::disk('local')->assertExists('private/rahasia.txt');
+
+        // download wajib menolak path traversal / di luar prefix elearning/ dengan 404
+        try {
+            $service->download('private/rahasia.txt');
+            $this->fail('Seharusnya memicu 404 untuk path di luar prefix elearning/.');
+        } catch (NotFoundHttpException) {
+            $this->assertTrue(true);
+        }
+
+        try {
+            $service->download('elearning/../private/rahasia.txt');
+            $this->fail('Seharusnya memicu 404 untuk path traversal.');
+        } catch (NotFoundHttpException) {
+            $this->assertTrue(true);
+        }
+    }
+
+    public function test_10_dompdf_config_is_explicitly_hardened(): void
+    {
+        $this->assertFileExists(config_path('dompdf.php'));
+        $this->assertFalse(config('dompdf.options.enable_php'));
+        $this->assertFalse(config('dompdf.options.enable_javascript'));
+        $this->assertFalse(config('dompdf.options.enable_remote'));
+
+        $protocols = array_keys((array) config('dompdf.options.allowed_protocols', []));
+        $this->assertNotContains('http://', $protocols);
+        $this->assertNotContains('https://', $protocols);
+    }
+
+    public function test_11_guru_catatan_does_not_leak_cross_tenant_siswa_id_existence(): void
+    {
+        config(['simantap.multi_tenant_enabled' => true]);
+
+        $tenantA = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'npsn' => '40354001',
+            'nama_sekolah' => 'SDN Catatan A',
+            'subdomain' => 'catatana',
+            'aktif' => true,
+        ]);
+
+        $tenantB = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'npsn' => '40354002',
+            'nama_sekolah' => 'SDN Catatan B',
+            'subdomain' => 'catatanb',
+            'aktif' => true,
+        ]);
+
+        $guruA = User::factory()->guru()->create([
+            'tenant_id' => $tenantA->id,
+            'aktif' => true,
+        ]);
+
+        $guruB = User::factory()->guru()->create([
+            'tenant_id' => $tenantB->id,
+            'aktif' => true,
+        ]);
+
+        TenantContext::set($tenantB->id);
+        $siswaB = Siswa::create([
+            'uuid' => (string) Str::uuid(),
+            'tenant_id' => $tenantB->id,
+            'guru_id' => $guruB->id,
+            'nama_guru' => $guruB->nama_lengkap,
+            'nis' => 'CTN-B-1',
+            'nama_peserta_didik' => 'Siswa Sekolah B',
+            'kelas' => '5.A',
+            'jenis_kelamin' => 'P',
+        ]);
+
+        // Dari Tenant A, ID siswa Tenant B dan ID yang tidak ada sama sekali harus menghasilkan pesan error identik
+        TenantContext::set($tenantA->id);
+
+        $this->actingAs($guruA)->post(route('guru.catatan.store'), [
+            'siswa_id' => $siswaB->id,
+            'tanggal' => now()->toDateString(),
+            'jenis' => 'umum',
+            'catatan' => 'Catatan lintas sekolah',
+        ])->assertSessionHasErrors('siswa_id');
+        $errorCrossTenant = (string) session('errors')->first('siswa_id');
+
+        $this->actingAs($guruA)->post(route('guru.catatan.store'), [
+            'siswa_id' => 99999999,
+            'tanggal' => now()->toDateString(),
+            'jenis' => 'umum',
+            'catatan' => 'Catatan ID acak',
+        ])->assertSessionHasErrors('siswa_id');
+        $errorNonExistent = (string) session('errors')->first('siswa_id');
+
+        $this->assertSame($errorNonExistent, $errorCrossTenant);
+        $this->assertSame('Siswa aktif tidak ditemukan.', $errorCrossTenant);
     }
 }

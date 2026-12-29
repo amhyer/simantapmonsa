@@ -42,7 +42,7 @@ class CatatanController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
+            'siswa_id' => 'required|integer',
             'tanggal' => 'required|date',
             'jenis' => 'required|in:apresiasi,perhatian,umum',
             'catatan' => 'required|string|max:1000',
