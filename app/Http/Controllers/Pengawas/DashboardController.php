@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Pengawas;
 use App\Http\Controllers\Controller;
 use App\Models\PembelajaranMendalam\SupervisiPm;
 use App\Models\PembelajaranMendalam\VisitasiPengawas;
-use App\Models\SekolahSettings;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\PembelajaranMendalam\PembelajaranContextService;
 use App\Services\PembelajaranMendalam\PengawasAnalyticsService;
+use App\Services\PembelajaranMendalam\PengawasDokumenService;
 use App\Services\PembelajaranMendalam\PengawasObservasiScopeService;
 use App\Services\PembelajaranMendalam\SupervisiPmService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -19,7 +19,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -29,6 +28,7 @@ class DashboardController extends Controller
         private readonly SupervisiPmService $supervisi,
         private readonly PengawasAnalyticsService $analytics,
         private readonly PengawasObservasiScopeService $observasiScope,
+        private readonly PengawasDokumenService $dokumen,
     ) {}
 
     /**
@@ -514,58 +514,12 @@ class DashboardController extends Controller
             'ttd_pengawas_canvas' => ['nullable', 'string', 'max:1500000'],
         ]);
 
-        $namaSekolahDefault = ($tenantId !== null ? Tenant::query()->whereKey($tenantId)->value('nama_sekolah') : null)
-            ?: (SekolahSettings::withoutGlobalScope(TenantScope::class)
-                // Audit P1-3: fallback tidak boleh lintas tenant — saat mode SaaS,
-                // batasi ke tenant aktif agar nama sekolah lain tidak tertukar masuk.
-                ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
-                ->whereNotNull('nama_sekolah')
-                ->whereNotIn('nama_sekolah', ['SDN SIMANTAP', 'Sekolah Dasar'])
-                ->value('nama_sekolah') ?: config('app.name', 'SIMANTAP'));
-
-        $sekolah = SekolahSettings::firstOrCreate(
-            ['tenant_id' => $tenantId],
-            ['guru_id' => $pengawas->id, 'nama_sekolah' => $namaSekolahDefault]
+        $this->dokumen->simpanTandaTangan(
+            $pengawas,
+            $tenantId,
+            $data,
+            $request->file('ttd_pengawas'),
         );
-        if (in_array($sekolah->nama_sekolah, ['SDN SIMANTAP', 'Sekolah Dasar'], true)) {
-            $sekolah->nama_sekolah = $namaSekolahDefault;
-        }
-
-        $cfgSekolah = is_array($sekolah->pengaturan) ? $sekolah->pengaturan : [];
-        $cfgSekolah['nama_pengawas'] = $data['nama_pengawas'];
-        $cfgSekolah['nip_pengawas'] = $data['nip_pengawas'] ?? '';
-
-        $pengawasDir = $tenantId !== null ? "private/identitas/ttd_pengawas/tenant-{$tenantId}" : 'private/identitas/ttd_pengawas';
-
-        if ($request->hasFile('ttd_pengawas')) {
-            $this->deleteIdentitasFile($cfgSekolah['ttd_pengawas'] ?? null);
-            $cfgSekolah['ttd_pengawas'] = $request->file('ttd_pengawas')->store($pengawasDir, 'local');
-        } elseif (! empty($data['ttd_pengawas_canvas']) && str_starts_with($data['ttd_pengawas_canvas'], 'data:image/png;base64,')) {
-            $raw = base64_decode(substr($data['ttd_pengawas_canvas'], strlen('data:image/png;base64,')), true);
-            $imageInfo = is_string($raw) ? @getimagesizefromstring($raw) : false;
-            $isValidPng = $raw !== false
-                && strlen($raw) > 100
-                && strlen($raw) <= 1048576
-                && str_starts_with($raw, "\x89PNG\r\n\x1a\n")
-                && is_array($imageInfo)
-                && $imageInfo[2] === IMAGETYPE_PNG;
-
-            if (! $isValidPng) {
-                return back()->withErrors([
-                    'ttd_pengawas_canvas' => 'Data kanvas tanda tangan bukan berkas PNG yang valid atau melebihi batas 1 MB.',
-                ])->withInput();
-            }
-
-            $this->deleteIdentitasFile($cfgSekolah['ttd_pengawas'] ?? null);
-            $filename = $pengawasDir.'/pengawas_'.$pengawas->id.'_'.time().'.png';
-            Storage::disk('local')->put($filename, $raw);
-            $cfgSekolah['ttd_pengawas'] = $filename;
-        }
-
-        $sekolah->update([
-            'nama_sekolah' => $sekolah->nama_sekolah,
-            'pengaturan' => $cfgSekolah,
-        ]);
 
         return back()->with('success', 'Identitas & Tanda Tangan Digital Pengawas Sekolah berhasil disimpan.');
     }
@@ -574,15 +528,7 @@ class DashboardController extends Controller
     {
         /** @var User $pengawas */
         $pengawas = Auth::user();
-        $tenantId = $this->activeTenantId($pengawas);
-        $sekolah = $this->ctx->sekolah($tenantId);
-
-        if ($sekolah && is_array($sekolah->pengaturan)) {
-            $cfg = $sekolah->pengaturan;
-            $this->deleteIdentitasFile($cfg['ttd_pengawas'] ?? null);
-            unset($cfg['ttd_pengawas']);
-            $sekolah->update(['pengaturan' => $cfg]);
-        }
+        $this->dokumen->hapusTandaTangan($this->activeTenantId($pengawas));
 
         return back()->with('success', 'Tanda tangan digital Pengawas berhasil dihapus.');
     }
@@ -600,39 +546,13 @@ class DashboardController extends Controller
             ? (int) $request->query('semester', 1)
             : $this->ctx->semesterAktif();
 
-        $radar = $this->analytics->radarMutu($tenantId, $tahunAjaran, $semester);
-        $audit = $this->analytics->auditKeselarasan($tenantId, $tahunAjaran, $semester);
-        $sekolah = $this->ctx->sekolah($tenantId);
-        $kepsekList = $this->observasiScope->kepalaSekolahSasaran($tenantId, $sekolah, $tahunAjaran, $semester);
-        $allowedIds = $this->allowedTenantIds($pengawas);
-        $scopeInfo = $this->observasiScope->sekolahBinaanDenganKecamatan($allowedIds, $tenantId);
-        $kecamatan = $tenantId !== null && isset($scopeInfo['kecamatan_map'][$tenantId])
-            ? $scopeInfo['kecamatan_map'][$tenantId]
-            : $this->observasiScope->resolveKecamatan($sekolah, null);
-        $visitasiAll = VisitasiPengawas::query()
-            ->with('guru:id,nama_lengkap,peran')
-            ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
-            ->where('tahun_ajaran', $tahunAjaran)
-            ->where('semester', $semester)
-            ->orderBy('tanggal_visitasi')
-            ->get();
-
-        $pdf = Pdf::loadView('pengawas.pdf.laporan-semester', [
-            'sekolah' => $sekolah,
-            'kecamatan' => $kecamatan,
-            'kepsekList' => $kepsekList,
-            'pengawas' => $pengawas,
-            'tahunAjaran' => $tahunAjaran,
-            'semester' => $semester,
-            'kpi' => $radar['kpi'],
-            'guruRows' => $radar['guru_rows'],
-            'audit' => $audit,
-            'visitasiList' => $visitasiAll,
-        ])->setPaper('a4', 'landscape');
-
-        $safeTahun = str_replace(['/', '\\', ' '], '-', $tahunAjaran);
-
-        return $pdf->stream("laporan-kepengawasan-{$safeTahun}-sem-{$semester}.pdf");
+        return $this->dokumen->streamLaporanSemesterPdf(
+            $pengawas,
+            $tenantId,
+            $this->allowedTenantIds($pengawas),
+            $tahunAjaran,
+            $semester,
+        );
     }
 
     private function activeTenantId(User $pengawas): ?int
@@ -679,19 +599,6 @@ class DashboardController extends Controller
     {
         if ($guru->peran !== 'guru' || ($tenantId !== null && (int) $guru->tenant_id !== $tenantId)) {
             abort(403, 'Guru tidak berada pada sekolah binaan aktif.');
-        }
-    }
-
-    private function deleteIdentitasFile(?string $path): void
-    {
-        if (! $path) {
-            return;
-        }
-        if (Storage::disk('local')->exists($path)) {
-            Storage::disk('local')->delete($path);
-        }
-        if (Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
         }
     }
 }

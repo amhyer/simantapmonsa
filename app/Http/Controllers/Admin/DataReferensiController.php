@@ -526,7 +526,7 @@ class DataReferensiController extends Controller
     {
         $sekolah = SekolahSettings::first();
         $pengaturan = $sekolah?->pengaturan ?? [];
-        $ttdWaliMap = is_array($pengaturan['ttd_wali_kelas'] ?? null) ? $pengaturan['ttd_wali_kelas'] : [];
+        $ttdWaliMap = app(\App\Services\Cetak\RaporMediaConfigService::class)->resolveTtdWaliMap($sekolah);
 
         $rombelAktif = app(SemesterAktifService::class)
             ->scope(Rombel::whereNotNull('guru_id'))
@@ -601,15 +601,24 @@ class DataReferensiController extends Controller
             $pengaturan['nip_kepsek'] = trim((string) $request->input('nip_kepsek', ''));
         }
 
+        $mediaConfig = app(\App\Services\Cetak\RaporMediaConfigService::class);
         $ttdWaliMap = is_array($pengaturan['ttd_wali_kelas'] ?? null) ? $pengaturan['ttd_wali_kelas'] : [];
         foreach (array_keys((array) $request->input('hapus_ttd_wali', [])) as $guruId) {
-            unset($ttdWaliMap[(string) $guruId]);
+            $key = (string) $guruId;
+            $mediaConfig->deletePrivateImage(is_string($ttdWaliMap[$key] ?? null) ? $ttdWaliMap[$key] : null);
+            unset($ttdWaliMap[$key]);
         }
         if ($request->hasFile('ttd_wali')) {
             foreach ($request->file('ttd_wali', []) as $guruId => $file) {
                 if ($file->isValid()) {
-                    $mime = $file->getMimeType() ?: 'image/png';
-                    $ttdWaliMap[(string) $guruId] = 'data:'.$mime.';base64,'.base64_encode(file_get_contents($file->getRealPath()));
+                    $key = (string) $guruId;
+                    $old = is_string($ttdWaliMap[$key] ?? null) ? $ttdWaliMap[$key] : null;
+                    $ttdWaliMap[$key] = $mediaConfig->storePrivateImage(
+                        $file,
+                        'ttd-wali',
+                        $tenantId !== null ? (int) $tenantId : null,
+                        $old
+                    );
                 }
             }
         }

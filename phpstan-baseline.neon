@@ -271,30 +271,6 @@ parameters:
 			path: app/Http/Controllers/Admin/CetakController.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>alamat" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>nama_sekolah" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>npsn" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 3
-			path: app/Http/Controllers/Admin/CetakController.php
-
-		-
 			message: '#^Relation ''semester'' is not found in App\\Models\\Ptk model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -1537,12 +1513,6 @@ parameters:
 			path: app/Http/Controllers/Siswa/ProfilController.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Siswa/RaporController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>kepala_sekolah" in empty\(\) is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -2127,7 +2097,7 @@ parameters:
 		-
 			message: '#^Using nullsafe property access "\?\-\>pengaturan" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
-			count: 2
+			count: 1
 			path: app/Services/Cetak/RaporCetakService.php
 
 		-

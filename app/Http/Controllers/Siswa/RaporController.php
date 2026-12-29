@@ -118,7 +118,7 @@ class RaporController extends Controller
             : null;
         $raporConfig = CetakController::ambilConfigRapor($sekolah);
         $tampilanRapor = CetakController::ambilTampilanRapor($sekolah);
-        $ttdWaliMap = ($sekolah?->pengaturan ?? [])['ttd_wali_kelas'] ?? [];
+        $ttdWaliMap = app(\App\Services\Cetak\RaporMediaConfigService::class)->resolveTtdWaliMap($sekolah);
         $waliGuruId = $siswa->guru_id
             ?? ($siswa->kelas ? Rombel::where('nama_rombel', $siswa->kelas)->value('guru_id') : null);
         $ttdWaliUri = $waliGuruId ? ($ttdWaliMap[(string) $waliGuruId] ?? null) : null;

@@ -605,7 +605,7 @@ class RaporCetakService
             ? round($nilai->whereNotNull('nilai_akhir')->avg('nilai_akhir'), 2)
             : null;
 
-        $ttdWaliMap = ($sekolah?->pengaturan ?? [])['ttd_wali_kelas'] ?? [];
+        $ttdWaliMap = app(RaporMediaConfigService::class)->resolveTtdWaliMap($sekolah);
         // Ambil kelas yang paling banyak tercatat pada nilai periode ini (stabil terhadap urutan mapel),
         // lalu fallback ke kelas siswa saat data nilai tidak menyimpan kelas.
         $kelasDariNilai = $nilaiRaw->pluck('kelas')

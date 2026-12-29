@@ -15,13 +15,16 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Cetak\RaporCetakService;
-use App\Services\PembelajaranMendalam\TandaTanganPdfService;
+use App\Services\Cetak\RaporMediaConfigService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 class CetakController extends Controller
 {
-    public function __construct(private readonly RaporCetakService $raporCetak) {}
+    public function __construct(
+        private readonly RaporCetakService $raporCetak,
+        private readonly RaporMediaConfigService $mediaConfig,
+    ) {}
 
     private function daftarKelas(?string $tahunAjaran = null, ?string $semester = null, ?string $ensureKelas = null)
     {
@@ -270,30 +273,7 @@ class CetakController extends Controller
 
     public static function ambilConfigRapor(?SekolahSettings $sekolah): array
     {
-        $pengaturan = is_array($sekolah?->pengaturan) ? $sekolah->pengaturan : [];
-        $saved = $pengaturan['rapor'] ?? [];
-
-        $config = array_merge([
-            'kementerian' => 'Kemendikdasmen',
-            'ukuran_kertas' => 'A4',
-            'margin_atas_cm' => 1.5,
-            'kapitalisasi_nama' => 'asli',
-            'format_desimal' => '0',
-            'page_break_catatan' => false,
-            'ttd_kepsek_data_uri' => null,
-        ], is_array($saved) ? $saved : []);
-
-        // Prioritaskan TTD Kepala Sekolah terpusat dari menu "Logo dan TTD" bila tersedia
-        // agar tidak ada duplikasi penyimpanan TTD antara dua menu.
-        if (! empty($pengaturan['ttd_kepsek']) && is_string($pengaturan['ttd_kepsek'])) {
-            $dataUri = app(TandaTanganPdfService::class)
-                ->toDataUri($pengaturan['ttd_kepsek']);
-            if ($dataUri !== null) {
-                $config['ttd_kepsek_data_uri'] = $dataUri;
-            }
-        }
-
-        return $config;
+        return app(RaporMediaConfigService::class)->ambilConfigRapor($sekolah);
     }
 
     public function kelengkapan(Request $request)
@@ -370,8 +350,8 @@ class CetakController extends Controller
     public function pengaturanRapor()
     {
         $sekolah = SekolahSettings::first();
-        $raporConfig = self::ambilConfigRapor($sekolah);
-        $ttdWaliMap = ($sekolah?->pengaturan ?? [])['ttd_wali_kelas'] ?? [];
+        $raporConfig = $this->mediaConfig->ambilConfigRapor($sekolah);
+        $ttdWaliMap = $this->mediaConfig->resolveTtdWaliMap($sekolah);
 
         $waliGuruIds = app(\App\Services\SemesterAktifService::class)
             ->scope(Rombel::whereNotNull('guru_id'))
@@ -419,26 +399,41 @@ class CetakController extends Controller
             ]
         );
         $pengaturan = is_array($sekolah->pengaturan) ? $sekolah->pengaturan : [];
-        $current = self::ambilConfigRapor($sekolah);
+        $savedRapor = is_array($pengaturan['rapor'] ?? null) ? $pengaturan['rapor'] : [];
 
-        $ttdDataUri = $current['ttd_kepsek_data_uri'] ?? null;
+        $ttdKepsekPath = is_string($savedRapor['ttd_kepsek_path'] ?? null) ? $savedRapor['ttd_kepsek_path'] : null;
+        $ttdLegacyDataUri = is_string($savedRapor['ttd_kepsek_data_uri'] ?? null) ? $savedRapor['ttd_kepsek_data_uri'] : null;
         if ($request->boolean('hapus_ttd_kepsek')) {
-            $ttdDataUri = null;
+            $this->mediaConfig->deletePrivateImage($ttdKepsekPath);
+            $ttdKepsekPath = null;
+            $ttdLegacyDataUri = null;
         }
         if ($request->hasFile('ttd_kepsek')) {
-            $file = $request->file('ttd_kepsek');
-            $mime = $file->getMimeType() ?: 'image/png';
-            $ttdDataUri = 'data:'.$mime.';base64,'.base64_encode(file_get_contents($file->getRealPath()));
+            $ttdKepsekPath = $this->mediaConfig->storePrivateImage(
+                $request->file('ttd_kepsek'),
+                'ttd-kepsek',
+                $tenantId !== null ? (int) $tenantId : null,
+                $ttdKepsekPath
+            );
+            $ttdLegacyDataUri = null;
         }
 
         $ttdWaliMap = is_array($pengaturan['ttd_wali_kelas'] ?? null) ? $pengaturan['ttd_wali_kelas'] : [];
         foreach (array_keys((array) $request->input('hapus_ttd_wali', [])) as $guruId) {
-            unset($ttdWaliMap[(string) $guruId]);
+            $key = (string) $guruId;
+            $this->mediaConfig->deletePrivateImage(is_string($ttdWaliMap[$key] ?? null) ? $ttdWaliMap[$key] : null);
+            unset($ttdWaliMap[$key]);
         }
         foreach ((array) $request->file('ttd_wali', []) as $guruId => $file) {
             if ($file && $file->isValid()) {
-                $mime = $file->getMimeType() ?: 'image/png';
-                $ttdWaliMap[(string) $guruId] = 'data:'.$mime.';base64,'.base64_encode(file_get_contents($file->getRealPath()));
+                $key = (string) $guruId;
+                $old = is_string($ttdWaliMap[$key] ?? null) ? $ttdWaliMap[$key] : null;
+                $ttdWaliMap[$key] = $this->mediaConfig->storePrivateImage(
+                    $file,
+                    'ttd-wali',
+                    $tenantId !== null ? (int) $tenantId : null,
+                    $old
+                );
             }
         }
 
@@ -449,7 +444,8 @@ class CetakController extends Controller
             'kapitalisasi_nama' => $validated['kapitalisasi_nama'],
             'format_desimal' => $validated['format_desimal'],
             'page_break_catatan' => $request->boolean('page_break_catatan'),
-            'ttd_kepsek_data_uri' => $ttdDataUri,
+            'ttd_kepsek_path' => $ttdKepsekPath,
+            'ttd_kepsek_data_uri' => $ttdLegacyDataUri,
         ];
         $pengaturan['ttd_wali_kelas'] = $ttdWaliMap;
 
@@ -474,10 +470,10 @@ class CetakController extends Controller
             ->orderBy('mata_pelajaran')
             ->get();
         $sekolah = SekolahSettings::first();
-        $raporConfig = self::ambilConfigRapor($sekolah);
-        $tampilanRapor = self::ambilTampilanRapor($sekolah);
+        $raporConfig = $this->mediaConfig->ambilConfigRapor($sekolah);
+        $tampilanRapor = $this->mediaConfig->ambilTampilanRapor($sekolah);
         $hadir = $this->rekapKehadiran($siswa->id);
-        $ttdWaliMap = ($sekolah?->pengaturan ?? [])['ttd_wali_kelas'] ?? [];
+        $ttdWaliMap = $this->mediaConfig->resolveTtdWaliMap($sekolah);
         $rombel = $siswa->rombel_id
             ? Rombel::find($siswa->rombel_id, ['guru_id'])
             : ($siswa->kelas
@@ -495,59 +491,7 @@ class CetakController extends Controller
 
     public static function ambilTampilanRapor(?SekolahSettings $sekolah): array
     {
-        $saved = ($sekolah?->pengaturan ?? [])['tampilan_rapor'] ?? [];
-        $saved = is_array($saved) ? $saved : [];
-
-        $defaultKopBaris = [
-            1 => ['bold' => true, 'size' => 12, 'color' => '#000000', 'text' => 'PEMERINTAH KOTA / KABUPATEN'],
-            2 => ['bold' => true, 'size' => 13, 'color' => '#000000', 'text' => 'DINAS PENDIDIKAN'],
-            3 => ['bold' => true, 'size' => 16, 'color' => '#000000', 'text' => strtoupper((string) ($sekolah?->nama_sekolah ?? config('app.name', 'SEKOLAH DASAR')))],
-            4 => ['bold' => false, 'size' => 11, 'color' => '#000000', 'text' => trim((string) ($sekolah?->alamat ?? ''))],
-            5 => ['bold' => false, 'size' => 11, 'color' => '#000000', 'text' => 'NPSN: '.($sekolah?->npsn ?? '-').($sekolah?->telepon ? ' • Telp: '.$sekolah->telepon : '')],
-            6 => ['bold' => false, 'size' => 11, 'color' => '#000000', 'text' => ''],
-        ];
-
-        $savedBaris = is_array($saved['kop_baris'] ?? null) ? $saved['kop_baris'] : [];
-        $kopBaris = [];
-        for ($i = 1; $i <= 6; $i++) {
-            $kopBaris[$i] = array_merge($defaultKopBaris[$i], is_array($savedBaris[$i] ?? null) ? $savedBaris[$i] : []);
-        }
-
-        $defaultPtsKolom = [];
-        for ($k = 1; $k <= 12; $k++) {
-            $defaultPtsKolom[(string) $k] = 5;
-        }
-        $savedPtsKolom = is_array($saved['pts_kolom_kelas'] ?? null) ? $saved['pts_kolom_kelas'] : [];
-        $ptsKolom = [];
-        foreach ($defaultPtsKolom as $k => $v) {
-            $ptsKolom[$k] = max(1, min(12, (int) ($savedPtsKolom[$k] ?? $v)));
-        }
-
-        return [
-            'terapkan_semester' => ! empty($saved) ? (bool) ($saved['terapkan_semester'] ?? false) : false,
-            'terapkan_pts' => (bool) ($saved['terapkan_pts'] ?? false),
-            'font_family' => (string) ($saved['font_family'] ?? 'Arial'),
-            'size_judul_rapor' => (float) ($saved['size_judul_rapor'] ?? 18),
-            'size_judul_tabel' => (float) ($saved['size_judul_tabel'] ?? 13),
-            'size_isi_tabel' => (float) ($saved['size_isi_tabel'] ?? 12),
-            'warna_template' => (string) ($saved['warna_template'] ?? 'default'),
-            'warna_bg_header' => (string) ($saved['warna_bg_header'] ?? '#f0f0f0'),
-            'warna_bg_cell' => (string) ($saved['warna_bg_cell'] ?? '#ffffff'),
-            'table_opacity' => max(0, min(100, (int) ($saved['table_opacity'] ?? 0))),
-            'warna_text_header' => (string) ($saved['warna_text_header'] ?? '#000000'),
-            'warna_text_cell' => (string) ($saved['warna_text_cell'] ?? '#000000'),
-            'warna_border' => (string) ($saved['warna_border'] ?? '#000000'),
-            'show_watermark' => (bool) ($saved['show_watermark'] ?? false),
-            'watermark_data_uri' => $saved['watermark_data_uri'] ?? null,
-            'watermark_opacity' => max(0, min(100, (int) ($saved['watermark_opacity'] ?? 75))),
-            'watermark_size' => max(10, min(150, (float) ($saved['watermark_size'] ?? 65))),
-            'kop_preset' => (string) ($saved['kop_preset'] ?? 'set_1'),
-            'kop_baris' => $kopBaris,
-            'pts_kolom_kelas' => $ptsKolom,
-            'pts_formatif_masuk' => (bool) ($saved['pts_formatif_masuk'] ?? false),
-            'pts_ttd_kepsek' => array_key_exists('pts_ttd_kepsek', $saved) ? (bool) $saved['pts_ttd_kepsek'] : true,
-            'pts_tabel_ekskul' => array_key_exists('pts_tabel_ekskul', $saved) ? (bool) $saved['pts_tabel_ekskul'] : true,
-        ];
+        return app(RaporMediaConfigService::class)->ambilTampilanRapor($sekolah);
     }
 
     public function modifikasiTampilan()
@@ -602,16 +546,23 @@ class CetakController extends Controller
             ]
         );
         $pengaturan = is_array($sekolah->pengaturan) ? $sekolah->pengaturan : [];
-        $current = self::ambilTampilanRapor($sekolah);
+        $savedTampilan = is_array($pengaturan['tampilan_rapor'] ?? null) ? $pengaturan['tampilan_rapor'] : [];
 
-        $watermarkUri = $current['watermark_data_uri'] ?? null;
+        $watermarkPath = is_string($savedTampilan['watermark_path'] ?? null) ? $savedTampilan['watermark_path'] : null;
+        $watermarkLegacyUri = is_string($savedTampilan['watermark_data_uri'] ?? null) ? $savedTampilan['watermark_data_uri'] : null;
         if ($request->boolean('hapus_watermark')) {
-            $watermarkUri = null;
+            $this->mediaConfig->deletePrivateImage($watermarkPath);
+            $watermarkPath = null;
+            $watermarkLegacyUri = null;
         }
         if ($request->hasFile('file_watermark')) {
-            $file = $request->file('file_watermark');
-            $mime = $file->getMimeType() ?: 'image/png';
-            $watermarkUri = 'data:'.$mime.';base64,'.base64_encode(file_get_contents($file->getRealPath()));
+            $watermarkPath = $this->mediaConfig->storePrivateImage(
+                $request->file('file_watermark'),
+                'watermark',
+                $tenantId !== null ? (int) $tenantId : null,
+                $watermarkPath
+            );
+            $watermarkLegacyUri = null;
         }
 
         $kopBaris = [];
@@ -651,7 +602,8 @@ class CetakController extends Controller
             'warna_text_cell' => $validated['warna_text_cell'],
             'warna_border' => $validated['warna_border'],
             'show_watermark' => $validated['show_watermark'] === '1',
-            'watermark_data_uri' => $watermarkUri,
+            'watermark_path' => $watermarkPath,
+            'watermark_data_uri' => $watermarkLegacyUri,
             'watermark_opacity' => (int) $validated['watermark_opacity'],
             'watermark_size' => (float) $validated['watermark_size'],
             'kop_preset' => $validated['kop_preset'],
