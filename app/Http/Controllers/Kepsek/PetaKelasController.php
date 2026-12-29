@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Kepsek;
 
 use App\Http\Controllers\Controller;
+use App\Models\Kehadiran;
 use App\Models\Nilai;
 use App\Models\OrangTuaSiswa;
 use App\Models\PengaturanGuru;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\SemesterAktifService;
 use Illuminate\Http\Request;
 
 class PetaKelasController extends Controller
@@ -86,11 +88,42 @@ class PetaKelasController extends Controller
 
         $kkm = (int) ($pengaturan->kkm ?? getKKM($guru->id));
 
-        $kelasStats = $siswaList->groupBy('kelas')->map(function ($siswa, $kelas) use ($kkm) {
-            $rataRata = $siswa->avg(fn ($s) => $s->rata_rata ?? 0);
-            $tuntas = $siswa->filter(fn ($s) => ($s->rata_rata ?? 0) >= $kkm)->count();
+        // 1 query agregat rata-rata nilai per siswa (terisolasi semester aktif) — menggantikan akses
+        // `$s->rata_rata` yang sebelumnya tidak ada di model Siswa sehingga semua metrik selalu 0.
+        $rataPerSiswa = [];
+        $kehadiranPersen = 0.0;
+        if ($siswaIds !== []) {
+            $rataPerSiswa = app(SemesterAktifService::class)
+                ->scope(Nilai::query(), 'nilai')
+                ->where('guru_id', $guru->id)
+                ->whereIn('siswa_id', $siswaIds)
+                ->whereNotNull('nilai')
+                ->selectRaw('siswa_id, AVG(nilai) as rata_nilai')
+                ->groupBy('siswa_id')
+                ->pluck('rata_nilai', 'siswa_id')
+                ->map(fn ($v): float => round((float) $v, 1))
+                ->all();
+
+            $hadirCounts = Kehadiran::query()
+                ->whereIn('siswa_id', $siswaIds)
+                ->selectRaw('status, COUNT(*) as jumlah')
+                ->groupBy('status')
+                ->pluck('jumlah', 'status')
+                ->map(fn ($v): int => (int) $v)
+                ->all();
+            $totalHadirRow = array_sum($hadirCounts);
+            $jumlahHadirRow = $hadirCounts['H'] ?? 0;
+            $kehadiranPersen = $totalHadirRow > 0 ? round(($jumlahHadirRow / $totalHadirRow) * 100, 1) : 0.0;
+        }
+
+        $nilaiSiswa = static fn (Siswa $s): float => (float) ($rataPerSiswa[(int) $s->id] ?? 0.0);
+
+        $kelasStats = $siswaList->groupBy('kelas')->map(function ($siswa, $kelas) use ($kkm, $nilaiSiswa) {
+            $siswaBernilai = $siswa->filter(fn ($s) => $nilaiSiswa($s) > 0);
+            $rataRata = $siswaBernilai->count() > 0 ? round((float) $siswaBernilai->avg($nilaiSiswa), 1) : 0.0;
+            $tuntas = $siswa->filter(fn ($s) => $nilaiSiswa($s) >= $kkm)->count();
             $belum = $siswa->count() - $tuntas;
-            $ketuntasan = $siswa->count() > 0 ? round(($tuntas / $siswa->count()) * 100, 1) : 0;
+            $ketuntasan = $siswa->count() > 0 ? round(($tuntas / $siswa->count()) * 100, 1) : 0.0;
 
             return [
                 'kelas' => $kelas,
@@ -105,32 +138,35 @@ class PetaKelasController extends Controller
             ];
         });
 
+        $siswaBernilaiAll = $siswaList->filter(fn ($s) => $nilaiSiswa($s) > 0);
+        $totalTuntas = $siswaList->filter(fn ($s) => $nilaiSiswa($s) >= $kkm)->count();
         $kelas = (object) [
-            'rata_rata' => $siswaList->count() > 0 ? round($siswaList->avg(fn ($s) => $s->rata_rata ?? 0), 1) : 0,
-            'ketuntasan_persen' => $siswaList->count() > 0 ? round(($siswaList->filter(fn ($s) => ($s->rata_rata ?? 0) >= $kkm)->count() / $siswaList->count()) * 100, 1) : 0,
-            'tuntas' => $siswaList->filter(fn ($s) => ($s->rata_rata ?? 0) >= $kkm)->count(),
-            'belum' => $siswaList->filter(fn ($s) => ($s->rata_rata ?? 0) < $kkm)->count(),
-            'kehadiran_persen' => 0,
+            'rata_rata' => $siswaBernilaiAll->count() > 0 ? round((float) $siswaBernilaiAll->avg($nilaiSiswa), 1) : 0.0,
+            'ketuntasan_persen' => $siswaList->count() > 0 ? round(($totalTuntas / $siswaList->count()) * 100, 1) : 0.0,
+            'tuntas' => $totalTuntas,
+            'belum' => $siswaList->count() - $totalTuntas,
+            'kehadiran_persen' => $kehadiranPersen,
         ];
 
-        $siswaPerluPendampingan = $siswaList->filter(fn ($s) => ($s->rata_rata ?? 0) > 0 && ($s->rata_rata ?? 0) < $kkm)
+        $siswaPerluPendampingan = $siswaList->filter(fn ($s) => $nilaiSiswa($s) > 0 && $nilaiSiswa($s) < $kkm)
             ->map(fn ($s) => (object) [
                 'nama' => $s->nama_peserta_didik,
                 'nis' => $s->nis,
-                'nilai' => $s->rata_rata ?? 0,
+                'nilai' => $nilaiSiswa($s),
                 'keterangan' => 'Di bawah KKM',
             ])->values();
 
-        $siswaBerprestasi = $siswaList->filter(fn ($s) => ($s->rata_rata ?? 0) >= 90)
+        $siswaBerprestasi = $siswaList->filter(fn ($s) => $nilaiSiswa($s) >= 90)
             ->map(fn ($s) => (object) [
                 'nama' => $s->nama_peserta_didik,
                 'nis' => $s->nis,
-                'nilai' => $s->rata_rata ?? 0,
-                'predikat' => ($s->rata_rata ?? 0) >= 95 ? 'A+' : 'A',
+                'nilai' => $nilaiSiswa($s),
+                'predikat' => $nilaiSiswa($s) >= 95 ? 'A+' : 'A',
             ])->values();
 
         $nilaiRows = $siswaIds !== []
-            ? Nilai::query()
+            ? app(SemesterAktifService::class)
+                ->scope(Nilai::query(), 'nilai')
                 ->where('guru_id', $guru->id)
                 ->whereIn('siswa_id', $siswaIds)
                 ->whereNotNull('nilai')
@@ -151,10 +187,10 @@ class PetaKelasController extends Controller
         $chartLabels = $perkembangan->keys()->values()->all();
         $chartData = $perkembangan->values()->all();
         $chartKKM = $chartLabels !== [] ? array_fill(0, count($chartLabels), $kkm) : [];
-        $predikatA = $siswaList->filter(fn ($s) => ($s->rata_rata ?? 0) >= 90)->count();
-        $predikatB = $siswaList->filter(fn ($s) => ($s->rata_rata ?? 0) >= 80 && ($s->rata_rata ?? 0) < 90)->count();
-        $predikatC = $siswaList->filter(fn ($s) => ($s->rata_rata ?? 0) >= $kkm && ($s->rata_rata ?? 0) < 80)->count();
-        $predikatD = $siswaList->filter(fn ($s) => ($s->rata_rata ?? 0) > 0 && ($s->rata_rata ?? 0) < $kkm)->count();
+        $predikatA = $siswaList->filter(fn ($s) => $nilaiSiswa($s) >= 90)->count();
+        $predikatB = $siswaList->filter(fn ($s) => $nilaiSiswa($s) >= 80 && $nilaiSiswa($s) < 90)->count();
+        $predikatC = $siswaList->filter(fn ($s) => $nilaiSiswa($s) >= $kkm && $nilaiSiswa($s) < 80)->count();
+        $predikatD = $siswaList->filter(fn ($s) => $nilaiSiswa($s) > 0 && $nilaiSiswa($s) < $kkm)->count();
         $chartPredikatData = [$predikatA, $predikatB, $predikatC, $predikatD];
 
         return view('kepsek.peta-kelas.detail', compact(

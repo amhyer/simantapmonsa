@@ -7,6 +7,7 @@ use App\Models\HasilKuis;
 use App\Models\Kuis;
 use App\Models\Nilai;
 use App\Models\Siswa;
+use App\Services\SemesterAktifService;
 
 class AnalisisController extends Controller
 {
@@ -18,7 +19,9 @@ class AnalisisController extends Controller
 
         $totalKuis = $kuisList->count();
 
-        $allNilai = Nilai::where('guru_id', $guruId)->get();
+        $allNilai = app(SemesterAktifService::class)
+            ->scope(Nilai::where('guru_id', $guruId), 'nilai')
+            ->get();
         $semuaNilai = $allNilai->pluck('nilai');
         $rataRataKelas = $semuaNilai->count() > 0 ? round($semuaNilai->avg(), 1) : 0;
         $skorTertinggi = $semuaNilai->count() > 0 ? $semuaNilai->max() : 0;
@@ -54,11 +57,11 @@ class AnalisisController extends Controller
         $matriksSiswa = [];
         foreach ($siswaList as $siswa) {
             $skor = [];
-            $siswaNilai = $nilaiPerSiswa->get($siswa->id, collect());
+            $siswaNilaiByKuis = $nilaiPerSiswa->get($siswa->id, collect())->keyBy('kuis_id');
             foreach ($kuisList as $kuis) {
-                $skor[$kuis->id] = $siswaNilai->where('kuis_id', $kuis->id)->first()?->nilai;
+                $skor[$kuis->id] = $siswaNilaiByKuis->get($kuis->id)?->nilai;
             }
-            $nilaiSiswa = array_filter($skor);
+            $nilaiSiswa = array_filter($skor, static fn ($v): bool => $v !== null);
             $rataRata = count($nilaiSiswa) > 0 ? round(array_sum($nilaiSiswa) / count($nilaiSiswa), 1) : 0;
             $matriksSiswa[] = [
                 'nama' => $siswa->nama_peserta_didik,
@@ -76,7 +79,10 @@ class AnalisisController extends Controller
     public function detail($siswaId)
     {
         $siswa = Siswa::where('guru_id', auth()->id())->findOrFail($siswaId);
-        $nilai = Nilai::where('siswa_id', $siswaId)->latest('tanggal')->get();
+        $nilai = app(SemesterAktifService::class)
+            ->scope(Nilai::where('siswa_id', $siswaId), 'nilai')
+            ->latest('tanggal')
+            ->get();
         $hasilKuis = HasilKuis::where('siswa_id', $siswaId)->with('kuis')->latest('waktu')->get();
 
         $rataRata = $nilai->count() > 0 ? round($nilai->avg('nilai'), 2) : 0;

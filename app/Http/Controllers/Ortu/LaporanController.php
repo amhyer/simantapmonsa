@@ -7,6 +7,7 @@ use App\Models\Kebiasaan;
 use App\Models\Kehadiran;
 use App\Models\Nilai;
 use App\Services\NilaiService;
+use App\Services\SemesterAktifService;
 
 class LaporanController extends Controller
 {
@@ -47,7 +48,8 @@ class LaporanController extends Controller
         $rataKebiasaanVal = round(collect($rataKebiasaan)->avg(), 2);
         $predikatKebiasaan = $this->getPredikatKaih($rataKebiasaanVal);
 
-        $nilaiPerJenis = Nilai::where('siswa_id', $anak->id)
+        $nilaiPerJenis = app(SemesterAktifService::class)
+            ->scope(Nilai::where('siswa_id', $anak->id), 'nilai')
             ->selectRaw('jenis, AVG(nilai) as rata_rata, COUNT(*) as jumlah')
             ->groupBy('jenis')
             ->get();

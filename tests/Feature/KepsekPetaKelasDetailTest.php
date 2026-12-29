@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Kehadiran;
 use App\Models\Nilai;
+use App\Models\RingkasanGuru;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
@@ -351,5 +353,85 @@ class KepsekPetaKelasDetailTest extends TestCase
         $this->assertSame($queryCount5, $queryCount30, "Query bertumbuh dari {$queryCount5} (5 siswa) menjadi {$queryCount30} (30 siswa).");
         $this->assertLessThan(30, $queryCount30);
         fwrite(STDOUT, "PETA_KELAS_DETAIL_QUERIES: 5_siswa={$queryCount5}, 30_siswa={$queryCount30}\n");
+    }
+
+    public function test_detail_peta_kelas_menghitung_rata_nilai_dan_kehadiran_nyata(): void
+    {
+        $kepsek = User::factory()->create([
+            'peran' => 'kepsek',
+            'aktif' => true,
+            'force_password_change' => false,
+        ]);
+        $guru = User::factory()->create([
+            'peran' => 'guru',
+            'aktif' => true,
+            'force_password_change' => false,
+        ]);
+        $siswa = Siswa::create([
+            'guru_id' => $guru->id,
+            'nis' => '20268801',
+            'nama_peserta_didik' => 'Siswa Berprestasi Uji',
+            'jenis_kelamin' => 'P',
+            'kelas' => '5A',
+            'aktif' => true,
+        ]);
+
+        Nilai::create([
+            'guru_id' => $guru->id,
+            'siswa_id' => $siswa->id,
+            'nama_guru' => $guru->nama_lengkap,
+            'nama_siswa' => $siswa->nama_peserta_didik,
+            'tanggal' => now()->toDateString(),
+            'jenis' => 'Ulangan Harian',
+            'judul_penilaian' => 'UH 1',
+            'mata_pelajaran' => 'Matematika',
+            'nilai' => 92,
+        ]);
+        Kehadiran::create([
+            'guru_id' => $guru->id,
+            'siswa_id' => $siswa->id,
+            'tanggal' => now()->toDateString(),
+            'status' => 'H',
+        ]);
+
+        $this->actingAs($kepsek)
+            ->get(route('kepsek.peta-kelas.detail', $guru->id))
+            ->assertOk()
+            ->assertSee('92,0')
+            ->assertSee('100,0%')
+            ->assertSee('Siswa Berprestasi Uji');
+    }
+
+    public function test_ekspor_csv_rekap_kepsek_aman_dari_formula_injection_dan_koma(): void
+    {
+        $kepsek = User::factory()->create([
+            'peran' => 'kepsek',
+            'aktif' => true,
+            'force_password_change' => false,
+        ]);
+        $guru = User::factory()->create([
+            'peran' => 'guru',
+            'aktif' => true,
+            'force_password_change' => false,
+        ]);
+
+        RingkasanGuru::create([
+            'guru_id' => $guru->id,
+            'nama_guru' => '=SUM(A1:A2), S.Pd.',
+            'mata_pelajaran' => 'Matematika',
+            'kelas' => '5A',
+            'jumlah_siswa' => 20,
+            'rata_rata' => 85.5,
+            'ketuntasan_persen' => 90,
+            'kehadiran_persen' => 95,
+            'kkm' => 75,
+        ]);
+
+        $response = $this->actingAs($kepsek)
+            ->get(route('kepsek.rekap.unduh'))
+            ->assertOk();
+
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString("\"'=SUM(A1:A2), S.Pd.\"", $csv);
     }
 }

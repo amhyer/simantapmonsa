@@ -4,14 +4,13 @@ namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Admin\CetakController;
 use App\Http\Controllers\Controller;
-use App\Models\Catatan;
-use App\Models\Kehadiran;
 use App\Models\KenaikanKelas;
 use App\Models\NilaiErapot;
 use App\Models\P5Penilaian;
 use App\Models\Rombel;
 use App\Models\SekolahSettings;
 use App\Models\TanggalRapor;
+use App\Services\Cetak\RaporCetakService;
 use Illuminate\Http\Request;
 
 class RaporController extends Controller
@@ -75,10 +74,16 @@ class RaporController extends Controller
         $sekolah = SekolahSettings::first();
 
         $jmlMapel = $siswa
-            ? NilaiErapot::where('siswa_id', $siswa->id)->count()
+            ? NilaiErapot::where('siswa_id', $siswa->id)
+                ->when($request->filled('semester'), fn ($q) => $q->where('semester', $semester))
+                ->when($request->filled('tahun_ajaran'), fn ($q) => $q->where('tahun_ajaran', $tahunAjaran))
+                ->count()
             : 0;
         $jmlP5 = $siswa
-            ? P5Penilaian::where('siswa_id', $siswa->id)->count()
+            ? P5Penilaian::where('siswa_id', $siswa->id)
+                ->when($request->filled('semester'), fn ($q) => $q->where('semester', $semester))
+                ->when($request->filled('tahun_ajaran'), fn ($q) => $q->where('tahun_ajaran', $tahunAjaran))
+                ->count()
             : 0;
 
         return view('siswa.rapor.unduh', compact(
@@ -105,18 +110,9 @@ class RaporController extends Controller
             ->whereRaw('LOWER(semester) = ?', [strtolower($semester)])
             ->first();
 
-        $counts = Kehadiran::where('siswa_id', $siswa->id)
-            ->selectRaw('status, COUNT(*) as jumlah')
-            ->groupBy('status')
-            ->pluck('jumlah', 'status')
-            ->all();
-        $hadir = [
-            'S' => (int) ($counts['S'] ?? 0),
-            'I' => (int) ($counts['I'] ?? 0),
-            'A' => (int) ($counts['A'] ?? 0),
-        ];
-
-        $catatan = Catatan::where('siswa_id', $siswa->id)->latest('tanggal')->first(['catatan']);
+        $cetakService = app(RaporCetakService::class);
+        $hadir = $cetakService->rekapKehadiranSemester((int) $siswa->id, (string) $semester, (string) $tahunAjaran);
+        $catatan = $cetakService->catatanSemester((int) $siswa->id, (string) $semester, (string) $tahunAjaran);
         $rata = $nilai->whereNotNull('nilai_akhir')->count()
             ? round($nilai->whereNotNull('nilai_akhir')->avg('nilai_akhir'), 2)
             : null;
