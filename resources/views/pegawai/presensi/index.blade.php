@@ -66,7 +66,7 @@
                      data-endpoint="{{ route('presensi.pegawai.scan') }}"
                      data-default-jenis="{{ $defaultJenis }}"
                      data-attach-gps="{{ $bisaGps ? 'true' : 'false' }}"
-                     style="padding:14px;border:1px solid #E4E7EC;border-radius:12px;background:#FAFBFD;margin-bottom:16px">
+                     style="padding:14px;border:1px solid var(--line, #E4E7EC);border-radius:12px;background:var(--surface-subtle, #FAFBFD);margin-bottom:16px">
                     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
                         <strong style="font-size:13px">Mode Scan Kartu:</strong>
                         <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer">
@@ -89,7 +89,7 @@
                         <button type="button" class="btn btn-ghost btn-sm" data-qr-submit-manual @disabled($sudahPulang)>Catat Scan</button>
                     </div>
 
-                    <div data-qr-feedback role="status" aria-live="polite" style="margin-top:10px;padding:10px;border-radius:8px;background:#fff;border:1px solid #E4E7EC;font-size:13px" data-kind="info">
+                    <div data-qr-feedback role="status" aria-live="polite" style="margin-top:10px;padding:10px;border-radius:8px;background:var(--card, #fff);border:1px solid var(--line, #E4E7EC);font-size:13px;color:var(--text, #101828)" data-kind="info">
                         @if($sudahPulang)
                             Presensi masuk dan pulang hari ini sudah lengkap.
                         @else
@@ -98,20 +98,20 @@
                     </div>
                 </div>
 
-                <div style="border-top:1px solid #E4E7EC;padding-top:12px">
-                    <div style="font-size:12.5px;font-weight:600;color:#475467;margin-bottom:8px">📍 Alternatif Presensi Berbasis Titik GPS Sekolah</div>
+                <div style="border-top:1px solid var(--line, #E4E7EC);padding-top:12px">
+                    <div style="font-size:12.5px;font-weight:600;color:var(--text, #475467);margin-bottom:8px">📍 Alternatif Presensi Berbasis Titik GPS Sekolah</div>
                     @if(!$bisaGps)
                         @if(config('presensi.wajib_gps_scan_qr_pegawai'))
                             <p style="font-size:12px;color:var(--bad);margin:0 0 8px">GPS wajib, tetapi titik sekolah belum diatur. Hubungi admin sebelum presensi QR atau GPS.</p>
                         @else
-                            <p style="font-size:12px;color:#667085;margin:0 0 8px">Titik GPS belum diatur; kebijakan saat ini mengizinkan QR tanpa GPS.</p>
+                            <p style="font-size:12px;color:var(--muted, #667085);margin:0 0 8px">Titik GPS belum diatur; kebijakan saat ini mengizinkan QR tanpa GPS.</p>
                         @endif
                     @endif
                     <div style="display:flex;gap:10px;flex-wrap:wrap">
                         <button type="button" class="btn btn-ghost btn-sm" data-pegawai-clock="masuk" data-endpoint="{{ route('presensi.pegawai.masuk') }}" @disabled(!$bisaGps || $sudahMasuk)>Catat Masuk via GPS</button>
                         <button type="button" class="btn btn-ghost btn-sm" data-pegawai-clock="pulang" data-endpoint="{{ route('presensi.pegawai.pulang') }}" @disabled(!$bisaGps || !$sudahMasuk || $sudahPulang)>Catat Pulang via GPS</button>
                     </div>
-                    <div data-pegawai-feedback role="status" aria-live="polite" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:#F2F4F7;font-size:12px" data-kind="info">
+                    <div data-pegawai-feedback role="status" aria-live="polite" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--surface-muted, #F2F4F7);color:var(--text, #101828);font-size:12px" data-kind="info">
                         @if($sudahPulang) Presensi hari ini sudah lengkap.
                         @elseif($sudahMasuk) Jam masuk tercatat. Jangan lupa scan atau catat jam pulang.
                         @else Pilih Scan Kartu Identitas di atas atau pastikan GPS berada di dalam radius sekolah.
