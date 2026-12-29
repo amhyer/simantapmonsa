@@ -218,7 +218,7 @@
             <div class="card-body">
                 @if($kehadiranBulanan->count())
                     <div class="table-wrapper">
-                        <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+                        <table class="table-fit" style="width:100%;border-collapse:collapse;font-size:12.5px">
                             <thead>
                                 <tr style="border-bottom:2px solid var(--line, #E4E7EC)">
                                     <th style="padding:7px 6px;text-align:left;color:var(--muted, #667085)">Bulan</th>

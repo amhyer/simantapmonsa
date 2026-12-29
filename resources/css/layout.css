@@ -665,6 +665,7 @@
         .field-error { color: var(--bad); font-size: 12px; margin-top: var(--space-1); display: block; }
         .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
         .table-wrapper table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        .table-wrapper table.table-fit { min-width: 0; }
         .table-wrapper table.table-compact th,
         .table-wrapper table.table-compact td { padding: 8px 8px; }
         .table-wrapper th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 600; padding: 10px 14px; background: var(--surface-subtle); border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0; z-index: 1; }
@@ -1439,13 +1440,13 @@
             border-color: var(--line);
             color: var(--muted);
         }
-        html[data-theme="dark"] .tag-primary,
-        html[data-theme="dark"] .tag-info {
-            background: rgba(59, 130, 246, 0.22);
-            color: #93c5fd;
+        html[data-theme="dark"] .tag.tag-primary,
+        html[data-theme="dark"] .tag.tag-info {
+            background: rgba(59, 130, 246, 0.25);
+            color: #bfdbfe;
         }
-        html[data-theme="dark"] .tag-mut,
-        html[data-theme="dark"] .tag-secondary {
+        html[data-theme="dark"] .tag.tag-mut,
+        html[data-theme="dark"] .tag.tag-secondary {
             background: var(--surface-muted);
             color: #cbd5e1;
         }
