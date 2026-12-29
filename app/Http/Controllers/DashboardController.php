@@ -101,7 +101,8 @@ class DashboardController extends Controller
             $progresKerja = $statusKerjaBuild['progres'];
 
             // Rincian akun per peran (1 query agregat, portable lintas driver).
-            $peranRows = User::selectRaw('peran, count(*) as total, sum(case when aktif then 1 else 0 end) as aktif')
+            // Pakai alias `total_aktif` (bukan `aktif`) agar tidak terkena Eloquent boolean cast `User::$casts['aktif']`.
+            $peranRows = User::selectRaw('peran, count(*) as total, sum(case when aktif then 1 else 0 end) as total_aktif')
                 ->groupBy('peran')
                 ->get()
                 ->keyBy('peran');
@@ -111,7 +112,7 @@ class DashboardController extends Controller
                 $peranBreakdown[] = [
                     'peran' => $peran,
                     'total' => (int) ($row->total ?? 0),
-                    'aktif' => (int) ($row->aktif ?? 0),
+                    'aktif' => (int) ($row->total_aktif ?? 0),
                 ];
             }
 

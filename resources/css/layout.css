@@ -330,18 +330,18 @@
             height: 36px;
             border-radius: 50%;
             border: 1px solid var(--line);
-            background: #fff;
+            background: var(--card);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             transition: 0.15s;
-            color: var(--muted);
+            color: var(--text);
             font-size: 16px;
             position: relative;
         }
         .topbar-right .topbar-btn:hover {
-            background: var(--bg);
+            background: var(--surface-muted);
             border-color: var(--navy);
             color: var(--navy);
         }
@@ -1386,6 +1386,7 @@
         html[data-theme="dark"] .admin-tabs,
         html[data-theme="dark"] .card,
         html[data-theme="dark"] .stat,
+        html[data-theme="dark"] .stat-card,
         html[data-theme="dark"] .dropdown-menu,
         html[data-theme="dark"] .notif-panel,
         html[data-theme="dark"] .command-palette-box,
@@ -1397,9 +1398,21 @@
         html[data-theme="dark"] .topbar-title h1,
         html[data-theme="dark"] .card-header h3,
         html[data-theme="dark"] .stat .value,
+        html[data-theme="dark"] .stat-card .stat-value,
         html[data-theme="dark"] .dropdown-item {
             color: var(--text);
         }
+        html[data-theme="dark"] .stat-card.primary .stat-value { color: #93c5fd; }
+        html[data-theme="dark"] .stat-card.gold .stat-value { color: #fbbf24; }
+        html[data-theme="dark"] .stat-card.ok .stat-value { color: #34d399; }
+        html[data-theme="dark"] .stat-card.bad .stat-value { color: #f87171; }
+        html[data-theme="dark"] .stat-card .stat-label,
+        html[data-theme="dark"] .stat-card .stat-change {
+            color: var(--muted);
+        }
+        html[data-theme="dark"] .stat-card .stat-change.up { color: #34d399; }
+        html[data-theme="dark"] .stat-card .stat-change.down { color: #f87171; }
+        html[data-theme="dark"] .topbar-right .topbar-btn,
         html[data-theme="dark"] .topbar-search-btn,
         html[data-theme="dark"] .topbar-btn,
         html[data-theme="dark"] .user-dropdown-trigger,
@@ -1410,6 +1423,31 @@
             background: var(--surface-subtle);
             border-color: var(--line);
             color: var(--text);
+        }
+        html[data-theme="dark"] .topbar-right .topbar-btn:hover {
+            background: var(--surface-muted);
+            border-color: var(--line);
+            color: var(--text);
+        }
+        html[data-theme="dark"] .topbar-btn i,
+        html[data-theme="dark"] .topbar-search-btn i,
+        html[data-theme="dark"] .topbar-toggle i {
+            color: var(--text);
+        }
+        html[data-theme="dark"] .topbar-search-btn kbd {
+            background: var(--surface-muted);
+            border-color: var(--line);
+            color: var(--muted);
+        }
+        html[data-theme="dark"] .tag-primary,
+        html[data-theme="dark"] .tag-info {
+            background: rgba(59, 130, 246, 0.22);
+            color: #93c5fd;
+        }
+        html[data-theme="dark"] .tag-mut,
+        html[data-theme="dark"] .tag-secondary {
+            background: var(--surface-muted);
+            color: #cbd5e1;
         }
         html[data-theme="dark"] .topbar-search-btn:hover,
         html[data-theme="dark"] .topbar-btn:hover,

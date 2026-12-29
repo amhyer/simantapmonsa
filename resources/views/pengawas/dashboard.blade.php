@@ -9,12 +9,12 @@
 @endsection
 
 @section('header_actions')
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <a href="{{ route('pengawas.visitasi.index', ['tahun_ajaran' => $tahunAjaran, 'semester' => $semester, 'target_tenant_id' => $activeTenantId]) }}" class="btn btn-sm btn-ghost">
-            <i class="fas fa-clipboard-list"></i> + Catat Observasi / Visitasi
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:nowrap">
+        <a href="{{ route('pengawas.visitasi.index', ['tahun_ajaran' => $tahunAjaran, 'semester' => $semester, 'target_tenant_id' => $activeTenantId]) }}" class="btn btn-sm btn-ghost" style="white-space:nowrap">
+            <i class="fas fa-clipboard-list"></i> + Visitasi
         </a>
-        <a href="{{ route('pengawas.laporan.pdf', ['tahun_ajaran' => $tahunAjaran, 'semester' => $semester]) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
-            <i class="fas fa-file-pdf"></i> Cetak Laporan Kepengawasan PDF
+        <a href="{{ route('pengawas.laporan.pdf', ['tahun_ajaran' => $tahunAjaran, 'semester' => $semester]) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="white-space:nowrap">
+            <i class="fas fa-file-pdf"></i> Laporan PDF
         </a>
     </div>
 @endsection

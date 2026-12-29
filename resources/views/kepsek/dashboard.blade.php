@@ -50,7 +50,8 @@
         <div class="card-body">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
                 <div>
-                    <div style="font-size:24px;font-weight:800;color:#D97706">{{ formatAngka($tkaSekolah['rata_rata'] ?? 0, 2) }} <span style="font-size:13px;color:var(--muted);font-weight:400">/ 4.00</span></div>
+                    @php $tkaMaxScale = ($tkaSekolah['rata_rata'] ?? 0) > 4 ? '100' : '4.00'; @endphp
+                    <div style="font-size:24px;font-weight:800;color:#D97706">{{ formatAngka($tkaSekolah['rata_rata'] ?? 0, 2) }} <span style="font-size:13px;color:var(--muted);font-weight:400">/ {{ $tkaMaxScale }}</span></div>
                     <div style="font-size:12px;color:var(--muted)">Rata-rata Skor Dimensi Sekolah</div>
                 </div>
                 <div style="text-align:right">
@@ -66,21 +67,21 @@
 
     <div class="card" style="border-left:4px solid #2563EB">
         <div class="card-header">
-            <h3><i class="fas fa-laptop-code" style="color:#2563EB;margin-right:8px"></i>Status CBT & Tryout Sekolah</h3>
-            <span class="tag tag-primary">{{ $cbtRingkasan['sesi_aktif'] ?? 0 }} Sesi Aktif</span>
+            <h3><i class="fas fa-laptop-code" style="color:#2563EB;margin-right:8px"></i>Status CBT &amp; Tryout Sekolah</h3>
+            <span class="tag tag-primary">{{ $cbtRingkasan['ongoing'] ?? $cbtRingkasan['sesi_aktif'] ?? 0 }} Sesi Aktif</span>
         </div>
         <div class="card-body">
-            <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
                 <div>
-                    <div style="font-size:24px;font-weight:800;color:#2563EB">{{ $cbtRingkasan['total_peserta'] ?? 0 }}</div>
+                    <div style="font-size:24px;font-weight:800;color:#2563EB">{{ $cbtRingkasan['total_participants'] ?? $cbtRingkasan['total_peserta'] ?? 0 }}</div>
                     <div style="font-size:12px;color:var(--muted)">Total Percobaan Ujian</div>
                 </div>
                 <div>
-                    <div style="font-size:24px;font-weight:800;color:#059669">{{ formatAngka($cbtRingkasan['rata_rata'] ?? 0, 1) }}</div>
+                    <div style="font-size:24px;font-weight:800;color:#059669">{{ formatAngka($cbtRingkasan['avg_score'] ?? $cbtRingkasan['rata_rata'] ?? 0, 1) }}</div>
                     <div style="font-size:12px;color:var(--muted)">Rata-rata Skor Ujian</div>
                 </div>
                 <div>
-                    <span class="tag tag-ok">{{ $cbtRingkasan['tingkat_kelulusan'] ?? 0 }}% Lulus KKM</span>
+                    <span class="tag tag-ok">{{ formatAngka($cbtRingkasan['pass_rate'] ?? $cbtRingkasan['tingkat_kelulusan'] ?? 0, 1) }}% Lulus KKM</span>
                 </div>
             </div>
         </div>

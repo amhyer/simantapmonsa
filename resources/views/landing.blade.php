@@ -173,7 +173,7 @@
         .hero-content .trust { display: flex; align-items: center; gap: 24px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
         .hero-content .trust .item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
         .hero-content .trust .item i { color: var(--gold); }
-        .hero-image { position: relative; display: flex; justify-content: center; }
+        .hero-image { position: relative; display: flex; justify-content: center; padding-bottom: 44px; }
         .hero-image .mockup { width: 100%; max-width: 560px; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 20px; border: 1px solid var(--line); }
         .hero-image .mockup .screen { background: var(--navy); border-radius: 10px; padding: 24px; color: #fff; min-height: 380px; display: flex; flex-direction: column; justify-content: center; }
         .hero-image .mockup .screen .row { display: flex; gap: 12px; margin-bottom: 8px; }
@@ -183,9 +183,9 @@
         .hero-image .mockup .screen .stats .stat-box { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 12px; text-align: center; }
         .hero-image .mockup .screen .stats .stat-box .number { font-size: 22px; font-weight: 800; }
         .hero-image .mockup .screen .stats .stat-box .label { font-size: 10px; color: rgba(255,255,255,0.5); }
-        .hero-image .floating-badge { position: absolute; background: #fff; border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; animation: float 4s ease-in-out infinite; }
+        .hero-image .floating-badge { position: absolute; background: #fff; border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; animation: float 4s ease-in-out infinite; z-index: 2; }
         .hero-image .floating-badge-1 { top: -20px; right: -20px; }
-        .hero-image .floating-badge-2 { bottom: -20px; left: -20px; animation-delay: 2s; }
+        .hero-image .floating-badge-2 { bottom: 0; left: -12px; animation-delay: 2s; }
         @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
         .hero-image .floating-badge .icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
         .hero-image .floating-badge .icon.gold-bg { background: #FBF4E4; }
@@ -460,8 +460,18 @@
             .dark-toggle { bottom: 80px; right: 16px; width: 40px; height: 40px; font-size: 16px; }
             .scroll-top { bottom: 20px; left: 16px; }
             .cookie-consent { flex-direction: column; text-align: center; padding: 14px 16px; }
-            .navbar .nav-actions { gap: 8px; }
-            .btn-nav { font-size: 12px; padding: 6px 14px; }
+            body.has-cookie-banner .dark-toggle { bottom: 164px; }
+            .navbar { padding: 10px 16px; }
+            .navbar.scrolled { padding: 10px 16px; }
+            .navbar .logo { gap: 8px; min-width: 0; }
+            .navbar .logo img { width: 34px !important; height: 34px !important; }
+            .navbar .logo-text { font-size: 15px; white-space: nowrap; }
+            .navbar .nav-actions { gap: 6px; flex-shrink: 0; }
+            .btn-nav { font-size: 12px; padding: 6px 12px; white-space: nowrap; }
+        }
+        body.has-cookie-banner .dark-toggle { bottom: 132px; }
+        @media (max-width: 640px) {
+            .navbar .btn-nav-outline { display: none; }
         }
         @media (max-width: 480px) {
             .hero-content h1 { font-size: 26px; }
@@ -1135,11 +1145,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // menutup pemberitahuan; ia tidak mengklaim menonaktifkan cookie sesi.
     var cookieConsent = document.getElementById('cookieConsent');
     if (cookieConsent && !readBrowserPreference('simantap-cookie-notice')) {
-        setTimeout(function() { cookieConsent.classList.add('active'); }, 2000);
+        setTimeout(function() {
+            cookieConsent.classList.add('active');
+            document.body.classList.add('has-cookie-banner');
+        }, 2000);
     }
     window.acknowledgeCookieNotice = function() {
         saveBrowserPreference('simantap-cookie-notice', 'dismissed');
         cookieConsent?.classList.remove('active');
+        document.body.classList.remove('has-cookie-banner');
     };
 
     // Toast

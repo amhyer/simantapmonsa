@@ -239,7 +239,7 @@ table.filtering tbody tr:not(.table-empty) { animation: rowIn .18s ease; }
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #F1F5F9;
+    background: var(--surface-muted, #F1F5F9);
     border: 1px solid var(--line, #E2E8F0);
     border-radius: 8px;
     padding: 6px 12px;
@@ -249,18 +249,18 @@ table.filtering tbody tr:not(.table-empty) { animation: rowIn .18s ease; }
     transition: all .15s ease;
 }
 .topbar-search-btn:hover {
-    background: #E2E8F0;
+    background: var(--surface-subtle, #E2E8F0);
     color: var(--text, #1E293B);
-    border-color: #CBD5E1;
+    border-color: var(--line, #CBD5E1);
 }
 .topbar-search-btn kbd {
-    background: #FFFFFF;
-    border: 1px solid #CBD5E1;
+    background: var(--card, #FFFFFF);
+    border: 1px solid var(--line, #CBD5E1);
     border-radius: 4px;
     padding: 2px 6px;
     font-size: 11px;
     font-weight: 600;
-    color: #475569;
+    color: var(--muted, #475569);
 }
 .topbar-academic-pill {
     display: inline-flex;

@@ -45,11 +45,11 @@
 
     <div class="grid grid-4" style="margin-bottom:20px">
         <div class="stat-card violet" style="position:relative;overflow:hidden">
-            <div style="position:absolute;top:10px;right:14px;opacity:.1;font-size:48px"><i class="fas fa-user"></i></div>
-            <div class="stat-label">Nama</div>
-            <div class="stat-value" style="font-size:15px">{{ $siswa->nama_peserta_didik }}</div>
-            <div class="stat-change" style="color:var(--violet);margin-bottom:4px">NISN: {{ $siswa->nisn }}</div>
-            <a href="{{ route('siswa.kartu.cetak') }}" class="btn btn-xs" style="background:rgba(109,40,217,0.12);color:var(--violet);font-weight:700;display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:3px 8px;font-size:11px;text-decoration:none">
+            <div style="position:absolute;top:10px;right:12px;opacity:.08;font-size:30px;pointer-events:none;z-index:0"><i class="fas fa-user"></i></div>
+            <div class="stat-label" style="position:relative;z-index:1">Nama</div>
+            <div class="stat-value" style="font-size:15px;position:relative;z-index:1;padding-right:32px;line-height:1.3">{{ $siswa->nama_peserta_didik }}</div>
+            <div class="stat-change" style="color:var(--violet);margin-bottom:4px;position:relative;z-index:1">NISN: {{ $siswa->nisn }}</div>
+            <a href="{{ route('siswa.kartu.cetak') }}" class="btn btn-xs" style="position:relative;z-index:1;background:rgba(109,40,217,0.12);color:var(--violet);font-weight:700;display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:3px 8px;font-size:11px;text-decoration:none">
                 <i class="fas fa-qrcode"></i> Kartu Pelajar
             </a>
         </div>
@@ -218,24 +218,24 @@
             <div class="card-body">
                 @if($kehadiranBulanan->count())
                     <div class="table-wrapper">
-                        <table style="width:100%;border-collapse:collapse;font-size:13px">
+                        <table style="width:100%;border-collapse:collapse;font-size:12.5px">
                             <thead>
-                                <tr style="border-bottom:2px solid #E4E7EC">
-                                    <th style="padding:8px;text-align:left;color:#667085">Bulan</th>
-                                    <th style="padding:8px;text-align:center;color:#667085">Hadir</th>
-                                    <th style="padding:8px;text-align:center;color:#667085">Sakit</th>
-                                    <th style="padding:8px;text-align:center;color:#667085">Izin</th>
-                                    <th style="padding:8px;text-align:center;color:#667085">Alpa</th>
+                                <tr style="border-bottom:2px solid var(--line, #E4E7EC)">
+                                    <th style="padding:7px 6px;text-align:left;color:var(--muted, #667085)">Bulan</th>
+                                    <th style="padding:7px 6px;text-align:center;color:var(--muted, #667085)">Hadir</th>
+                                    <th style="padding:7px 6px;text-align:center;color:var(--muted, #667085)">Sakit</th>
+                                    <th style="padding:7px 6px;text-align:center;color:var(--muted, #667085)">Izin</th>
+                                    <th style="padding:7px 6px;text-align:center;color:var(--muted, #667085)">Alpa</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($kehadiranBulanan as $bulan)
-                                    <tr style="border-bottom:1px solid #F2F4F7">
-                                        <td style="padding:8px;font-weight:600">{{ $bulan['nama'] }}</td>
-                                        <td style="padding:8px;text-align:center"><span class="tag tag-violet">{{ $bulan['H'] }}</span></td>
-                                        <td style="padding:8px;text-align:center"><span class="tag tag-gold">{{ $bulan['S'] }}</span></td>
-                                        <td style="padding:8px;text-align:center"><span class="tag tag-mut">{{ $bulan['I'] }}</span></td>
-                                        <td style="padding:8px;text-align:center"><span class="tag tag-bad">{{ $bulan['A'] }}</span></td>
+                                    <tr style="border-bottom:1px solid var(--line, #F2F4F7)">
+                                        <td style="padding:7px 6px;font-weight:600;white-space:nowrap">{{ $bulan['nama'] }}</td>
+                                        <td style="padding:7px 6px;text-align:center"><span class="tag tag-violet">{{ $bulan['H'] }}</span></td>
+                                        <td style="padding:7px 6px;text-align:center"><span class="tag tag-gold">{{ $bulan['S'] }}</span></td>
+                                        <td style="padding:7px 6px;text-align:center"><span class="tag tag-mut">{{ $bulan['I'] }}</span></td>
+                                        <td style="padding:7px 6px;text-align:center"><span class="tag tag-bad">{{ $bulan['A'] }}</span></td>
                                     </tr>
                                 @endforeach
                             </tbody>

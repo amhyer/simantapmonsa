@@ -35,9 +35,10 @@ class DashboardController extends Controller
             ? SchoolSupportTicket::where('status', 'menunggu')->count()
             : 0;
 
+        $hasTenants = Tenant::exists();
         $totalUsers = User::withTrashed()
             ->whereNull('deleted_at')
-            ->whereNotNull('tenant_id')
+            ->when($hasTenants, fn ($q) => $q->whereNotNull('tenant_id'))
             ->count();
         $totalSiswa = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()->count();
         $totalKuotaSiswa = (int) Tenant::sum('kuota_siswa') ?: 500;

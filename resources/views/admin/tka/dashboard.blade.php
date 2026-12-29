@@ -23,7 +23,7 @@
 <div class="grid grid-4" style="margin-bottom:24px">
     <div class="stat-card primary">
         <i class="fas fa-th-large stat-icon"></i>
-        <div class="stat-label">Total Dimensi Profil</div>
+        <div class="stat-label">Total Kisi-kisi TKA</div>
         <div class="stat-value">{{ $stats['total_dimensions'] }}</div>
         <div class="stat-change up">{{ $stats['active_dimensions'] }} dimensi aktif</div>
     </div>
@@ -56,7 +56,7 @@
     <div class="card">
         <div class="card-header">
             <h3><i class="fas fa-chart-pie" style="color:var(--navy);margin-right:8px"></i>Distribusi Status Kesiapan Siswa</h3>
-            <span class="tag tag-secondary">Profil Pelajar</span>
+            <span class="tag tag-secondary">Kesiapan TKA</span>
         </div>
         <div class="card-body">
             @php

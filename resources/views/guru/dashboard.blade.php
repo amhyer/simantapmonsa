@@ -226,7 +226,8 @@
                 @if(($tkaRingkasan['total'] ?? 0) > 0)
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
                         <div>
-                            <div style="font-size:26px;font-weight:800;color:#D97706">{{ formatAngka($tkaRingkasan['rata_rata'], 2) }} <span style="font-size:14px;color:var(--muted);font-weight:400">/ 4.00</span></div>
+                            @php $tkaGuruScale = ($tkaRingkasan['rata_rata'] ?? 0) > 4 ? '100' : '4.00'; @endphp
+                            <div style="font-size:26px;font-weight:800;color:#D97706">{{ formatAngka($tkaRingkasan['rata_rata'], 2) }} <span style="font-size:14px;color:var(--muted);font-weight:400">/ {{ $tkaGuruScale }}</span></div>
                             <div style="font-size:12px;color:var(--muted)">Rata-rata Skor Profil Lulusan</div>
                         </div>
                         <div style="text-align:right">

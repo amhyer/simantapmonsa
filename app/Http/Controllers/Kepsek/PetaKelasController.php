@@ -25,9 +25,24 @@ class PetaKelasController extends Controller
             ->get();
 
         $allSiswaIds = $guruList->flatMap(fn ($g) => $g->siswa->where('aktif', true)->pluck('id'))->unique()->values();
-        $siswaBerortu = $allSiswaIds->isNotEmpty()
-            ? OrangTuaSiswa::whereIn('siswa_id', $allSiswaIds)->distinct()->pluck('siswa_id')->flip()
-            : collect();
+        $ortuLinkedIds = [];
+        if ($allSiswaIds->isNotEmpty()) {
+            $fromPivot = OrangTuaSiswa::whereIn('siswa_id', $allSiswaIds)->distinct()->pluck('siswa_id')->all();
+            foreach ($fromPivot as $sid) {
+                $ortuLinkedIds[(int) $sid] = true;
+            }
+            $ortuUsers = User::forSchool()->where('peran', 'ortu')->where('aktif', true)->get(['terhubung_dengan']);
+            foreach ($ortuUsers as $ortu) {
+                if (is_array($ortu->terhubung_dengan)) {
+                    foreach ($ortu->terhubung_dengan as $sid) {
+                        if (is_numeric($sid)) {
+                            $ortuLinkedIds[(int) $sid] = true;
+                        }
+                    }
+                }
+            }
+        }
+        $siswaBerortu = collect($ortuLinkedIds);
 
         $peta = $guruList->map(function ($guru) use ($siswaBerortu) {
             $siswaAktif = $guru->siswa->where('aktif', true);

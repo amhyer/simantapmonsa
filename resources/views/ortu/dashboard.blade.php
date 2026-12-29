@@ -111,7 +111,8 @@
             <div class="card-body">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
                     <div>
-                        <div style="font-size:24px;font-weight:800;color:#D97706">{{ formatAngka($ringkasan['tka_rata'], 2) }} <span style="font-size:13px;color:var(--muted);font-weight:400">/ 4.00</span></div>
+                        @php $tkaOrtuScale = ($ringkasan['tka_rata'] ?? 0) > 4 ? '100' : '4.00'; @endphp
+                        <div style="font-size:24px;font-weight:800;color:#D97706">{{ formatAngka($ringkasan['tka_rata'], 2) }} <span style="font-size:13px;color:var(--muted);font-weight:400">/ {{ $tkaOrtuScale }}</span></div>
                         <div style="font-size:12px;color:var(--muted)">Skor Observasi Guru Kelas</div>
                     </div>
                     <div>
