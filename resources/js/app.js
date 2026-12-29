@@ -599,4 +599,63 @@ window.konfirmasiKetik = function (form, frasa, keterangan) {
             }
         });
     });
+
+    // Tema Gelap / Terang aplikasi (sinkron dengan landing via 'simantap-theme')
+    function syncAppThemeIcon(theme) {
+        const btn = document.getElementById('appThemeToggle');
+        if (!btn) return;
+        const icon = btn.querySelector('i');
+        if (icon) {
+            icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    }
+
+    function initAppTheme() {
+        let saved = 'light';
+        try {
+            if (window.localStorage.getItem('simantap-theme') === 'dark') {
+                saved = 'dark';
+            }
+        } catch {
+            // abaikan bila localStorage tidak tersedia
+        }
+        if (saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+        syncAppThemeIcon(saved);
+    }
+
+    window.toggleAppTheme = function () {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const next = isDark ? 'light' : 'dark';
+        if (next === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+        try {
+            window.localStorage.setItem('simantap-theme', next);
+        } catch {
+            // abaikan
+        }
+        syncAppThemeIcon(next);
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAppTheme);
+    } else {
+        initAppTheme();
+    }
+
+    // Daftarkan Service Worker ringan untuk dukungan PWA & halaman offline
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => {
+                // abaikan bila tidak didukung pada konteks non-HTTPS lokal
+            });
+        });
+    }
 })();

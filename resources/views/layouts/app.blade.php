@@ -14,7 +14,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script>document.documentElement.classList.add('js')</script>
+    <script>
+        document.documentElement.classList.add('js');
+        try {
+            if (window.localStorage.getItem('simantap-theme') === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        } catch (e) {}
+    </script>
     @if(auth()->check() && auth()->user()->peran === 'siswa')
     <style>
         :root {
@@ -204,6 +211,9 @@
                     <i class="fas fa-search" aria-hidden="true"></i>
                     <span class="search-hint">Cari menu...</span>
                     <kbd>Ctrl K</kbd>
+                </button>
+                <button type="button" class="topbar-btn" id="appThemeToggle" onclick="toggleAppTheme()" title="Ubah Mode Gelap / Terang" aria-label="Ubah Mode Gelap / Terang">
+                    <i class="fas fa-moon" aria-hidden="true"></i>
                 </button>
                 <div class="notif-wrap">
                     @php $notifs = $layoutNotifs ?? []; @endphp
