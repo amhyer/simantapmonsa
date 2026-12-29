@@ -1,4 +1,5 @@
 @php
+    $ortuTkaPrimaryRoute = kesiapanTkaAktif() ? 'ortu.tka-kesiapan.index' : 'ortu.tka-riwayat.index';
     $menuOrtu = [
         ['label' => 'MENU ORANG TUA', 'items' => [
             ['route' => 'ortu.dashboard', 'icon' => 'lucide-home', 'label' => 'Ringkasan'],
@@ -13,14 +14,16 @@
                 ['route' => 'ortu.kehadiran.index', 'icon' => 'lucide-calendar-check', 'label' => 'Kehadiran Anak'],
                 ['route' => 'ortu.catatan.index', 'icon' => 'lucide-sticky-note', 'label' => 'Catatan Guru'],
                 ['route' => 'ortu.laporan.index', 'icon' => 'lucide-file-text', 'label' => 'Laporan / Rapor'],
-                ['route' => 'ortu.tka-kesiapan.index', 'kesiapan_tka' => true, 'icon' => 'lucide-compass', 'label' => 'Kesiapan Belajar TKA'],
-                ['route' => 'ortu.tka-riwayat.index', 'icon' => 'lucide-brain', 'label' => 'Simulasi & Kognitif TKA'],
+                ['route' => $ortuTkaPrimaryRoute, 'active_routes' => ['ortu.tka-kesiapan.*', 'ortu.tka-riwayat.*'], 'icon' => 'lucide-compass', 'label' => 'Kesiapan & Simulasi TKA'],
                 ['route' => 'tka.parent.index', 'icon' => 'lucide-gauge', 'label' => 'Laporan TKA', 'asesmen' => true],
             ]],
         ]],
     ];
-    $isActive = function ($route) {
-        return sidebarRouteActive($route);
+    $isItemActive = function (array $item): bool {
+        if (!empty($item['active_routes']) && request()->routeIs(...$item['active_routes'])) {
+            return true;
+        }
+        return isset($item['route']) && sidebarRouteActive($item['route']);
     };
 @endphp
 
@@ -28,7 +31,7 @@
     <x-sidebar-label>{{ $group['label'] }}</x-sidebar-label>
     @foreach($group['items'] as $item)
         @if(isset($item['children']))
-            @php $childActive = collect($item['children'])->contains(fn($c) => $isActive($c['route'])); @endphp
+            @php $childActive = collect($item['children'])->contains(fn($c) => $isItemActive($c)); @endphp
             <x-sidebar-submenu :icon="$item['icon']" :label="$item['label']" :open="$childActive || ($item['open'] ?? false)" :active="$childActive">
                 @foreach($item['children'] as $child)
                     {{-- Menu modul asesmen disembunyikan saat modul dimatikan
@@ -37,11 +40,11 @@
                     @continue(($child['kesiapan_tka'] ?? false) && !kesiapanTkaAktif())
                     @continue(!tenantFeatureEnabled('cbt') && str_contains((string) $child['route'], 'tka'))
                     @continue(!tenantFeatureEnabled('erapor') && ($child['route'] ?? '') === 'ortu.laporan.index')
-                    <x-sidebar-link :href="route($child['route'])" :icon="$child['icon']" :label="$child['label']" :active="$isActive($child['route'])" :sub="true" />
+                    <x-sidebar-link :href="route($child['route'])" :icon="$child['icon']" :label="$child['label']" :active="$isItemActive($child)" :sub="true" />
                 @endforeach
             </x-sidebar-submenu>
         @else
-            <x-sidebar-link :href="route($item['route'])" :icon="$item['icon']" :label="$item['label']" :active="$isActive($item['route'])" />
+            <x-sidebar-link :href="route($item['route'])" :icon="$item['icon']" :label="$item['label']" :active="$isItemActive($item)" />
         @endif
     @endforeach
 @endforeach

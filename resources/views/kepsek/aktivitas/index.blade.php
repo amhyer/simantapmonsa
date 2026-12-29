@@ -1,15 +1,24 @@
 @extends('layouts.app')
 
-@section('title', 'Pantau Aktivitas - SIMANTAP')
+@section('title', 'Grafik & Log Aktivitas Sistem - SIMANTAP')
 
 @section('sidebar')
     @include('kepsek.partials.sidebar')
 @endsection
 
-@section('page_title', 'Pantau Aktivitas')
-@section('page_subtitle', 'Log aktivitas dan statistik penggunaan sistem')
+@section('page_title', 'Grafik & Log Aktivitas Sistem')
+@section('page_subtitle', 'Statistik penggunaan 7 hari terakhir dan log aktivitas seluruh peran')
 
 @section('content')
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <a href="{{ route('kepsek.pantau.index') }}" class="btn btn-sm btn-secondary">
+            <i class="fas fa-chalkboard-teacher"></i> Pantau per Guru
+        </a>
+        <a href="{{ route('kepsek.aktivitas.index') }}" class="btn btn-sm btn-primary">
+            <i class="fas fa-chart-line"></i> Grafik &amp; Log Sistem
+        </a>
+    </div>
+
     <div class="grid grid-4" style="margin-bottom:20px">
         <div class="stat-card primary">
             <i class="fas fa-users stat-icon"></i>

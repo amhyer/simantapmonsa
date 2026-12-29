@@ -10,6 +10,15 @@
 @section('page_subtitle', 'Input semua nilai siswa dalam satu halaman')
 
 @section('content')
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <a href="{{ route('guru.input-nilai.index') }}" class="btn btn-sm btn-primary">
+            <i class="fas fa-keyboard"></i> Input Cepat (Per Kelas)
+        </a>
+        <a href="{{ route('guru.nilai.index') }}" class="btn btn-sm btn-secondary">
+            <i class="fas fa-list-ul"></i> Daftar &amp; Riwayat Nilai
+        </a>
+    </div>
+
     @if(! empty($semesterTerkunci))
         <div class="note note-warn" role="status" style="margin-bottom:16px">
             <i class="fas fa-lock"></i> <b>Mode Baca-Saja:</b> Semester aktif saat ini sudah ditutup oleh Admin Sekolah. Nilai tidak dapat ditambah atau diubah sampai dibuka kembali.

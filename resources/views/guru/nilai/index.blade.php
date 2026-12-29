@@ -12,6 +12,15 @@
 @section('content')
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+    <a href="{{ route('guru.input-nilai.index') }}" class="btn btn-sm btn-secondary">
+        <i class="fas fa-keyboard"></i> Input Cepat (Per Kelas)
+    </a>
+    <a href="{{ route('guru.nilai.index') }}" class="btn btn-sm btn-primary">
+        <i class="fas fa-list-ul"></i> Daftar &amp; Riwayat Nilai
+    </a>
+</div>
+
 <div class="grid grid-3" style="margin-bottom:16px">
     <div class="stat-card primary"><div class="stat-value">{{ $siswa->count() }}</div><div class="stat-label">Total Siswa</div></div>
     <div class="stat-card gold"><div class="stat-value">{{ $nilai->count() }}</div><div class="stat-label">Total Penilaian</div></div>

@@ -76,14 +76,24 @@ class MenuNavigationRegressionTest extends TestCase
         $guru = view('guru.partials.sidebar')->render();
         $siswa = view('siswa.partials.sidebar')->render();
         $ortu = view('ortu.partials.sidebar')->render();
+        $superAdmin = view('superadmin.partials.sidebar')->render();
+        $kepsek = view('kepsek.partials.sidebar')->render();
 
-        $this->assertStringContainsString('Monitoring Kesiapan TKA', $guru);
-        $this->assertStringContainsString('Analisis Kognitif Kelas', $guru);
+        $this->assertStringContainsString('Pemantauan Kesiapan TKA', $guru);
+        $this->assertStringContainsString('Rekap Kognitif &amp; Rekomendasi', $guru);
+        $this->assertStringNotContainsString('Monitoring Kesiapan TKA', $guru);
+        $this->assertStringNotContainsString('Analisis Kognitif Kelas', $guru);
         $this->assertStringNotContainsString('Sesi Ujian CBT', $guru);
         $this->assertStringNotContainsString('Dimensi &amp; Kisi-kisi TKA', $guru);
+        $this->assertStringContainsString('Nilai Harian (Input &amp; Daftar)', $guru);
+        $this->assertStringNotContainsString('>Daftar Nilai<', $guru);
         $this->assertStringContainsString('Simulasi TKA Pusmendik', $siswa);
         $this->assertStringNotContainsString('Ujian CBT', $siswa);
+        $this->assertStringContainsString('Kesiapan &amp; Simulasi TKA', $ortu);
         $this->assertStringNotContainsString('Laporan TKA', $ortu);
+        $this->assertStringNotContainsString('Daftarkan Sekolah Baru', $superAdmin);
+        $this->assertStringContainsString('Pantau &amp; Log Aktivitas', $kepsek);
+        $this->assertStringNotContainsString('>Log Aktivitas<', $kepsek);
     }
 
     public function test_menu_asesmen_muncul_saat_flag_aktif(): void

@@ -32,12 +32,11 @@
         ]],
         ['label' => 'ASESMEN', 'items' => [
             ['label' => 'Asesmen & Nilai', 'icon' => 'lucide-clipboard-check', 'open' => true, 'children' => [
-                ['route' => 'guru.input-nilai.index', 'icon' => 'lucide-keyboard', 'label' => 'Input Nilai Cepat'],
+                ['route' => 'guru.input-nilai.index', 'active_routes' => ['guru.input-nilai.*', 'guru.nilai.*'], 'icon' => 'lucide-keyboard', 'label' => 'Nilai Harian (Input & Daftar)'],
                 ['route' => 'guru.nilai-erapor.index', 'icon' => 'lucide-file-text', 'label' => 'Input Nilai e-Rapor'],
                 ['route' => 'guru.p5.index', 'icon' => 'lucide-sparkles', 'label' => 'Input Projek P5'],
                 ['route' => 'guru.cek-penilaian.index', 'icon' => 'lucide-check-circle-2', 'label' => 'Cek Penilaian & Deskripsi'],
                 ['route' => 'guru.kuis.index', 'icon' => 'lucide-clipboard-list', 'label' => 'Kuis & Soal'],
-                ['route' => 'guru.nilai.index', 'icon' => 'lucide-calculator', 'label' => 'Daftar Nilai'],
                 ['route' => 'guru.analisis.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Analisis Belajar'],
             ]],
         ]],
@@ -62,16 +61,14 @@
                 ['route' => 'tryout.sessions.index', 'icon' => 'lucide-calendar-clock', 'label' => 'Sesi Tryout'],
             ]],
             ['label' => 'Kesiapan & Pemetaan TKA', 'icon' => 'lucide-compass', 'open' => request()->routeIs('guru.tka-kesiapan.*', 'guru.tka.index', 'tka.*'), 'children' => [
-                ['route' => 'guru.tka-kesiapan.index', 'kesiapan_tka' => true, 'icon' => 'lucide-compass', 'label' => 'Pemantauan Kesiapan TKA'],
-                ['route' => 'guru.tka.index', 'icon' => 'lucide-gauge', 'label' => 'Monitoring Kesiapan TKA'],
+                ['route' => 'guru.tka-kesiapan.index', 'active_routes' => ['guru.tka-kesiapan.*', 'guru.tka.index'], 'kesiapan_tka' => true, 'icon' => 'lucide-compass', 'label' => 'Pemantauan Kesiapan TKA'],
                 ['route' => 'tka.dimensions.index', 'asesmen' => true, 'icon' => 'lucide-layers', 'label' => 'Dimensi & Kisi-kisi TKA'],
                 ['route' => 'tka.assessments.index', 'asesmen' => true, 'icon' => 'lucide-clipboard-check', 'label' => 'Penilaian Diagnostik TKA'],
             ]],
             ['label' => 'Analisis & Integrasi TKA', 'icon' => 'lucide-award', 'open' => request()->routeIs('guru.tka.daya-serap.*', 'guru.tka.kognitif.*', 'guru.tka.integrasi-erapor.*', 'guru.tka.laporan-kelas.*', 'guru.tka.analysis'), 'children' => [
                 ['route' => 'guru.tka.daya-serap.index', 'icon' => 'lucide-chart-column', 'label' => 'Daya Serap & Benchmark TKA'],
-                ['route' => 'guru.tka.kognitif.index', 'icon' => 'lucide-brain', 'label' => 'Rekap Kognitif & Rekomendasi'],
+                ['route' => 'guru.tka.kognitif.index', 'active_routes' => ['guru.tka.kognitif.*', 'guru.tka.analysis'], 'icon' => 'lucide-brain', 'label' => 'Rekap Kognitif & Rekomendasi'],
                 ['route' => 'guru.tka.laporan-kelas.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Heatmap Kelas TKA'],
-                ['route' => 'guru.tka.analysis', 'icon' => 'lucide-trending-up', 'label' => 'Analisis Kognitif Kelas'],
                 ['route' => 'guru.tka.integrasi-erapor.index', 'icon' => 'lucide-refresh-cw', 'label' => 'Integrasi TKA ke e-Rapor'],
             ]],
         ]],
@@ -95,8 +92,11 @@
             ]],
         ]],
     ];
-    $isActive = function ($route) {
-        return sidebarRouteActive($route);
+    $isItemActive = function (array $item): bool {
+        if (!empty($item['active_routes']) && request()->routeIs(...$item['active_routes'])) {
+            return true;
+        }
+        return isset($item['route']) && sidebarRouteActive($item['route']);
     };
 @endphp
 
@@ -111,17 +111,17 @@
         @continue(($item['kesiapan_tka'] ?? false) && !kesiapanTkaAktif())
         @continue(!isset($item['children']) && !\Illuminate\Support\Facades\Route::has($item['route']))
         @if(isset($item['children']))
-            @php $childActive = collect($item['children'])->contains(fn($c) => (!(($c['asesmen'] ?? false)) || modulAsesmenAktif()) && (!(($c['kesiapan_tka'] ?? false)) || kesiapanTkaAktif()) && $isActive($c['route'])); @endphp
+            @php $childActive = collect($item['children'])->contains(fn($c) => (!(($c['asesmen'] ?? false)) || modulAsesmenAktif()) && (!(($c['kesiapan_tka'] ?? false)) || kesiapanTkaAktif()) && $isItemActive($c)); @endphp
             <x-sidebar-submenu :icon="$item['icon']" :label="$item['label']" :open="$childActive || ($item['open'] ?? false)" :active="$childActive">
                 @foreach($item['children'] as $child)
                     @continue(($child['asesmen'] ?? false) && !modulAsesmenAktif())
                     @continue(($child['kesiapan_tka'] ?? false) && !kesiapanTkaAktif())
                     @continue(!\Illuminate\Support\Facades\Route::has($child['route']))
-                    <x-sidebar-link :href="route($child['route'])" :icon="$child['icon']" :label="$child['label']" :active="$isActive($child['route'])" :sub="true" />
+                    <x-sidebar-link :href="route($child['route'])" :icon="$child['icon']" :label="$child['label']" :active="$isItemActive($child)" :sub="true" />
                 @endforeach
             </x-sidebar-submenu>
         @else
-            <x-sidebar-link :href="route($item['route'])" :icon="$item['icon']" :label="$item['label']" :active="$isActive($item['route'])" />
+            <x-sidebar-link :href="route($item['route'])" :icon="$item['icon']" :label="$item['label']" :active="$isItemActive($item)" />
         @endif
     @endforeach
 @endforeach

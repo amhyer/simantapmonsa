@@ -21,14 +21,16 @@
                 ['route' => 'kepsek.tka-laporan.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Heatmap & Laporan TKA'],
             ]],
             ['label' => 'Aktivitas Sekolah', 'icon' => 'lucide-activity', 'open' => request()->routeIs('kepsek.pantau.*', 'kepsek.kebiasaan.*', 'kepsek.aktivitas.*'), 'children' => [
-                ['route' => 'kepsek.pantau.index', 'icon' => 'lucide-activity', 'label' => 'Pantau Aktivitas'],
+                ['route' => 'kepsek.pantau.index', 'active_routes' => ['kepsek.pantau.*', 'kepsek.aktivitas.*'], 'icon' => 'lucide-activity', 'label' => 'Pantau & Log Aktivitas'],
                 ['route' => 'kepsek.kebiasaan.index', 'icon' => 'lucide-star', 'label' => 'Rekap Kebiasaan'],
-                ['route' => 'kepsek.aktivitas.index', 'icon' => 'lucide-clipboard-list', 'label' => 'Log Aktivitas'],
             ]],
         ]],
     ];
-    $isActive = function ($route) {
-        return sidebarRouteActive($route);
+    $isItemActive = function (array $item): bool {
+        if (!empty($item['active_routes']) && request()->routeIs(...$item['active_routes'])) {
+            return true;
+        }
+        return isset($item['route']) && sidebarRouteActive($item['route']);
     };
 @endphp
 
@@ -41,16 +43,16 @@
         @if(isset($item['children']))
             @php
                 $item['children'] = array_values(array_filter($item['children'], fn($c) => !(($c['kesiapan_tka'] ?? false) && !kesiapanTkaAktif())));
-                $childActive = collect($item['children'])->contains(fn($c) => $isActive($c['route']));
+                $childActive = collect($item['children'])->contains(fn($c) => $isItemActive($c));
             @endphp
             @continue($item['children'] === [])
             <x-sidebar-submenu :icon="$item['icon']" :label="$item['label']" :open="$childActive || ($item['open'] ?? false)" :active="$childActive">
                 @foreach($item['children'] as $child)
-                    <x-sidebar-link :href="route($child['route'])" :icon="$child['icon']" :label="$child['label']" :active="$isActive($child['route'])" :sub="true" />
+                    <x-sidebar-link :href="route($child['route'])" :icon="$child['icon']" :label="$child['label']" :active="$isItemActive($child)" :sub="true" />
                 @endforeach
             </x-sidebar-submenu>
         @else
-            <x-sidebar-link :href="route($item['route'])" :icon="$item['icon']" :label="$item['label']" :active="$isActive($item['route'])" />
+            <x-sidebar-link :href="route($item['route'])" :icon="$item['icon']" :label="$item['label']" :active="$isItemActive($item)" />
         @endif
     @endforeach
 @endforeach

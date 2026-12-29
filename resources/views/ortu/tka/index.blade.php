@@ -10,6 +10,16 @@
 @section('page_subtitle', 'Pantau Riwayat Simulasi, Waktu Pengerjaan, Tingkat Kesulitan, serta Panduan Pendampingan di Rumah')
 
 @section('content')
+    @if(kesiapanTkaAktif())
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+            <a href="{{ route('ortu.tka-kesiapan.index') }}" class="btn btn-sm btn-secondary">
+                <i class="fas fa-compass"></i> Kesiapan Belajar TKA
+            </a>
+            <a href="{{ route('ortu.tka-riwayat.index') }}" class="btn btn-sm btn-primary">
+                <i class="fas fa-brain"></i> Riwayat Simulasi &amp; Kognitif
+            </a>
+        </div>
+    @endif
     @include('ortu.partials.pilih-anak', ['route' => 'ortu.tka-riwayat.index', 'terpilih' => $anak, 'anakList' => $anakList])
 
 

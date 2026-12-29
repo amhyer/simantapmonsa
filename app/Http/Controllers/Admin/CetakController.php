@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Cetak\RaporCetakService;
+use App\Services\PembelajaranMendalam\TandaTanganPdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -269,9 +270,10 @@ class CetakController extends Controller
 
     public static function ambilConfigRapor(?SekolahSettings $sekolah): array
     {
-        $saved = ($sekolah?->pengaturan ?? [])['rapor'] ?? [];
+        $pengaturan = is_array($sekolah?->pengaturan) ? $sekolah->pengaturan : [];
+        $saved = $pengaturan['rapor'] ?? [];
 
-        return array_merge([
+        $config = array_merge([
             'kementerian' => 'Kemendikdasmen',
             'ukuran_kertas' => 'A4',
             'margin_atas_cm' => 1.5,
@@ -280,6 +282,18 @@ class CetakController extends Controller
             'page_break_catatan' => false,
             'ttd_kepsek_data_uri' => null,
         ], is_array($saved) ? $saved : []);
+
+        // Prioritaskan TTD Kepala Sekolah terpusat dari menu "Logo dan TTD" bila tersedia
+        // agar tidak ada duplikasi penyimpanan TTD antara dua menu.
+        if (! empty($pengaturan['ttd_kepsek']) && is_string($pengaturan['ttd_kepsek'])) {
+            $dataUri = app(TandaTanganPdfService::class)
+                ->toDataUri($pengaturan['ttd_kepsek']);
+            if ($dataUri !== null) {
+                $config['ttd_kepsek_data_uri'] = $dataUri;
+            }
+        }
+
+        return $config;
     }
 
     public function kelengkapan(Request $request)

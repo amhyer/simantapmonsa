@@ -124,7 +124,7 @@
                     'badge_type' => $hasCriticalUnread ? 'bad' : 'warn',
                 ],
                 ['route' => 'admin.tagihan.index', 'icon' => 'lucide-receipt', 'label' => 'Tagihan & Langganan'],
-                ['route' => 'admin.profile', 'icon' => 'lucide-id-card', 'label' => 'Profil Akun'],
+                ['route' => 'account.profile.show', 'icon' => 'lucide-id-card', 'label' => 'Profil & Keamanan Akun'],
             ]],
             ['label' => 'INTEGRASI & IMPOR DATA', 'icon' => 'lucide-database-zap', 'children' => [
                 ['route' => 'admin.dapodik.index', 'icon' => 'lucide-refresh-cw', 'label' => 'Dapodik & Impor Data', 'badge' => $lastSyncAt ? \Carbon\Carbon::parse($lastSyncAt)->diffForHumans() : 'Belum sync', 'badge_type' => $lastSyncAt ? 'ok' : 'warn'],

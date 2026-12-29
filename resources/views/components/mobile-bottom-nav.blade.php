@@ -26,7 +26,7 @@
             ['title' => 'Kartu QR', 'route' => route('siswa.kartu.cetak'), 'active' => $isActive('siswa.kartu.*'), 'icon' => 'fas fa-id-card'],
             ['title' => 'Kuis', 'route' => route('siswa.kuis.index'), 'active' => $isActive('siswa.kuis.*'), 'icon' => 'fas fa-clipboard-list'],
             ['title' => 'Nilaiku', 'route' => route('siswa.nilai.index'), 'active' => $isActive('siswa.nilai.*'), 'icon' => 'fas fa-chart-line'],
-            ['title' => 'Profil', 'route' => route('siswa.profil.show'), 'active' => $isActive('siswa.profil.*'), 'icon' => 'fas fa-user'],
+            ['title' => 'Menu', 'route' => '#', 'onclick' => 'toggleSidebar(); return false;', 'active' => false, 'icon' => 'fas fa-bars'],
         ];
     } elseif ($role === 'kepsek') {
         $tabs = array_values(array_filter([

@@ -73,57 +73,30 @@
                     </label>
                 </div>
 
-                <div style="margin-bottom:18px;padding:14px;background:#F8FAFC;border:1px solid #E4E7EC;border-radius:10px">
-                    <label class="form-label" for="ttd_kepsek">Tanda Tangan Digital Kepala Sekolah (PNG/JPG, maks 512 KB)</label>
-                    @if(!empty($raporConfig['ttd_kepsek_data_uri']))
-                        <div style="margin-bottom:10px;display:flex;align-items:center;gap:12px">
-                            <img src="{{ $raporConfig['ttd_kepsek_data_uri'] }}" alt="TTD Kepsek" style="max-height:56px;border:1px solid #CBD5E1;border-radius:6px;padding:4px;background:#fff">
-                            <label style="font-size:12px;color:var(--bad);display:flex;align-items:center;gap:6px;cursor:pointer">
-                                <input type="checkbox" name="hapus_ttd_kepsek" value="1"> Hapus tanda tangan tersimpan
-                            </label>
+                <div style="margin-bottom:18px;padding:14px;background:var(--surface-2, #F8FAFC);border:1px solid var(--border, #E4E7EC);border-radius:10px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+                        <div>
+                            <div style="font-weight:700;font-size:13px;margin-bottom:4px">
+                                <i class="fas fa-signature" style="margin-right:6px;color:var(--navy)"></i>Logo, Stempel &amp; Tanda Tangan Digital
+                            </div>
+                            <div style="font-size:12px;color:var(--muted)">
+                                Unggah TTD Kepala Sekolah ({{ !empty($raporConfig['ttd_kepsek_data_uri']) ? 'sudah terunggah' : 'belum ada' }}) dan TTD Wali Kelas ({{ count($ttdWaliMap ?? []) }}/{{ ($waliKelasList ?? collect())->count() }} wali kelas) dipusatkan di tab <strong>Logo &amp; TTD</strong> agar tidak ada form unggah ganda.
+                            </div>
+                        </div>
+                        <a href="{{ route('admin.referensi.logo-ttd') }}" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-stamp"></i> Kelola Logo &amp; TTD
+                        </a>
+                    </div>
+                    @if(($waliKelasList ?? collect())->isNotEmpty())
+                        <div style="display:flex;flex-wrap:wrap;gap:6px">
+                            @foreach($waliKelasList as $wk)
+                                @php $hasTtd = !empty(($ttdWaliMap ?? [])[(string) $wk->id]); @endphp
+                                <span class="tag {{ $hasTtd ? 'tag-ok' : 'tag-mut' }}" style="font-size:11px">
+                                    {{ $wk->nama_lengkap }} · {{ $hasTtd ? 'TTD siap' : 'belum unggah' }}
+                                </span>
+                            @endforeach
                         </div>
                     @endif
-                    <input id="ttd_kepsek" type="file" name="ttd_kepsek" accept="image/png,image/jpeg" class="form-control">
-                </div>
-
-                <div style="margin-bottom:18px;padding:14px;background:#F8FAFC;border:1px solid #E4E7EC;border-radius:10px">
-                    <div style="font-weight:700;font-size:13px;margin-bottom:8px">
-                        <i class="fas fa-signature" style="margin-right:6px;color:var(--navy)"></i>Tanda Tangan Digital per Wali Kelas (Grid Massal)
-                    </div>
-                    <div class="table-wrapper" style="max-height:260px;overflow-y:auto">
-                        <table style="width:100%;font-size:12px">
-                            <thead>
-                                <tr>
-                                    <th>Wali Kelas / Guru</th>
-                                    <th>Pratinjau TTD</th>
-                                    <th>Unggah Baru (PNG/JPG)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse(($waliKelasList ?? collect()) as $wk)
-                                    @php $wkUri = ($ttdWaliMap ?? [])[(string) $wk->id] ?? null; @endphp
-                                    <tr>
-                                        <td><strong>{{ $wk->nama_lengkap }}</strong></td>
-                                        <td>
-                                            @if($wkUri)
-                                                <img src="{{ $wkUri }}" alt="TTD {{ $wk->nama_lengkap }}" style="max-height:36px;border:1px solid #CBD5E1;border-radius:4px;background:#fff;padding:2px">
-                                                <label style="display:block;font-size:11px;color:var(--bad);cursor:pointer;margin-top:2px">
-                                                    <input type="checkbox" name="hapus_ttd_wali[{{ $wk->id }}]" value="1"> Hapus
-                                                </label>
-                                            @else
-                                                <span style="color:var(--muted)">Belum ada</span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <input type="file" name="ttd_wali[{{ $wk->id }}]" accept="image/png,image/jpeg" class="form-control" style="font-size:11.5px;padding:4px">
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="3" style="text-align:center;color:var(--muted)">Belum ada data guru aktif.</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
                 </div>
 
                 <div style="display:flex;gap:10px;flex-wrap:wrap">

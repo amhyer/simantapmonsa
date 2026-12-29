@@ -11,6 +11,16 @@
 
 @section('content')
 @php use App\Support\KesiapanLabel; @endphp
+@if($peran === 'ortu')
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <a href="{{ route('ortu.tka-kesiapan.index') }}" class="btn btn-sm btn-primary">
+            <i class="fas fa-compass"></i> Kesiapan Belajar TKA
+        </a>
+        <a href="{{ route('ortu.tka-riwayat.index') }}" class="btn btn-sm btn-secondary">
+            <i class="fas fa-brain"></i> Riwayat Simulasi &amp; Kognitif
+        </a>
+    </div>
+@endif
 @include('tka.kesiapan._disclaimer')
 
 @if($peran === 'ortu' && $anakList->count() > 1)

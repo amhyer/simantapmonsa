@@ -12,6 +12,15 @@
 @section('content')
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+    <a href="{{ route('kepsek.pantau.index') }}" class="btn btn-sm btn-primary">
+        <i class="fas fa-chalkboard-teacher"></i> Pantau per Guru
+    </a>
+    <a href="{{ route('kepsek.aktivitas.index') }}" class="btn btn-sm btn-secondary">
+        <i class="fas fa-chart-line"></i> Grafik &amp; Log Sistem
+    </a>
+</div>
+
 <div class="card" style="margin-bottom:16px">
     <div class="card-header"><h3>🔍 Filter</h3></div>
     <div class="card-body">

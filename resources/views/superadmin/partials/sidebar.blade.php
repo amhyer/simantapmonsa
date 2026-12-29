@@ -16,7 +16,6 @@
             ['route' => 'superadmin.billing.index', 'icon' => 'lucide-receipt', 'label' => 'Tagihan & SPJ BOS', 'badge' => $jumlahTagihanVerifikasi > 0 ? (string) $jumlahTagihanVerifikasi : null, 'badgeType' => 'warn'],
             ['route' => 'superadmin.monitoring.index', 'icon' => 'lucide-activity', 'label' => 'Monitoring & Backup'],
             ['route' => 'superadmin.references.index', 'icon' => 'lucide-layers', 'label' => 'Distribusi Referensi Pusat'],
-            ['href' => route('superadmin.tenants.index', ['tambah' => 1]) . '#tambah', 'icon' => 'lucide-plus-circle', 'label' => 'Daftarkan Sekolah Baru'],
         ]],
         ['label' => 'KEAMANAN & SISTEM', 'items' => [
             ['route' => 'superadmin.users.index', 'icon' => 'lucide-users', 'label' => 'Semua Akun Pengguna'],
