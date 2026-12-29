@@ -102,7 +102,7 @@
                                 <td>{{ $row->nomor_ijazah ?? '-' }}</td>
                                 <td>{{ $row->transkrip_nilai_count }} mapel</td>
                                 <td>
-                                    <a href="{{ route('admin.transkrip.cetak.show', $row) }}" data-base-url="{{ route('admin.transkrip.cetak.show', $row) }}" target="_blank" class="btn btn-sm btn-transkrip-cetak">Cetak</a>
+                                    <a href="{{ route('admin.transkrip.cetak.show', $row) }}" data-base-url="{{ route('admin.transkrip.cetak.show', $row) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-transkrip-cetak">Cetak</a>
                                 </td>
                             </tr>
                         @empty

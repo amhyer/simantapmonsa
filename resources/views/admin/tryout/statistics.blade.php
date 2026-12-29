@@ -195,7 +195,7 @@
                             </a>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <a href="{{ route('tryout.packages.index') }}" class="btn btn-outline-secondary w-100" target="_blank">
+                            <a href="{{ route('tryout.packages.index') }}" class="btn btn-outline-secondary w-100" target="_blank" rel="noopener noreferrer">
                                 <i class="fas fa-external-link-alt"></i><br>
                                 View Guru
                             </a>

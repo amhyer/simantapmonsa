@@ -10,7 +10,7 @@
 
 @section('header_actions')
     <a href="{{ route('guru.perangkat.index') }}" class="btn btn-ghost btn-sm">← Kembali</a>
-    <a href="{{ route('guru.perangkat.pdf', $perangkat) }}" target="_blank" class="btn btn-sm">
+    <a href="{{ route('guru.perangkat.pdf', $perangkat) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
         <i class="fas fa-file-pdf"></i> Cetak PDF
     </a>
     @if($isOwner)

@@ -97,7 +97,7 @@
                                         <td>{{ $item->mata_pelajaran }} · {{ $item->kelas }}</td>
                                         <td>{{ $item->alokasi_waktu ?: '-' }}</td>
                                         <td style="text-align:right">
-                                            <a href="{{ route('kepsek.perangkat.pdf', $item) }}" target="_blank" class="btn btn-sm btn-ghost">
+                                            <a href="{{ route('kepsek.perangkat.pdf', $item) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost">
                                                 <i class="fas fa-file-pdf"></i> PDF
                                             </a>
                                         </td>

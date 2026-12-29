@@ -51,7 +51,7 @@
                         <div>
                             <div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">URL Spreadsheet</div>
                             <div style="margin-top:4px">
-                                <a href="{{ $spreadsheetUrl ?? '#' }}" target="_blank" style="color:var(--navy);font-weight:600;font-size:13px;text-decoration:none">
+                                <a href="{{ $spreadsheetUrl ?? '#' }}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-weight:600;font-size:13px;text-decoration:none">
                                     {{ $spreadsheetUrl ?? '—' }}
                                     <i class="fas fa-external-link-alt" style="margin-left:4px;font-size:11px"></i>
                                 </a>

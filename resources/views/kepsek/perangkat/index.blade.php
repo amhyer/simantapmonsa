@@ -61,7 +61,7 @@
                                     <td>{{ $item->mata_pelajaran }} • {{ $item->rombel?->nama_rombel ?? $item->kelas }}</td>
                                     <td><span class="badge {{ $item->status === 'final' ? 'badge-ok' : 'badge-warn' }}">{{ ucfirst($item->status) }}</span></td>
                                     <td style="text-align:right">
-                                        <a href="{{ route('kepsek.perangkat.pdf', $item) }}" target="_blank" class="btn btn-ghost btn-sm">
+                                        <a href="{{ route('kepsek.perangkat.pdf', $item) }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
                                             <i class="fas fa-file-pdf"></i> PDF
                                         </a>
                                     </td>

@@ -30,7 +30,7 @@
                     </div>
                     <div style="margin-bottom:16px">
                         <div style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">URL Spreadsheet</div>
-                        <a href="{{ $sheet['spreadsheet_url'] ?? '#' }}" target="_blank" style="color:var(--navy);font-size:13px;word-break:break-all">
+                        <a href="{{ $sheet['spreadsheet_url'] ?? '#' }}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-size:13px;word-break:break-all">
                             {{ $sheet['spreadsheet_url'] ?? '-' }}
                         </a>
                     </div>

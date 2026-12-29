@@ -131,7 +131,7 @@
                                         <a href="{{ route('guru.perangkat.show', $item) }}" class="btn btn-ghost btn-sm" title="Lihat">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <a href="{{ route('guru.perangkat.pdf', $item) }}" target="_blank" class="btn btn-ghost btn-sm" title="Cetak PDF">
+                                        <a href="{{ route('guru.perangkat.pdf', $item) }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" title="Cetak PDF">
                                             <i class="fas fa-file-pdf"></i>
                                         </a>
                                         <a href="{{ route('guru.perangkat.edit', $item) }}" class="btn btn-ghost btn-sm" title="Ubah">
@@ -193,7 +193,7 @@
                                             <a href="{{ route('guru.perangkat.show', $dok) }}" class="btn btn-ghost btn-sm">
                                                 <i class="fas fa-eye"></i> Lihat
                                             </a>
-                                            <a href="{{ route('guru.perangkat.pdf', $dok) }}" target="_blank" class="btn btn-ghost btn-sm">
+                                            <a href="{{ route('guru.perangkat.pdf', $dok) }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
                                                 <i class="fas fa-file-pdf"></i> PDF
                                             </a>
                                         </td>

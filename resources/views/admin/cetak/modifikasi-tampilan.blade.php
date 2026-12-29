@@ -300,7 +300,7 @@
                     <option value="semester">Mode: Akhir Semester</option>
                     <option value="pts">Mode: Tengah Semester (PTS)</option>
                 </select>
-                <a href="{{ route('admin.cetak.modifikasi-tampilan.preview') }}" target="_blank" class="btn btn-sm btn-primary">
+                <a href="{{ route('admin.cetak.modifikasi-tampilan.preview') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">
                     <i class="fas fa-file-pdf"></i> Pratinjau PDF
                 </a>
             </div>
