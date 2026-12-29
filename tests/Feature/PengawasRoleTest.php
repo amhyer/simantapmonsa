@@ -15,6 +15,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Modules\Tenant\Scopes\TenantScope;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -434,7 +435,7 @@ class PengawasRoleTest extends TestCase
             ])
             ->assertRedirect();
 
-        $visitasiKec2 = VisitasiPengawas::withoutGlobalScope(\App\Modules\Tenant\Scopes\TenantScope::class)
+        $visitasiKec2 = VisitasiPengawas::withoutGlobalScope(TenantScope::class)
             ->where('tenant_id', $sekolahKec2->id)
             ->where('guru_id', $guruKec2->id)
             ->firstOrFail();
