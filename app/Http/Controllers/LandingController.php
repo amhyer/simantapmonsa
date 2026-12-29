@@ -30,6 +30,11 @@ class LandingController extends Controller
         return view('legal.syarat-ketentuan');
     }
 
+    public function offline()
+    {
+        return view('offline');
+    }
+
     public function sitemap(): Response
     {
         $urls = [

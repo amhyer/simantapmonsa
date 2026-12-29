@@ -16,3 +16,11 @@ import AOS from 'aos';
 window.AOS = AOS;
 
 AOS.init({ duration: 800, once: true, offset: 80, easing: 'ease-out-cubic' });
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {
+            // abaikan bila konteks browser tidak mendukung Service Worker
+        });
+    });
+}

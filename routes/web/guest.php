@@ -31,6 +31,7 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/demo', [LandingController::class, 'demo'])->name('demo');
 Route::get('/kebijakan-privasi', [LandingController::class, 'kebijakanPrivasi'])->name('legal.privasi');
 Route::get('/syarat-ketentuan', [LandingController::class, 'syaratKetentuan'])->name('legal.syarat');
+Route::get('/offline', [LandingController::class, 'offline'])->name('offline');
 Route::get('/sitemap.xml', [LandingController::class, 'sitemap'])->name('sitemap');
 
 // TKA Statistics (public view, protected write)
