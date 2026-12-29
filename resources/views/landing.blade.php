@@ -115,6 +115,24 @@
         [data-theme="dark"] #tka-statistik .tka-pie-card { background: #141426; border-color: #2a2a42; }
         .skip-link { position: absolute; top: -48px; left: 16px; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 13px; text-decoration: none; z-index: 2000; transition: top 0.15s ease; }
         .skip-link:focus { top: 12px; outline: 2px solid var(--gold); outline-offset: 2px; }
+        .pricing-section { padding: 80px 40px; background: var(--bg); }
+        .pricing-section .container { max-width: 1200px; margin: 0 auto; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 36px; align-items: stretch; }
+        .pricing-card { background: var(--white); border: 1.5px solid var(--line); border-radius: 18px; padding: 28px 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow); transition: var(--transition); position: relative; }
+        .pricing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .pricing-card.featured { border-color: var(--gold); box-shadow: 0 14px 40px rgba(184, 134, 11, 0.16); }
+        .pricing-badge { position: absolute; top: -12px; right: 20px; background: var(--gold-gradient); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 99px; letter-spacing: 0.4px; text-transform: uppercase; }
+        .pricing-card h3 { font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+        .pricing-card .pricing-desc { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; }
+        .pricing-card .pricing-quota { font-size: 13px; font-weight: 700; color: var(--gold); background: rgba(184,134,11,0.1); padding: 8px 12px; border-radius: 10px; margin-bottom: 18px; }
+        .pricing-features { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+        .pricing-features li { font-size: 13.5px; color: var(--text); display: flex; align-items: flex-start; gap: 8px; }
+        .pricing-features li i { color: #12805C; margin-top: 3px; flex-shrink: 0; }
+        .pricing-note { text-align: center; margin-top: 24px; font-size: 13.5px; color: var(--text-muted); }
+        [data-theme="dark"] .pricing-card { background: #1a1a2e; border-color: #2a2a42; }
+        [data-theme="dark"] .pricing-card.featured { border-color: var(--gold-light); }
+        [data-theme="dark"] .pricing-card h3 { color: #f8fafc; }
+        @media (max-width: 960px) { .pricing-grid { grid-template-columns: 1fr; } .pricing-section { padding: 64px 20px; } }
 
         /* NAVBAR */
         .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 16px 40px; background: transparent; transition: var(--transition); }
@@ -484,6 +502,9 @@
                 <li><a href="#demo">Akses</a></li>
             @endif
             <li><a href="#modules">Modul</a></li>
+            @if(config('simantap.school_registration_enabled', true))
+                <li><a href="#paket">Paket</a></li>
+            @endif
             <li><a href="#dedikasi">Dedikasi & Harapan</a></li>
             <li><a href="#testimonials">Testimoni</a></li>
             <li><a href="#blog">Blog</a></li>
@@ -677,6 +698,83 @@
         </div>
     </div>
 </section>
+
+@if(config('simantap.school_registration_enabled', true))
+@php
+    $trialDays = (int) config('simantap.school_registration_trial_days', 30);
+    $defaultSiswaQuota = (int) config('simantap.school_registration_default_kuota_siswa', 500);
+    $defaultStorageGb = round(((int) config('simantap.school_registration_default_kuota_storage_mb', 2048)) / 1024, 1);
+@endphp
+<!-- PAKET & KUOTA SEKOLAH -->
+<section class="pricing-section" id="paket">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <div class="section-label"><i class="fas fa-layer-group"></i> Paket Layanan Sekolah</div>
+            <h2 class="section-title">Pilihan Paket <span class="highlight">Fleksibel</span> untuk Setiap Jenjang</h2>
+            <p class="section-subtitle">
+                @if($trialDays > 0)
+                    Setiap sekolah baru mendapat masa uji coba gratis {{ $trialDays }} hari untuk mencoba seluruh fitur inti sebelum memilih paket.
+                @else
+                    Dirancang untuk kebutuhan sekolah mandiri hingga jaringan yayasan dan dinas pendidikan.
+                @endif
+            </p>
+        </div>
+
+        <div class="pricing-grid">
+            <div class="pricing-card" data-aos="fade-up">
+                <div>
+                    <h3>Standar</h3>
+                    <p class="pricing-desc">Ideal untuk SD/MI dan sekolah dengan kebutuhan manajemen pembelajaran &amp; e-Rapor inti.</p>
+                    <div class="pricing-quota">Hingga {{ number_format($defaultSiswaQuota, 0, ',', '.') }} siswa &bull; {{ $defaultStorageGb }} GB &bull; 60 AI/hari</div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Portal subdomain khusus sekolah terisolasi</span></li>
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>e-Rapor, Leger, Transkrip &amp; Audit Nilai</span></li>
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Sinkronisasi Dapodik &amp; Backup JSON mandiri</span></li>
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Presensi QR/Geofence, Kelas Digital &amp; 7 Kebiasaan</span></li>
+                    </ul>
+                </div>
+                <a href="{{ route('sekolah.register') }}" class="btn-hero btn-hero-secondary" style="justify-content:center;width:100%">Daftar Uji Coba</a>
+            </div>
+
+            <div class="pricing-card featured" data-aos="fade-up" data-aos-delay="100">
+                <span class="pricing-badge">Paling Populer</span>
+                <div>
+                    <h3>Pro</h3>
+                    <p class="pricing-desc">Untuk SMP/MTs/SMA/MA/SMK yang mengoptimalkan CBT, Tryout TKA, dan AI Perangkat Ajar.</p>
+                    <div class="pricing-quota">Kuota diperluas &bull; Domain Kustom &bull; 250 AI/hari</div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Seluruh fitur Paket Standar + modul CBT &amp; Tryout</span></li>
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Pemantauan Kesiapan &amp; Simulasi Adaptif TKA</span></li>
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Dukungan domain kustom sekolah (<code>.sch.id</code>)</span></li>
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Dokumen Invoice &amp; Kuitansi resmi siap SPJ BOS</span></li>
+                    </ul>
+                </div>
+                <a href="{{ route('sekolah.register') }}" class="btn-hero btn-hero-primary" style="justify-content:center;width:100%">Mulai Sekarang</a>
+            </div>
+
+            <div class="pricing-card" data-aos="fade-up" data-aos-delay="200">
+                <div>
+                    <h3>Enterprise</h3>
+                    <p class="pricing-desc">Solusi skala besar untuk sekolah berkapasitas tinggi, yayasan, atau gugus/kabupaten.</p>
+                    <div class="pricing-quota">Kuota khusus &bull; Prioritas dukungan &bull; 1.000 AI/hari</div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Seluruh fitur Paket Pro + kuota siswa &amp; berkas kustom</span></li>
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Akses Pengawas Sekolah lintas satuan binaan</span></li>
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Pendampingan migrasi Dapodik &amp; aktivasi CBT massal</span></li>
+                        <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>Cadangan terjadwal per-sekolah &amp; dukungan tiket prioritas</span></li>
+                    </ul>
+                </div>
+                <a href="{{ route('sekolah.register') }}" class="btn-hero btn-hero-secondary" style="justify-content:center;width:100%">Ajukan Paket Sekolah</a>
+            </div>
+        </div>
+
+        <p class="pricing-note" data-aos="fade-up">
+            <i class="fas fa-file-invoice" style="color:var(--gold)" aria-hidden="true"></i>
+            Tersedia penerbitan tagihan &amp; bukti pembayaran PDF resmi yang mendukung pelaporan SPJ BOS sekolah.
+        </p>
+    </div>
+</section>
+@endif
 
 <!-- TESTIMONIALS -->
 <section class="testimonials" id="testimonials">

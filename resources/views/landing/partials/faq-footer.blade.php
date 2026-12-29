@@ -64,7 +64,7 @@
                 </div>
                 <p>Situs Mandiri Terintegrasi Aplikasi Pembelajaran — Platform pembelajaran, asesmen, e-Rapor, dan tata kelola sekolah terpadu untuk seluruh jenjang pendidikan.</p>
             </div>
-            <div class="footer-col"><h4>Tentang</h4><a href="#features">Fitur</a><a href="#modules">Modul</a><a href="#dedikasi">Dedikasi & Harapan</a><a href="#testimonials">Testimoni</a><a href="#faq">FAQ</a></div>
+            <div class="footer-col"><h4>Tentang</h4><a href="#features">Fitur</a><a href="#modules">Modul</a>@if(config('simantap.school_registration_enabled', true))<a href="#paket">Paket</a>@endif<a href="#dedikasi">Dedikasi & Harapan</a><a href="#testimonials">Testimoni</a><a href="#faq">FAQ</a></div>
             <div class="footer-col">
                 <h4>Untuk</h4>
                 <a href="{{ route('login') }}">Login</a>
