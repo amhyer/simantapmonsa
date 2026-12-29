@@ -1,2 +1,19 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin/
+Disallow: /guru/
+Disallow: /siswa/
+Disallow: /ortu/
+Disallow: /kepsek/
+Disallow: /pengawas/
+Disallow: /superadmin/
+Disallow: /cbt/
+Disallow: /tryout/
+Disallow: /tka/
+Disallow: /akun/
+Disallow: /media/
+Disallow: /presensi/
+Disallow: /api/
+Disallow: /telescope/
+
+Sitemap: /sitemap.xml

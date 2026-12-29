@@ -1,17 +1,35 @@
 {
   "name": "SIMANTAP — Sistem Informasi Manajemen Terpadu Pembelajaran & Asesmen",
   "short_name": "SIMANTAP",
-  "description": "Sistem Informasi Manajemen Terpadu Pembelajaran & Asesmen Sekolah",
+  "description": "Platform pembelajaran, asesmen TKA/CBT, e-Rapor, dan manajemen sekolah terpadu lintas jenjang",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1F3864",
   "orientation": "portrait-primary",
+  "lang": "id",
   "icons": [
     {
       "src": "/favicon.ico",
       "sizes": "64x64 32x32 24x24 16x16",
       "type": "image/x-icon"
+    },
+    {
+      "src": "/images/logo-128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

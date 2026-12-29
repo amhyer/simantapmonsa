@@ -26,9 +26,12 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-// Landing Page
+// Landing Page & Halaman Publik
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/demo', [LandingController::class, 'demo'])->name('demo');
+Route::get('/kebijakan-privasi', [LandingController::class, 'kebijakanPrivasi'])->name('legal.privasi');
+Route::get('/syarat-ketentuan', [LandingController::class, 'syaratKetentuan'])->name('legal.syarat');
+Route::get('/sitemap.xml', [LandingController::class, 'sitemap'])->name('sitemap');
 
 // TKA Statistics (public view, protected write)
 Route::get('/tka-statistik', [TkaStatsController::class, 'index'])->name('tka.statistik');

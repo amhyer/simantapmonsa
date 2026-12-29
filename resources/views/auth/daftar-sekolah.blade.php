@@ -8,6 +8,8 @@
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <meta name="theme-color" content="#1F3864">
     @vite(['resources/css/auth-screens.css'])
 </head>
 <body>
@@ -177,6 +179,14 @@
                            required minlength="8" placeholder="Ulangi kata sandi">
                 </div>
             </div>
+
+            <p style="font-size:12.5px;color:#475467;line-height:1.55;margin:0 0 14px;text-align:center">
+                Dengan mendaftar, Anda menyetujui
+                <a href="{{ route('legal.syarat') }}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-weight:600">Syarat &amp; Ketentuan</a>
+                serta
+                <a href="{{ route('legal.privasi') }}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-weight:600">Kebijakan Privasi</a>
+                {{ platformBrandName() }}.
+            </p>
 
             <button type="submit" class="btn-submit">
                 ✓ Daftarkan Sekolah Sekarang
