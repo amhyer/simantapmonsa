@@ -49,7 +49,13 @@
         .catatan { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12px; color: #98A2B3; }
         @media (prefers-reduced-motion: no-preference) { .card { animation: naik .25s ease-out; } }
         @keyframes naik { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        html[data-theme="dark"] body { background: #0f172a; color: #f1f5f9; }
+        html[data-theme="dark"] .card { background: #1e293b; border: 1px solid #334155; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+        html[data-theme="dark"] .brand b, html[data-theme="dark"] .kode, html[data-theme="dark"] h1 { color: #f8fafc; }
+        html[data-theme="dark"] p, html[data-theme="dark"] .catatan { color: #94a3b8; border-color: #334155; }
+        html[data-theme="dark"] a.kedua { background: #162033; color: #f1f5f9; border-color: #334155; }
     </style>
+    <script>try{if(window.localStorage.getItem('simantap-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
     <div class="card">

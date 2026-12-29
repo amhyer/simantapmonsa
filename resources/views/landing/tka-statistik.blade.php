@@ -4,6 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Statistik TKA Nasional — {{ platformBrandName() }}</title>
+    <meta name="description" content="Pantau statistik nasional Tes Kemampuan Akademik (TKA) Kemendikdasmen per jenjang, status, moda, dan provinsi melalui {{ platformBrandName() }}.">
+    <link rel="canonical" href="{{ route('tka.statistik') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <meta name="theme-color" content="#1F3864">
     {{-- Font Awesome & gaya lokal dibundel sendiri via Vite — bukan dari
         jsdelivr / cdnjs. Lihat resources/css/tka-statistik.css --}}
     @vite('resources/css/tka-statistik.css')
@@ -11,7 +18,15 @@
     <style>
         :root { --navy: #1F3864; --gold: #B8860B; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; }
+        html[data-theme="dark"] body { background: #0f172a; color: #f1f5f9; }
+        html[data-theme="dark"] .card { background: #1e293b !important; color: #f1f5f9; border: 1px solid #334155 !important; }
+        html[data-theme="dark"] .card-header { background: #162033 !important; border-color: #334155 !important; color: #f8fafc; }
+        html[data-theme="dark"] h3, html[data-theme="dark"] h4, html[data-theme="dark"] h5, html[data-theme="dark"] h6, html[data-theme="dark"] a { color: #f8fafc !important; }
+        html[data-theme="dark"] .text-muted { color: #94a3b8 !important; }
+        html[data-theme="dark"] .table { color: #e2e8f0; }
+        html[data-theme="dark"] .table td, html[data-theme="dark"] .table th { border-color: #334155; }
     </style>
+    <script>try{if(window.localStorage.getItem('simantap-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 </head>
 <body>
 
