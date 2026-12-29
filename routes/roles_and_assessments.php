@@ -70,11 +70,13 @@ Route::middleware(['auth', 'role:siswa', 'force.password.change', 'mfa.setup', '
     Route::post('/kuis/{kuis}/submit', [SiswaKuisController::class, 'submit'])->middleware('throttle:10,1')->name('kuis.submit');
     Route::get('/nilai', [SiswaNilaiController::class, 'index'])->name('nilai.index');
     Route::get('/nilai/{jenis}', [SiswaNilaiController::class, 'detail'])->name('nilai.detail');
-    Route::get('/rapor/capaian', [RaporController::class, 'capaian'])->name('rapor.capaian');
-    Route::get('/rapor/unduh', [RaporController::class, 'unduh'])->name('rapor.unduh');
-    Route::get('/rapor/cetak/akademik', [RaporController::class, 'cetakAkademik'])->name('rapor.cetak.akademik');
-    Route::get('/rapor/cetak/p5', [RaporController::class, 'cetakP5'])->name('rapor.cetak.p5');
-    Route::get('/rapor/cetak/pelengkap', [RaporController::class, 'cetakPelengkap'])->name('rapor.cetak.pelengkap');
+    Route::middleware('tenant.feature:erapor')->group(function () {
+        Route::get('/rapor/capaian', [RaporController::class, 'capaian'])->name('rapor.capaian');
+        Route::get('/rapor/unduh', [RaporController::class, 'unduh'])->name('rapor.unduh');
+        Route::get('/rapor/cetak/akademik', [RaporController::class, 'cetakAkademik'])->name('rapor.cetak.akademik');
+        Route::get('/rapor/cetak/p5', [RaporController::class, 'cetakP5'])->name('rapor.cetak.p5');
+        Route::get('/rapor/cetak/pelengkap', [RaporController::class, 'cetakPelengkap'])->name('rapor.cetak.pelengkap');
+    });
     Route::get('/profil', [ProfilController::class, 'show'])->name('profil.show');
     Route::get('/kartu-identitas', [ProfilController::class, 'kartu'])->name('kartu.cetak');
     Route::get('/profil/edit', [ProfilController::class, 'edit'])->name('profil.edit');
@@ -95,7 +97,7 @@ Route::middleware(['auth', 'role:siswa', 'force.password.change', 'mfa.setup', '
         Route::post('/{id}/submit', [TkaSimulasiController::class, 'submit'])->middleware('throttle:exam-submit')->name('submit');
         Route::get('/{id}/result', [TkaSimulasiController::class, 'result'])->name('result');
     });
-    Route::get('/tka-kesiapan', [KesiapanController::class, 'mandiri'])->name('tka-kesiapan.index');
+    Route::get('/tka-kesiapan', [KesiapanController::class, 'mandiri'])->middleware('tenant.feature:cbt')->name('tka-kesiapan.index');
 });
 
 // ==================== ORANG TUA ROUTES ====================
@@ -109,10 +111,12 @@ Route::middleware(['auth', 'role:ortu', 'force.password.change', 'mfa.setup', 's
     Route::post('/kehadiran/izin', [IzinPresensiController::class, 'store'])->middleware(['semester.open', 'throttle:10,1'])->name('kehadiran.izin.store');
     Route::get('/catatan', [OrtuCatatanController::class, 'index'])->name('catatan.index');
     Route::get('/laporan', [OrtuLaporanController::class, 'index'])->name('laporan.index');
-    Route::get('/tka-riwayat', [TkaRiwayatController::class, 'index'])->name('tka-riwayat.index');
-    Route::get('/tka-riwayat/{simulation}', [TkaRiwayatController::class, 'show'])->name('tka-riwayat.show');
-    Route::post('/tka-riwayat/{simulation}/konfirmasi', [TkaRiwayatController::class, 'konfirmasiBaca'])->middleware('throttle:30,1')->name('tka-riwayat.konfirmasi');
-    Route::get('/tka-kesiapan', [KesiapanController::class, 'mandiri'])->name('tka-kesiapan.index');
+    Route::middleware('tenant.feature:cbt')->group(function () {
+        Route::get('/tka-riwayat', [TkaRiwayatController::class, 'index'])->name('tka-riwayat.index');
+        Route::get('/tka-riwayat/{simulation}', [TkaRiwayatController::class, 'show'])->name('tka-riwayat.show');
+        Route::post('/tka-riwayat/{simulation}/konfirmasi', [TkaRiwayatController::class, 'konfirmasiBaca'])->middleware('throttle:30,1')->name('tka-riwayat.konfirmasi');
+        Route::get('/tka-kesiapan', [KesiapanController::class, 'mandiri'])->name('tka-kesiapan.index');
+    });
 });
 
 // ==================== KEPSEK ROUTES ====================
@@ -127,12 +131,14 @@ Route::middleware(['auth', 'role:kepsek', 'force.password.change', 'mfa.setup', 
     Route::get('/hasil-belajar', [HasilBelajarController::class, 'index'])->name('hasil-belajar.index');
     Route::get('/kebiasaan', [KepsekKebiasaanController::class, 'index'])->name('kebiasaan.index');
     Route::get('/aktivitas', [AktivitasController::class, 'index'])->name('aktivitas.index');
-    Route::get('/tka-laporan', [TkaLaporanController::class, 'index'])->name('tka-laporan.index');
-    Route::get('/tka-laporan/export-csv', [TkaLaporanController::class, 'exportCsv'])->name('tka-laporan.export');
-    Route::get('/tka-daya-serap', [TkaDayaSerapController::class, 'index'])->name('tka-daya-serap.index');
-    Route::get('/tka-daya-serap/ekspor', [TkaDayaSerapController::class, 'exportCsv'])->name('tka-daya-serap.export');
-    Route::get('/tka-kesiapan', [KesiapanController::class, 'index'])->name('tka-kesiapan.index');
-    Route::get('/tka-kesiapan/ekspor', [KesiapanController::class, 'ekspor'])->name('tka-kesiapan.ekspor');
+    Route::middleware('tenant.feature:cbt')->group(function () {
+        Route::get('/tka-laporan', [TkaLaporanController::class, 'index'])->name('tka-laporan.index');
+        Route::get('/tka-laporan/export-csv', [TkaLaporanController::class, 'exportCsv'])->name('tka-laporan.export');
+        Route::get('/tka-daya-serap', [TkaDayaSerapController::class, 'index'])->name('tka-daya-serap.index');
+        Route::get('/tka-daya-serap/ekspor', [TkaDayaSerapController::class, 'exportCsv'])->name('tka-daya-serap.export');
+        Route::get('/tka-kesiapan', [KesiapanController::class, 'index'])->name('tka-kesiapan.index');
+        Route::get('/tka-kesiapan/ekspor', [KesiapanController::class, 'ekspor'])->name('tka-kesiapan.ekspor');
+    });
     Route::get('/perangkat', [PerangkatSupervisiController::class, 'index'])->name('perangkat.index');
     Route::get('/perangkat/{perangkat}/cetak-pdf', [PerangkatSupervisiController::class, 'cetakPdf'])->name('perangkat.pdf');
 
@@ -192,7 +198,7 @@ if (config('simantap.cbt_enabled', false)) {
     // ==================== CBT ROUTES ====================
     // `force.password.change` wajib ada di sini: tanpa itu guru yang masih memakai
     // sandi awal tetap bisa masuk alur ujian, padahal 7 grup route lain menolaknya.
-    Route::middleware(['auth', 'role:guru', 'school.context', 'force.password.change', 'mfa.setup', CbtAccessMiddleware::class])->prefix('cbt')->name('cbt.')->group(function () {
+    Route::middleware(['auth', 'role:guru', 'school.context', 'tenant.feature:cbt', 'force.password.change', 'mfa.setup', CbtAccessMiddleware::class])->prefix('cbt')->name('cbt.')->group(function () {
         // Question Banks
         Route::prefix('question-banks')->name('question-banks.')->group(function () {
             Route::get('/', [CbtQuestionBankController::class, 'index'])->name('index');
@@ -233,7 +239,7 @@ if (config('simantap.cbt_enabled', false)) {
 
     // CBT Student Routes
     // Sama seperti grup guru di atas: sandi awal harus sudah diganti sebelum ujian.
-    Route::middleware(['auth', 'role:siswa', 'school.context', 'force.password.change', 'mfa.setup', CbtAccessMiddleware::class])->prefix('cbt/student')->name('cbt.student.')->group(function () {
+    Route::middleware(['auth', 'role:siswa', 'school.context', 'tenant.feature:cbt', 'force.password.change', 'mfa.setup', CbtAccessMiddleware::class])->prefix('cbt/student')->name('cbt.student.')->group(function () {
         Route::get('/', [CbtStudentController::class, 'index'])->name('index');
         Route::get('/{session}/start', [CbtStudentController::class, 'start'])->name('start');
         Route::post('/{session}/start', [CbtStudentController::class, 'begin'])->name('begin');

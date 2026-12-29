@@ -4,6 +4,7 @@ namespace App\Models\Tka;
 
 use App\Models\Semester;
 use App\Models\Siswa;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -30,6 +31,14 @@ class HistoricalTracking extends Model
                 $model->uuid = Str::uuid();
             }
         });
+    }
+
+    /**
+     * Batasi riwayat TKA hanya ke siswa milik sekolah (tenant) aktif.
+     */
+    public function scopeForSchool(Builder $query): Builder
+    {
+        return $query->whereHas('siswa');
     }
 
     public function siswa(): BelongsTo

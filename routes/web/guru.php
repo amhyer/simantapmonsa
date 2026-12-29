@@ -210,13 +210,15 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
     Route::post('/input-nilai/paste', [InputNilaiController::class, 'pasteFromExcel'])->middleware('throttle:30,1')->name('input-nilai.paste');
 
     // Input Nilai e-Rapor
-    Route::get('/nilai-erapor', [NilaiErapotController::class, 'index'])->name('nilai-erapor.index');
-    Route::post('/nilai-erapor/simpan', [NilaiErapotController::class, 'simpan'])->middleware('throttle:60,1')->name('nilai-erapor.simpan');
-    Route::post('/nilai-erapor/auto-save', [NilaiErapotController::class, 'autoSave'])->middleware('throttle:120,1')->name('nilai-erapor.auto-save');
-    Route::get('/nilai-erapor/deskripsi/{siswaId}', [NilaiErapotController::class, 'deskripsi'])->name('nilai-erapor.deskripsi');
-    Route::get('/nilai-erapor/template', [ImportErapotController::class, 'downloadTemplate'])->name('nilai-erapor.template');
-    Route::post('/nilai-erapor/import', [ImportErapotController::class, 'import'])->middleware('throttle:15,1')->name('nilai-erapor.import');
-    Route::get('/nilai-erapor/export', [ImportErapotController::class, 'export'])->name('nilai-erapor.export');
+    Route::middleware('tenant.feature:erapor')->group(function () {
+        Route::get('/nilai-erapor', [NilaiErapotController::class, 'index'])->name('nilai-erapor.index');
+        Route::post('/nilai-erapor/simpan', [NilaiErapotController::class, 'simpan'])->middleware('throttle:60,1')->name('nilai-erapor.simpan');
+        Route::post('/nilai-erapor/auto-save', [NilaiErapotController::class, 'autoSave'])->middleware('throttle:120,1')->name('nilai-erapor.auto-save');
+        Route::get('/nilai-erapor/deskripsi/{siswaId}', [NilaiErapotController::class, 'deskripsi'])->name('nilai-erapor.deskripsi');
+        Route::get('/nilai-erapor/template', [ImportErapotController::class, 'downloadTemplate'])->name('nilai-erapor.template');
+        Route::post('/nilai-erapor/import', [ImportErapotController::class, 'import'])->middleware('throttle:15,1')->name('nilai-erapor.import');
+        Route::get('/nilai-erapor/export', [ImportErapotController::class, 'export'])->name('nilai-erapor.export');
+    });
 
     // Generate e-Rapor (PDF & Excel)
     Route::prefix('erapor')->name('erapor.')->middleware('tenant.feature:erapor')->group(function () {
@@ -256,19 +258,21 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
     Route::post('/pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 
     // Kesiapan TKA & Inovasi Kognitif
-    Route::get('/tka', [TKAController::class, 'index'])->name('tka.index');
-    Route::get('/tka/analisis', [TKAController::class, 'analysis'])->name('tka.analysis');
-    Route::get('/tka/kognitif', [TkaInovasiController::class, 'kognitifIndex'])->name('tka.kognitif.index');
-    Route::get('/tka/kognitif/{siswaUuid}', [TkaInovasiController::class, 'kognitifShow'])->name('tka.kognitif.show');
-    Route::post('/tka/rekomendasi/generate', [TkaInovasiController::class, 'generateRekomendasi'])->name('tka.rekomendasi.generate');
-    Route::post('/tka/rekomendasi/{recommendation}', [TkaInovasiController::class, 'updateRekomendasi'])->name('tka.rekomendasi.update');
-    Route::get('/tka/integrasi-erapor', [TkaInovasiController::class, 'integrasiErapor'])->name('tka.integrasi-erapor.index');
-    Route::post('/tka/integrasi-erapor/sync', [TkaInovasiController::class, 'syncErapor'])->middleware('throttle:30,1')->name('tka.integrasi-erapor.sync');
-    Route::get('/tka/laporan-kelas', [TkaInovasiController::class, 'laporanKelas'])->name('tka.laporan-kelas.index');
-    Route::get('/tka/daya-serap', [TkaDayaSerapController::class, 'index'])->name('tka.daya-serap.index');
-    Route::get('/tka/daya-serap/ekspor', [TkaDayaSerapController::class, 'exportCsv'])->name('tka.daya-serap.export');
-    Route::get('/tka/{id}', [TKAController::class, 'show'])->name('tka.show');
-    Route::post('/tka', [TKAController::class, 'store'])->name('tka.store');
+    Route::middleware('tenant.feature:cbt')->group(function () {
+        Route::get('/tka', [TKAController::class, 'index'])->name('tka.index');
+        Route::get('/tka/analisis', [TKAController::class, 'analysis'])->name('tka.analysis');
+        Route::get('/tka/kognitif', [TkaInovasiController::class, 'kognitifIndex'])->name('tka.kognitif.index');
+        Route::get('/tka/kognitif/{siswaUuid}', [TkaInovasiController::class, 'kognitifShow'])->name('tka.kognitif.show');
+        Route::post('/tka/rekomendasi/generate', [TkaInovasiController::class, 'generateRekomendasi'])->name('tka.rekomendasi.generate');
+        Route::post('/tka/rekomendasi/{recommendation}', [TkaInovasiController::class, 'updateRekomendasi'])->name('tka.rekomendasi.update');
+        Route::get('/tka/integrasi-erapor', [TkaInovasiController::class, 'integrasiErapor'])->name('tka.integrasi-erapor.index');
+        Route::post('/tka/integrasi-erapor/sync', [TkaInovasiController::class, 'syncErapor'])->middleware('throttle:30,1')->name('tka.integrasi-erapor.sync');
+        Route::get('/tka/laporan-kelas', [TkaInovasiController::class, 'laporanKelas'])->name('tka.laporan-kelas.index');
+        Route::get('/tka/daya-serap', [TkaDayaSerapController::class, 'index'])->name('tka.daya-serap.index');
+        Route::get('/tka/daya-serap/ekspor', [TkaDayaSerapController::class, 'exportCsv'])->name('tka.daya-serap.export');
+        Route::get('/tka/{id}', [TKAController::class, 'show'])->name('tka.show');
+        Route::post('/tka', [TKAController::class, 'store'])->name('tka.store');
+    });
 
     // Pemantauan Kesiapan Siswa Menghadapi TKA Kementerian (kelas 4 → 5 → 6)
     Route::prefix('tka-kesiapan')->name('tka-kesiapan.')->middleware('tenant.feature:cbt')->group(function () {

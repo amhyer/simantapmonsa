@@ -4,6 +4,7 @@ namespace App\Models\Tka;
 
 use App\Models\Siswa;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -32,6 +33,14 @@ class ParentReport extends Model
                 $model->uuid = Str::uuid();
             }
         });
+    }
+
+    /**
+     * Batasi laporan orang tua hanya ke siswa milik sekolah (tenant) aktif.
+     */
+    public function scopeForSchool(Builder $query): Builder
+    {
+        return $query->whereHas('siswa');
     }
 
     public function assessment(): BelongsTo

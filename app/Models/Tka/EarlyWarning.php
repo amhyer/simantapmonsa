@@ -5,6 +5,7 @@ namespace App\Models\Tka;
 use App\Models\Semester;
 use App\Models\Siswa;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -31,6 +32,14 @@ class EarlyWarning extends Model
                 $model->uuid = Str::uuid();
             }
         });
+    }
+
+    /**
+     * Batasi peringatan dini hanya ke siswa milik sekolah (tenant) aktif.
+     */
+    public function scopeForSchool(Builder $query): Builder
+    {
+        return $query->whereHas('siswa');
     }
 
     public function siswa(): BelongsTo

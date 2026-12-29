@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class OrangTuaSiswa extends Model
@@ -18,6 +19,14 @@ class OrangTuaSiswa extends Model
         'tahun_lahir' => 'integer',
         'status_hidup' => 'boolean',
     ];
+
+    /**
+     * Batasi data orang tua hanya ke siswa milik sekolah (tenant) aktif.
+     */
+    public function scopeForSchool(Builder $query): Builder
+    {
+        return $query->whereHas('siswa');
+    }
 
     public function siswa()
     {
