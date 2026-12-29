@@ -18,12 +18,12 @@ class PengawasObservasiScopeService
      */
     public function resolveKecamatan(?SekolahSettings $settings, ?Tenant $tenant = null): string
     {
-        $kec = trim((string) ($settings?->kecamatan ?? ''));
+        $kec = trim((string) ($settings !== null ? ($settings->kecamatan ?? '') : ''));
         if ($kec !== '') {
             return $kec;
         }
 
-        $alamat = trim((string) ($settings?->alamat ?? ''));
+        $alamat = trim((string) ($settings !== null ? ($settings->alamat ?? '') : ''));
         if ($alamat !== '' && preg_match('/\bKec(?:amatan)?\.?\s+([^,\n;]+)/i', $alamat, $m) === 1) {
             $parsed = trim($m[1]);
             if ($parsed !== '') {
@@ -31,7 +31,7 @@ class PengawasObservasiScopeService
             }
         }
 
-        $wilayah = trim((string) ($tenant?->wilayah ?? ''));
+        $wilayah = trim((string) ($tenant !== null ? ($tenant->wilayah ?? '') : ''));
         if ($wilayah !== '') {
             return $wilayah;
         }
@@ -85,10 +85,10 @@ class PengawasObservasiScopeService
 
             return [
                 'id' => (int) $tenant->id,
-                'nama_sekolah' => (string) ($tenant->nama_sekolah ?: ($settings?->nama_sekolah ?: 'Satuan Pendidikan')),
-                'npsn' => (string) ($tenant->npsn ?: ($settings?->npsn ?? '')),
+                'nama_sekolah' => (string) ($tenant->nama_sekolah ?: ($settings !== null ? ($settings->nama_sekolah ?: 'Satuan Pendidikan') : 'Satuan Pendidikan')),
+                'npsn' => (string) ($tenant->npsn ?: ($settings !== null ? ($settings->npsn ?? '') : '')),
                 'kecamatan' => $kecamatan,
-                'kepala_sekolah' => trim((string) ($settings?->kepala_sekolah ?? '')),
+                'kepala_sekolah' => trim((string) ($settings !== null ? ($settings->kepala_sekolah ?? '') : '')),
             ];
         })->values();
 
@@ -133,40 +133,54 @@ class PengawasObservasiScopeService
                 ->get(['guru_id', 'tanggal_visitasi'])
                 ->groupBy('guru_id');
 
-        $list = $kepsekUsers->map(function (User $u) use ($visitasiByUser): array {
+        $items = [];
+        foreach ($kepsekUsers as $u) {
             /** @var Collection<int, VisitasiPengawas> $visits */
             $visits = $visitasiByUser->get($u->id) ?? collect();
             $latest = $visits->first();
-            $terakhirVisitasi = null;
-            if ($latest instanceof VisitasiPengawas && $latest->tanggal_visitasi !== null) {
-                $terakhirVisitasi = $latest->tanggal_visitasi->format('d/m/Y');
-            }
+            $terakhirVisitasi = $latest instanceof VisitasiPengawas
+                ? $latest->tanggal_visitasi->format('d/m/Y')
+                : null;
 
-            return [
-                'id' => (int) $u->id,
-                'nama_lengkap' => (string) $u->nama_lengkap,
-                'nip' => (string) ($u->nip ?? ''),
-                'jumlah_visitasi' => $visits->count(),
-                'terakhir_visitasi' => $terakhirVisitasi,
-                'has_account' => true,
-            ];
-        })->values();
+            $items[] = $this->formatKepsekSasaran(
+                (int) $u->id,
+                (string) $u->nama_lengkap,
+                (string) ($u->nip ?? ''),
+                $visits->count(),
+                $terakhirVisitasi,
+                true,
+            );
+        }
 
-        if ($list->isEmpty()) {
-            $namaKepsekSetting = trim((string) ($sekolah?->kepala_sekolah ?? ''));
+        if ($items === []) {
+            $namaKepsekSetting = trim((string) ($sekolah !== null ? ($sekolah->kepala_sekolah ?? '') : ''));
             if ($namaKepsekSetting !== '') {
-                $list->push([
-                    'id' => null,
-                    'nama_lengkap' => $namaKepsekSetting,
-                    'nip' => '',
-                    'jumlah_visitasi' => 0,
-                    'terakhir_visitasi' => null,
-                    'has_account' => false,
-                ]);
+                $items[] = $this->formatKepsekSasaran(null, $namaKepsekSetting, '', 0, null, false);
             }
         }
 
-        return $list;
+        return new Collection($items);
+    }
+
+    /**
+     * @return array{id: int|null, nama_lengkap: string, nip: string, jumlah_visitasi: int, terakhir_visitasi: string|null, has_account: bool}
+     */
+    private function formatKepsekSasaran(
+        ?int $id,
+        string $namaLengkap,
+        string $nip,
+        int $jumlahVisitasi,
+        ?string $terakhirVisitasi,
+        bool $hasAccount,
+    ): array {
+        return [
+            'id' => $id,
+            'nama_lengkap' => $namaLengkap,
+            'nip' => $nip,
+            'jumlah_visitasi' => $jumlahVisitasi,
+            'terakhir_visitasi' => $terakhirVisitasi,
+            'has_account' => $hasAccount,
+        ];
     }
 
     /**

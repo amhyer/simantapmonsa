@@ -324,6 +324,7 @@ class PengawasRoleTest extends TestCase
         Siswa::create([
             'tenant_id' => $this->tenant->id,
             'guru_id' => $this->guru->id,
+            'nis' => '20260099',
             'nama_peserta_didik' => 'Siswa Rahasia Jangan Tampil',
             'kelas' => '1',
             'jenis_kelamin' => 'L',
