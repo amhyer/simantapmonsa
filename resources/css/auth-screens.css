@@ -551,3 +551,14 @@
             border-bottom-color: #334155;
             color: #94a3b8;
         }
+        html[data-theme="dark"] .auth-footer-links a {
+            color: #93c5fd;
+        }
+        html[data-theme="dark"] .auth-footer-links a:hover {
+            color: #bfdbfe;
+        }
+        html[data-theme="dark"] .demo-box {
+            background: #162033;
+            border-color: #334155;
+            color: #cbd5e1;
+        }

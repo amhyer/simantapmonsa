@@ -231,12 +231,13 @@
                                 @php
                                     $vKec = ($v->tenant_id !== null && isset($kecamatanMap[(int) $v->tenant_id]))
                                         ? $kecamatanMap[(int) $v->tenant_id]
-                                        : ($v->tenant?->wilayah ?: 'Belum Diisi');
+                                        : ($v->tenant?->wilayah ?: ($activeKecamatan ?? 'Belum Diisi'));
+                                    $vSekolah = $v->tenant?->nama_sekolah ?? ($sekolah->nama_sekolah ?? 'Satuan Pendidikan Binaan');
                                 @endphp
                                 <tr>
                                     <td style="white-space:nowrap">{{ $v->tanggal_visitasi->format('d/m/Y') }}</td>
                                     <td>
-                                        <div style="font-weight:600">{{ $v->tenant?->nama_sekolah ?? 'Satuan Pendidikan Binaan' }}</div>
+                                        <div style="font-weight:600">{{ $vSekolah }}</div>
                                         <div style="font-size:11px;color:var(--muted, #667085)">Kec. {{ $vKec }}</div>
                                     </td>
                                     <td>{{ $v->jenisLabel() }}</td>

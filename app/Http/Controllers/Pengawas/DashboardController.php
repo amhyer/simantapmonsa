@@ -315,9 +315,16 @@ class DashboardController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $sekolah = $this->ctx->sekolah($tenantId);
+        $activeKecamatan = $tenantId !== null && isset($scopeInfo['kecamatan_map'][$tenantId])
+            ? $scopeInfo['kecamatan_map'][$tenantId]
+            : $this->observasiScope->resolveKecamatan($sekolah, null);
+
         return view('pengawas.visitasi.index', [
             'tahunAjaran' => $tahunAjaran,
             'semester' => $semester,
+            'sekolah' => $sekolah,
+            'activeKecamatan' => $activeKecamatan,
             'activeTenantId' => $tenantId,
             'sekolahBinaanList' => $scopeInfo['sekolah_list'],
             'kecamatanList' => $scopeInfo['kecamatan_list'],
