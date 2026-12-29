@@ -3,8 +3,8 @@
 **Situs Mandiri Terintegrasi Aplikasi Pembelajaran** — satu ekosistem untuk tiga agenda
 sekolah: **TKA**, **Pembelajaran Mendalam**, dan **Manajemen Kelas**.
 
-Dipakai oleh enam peran: **Admin**, **Guru**, **Siswa**, **Orang Tua**, **Kepala Sekolah**,
-dan **Tenaga Kependidikan**.
+Dipakai oleh delapan peran: **Super Admin**, **Admin**, **Guru**, **Siswa**, **Orang Tua**, **Kepala Sekolah**,
+**Tenaga Kependidikan**, dan **Pengawas Sekolah**.
 
 | | |
 |---|---|
@@ -79,7 +79,8 @@ CI terdiri dari dua workflow:
   dan E2E Playwright terautentikasi (CBT/Tryout/TKA).
 - `.github/workflows/ci.yml` — smoke test produksi: `composer install --no-dev`,
   generasi `config/route/view/event` cache (memastikan `php artisan route:cache`
-  tetap bisa dijalankan), plus audit Composer/NPM yang bersifat *advisory*.
+  tetap bisa dijalankan), audit keamanan Composer/NPM yang bersifat *blocking*,
+  serta pemindaian rahasia Gitleaks.
   Dependabot (`.github/dependabot.yml`) membuka PR pembaruan mingguan/bulanan.
 
 ---
