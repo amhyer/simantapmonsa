@@ -18,11 +18,32 @@
     <meta property="og:description" content="Satu ekosistem untuk tiga agenda sekolah: TKA, Pembelajaran Mendalam, dan Manajemen Kelas untuk seluruh jenjang pendidikan.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url('/') }}">
-    
+    <meta property="og:image" content="{{ asset('images/logo.png') }}">
+    <meta property="og:locale" content="id_ID">
+
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $brandName }} - Platform Pembelajaran Terintegrasi">
     <meta name="twitter:description" content="Satu ekosistem untuk tiga agenda sekolah: TKA, Pembelajaran Mendalam, dan Manajemen Kelas.">
+    <meta name="twitter:image" content="{{ asset('images/logo.png') }}">
+
+    <link rel="canonical" href="{{ url('/') }}">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <meta name="theme-color" content="#1F3864">
+
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'SoftwareApplication',
+            'name' => $brandName,
+            'applicationCategory' => 'EducationalApplication',
+            'operatingSystem' => 'Web',
+            'url' => url('/'),
+            'image' => asset('images/logo.png'),
+            'inLanguage' => 'id',
+            'description' => $brandName.' menyatukan TKA, Pembelajaran Mendalam, e-Rapor, CBT/Tryout, Kelas Digital, dan Manajemen Sekolah dalam satu platform terpadu.',
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
     
     <title>{{ $brandName }} - Situs Mandiri Terintegrasi Aplikasi Pembelajaran | {{ $landingSubtitle }}</title>
     
@@ -77,6 +98,23 @@
         [data-theme="dark"] .quiz-option.selected { background: rgba(184, 134, 11, 0.22); border-color: var(--gold-light); }
         [data-theme="dark"] .hero { background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #1a1a2e 100%); }
         [data-theme="dark"] .hero-content h1 { color: #f0f0f0; }
+        [data-theme="dark"] #tka-statistik .tka-filter-bar,
+        [data-theme="dark"] #tka-statistik .tka-stat-card,
+        [data-theme="dark"] #tka-statistik .tka-card { background: #1a1a2e; border-color: #2a2a42; }
+        [data-theme="dark"] #tka-statistik .tka-stat-value,
+        [data-theme="dark"] #tka-statistik .tka-card-header h6,
+        [data-theme="dark"] #tka-statistik .tka-tab.active,
+        [data-theme="dark"] #tka-statistik .tka-tab:hover,
+        [data-theme="dark"] #tka-statistik .tka-pie-card .tka-pie-title,
+        [data-theme="dark"] #tka-statistik table.tka-tbl tbody td:first-child,
+        [data-theme="dark"] #tka-statistik table.tka-tbl tbody tr.tka-total-row td { color: #f8fafc; }
+        [data-theme="dark"] #tka-statistik .tka-tab.active::after { background: var(--gold-light); }
+        [data-theme="dark"] #tka-statistik table.tka-tbl tbody tr:hover { background: rgba(255,255,255,0.04); }
+        [data-theme="dark"] #tka-statistik table.tka-tbl tbody tr.tka-total-row { background: rgba(184,134,11,0.16); }
+        [data-theme="dark"] #tka-statistik .tka-filter-bar select { background-color: #141426; color: #e8e8f0; border-color: #2a2a42; }
+        [data-theme="dark"] #tka-statistik .tka-pie-card { background: #141426; border-color: #2a2a42; }
+        .skip-link { position: absolute; top: -48px; left: 16px; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 13px; text-decoration: none; z-index: 2000; transition: top 0.15s ease; }
+        .skip-link:focus { top: 12px; outline: 2px solid var(--gold); outline-offset: 2px; }
 
         /* NAVBAR */
         .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 16px 40px; background: transparent; transition: var(--transition); }
@@ -426,6 +464,7 @@
     @vite('resources/js/charts.js')
 </head>
 <body>
+<a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
 <!-- NAVBAR -->
 <nav class="navbar" id="navbar">
@@ -471,6 +510,7 @@
 </nav>
 
 <!-- HERO -->
+<main id="main-content">
 <section class="hero" id="hero">
     <div class="container">
         <div class="hero-content" data-aos="fade-up" data-aos-duration="800">
@@ -568,8 +608,8 @@
 <section class="stats-section" id="stats">
     <div class="container">
         <div class="stats-grid">
-            <div class="stat-item" data-aos="fade-up"><div class="number" data-count="7" data-suffix="">0</div><div class="label">Modul Utama</div></div>
-            <div class="stat-item" data-aos="fade-up" data-aos-delay="100"><div class="number" data-count="6" data-suffix="">0</div><div class="label">Peran Pengguna</div></div>
+            <div class="stat-item" data-aos="fade-up"><div class="number" data-count="11" data-suffix="">0</div><div class="label">Modul Terpadu</div></div>
+            <div class="stat-item" data-aos="fade-up" data-aos-delay="100"><div class="number" data-count="8" data-suffix="">0</div><div class="label">Peran Pengguna</div></div>
             <div class="stat-item" data-aos="fade-up" data-aos-delay="200"><div class="number" data-count="7" data-suffix="">0</div><div class="label">Kebiasaan Harian</div></div>
             <div class="stat-item" data-aos="fade-up" data-aos-delay="300"><div class="number" data-count="8" data-suffix="">0</div><div class="label">Dimensi Profil Lulusan</div></div>
         </div>
@@ -616,15 +656,16 @@
         </div>
         <div class="modules-grid">
             @foreach([
-                ['📚', 'Materi Ajar', 'Susun materi dengan prinsip pembelajaran mendalam: berkesadaran, bermakna, dan menggembirakan.'],
-                ['🌱', 'Profil Lulusan', '8 dimensi Profil Lulusan dengan skala 1-4. Penilaian karakter terintegrasi.'],
-                ['📝', 'Kuis & Soal', 'Buat kuis dengan soal pilihan ganda dan isian singkat. Otomatis masuk ke nilai.'],
-                ['📏', 'Kesiapan TKA', 'Latihan TKA dengan stimulus soal grup. Pemetaan level pemahaman, aplikasi, dan penalaran.'],
-                ['🗓️', 'Kehadiran', 'Presensi harian dengan rekapitulasi H/S/I/A per siswa. Laporan otomatis.'],
-                ['🗒️', 'Catatan Siswa', 'Catatan apresiasi, perhatian, dan umum. Terbaca oleh orang tua.'],
+                ['📋', 'e-Rapor & Transkrip Ijazah', 'Input nilai formatif/sumatif, audit perubahan nilai berantai hash, cetak rapor PDF, leger, dan transkrip ijazah.'],
+                ['🖥️', 'CBT, Tryout & Simulasi TKA', 'Bank soal, sesi ujian terpantau anti-kecurangan, analisis butir soal, dan simulasi adaptif TKA Pusmendik.'],
+                ['🏫', 'Kelas Digital (E-Learning)', 'Ruang belajar terstruktur per modul dan pertemuan, lampiran materi, pengumpulan tugas siswa, dan penilaian daring.'],
+                ['✨', 'Perangkat Ajar & AI Gemini', 'Susun CP, TP, ATP, Prota, Prosem, KKTP, Modul Ajar, dan Jurnal Mengajar dengan bantuan AI Pembelajaran Mendalam.'],
+                ['🌱', 'Profil Lulusan & Kokurikuler P5', '8 dimensi Profil Lulusan skala 1–4, tema & kelompok projek P5, serta penilaian karakter terintegrasi.'],
+                ['📍', 'Presensi QR, Geofence & Mesin', 'Presensi pegawai berbasis geofence GPS, scan kartu QR siswa, izin daring orang tua, dan sinkron mesin fingerprint ZKTeco.'],
+                ['🔄', 'Integrasi Dapodik & Multi-Sekolah', 'Tarik data Dapodik via bridge lokal atau WebService, isolasi multi-tenant lintas jenjang SD–SLB, dan backup mandiri.'],
                 ['🏡', '7 Kebiasaan Anak Indonesia Hebat', 'Laporan harian dari orang tua: Bangun Pagi, Beribadah, Berolahraga, Makan Sehat, Gemar Belajar, Bermasyarakat, Tidur Cepat.'],
             ] as $i => $modul)
-                <div class="module-card" data-aos="fade-up" data-aos-delay="{{ $i * 100 }}" style="{{ $i === 6 ? 'grid-column: span 2;' : '' }}">
+                <div class="module-card" data-aos="fade-up" data-aos-delay="{{ min($i * 80, 480) }}">
                     <div class="icon">{{ $modul[0] }}</div>
                     <div class="content">
                         <h4>{{ $modul[1] }}</h4>
@@ -912,6 +953,7 @@
 </style>
 
 @include('landing.partials.tka-statistik')
+</main>
 
 @include('landing.partials.faq-footer')
 
@@ -1174,9 +1216,13 @@ var tkaJenjangMap = {
     'Sekolah Khusus': ['SLB', 'Ponpes']
 };
 function tkaFilterChanged() {
-    var jenjang = document.getElementById('tkaFilterJenjang').value;
-    var rows = document.querySelectorAll('#tka-statistik .tka-tbl tbody tr:not(.tka-total-row)');
-    rows.forEach(function(row) {
+    var propEl = document.getElementById('tkaFilterProp');
+    var jenjangEl = document.getElementById('tkaFilterJenjang');
+    var prop = propEl ? propEl.value : 'all';
+    var jenjang = jenjangEl ? jenjangEl.value : 'all';
+
+    var jenjangRows = document.querySelectorAll('#tka-statistik .tka-tbl:not(#tka-table-provinsi) tbody tr:not(.tka-total-row)');
+    jenjangRows.forEach(function(row) {
         var name = row.querySelector('td') ? row.querySelector('td').textContent.trim() : '';
         var show = true;
         if (jenjang !== 'all') {
@@ -1186,9 +1232,17 @@ function tkaFilterChanged() {
         row.style.display = show ? '' : 'none';
     });
     // Update total row
-    var totalRows = document.querySelectorAll('#tka-statistik .tka-tbl tbody tr.tka-total-row');
+    var totalRows = document.querySelectorAll('#tka-statistik .tka-tbl:not(#tka-table-provinsi) tbody tr.tka-total-row');
     totalRows.forEach(function(tr) {
         tr.style.display = (jenjang !== 'all') ? 'none' : '';
+    });
+
+    // Filter tabel Rekap per Provinsi berdasarkan pilihan Provinsi
+    var provRows = document.querySelectorAll('#tka-table-provinsi tbody tr');
+    provRows.forEach(function(row) {
+        var kd = row.getAttribute('data-kd-prop') || '';
+        var show = (prop === 'all' || kd === prop);
+        row.style.display = show ? '' : 'none';
     });
 }
 function tkaResetFilter() {

@@ -270,7 +270,7 @@
             <div class="tka-card mb-4" data-aos="fade-up" data-aos-delay="300">
                 <div class="tka-card-header"><i class="fas fa-map-marked-alt"></i> <h6>Rekap per Provinsi</h6></div>
                 <div class="table-wrapper">
-                    <table class="table tka-tbl mb-0">
+                    <table id="tka-table-provinsi" class="table tka-tbl mb-0">
                         <thead>
                             <tr>
                                 <th class="text-center">No</th>
@@ -295,7 +295,7 @@
                                     $online = $fmtNum($w['jm_online'] ?? 0);
                                     $pct = $sek > 0 ? round($daf / $sek * 100, 1) : 0;
                                 @endphp
-                                <tr>
+                                <tr data-kd-prop="{{ $w['kd_prop'] ?? '' }}">
                                     <td>{{ $i + 1 }}</td>
                                     <td style="text-align:left !important;font-weight:600;color:var(--navy)">{{ $w['nm_prop'] ?? '-' }}</td>
                                     <td>{{ formatAngka($sek) }}</td>
@@ -318,10 +318,10 @@
                 <a href="{{ route('tka.statistik') }}" class="btn-hero btn-hero-secondary">
                     <i class="fas fa-chart-line"></i> Lihat Statistik Lengkap
                 </a>
-                <a href="https://tka.kemendikdasmen.go.id/hasiltka/" target="_blank" class="btn-hero btn-hero-primary" style="margin-left:8px">
+                <a href="https://tka.kemendikdasmen.go.id/hasiltka/" target="_blank" rel="noopener noreferrer" class="btn-hero btn-hero-primary" style="margin-left:8px">
                     <i class="fas fa-search"></i> Cek Hasil TKA Sekolah
                 </a>
-                <a href="https://tka.kemendikdasmen.go.id" target="_blank" class="btn-hero btn-hero-secondary" style="margin-left:8px">
+                <a href="https://tka.kemendikdasmen.go.id" target="_blank" rel="noopener noreferrer" class="btn-hero btn-hero-secondary" style="margin-left:8px">
                     <i class="fas fa-external-link-alt"></i> Situs Resmi TKA
                 </a>
             </div>

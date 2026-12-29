@@ -72,7 +72,7 @@
                     <a href="{{ route('sekolah.register') }}">Pendaftaran Akun Sekolah</a>
                 @endif
             </div>
-            <div class="footer-col"><h4>Bantuan</h4><a href="#how-it-works">Panduan Memulai</a><a href="#faq">Pertanyaan Umum</a><a href="https://github.com/amhyer/simantapmonsa" target="_blank" rel="noopener noreferrer">Repositori GitHub</a></div>
+            <div class="footer-col"><h4>Bantuan &amp; Legal</h4><a href="#how-it-works">Panduan Memulai</a><a href="#faq">Pertanyaan Umum</a><a href="{{ route('legal.privasi') }}">Kebijakan Privasi</a><a href="{{ route('legal.syarat') }}">Syarat &amp; Ketentuan</a><a href="https://github.com/amhyer/simantapmonsa" target="_blank" rel="noopener noreferrer">Repositori GitHub</a></div>
         </div>
         <div class="footer-bottom">
             <span>&copy; {{ date('Y') }} {{ $brandName }} — {{ $isMultiSchoolLanding ? 'Platform Pendidikan Multi-Sekolah (Diinisiasi dari Bimtek BBGTK Sulawesi Selatan)' : 'UPTD SD Negeri Unggulan Mongisidi 1 & Tim Kerja 4 BBGTK Sulawesi Selatan' }}</span>
