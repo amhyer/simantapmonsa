@@ -174,17 +174,19 @@ class TryoutStudentController extends Controller
                     ->with('success', 'Tryout berhasil diselesaikan');
             }
 
-            $subjects = $result->session->package->subjects()->with(['questions'])->get();
+            $subjects = $result->session->package->subjects()->with(['questions', 'mataPelajaran'])->get();
+            $answersBySubject = StudentAnswer::where('tryout_session_id', $result->tryout_session_id)
+                ->where('siswa_id', $result->siswa_id)
+                ->where('attempt_number', $result->attempt_number)
+                ->get()
+                ->groupBy('tryout_subject_id');
+
             $detailNilaiMapel = [];
             $totalScore = 0;
             $maxScore = 0;
 
             foreach ($subjects as $subject) {
-                $answers = StudentAnswer::where('tryout_session_id', $result->tryout_session_id)
-                    ->where('siswa_id', $result->siswa_id)
-                    ->where('attempt_number', $result->attempt_number)
-                    ->where('tryout_subject_id', $subject->id)
-                    ->get();
+                $answers = $answersBySubject->get($subject->id, collect());
 
                 $subjectScore = $answers->sum('poin_diperoleh');
                 $subjectMax = $subject->questions->sum('poin');

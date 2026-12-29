@@ -50,7 +50,7 @@ class KebiasaanController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'siswa_id' => 'required|exists:siswa,id',
+            'siswa_id' => 'required|integer',
             'tanggal' => 'required|date',
             'bangun_pagi' => 'nullable|integer|min:0|max:4',
             'beribadah' => 'nullable|integer|min:0|max:4',
@@ -59,7 +59,7 @@ class KebiasaanController extends Controller
             'gemar_belajar' => 'nullable|integer|min:0|max:4',
             'bermasyarakat' => 'nullable|integer|min:0|max:4',
             'tidur_cepat' => 'nullable|integer|min:0|max:4',
-            'catatan' => 'nullable|string',
+            'catatan' => 'nullable|string|max:1000',
         ]);
 
         if (! in_array((int) $validated['siswa_id'], $this->anakIds(), true)) {

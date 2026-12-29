@@ -47,7 +47,7 @@ Route::middleware(['auth', 'role:super_admin', 'force.password.change', 'mfa.set
     Route::post('/tagihan', [PlatformBillingController::class, 'store'])->middleware('throttle:20,1')->name('billing.store');
     Route::post('/tagihan/{invoice}/verifikasi', [PlatformBillingController::class, 'verify'])->middleware('throttle:30,1')->name('billing.verify');
     Route::get('/tagihan/{invoice}/bukti', [PlatformBillingController::class, 'downloadProof'])->name('billing.proof');
-    Route::get('/tagihan/{invoice}/pdf', [PlatformBillingController::class, 'cetakPdf'])->name('billing.pdf');
+    Route::get('/tagihan/{invoice}/pdf', [PlatformBillingController::class, 'cetakPdf'])->middleware('throttle:20,1')->name('billing.pdf');
 
     Route::get('/referensi', [PlatformReferenceController::class, 'index'])->name('references.index');
     Route::get('/referensi/mapel', [PlatformReferenceController::class, 'redirectToIndex']);

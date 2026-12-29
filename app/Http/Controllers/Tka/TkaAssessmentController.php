@@ -154,26 +154,45 @@ class TkaAssessmentController extends Controller
                 'skor_per_dimensi' => array_values($skorPerDimensi),
             ]);
 
-            // Create responses
+            // Create responses (batch insert 1 query)
+            $now = now();
+            $responseRows = [];
             foreach ($validated['responses'] as $response) {
-                AssessmentResponse::create([
-                    'uuid' => Str::uuid(),
+                $responseRows[] = [
+                    'uuid' => (string) Str::uuid(),
                     'assessment_id' => $assessment->id,
                     'assessment_item_id' => $response['assessment_item_id'],
                     'skor' => $response['skor'],
                     'catatan_guru' => $response['catatan_guru'] ?? null,
-                ]);
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
+            if ($responseRows !== []) {
+                AssessmentResponse::insert($responseRows);
+            }
+
+            // Pre-fetch previous tracking & dimensions in 2 batch queries (eliminasi N+1)
+            $dimIds = array_keys($skorPerDimensi);
+            $previousTrackingByDim = $dimIds === []
+                ? collect()
+                : HistoricalTracking::where('siswa_id', $validated['siswa_id'])
+                    ->whereIn('dimension_id', $dimIds)
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->get()
+                    ->unique('dimension_id')
+                    ->keyBy('dimension_id');
+            $dimensionsById = $dimIds === []
+                ? collect()
+                : Dimension::whereIn('id', $dimIds)->get()->keyBy('id');
 
             // Track historical data
             foreach ($skorPerDimensi as $dimId => $data) {
                 $avgDimScore = $data['maksimal'] > 0 ? ($data['total_skor'] / $data['maksimal'] * 4) : 0;
 
                 // Get previous score for comparison
-                $previousTracking = HistoricalTracking::where('siswa_id', $validated['siswa_id'])
-                    ->where('dimension_id', $dimId)
-                    ->latest()
-                    ->first();
+                $previousTracking = $previousTrackingByDim->get($dimId);
 
                 $perubahan = null;
                 $trend = null;
@@ -194,8 +213,8 @@ class TkaAssessmentController extends Controller
                 ]);
 
                 // Create early warning if score below threshold
-                $dimension = Dimension::find($dimId);
-                if ($avgDimScore < $dimension->threshold_siap && $statusKesiapan !== 'sangat_siap') {
+                $dimension = $dimensionsById->get($dimId);
+                if ($dimension !== null && $avgDimScore < $dimension->threshold_siap && $statusKesiapan !== 'sangat_siap') {
                     $tingkat = 'rendah';
                     if ($avgDimScore < 2.0) {
                         $tingkat = 'kritis';

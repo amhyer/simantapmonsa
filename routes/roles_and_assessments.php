@@ -73,9 +73,9 @@ Route::middleware(['auth', 'role:siswa', 'force.password.change', 'mfa.setup', '
     Route::middleware('tenant.feature:erapor')->group(function () {
         Route::get('/rapor/capaian', [RaporController::class, 'capaian'])->name('rapor.capaian');
         Route::get('/rapor/unduh', [RaporController::class, 'unduh'])->name('rapor.unduh');
-        Route::get('/rapor/cetak/akademik', [RaporController::class, 'cetakAkademik'])->name('rapor.cetak.akademik');
-        Route::get('/rapor/cetak/p5', [RaporController::class, 'cetakP5'])->name('rapor.cetak.p5');
-        Route::get('/rapor/cetak/pelengkap', [RaporController::class, 'cetakPelengkap'])->name('rapor.cetak.pelengkap');
+        Route::get('/rapor/cetak/akademik', [RaporController::class, 'cetakAkademik'])->middleware('throttle:20,1')->name('rapor.cetak.akademik');
+        Route::get('/rapor/cetak/p5', [RaporController::class, 'cetakP5'])->middleware('throttle:20,1')->name('rapor.cetak.p5');
+        Route::get('/rapor/cetak/pelengkap', [RaporController::class, 'cetakPelengkap'])->middleware('throttle:20,1')->name('rapor.cetak.pelengkap');
     });
     Route::get('/profil', [ProfilController::class, 'show'])->name('profil.show');
     Route::get('/kartu-identitas', [ProfilController::class, 'kartu'])->name('kartu.cetak');
@@ -145,7 +145,7 @@ Route::middleware(['auth', 'role:kepsek', 'force.password.change', 'mfa.setup', 
     // Sprint 2: Supervisi Pembelajaran Mendalam Kepala Sekolah (+ Persetujuan Digital)
     Route::prefix('supervisi-pm')->name('supervisi-pm.')->group(function () {
         Route::get('/', [SupervisiPmController::class, 'index'])->name('index');
-        Route::get('/rekap-pdf', [SupervisiPmController::class, 'cetakRekapPdf'])->name('pdf');
+        Route::get('/rekap-pdf', [SupervisiPmController::class, 'cetakRekapPdf'])->middleware('throttle:15,1')->name('pdf');
         Route::get('/guru/{guru:uuid}', [SupervisiPmController::class, 'show'])->name('show');
         Route::post('/guru/{guru:uuid}/keputusan', [SupervisiPmController::class, 'simpanKeputusan'])
             ->middleware(['semester.open', 'throttle:30,1'])
@@ -189,7 +189,7 @@ Route::middleware(['auth', 'role:pengawas', 'force.password.change', 'mfa.setup'
     Route::delete('/tanda-tangan', [PengawasDashboardController::class, 'tandaTanganHapus'])->middleware('throttle:20,1')->name('ttd.hapus');
 
     // Generator 1-Klik Laporan Kepengawasan Semester PDF
-    Route::get('/laporan-semester-pdf', [PengawasDashboardController::class, 'cetakLaporanSemesterPdf'])->name('laporan.pdf');
+    Route::get('/laporan-semester-pdf', [PengawasDashboardController::class, 'cetakLaporanSemesterPdf'])->middleware('throttle:15,1')->name('laporan.pdf');
 });
 
 // ==================== CBT (PILIHAN GANDA) ====================
@@ -348,8 +348,8 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:admin',
     });
 
     // Export & Reports
-    Route::post('/export', [TkaAdminController::class, 'export'])->name('export');
-    Route::post('/generate-report', [TkaAdminController::class, 'generateReport'])->name('generate-report');
+    Route::post('/export', [TkaAdminController::class, 'export'])->middleware('throttle:15,1')->name('export');
+    Route::post('/generate-report', [TkaAdminController::class, 'generateReport'])->middleware('throttle:15,1')->name('generate-report');
     Route::get('/kognitif-siswa', [TkaLaporanSekolahController::class, 'kognitifIndex'])->name('kognitif.index');
     Route::get('/kognitif-siswa/{siswaUuid}', [TkaLaporanSekolahController::class, 'kognitifShow'])->name('kognitif.show');
     Route::get('/laporan-kelas', [TkaLaporanSekolahController::class, 'laporanKelas'])->name('laporan-kelas.index');
@@ -403,7 +403,7 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:guru', 
     Route::get('/assessments/siswa/{siswaId}', [TkaAssessmentController::class, 'bySiswa'])->name('assessments.by-siswa');
 
     // Generate Parent Report
-    Route::post('/assessments/{assessment}/generate-report', [TkaParentController::class, 'generateReport'])->name('assessments.generate-report');
+    Route::post('/assessments/{assessment}/generate-report', [TkaParentController::class, 'generateReport'])->middleware('throttle:15,1')->name('assessments.generate-report');
 });
 
 // TKA Parent Routes

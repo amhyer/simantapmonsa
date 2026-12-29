@@ -254,7 +254,7 @@ class SiswaController extends Controller
     public function impor(Request $request)
     {
         $request->validate([
-            'csv' => 'required|string',
+            'csv' => 'required|string|max:500000',
         ]);
 
         $rows = explode("\n", trim($request->csv));

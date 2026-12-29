@@ -167,7 +167,7 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
         Route::post('/generate/batch', [GeneratorBatchController::class, 'generateBatch'])->middleware('throttle:15,1')->name('generate.batch');
         Route::post('/generate/rpm-ai', [GeneratorBatchController::class, 'generateRpmAi'])->middleware('throttle:15,1')->name('generate.rpm-ai');
         Route::post('/generate/jurnal-ai', [GeneratorBatchController::class, 'generateJurnalAi'])->middleware('throttle:15,1')->name('generate.jurnal-ai');
-        Route::get('/bundel-pdf', [GeneratorBatchController::class, 'cetakBundelSemesterPdf'])->name('bundel.pdf');
+        Route::get('/bundel-pdf', [GeneratorBatchController::class, 'cetakBundelSemesterPdf'])->middleware('throttle:15,1')->name('bundel.pdf');
 
         // Fase 3: Kokurikuler Pembelajaran Mendalam
         Route::get('/kokurikuler', [KokurikulerPmController::class, 'index'])->name('kokurikuler.index');
@@ -263,7 +263,7 @@ Route::middleware(['auth', 'role:guru', 'force.password.change', 'mfa.setup', 's
         Route::get('/tka/analisis', [TKAController::class, 'analysis'])->name('tka.analysis');
         Route::get('/tka/kognitif', [TkaInovasiController::class, 'kognitifIndex'])->name('tka.kognitif.index');
         Route::get('/tka/kognitif/{siswaUuid}', [TkaInovasiController::class, 'kognitifShow'])->name('tka.kognitif.show');
-        Route::post('/tka/rekomendasi/generate', [TkaInovasiController::class, 'generateRekomendasi'])->name('tka.rekomendasi.generate');
+        Route::post('/tka/rekomendasi/generate', [TkaInovasiController::class, 'generateRekomendasi'])->middleware('throttle:15,1')->name('tka.rekomendasi.generate');
         Route::post('/tka/rekomendasi/{recommendation}', [TkaInovasiController::class, 'updateRekomendasi'])->name('tka.rekomendasi.update');
         Route::get('/tka/integrasi-erapor', [TkaInovasiController::class, 'integrasiErapor'])->name('tka.integrasi-erapor.index');
         Route::post('/tka/integrasi-erapor/sync', [TkaInovasiController::class, 'syncErapor'])->middleware('throttle:30,1')->name('tka.integrasi-erapor.sync');
