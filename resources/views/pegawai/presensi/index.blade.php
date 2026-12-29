@@ -11,7 +11,7 @@
     @endif
 @endsection
 @section('page_title', 'Presensi Mandiri & Kartu Identitas')
-@section('page_subtitle', 'Pindai mandiri Kartu Identitas Anda saat jam masuk & pulang atau catat melalui lokasi sekolah')
+@section('page_subtitle', 'Pindai QR kartu atau catat presensi di lokasi sekolah')
 
 @section('header_actions')
     <a href="{{ route('presensi.pegawai.kartu') }}" class="btn btn-sm">🖨️ Cetak Kartu Identitas Saya</a>

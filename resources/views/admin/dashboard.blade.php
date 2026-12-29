@@ -64,7 +64,7 @@
         </div>
         <form method="POST" action="{{ route('admin.peta-kelas.toggle-kunci-semua') }}" style="margin:0">
             @csrf
-            <button type="submit" class="btn btn-sm" style="background:#fff;color:{{ $kunciGlobal ? 'var(--bad)' : '#065F46' }};font-weight:700;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.15)">
+            <button type="submit" class="btn btn-sm btn-banner-contrast" style="background:#fff;color:{{ $kunciGlobal ? 'var(--bad)' : '#065F46' }};font-weight:700;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.15)">
                 <i class="fas {{ $kunciGlobal ? 'fa-unlock' : 'fa-lock' }}" style="margin-right:6px"></i>
                 {{ $kunciGlobal ? 'Buka Input Nilai' : 'Tutup Input Nilai' }}
             </button>
