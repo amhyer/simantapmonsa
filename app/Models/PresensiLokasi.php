@@ -12,14 +12,12 @@ class PresensiLokasi extends Model
     protected $table = 'presensi_lokasi';
 
     protected $fillable = [
-        'tenant_id',
         'nama',
         'latitude',
         'longitude',
         'radius_meter',
         'akurasi_maksimal_meter',
         'aktif',
-        'dibuat_oleh',
     ];
 
     protected function casts(): array

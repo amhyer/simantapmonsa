@@ -1219,7 +1219,7 @@ class ModelMassAssignmentHardeningTest extends TestCase
         ]);
 
         TenantContext::run($tenantA->id, function () use ($adminA): void {
-            PresensiLokasi::create([
+            PresensiLokasi::forceCreate([
                 'nama' => 'Halaman Sekolah A',
                 'latitude' => -5.147665,
                 'longitude' => 119.432732,
@@ -2346,5 +2346,49 @@ class ModelMassAssignmentHardeningTest extends TestCase
         } finally {
             Carbon::setTestNow();
         }
+    }
+
+    public function test_presensi_lokasi_melindungi_tenant_id_dan_dibuat_oleh_dari_mass_assignment(): void
+    {
+        $fillable = (new PresensiLokasi)->getFillable();
+        $this->assertNotContains('tenant_id', $fillable);
+        $this->assertNotContains('dibuat_oleh', $fillable);
+
+        $tenantA = Tenant::create([
+            'nama_sekolah' => 'SDN Lokasi MA A',
+            'npsn' => '40320091',
+            'subdomain' => 'lokasi-ma-a',
+            'aktif' => true,
+        ]);
+        $tenantB = Tenant::create([
+            'nama_sekolah' => 'SDN Lokasi MA B',
+            'npsn' => '40320092',
+            'subdomain' => 'lokasi-ma-b',
+            'aktif' => true,
+        ]);
+
+        $adminA = User::factory()->admin()->create(['tenant_id' => $tenantA->id]);
+        $adminB = User::factory()->admin()->create(['tenant_id' => $tenantB->id]);
+
+        $this->actingAs($adminA)
+            ->withSession(['active_tenant_id' => $tenantA->id])
+            ->post(route('admin.presensi.lokasi.store'), [
+                'nama' => 'Gerbang Utama',
+                'latitude' => -5.147665,
+                'longitude' => 119.432732,
+                'radius_meter' => 100,
+                'akurasi_maksimal_meter' => 50,
+                'aktif' => true,
+                'tenant_id' => $tenantB->id,
+                'dibuat_oleh' => $adminB->id,
+            ])
+            ->assertRedirect(route('admin.presensi.index'));
+
+        $lokasi = PresensiLokasi::withoutGlobalScopes()
+            ->where('nama', 'Gerbang Utama')
+            ->firstOrFail();
+
+        $this->assertSame($tenantA->id, (int) $lokasi->tenant_id);
+        $this->assertSame($adminA->id, (int) $lokasi->dibuat_oleh);
     }
 }

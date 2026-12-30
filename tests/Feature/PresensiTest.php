@@ -242,7 +242,7 @@ class PresensiTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $tendik = User::factory()->tendik()->create();
-        $zone = PresensiLokasi::create([
+        $zone = PresensiLokasi::forceCreate([
             'nama' => 'Gerbang sekolah',
             'latitude' => -5.147665,
             'longitude' => 119.432732,
@@ -284,7 +284,7 @@ class PresensiTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $teacher = User::factory()->guru()->create();
-        PresensiLokasi::create([
+        PresensiLokasi::forceCreate([
             'nama' => 'Titik akurasi tinggi tetapi jauh',
             'latitude' => -5.200000,
             'longitude' => 119.500000,
@@ -293,7 +293,7 @@ class PresensiTest extends TestCase
             'aktif' => true,
             'dibuat_oleh' => $admin->id,
         ]);
-        PresensiLokasi::create([
+        PresensiLokasi::forceCreate([
             'nama' => 'Titik yang sesuai GPS',
             'latitude' => -5.147665,
             'longitude' => 119.432732,
@@ -339,7 +339,7 @@ class PresensiTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $teacher = User::factory()->guru()->create();
-        PresensiLokasi::create([
+        PresensiLokasi::forceCreate([
             'nama' => 'Sekolah',
             'latitude' => -5.147665,
             'longitude' => 119.432732,
