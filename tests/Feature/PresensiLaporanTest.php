@@ -322,6 +322,53 @@ class PresensiLaporanTest extends TestCase
         $resLaporan->assertSee('value="2026-10-31"', false);
     }
 
+    public function test_ekspor_csv_mensanitasi_formula_injection_pada_pegawai_dan_siswa(): void
+    {
+        $guruFormula = User::factory()->guru()->create([
+            'nama_lengkap' => '=CMD|"/C calc"!A0',
+            'nip' => '+628123456',
+        ]);
+        $siswaFormula = Siswa::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_peserta_didik' => '@SUM(A1:A2)',
+            'nis' => '-1002',
+            'nisn' => "\t0011223345",
+            'kelas' => '=6.A',
+            'jenis_kelamin' => 'L',
+            'aktif' => true,
+        ]);
+        Kehadiran::create([
+            'siswa_id' => $siswaFormula->id,
+            'guru_id' => $guruFormula->id,
+            'tanggal' => '2026-10-19',
+            'status' => 'I',
+            'keterangan' => '=HYPERLINK("https://evil.example","klik")',
+        ]);
+
+        $resPegawai = $this->actingAs($this->admin)->get(route('admin.presensi.laporan.export', [
+            'kategori' => 'guru',
+            'periode' => 'harian',
+            'tanggal' => '2026-10-19',
+        ]));
+        $resPegawai->assertOk();
+        $csvPegawai = $resPegawai->streamedContent();
+        $this->assertStringContainsString("'=CMD|", $csvPegawai);
+        $this->assertStringContainsString("'+628123456", $csvPegawai);
+
+        $resSiswa = $this->actingAs($this->admin)->get(route('admin.presensi.laporan.export', [
+            'kategori' => 'siswa',
+            'periode' => 'harian',
+            'tanggal' => '2026-10-19',
+        ]));
+        $resSiswa->assertOk();
+        $csvSiswa = $resSiswa->streamedContent();
+        $this->assertStringContainsString("'@SUM(A1:A2)", $csvSiswa);
+        $this->assertStringContainsString("'-1002", $csvSiswa);
+        $this->assertStringContainsString("'\t0011223345", $csvSiswa);
+        $this->assertStringContainsString("'=6.A", $csvSiswa);
+        $this->assertStringContainsString("'=HYPERLINK(", $csvSiswa);
+    }
+
     public function test_non_admin_tidak_bisa_akses_laporan_presensi(): void
     {
         $this->actingAs($this->guru)->get(route('admin.presensi.laporan'))

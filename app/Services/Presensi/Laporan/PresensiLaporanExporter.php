@@ -2,6 +2,7 @@
 
 namespace App\Services\Presensi\Laporan;
 
+use App\Support\InitialPassword;
 use Illuminate\Support\Carbon;
 
 class PresensiLaporanExporter
@@ -38,17 +39,17 @@ class PresensiLaporanExporter
             foreach ($data['rows'] as $i => $row) {
                 fputcsv($handle, [
                     $i + 1,
-                    $row['user']->nama_lengkap,
-                    $row['user']->nip ?: '-',
-                    $row['peran_label'],
+                    $this->sanitizeCell($row['user']->nama_lengkap),
+                    $this->sanitizeCell($row['user']->nip ?: '-'),
+                    $this->sanitizeCell($row['peran_label']),
                     $params['tanggal'],
-                    ucfirst(str_replace('_', ' ', $row['status'])),
+                    $this->sanitizeCell(ucfirst(str_replace('_', ' ', (string) $row['status']))),
                     $row['jam_masuk'],
                     $row['jam_pulang'],
                     $row['durasi_hari'],
                     $row['durasi_minggu'],
                     $row['durasi_tahun'],
-                    $row['metode'],
+                    $this->sanitizeCell($row['metode']),
                 ]);
             }
         } elseif ($periode === 'bulanan') {
@@ -63,9 +64,9 @@ class PresensiLaporanExporter
             foreach ($data['rows'] as $i => $row) {
                 fputcsv($handle, [
                     $i + 1,
-                    $row['user']->nama_lengkap,
-                    $row['user']->nip ?: '-',
-                    $row['peran_label'],
+                    $this->sanitizeCell($row['user']->nama_lengkap),
+                    $this->sanitizeCell($row['user']->nip ?: '-'),
+                    $this->sanitizeCell($row['peran_label']),
                     $bulanTahun,
                     $row['hadir_bulan'],
                     $row['terlambat_bulan'],
@@ -88,9 +89,9 @@ class PresensiLaporanExporter
             foreach ($data['rows'] as $i => $row) {
                 fputcsv($handle, [
                     $i + 1,
-                    $row['user']->nama_lengkap,
-                    $row['user']->nip ?: '-',
-                    $row['peran_label'],
+                    $this->sanitizeCell($row['user']->nama_lengkap),
+                    $this->sanitizeCell($row['user']->nip ?: '-'),
+                    $this->sanitizeCell($row['peran_label']),
                     $params['tahun'],
                     $row['hadir_tahun'],
                     $row['terlambat_tahun'],
@@ -121,15 +122,15 @@ class PresensiLaporanExporter
             foreach ($data['rows'] as $i => $row) {
                 fputcsv($handle, [
                     $i + 1,
-                    $row['siswa']->nisn ?: '-',
-                    $row['siswa']->nis ?: '-',
-                    $row['siswa']->nama_peserta_didik,
-                    $row['kelas'],
+                    $this->sanitizeCell($row['siswa']->nisn ?: '-'),
+                    $this->sanitizeCell($row['siswa']->nis ?: '-'),
+                    $this->sanitizeCell($row['siswa']->nama_peserta_didik),
+                    $this->sanitizeCell($row['kelas']),
                     $params['tanggal'],
-                    $row['status'],
+                    $this->sanitizeCell($row['status']),
                     $row['jam_masuk'],
-                    $row['metode'],
-                    $row['keterangan'],
+                    $this->sanitizeCell($row['metode']),
+                    $this->sanitizeCell($row['keterangan']),
                 ]);
             }
         } elseif ($periode === 'bulanan') {
@@ -142,10 +143,10 @@ class PresensiLaporanExporter
             foreach ($data['rows'] as $i => $row) {
                 fputcsv($handle, [
                     $i + 1,
-                    $row['siswa']->nisn ?: '-',
-                    $row['siswa']->nis ?: '-',
-                    $row['siswa']->nama_peserta_didik,
-                    $row['kelas'],
+                    $this->sanitizeCell($row['siswa']->nisn ?: '-'),
+                    $this->sanitizeCell($row['siswa']->nis ?: '-'),
+                    $this->sanitizeCell($row['siswa']->nama_peserta_didik),
+                    $this->sanitizeCell($row['kelas']),
                     $bulanTahun,
                     $row['hadir_bulan'],
                     $row['sakit_bulan'],
@@ -163,10 +164,10 @@ class PresensiLaporanExporter
             foreach ($data['rows'] as $i => $row) {
                 fputcsv($handle, [
                     $i + 1,
-                    $row['siswa']->nisn ?: '-',
-                    $row['siswa']->nis ?: '-',
-                    $row['siswa']->nama_peserta_didik,
-                    $row['kelas'],
+                    $this->sanitizeCell($row['siswa']->nisn ?: '-'),
+                    $this->sanitizeCell($row['siswa']->nis ?: '-'),
+                    $this->sanitizeCell($row['siswa']->nama_peserta_didik),
+                    $this->sanitizeCell($row['kelas']),
                     $params['tahun'],
                     $row['hadir_tahun'],
                     $row['sakit_tahun'],
@@ -176,5 +177,15 @@ class PresensiLaporanExporter
                 ]);
             }
         }
+    }
+
+    private function sanitizeCell(mixed $value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str === '' || $str === '-') {
+            return $str;
+        }
+
+        return InitialPassword::sanitizeCsvCell($str);
     }
 }
