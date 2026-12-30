@@ -229,10 +229,12 @@ class BackupController extends Controller
 
                 return redirect()->route('admin.backup.index')->with('success', $ringkasan);
             } catch (\Throwable $e) {
-                Log::error('Restore backup e-Rapor (.xsp) gagal: '.$e->getMessage());
+                Log::error('Restore backup e-Rapor (.xsp) gagal: '.$e->getMessage(), [
+                    'exception' => $e,
+                ]);
 
                 return redirect()->route('admin.backup.index')
-                    ->with('error', 'Restore file e-Rapor (.xsp) gagal: '.$e->getMessage());
+                    ->with('error', 'Restore file e-Rapor (.xsp) gagal. Tidak ada data yang diubah; periksa format dan keutuhan file backup.');
             }
         }
 

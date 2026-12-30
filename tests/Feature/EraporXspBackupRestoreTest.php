@@ -451,4 +451,33 @@ class EraporXspBackupRestoreTest extends TestCase
         $this->assertSame(0, Siswa::where('nisn', '3134999823')->count());
         $this->assertSame(0, NilaiErapot::count());
     }
+
+    public function test_restore_xsp_gagal_tidak_membocorkan_pesan_exception_internal_ke_pengguna(): void
+    {
+        $admin = User::factory()->create([
+            'peran' => 'admin',
+            'aktif' => true,
+            'force_password_change' => false,
+        ]);
+
+        $this->app->bind(EraporXspBackupService::class, fn () => new class extends EraporXspBackupService
+        {
+            public function restoreFromXsp(string $xspPath, ?int $tenantId = null): array
+            {
+                throw new \RuntimeException('SQLSTATE[42P01]: rahasia-skema-internal');
+            }
+        });
+
+        $file = UploadedFile::fake()->create('corrupt.xsp', 4, 'application/octet-stream');
+
+        $response = $this->actingAs($admin)->post(route('admin.backup.import'), [
+            'backup_file' => $file,
+        ]);
+
+        $response->assertRedirect(route('admin.backup.index'));
+        $error = (string) session('error');
+        $this->assertStringContainsString('Restore file e-Rapor (.xsp) gagal.', $error);
+        $this->assertStringNotContainsString('SQLSTATE', $error);
+        $this->assertStringNotContainsString('rahasia-skema-internal', $error);
+    }
 }
