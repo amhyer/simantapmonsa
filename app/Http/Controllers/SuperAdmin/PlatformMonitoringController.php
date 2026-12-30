@@ -162,17 +162,17 @@ class PlatformMonitoringController extends Controller
 
     public function triggerBackup(Tenant $tenant): RedirectResponse
     {
-        dispatch_sync(new ExportBackupJob((int) $tenant->id));
+        dispatch(new ExportBackupJob((int) $tenant->id));
 
         AktivitasService::auditPlatform(
             'Backup Terpusat oleh Super Admin',
-            "Super Admin membuat arsip cadangan data untuk sekolah '{$tenant->nama_sekolah}' (NPSN: {$tenant->npsn}).",
+            "Super Admin menjadwalkan arsip cadangan data untuk sekolah '{$tenant->nama_sekolah}' (NPSN: {$tenant->npsn}).",
             (int) $tenant->id,
             'tenants',
             $tenant->id
         );
 
-        return back()->with('success', "Cadangan data (backup JSON) untuk '{$tenant->nama_sekolah}' berhasil dibuat dan tersimpan di folder isolasi sekolah.");
+        return back()->with('success', "Permintaan backup data untuk '{$tenant->nama_sekolah}' sedang diproses di latar belakang. Berkas akan tersimpan di folder isolasi sekolah.");
     }
 
     public function updateFeatures(Request $request, Tenant $tenant): RedirectResponse

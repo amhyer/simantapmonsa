@@ -12,11 +12,12 @@ class TkaController extends Controller
     ) {}
 
     /**
-     * Get cached TKA statistics for landing page.
+     * Get cached TKA statistics for public statistics page without triggering
+     * synchronous external HTTP fetches on cache miss.
      */
     public function index()
     {
-        $data = $this->tkaService->get();
+        $data = $this->tkaService->getCached();
 
         return view('landing.tka-statistik', [
             'tka' => $data,
@@ -24,11 +25,11 @@ class TkaController extends Controller
     }
 
     /**
-     * Get TKA statistics as JSON (for AJAX).
+     * Get cached TKA statistics as JSON (for AJAX).
      */
     public function api(): JsonResponse
     {
-        $data = $this->tkaService->get();
+        $data = $this->tkaService->getCached();
 
         return response()->json($data);
     }

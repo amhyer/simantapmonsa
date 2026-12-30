@@ -8,6 +8,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Admin\InitialPasswordExportService;
 use App\Support\InitialPassword;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Cache;
@@ -15,13 +16,15 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
-class ProsesAkunMassalJob implements ShouldQueue
+class ProsesAkunMassalJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 1;
 
     public int $timeout = 300;
+
+    public int $uniqueFor = 300;
 
     /** @var array<int, int> */
     public array $backoff = [30, 120, 300];
@@ -39,6 +42,17 @@ class ProsesAkunMassalJob implements ShouldQueue
         $this->requestData = $requestData;
         $this->tenantId = $tenantId ?? TenantContext::id();
         $this->adminId = $adminId ?? (auth()->id() !== null ? (int) auth()->id() : null);
+    }
+
+    public function uniqueId(): string
+    {
+        $ids = array_values(array_unique(array_map('intval', (array) ($this->requestData['siswa_ids'] ?? []))));
+        sort($ids);
+        $buatOrtu = (int) ($this->requestData['buat_ortu'] ?? false);
+        $buatSiswa = (int) ($this->requestData['buat_siswa'] ?? true);
+        $fingerprint = hash('sha256', implode(',', $ids).'|'.$buatOrtu.'|'.$buatSiswa);
+
+        return 'proses-akun-massal:'.($this->tenantId ?? 'single').':'.$fingerprint;
     }
 
     public static function exportCacheKey(int $adminId, ?int $tenantId = null): string

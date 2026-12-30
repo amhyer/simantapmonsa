@@ -13,16 +13,25 @@ class PerkembanganController extends Controller
     public function index()
     {
         $tren = NilaiErapot::whereNotNull('nilai_akhir')
+            ->selectRaw(
+                'tahun_ajaran, semester, COUNT(*) as jumlah, SUM(nilai_akhir) as total_nilai, SUM(CASE WHEN predikat IS NULL OR predikat <> ? THEN 1 ELSE 0 END) as tuntas',
+                ['D']
+            )
+            ->groupBy('tahun_ajaran', 'semester')
+            ->toBase()
             ->get()
-            ->groupBy(function ($n) {
-                return ($n->tahun_ajaran ?? '-').' '.ucfirst($n->semester ?? '-');
+            ->groupBy(function (object $row): string {
+                return ($row->tahun_ajaran ?? '-').' '.ucfirst((string) ($row->semester ?? '-'));
             })
-            ->map(function ($items, $label) {
+            ->map(function ($items, string $label): array {
+                $jumlah = (int) $items->sum('jumlah');
+                $totalNilai = (float) $items->sum('total_nilai');
+
                 return [
                     'label' => $label,
-                    'jumlah' => $items->count(),
-                    'rata' => round($items->avg('nilai_akhir'), 2),
-                    'tuntas' => $items->where('predikat', '!=', 'D')->count(),
+                    'jumlah' => $jumlah,
+                    'rata' => $jumlah > 0 ? round($totalNilai / $jumlah, 2) : 0.0,
+                    'tuntas' => (int) $items->sum('tuntas'),
                 ];
             })
             ->sortKeys()
@@ -43,23 +52,40 @@ class PerkembanganController extends Controller
         if ($kelasFilter) {
             $query->where('kelas', $kelasFilter);
         }
-        $nilai = $query->get();
-        $total = $nilai->count();
 
-        $sebaran = collect(['A', 'B', 'C', 'D'])->mapWithKeys(function ($p) use ($nilai, $total) {
-            $jml = $nilai->where('predikat', $p)->count();
+        $sebaranRows = (clone $query)
+            ->selectRaw('predikat, COUNT(*) as jumlah')
+            ->groupBy('predikat')
+            ->toBase()
+            ->get();
+        $total = (int) $sebaranRows->sum('jumlah');
+        $sebaranByPredikat = [];
+        foreach ($sebaranRows as $row) {
+            if ($row->predikat !== null) {
+                $sebaranByPredikat[(string) $row->predikat] = (int) $row->jumlah;
+            }
+        }
+
+        $sebaran = collect(['A', 'B', 'C', 'D'])->mapWithKeys(function (string $p) use ($sebaranByPredikat, $total): array {
+            $jml = $sebaranByPredikat[$p] ?? 0;
 
             return [$p => ['jumlah' => $jml, 'persen' => $total > 0 ? round($jml / $total * 100, 1) : 0]];
         });
 
         $perKelas = $semesterService->scope(NilaiErapot::whereNotNull('nilai_akhir'), null, $activeSemesterId)
-            ->get()
+            ->selectRaw('kelas, COUNT(*) as jumlah, SUM(nilai_akhir) as total_nilai')
             ->groupBy('kelas')
-            ->map(function ($items, $kelas) {
+            ->toBase()
+            ->get()
+            ->groupBy(fn (object $row): string => ($row->kelas ?: '-'))
+            ->map(function ($items, string $kelas): array {
+                $jumlah = (int) $items->sum('jumlah');
+                $totalNilai = (float) $items->sum('total_nilai');
+
                 return [
-                    'kelas' => $kelas ?: '-',
-                    'jumlah' => $items->count(),
-                    'rata' => round($items->avg('nilai_akhir'), 2),
+                    'kelas' => $kelas,
+                    'jumlah' => $jumlah,
+                    'rata' => $jumlah > 0 ? round($totalNilai / $jumlah, 2) : 0.0,
                 ];
             })
             ->sortKeys()

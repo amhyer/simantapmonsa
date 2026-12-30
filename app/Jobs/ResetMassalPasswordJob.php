@@ -6,17 +6,20 @@ use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Admin\MassPasswordResetService;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Cache;
 
-class ResetMassalPasswordJob implements ShouldQueue
+class ResetMassalPasswordJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 1;
 
     public int $timeout = 600;
+
+    public int $uniqueFor = 600;
 
     /**
      * @param  array{peran: array<int, string>, kelas?: ?string, hanya_belum_login?: bool, sertakan_sudah_diterbitkan?: bool}  $filters
@@ -26,6 +29,11 @@ class ResetMassalPasswordJob implements ShouldQueue
         private readonly int $adminId,
         private readonly ?int $tenantId = null,
     ) {}
+
+    public function uniqueId(): string
+    {
+        return 'reset-massal-password:'.($this->tenantId ?? 'single');
+    }
 
     public static function exportCacheKey(int $adminId, ?int $tenantId = null): string
     {

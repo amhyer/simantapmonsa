@@ -46,4 +46,22 @@ class TkaStatistikServiceTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    public function test_public_tka_page_and_api_use_cached_snapshot_without_external_http_stampede(): void
+    {
+        Cache::forget('tka_statistik');
+        Http::fake();
+
+        $this->get(route('tka.statistik'))
+            ->assertOk();
+
+        $this->getJson(route('tka.api'))
+            ->assertOk()
+            ->assertJson([
+                'error' => true,
+                'message' => 'Data TKA belum tersedia.',
+            ]);
+
+        Http::assertNothingSent();
+    }
 }

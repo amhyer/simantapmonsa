@@ -66,9 +66,10 @@ class PresensiController extends Controller
             'aktif' => 'nullable|boolean',
         ]);
         $validated['aktif'] = $request->boolean('aktif');
-        $validated['dibuat_oleh'] = auth()->id();
 
-        $location = PresensiLokasi::create($validated);
+        $location = new PresensiLokasi($validated);
+        $location->dibuat_oleh = auth()->id();
+        $location->save();
         AktivitasService::log(
             'kehadiran',
             'Tambah area presensi pegawai',
