@@ -20,14 +20,20 @@ class ForcePasswordChangeController extends Controller
     public function update(Request $request)
     {
         $request->validate([
+            'kata_sandi_saat_ini' => ['required', 'string'],
             'password' => ['required', 'confirmed', Password::defaults()],
         ], [
+            'kata_sandi_saat_ini.required' => 'Password saat ini wajib diisi.',
             'password.required' => 'Password baru wajib diisi.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'password.min' => 'Password minimal 8 karakter.',
         ]);
 
         $user = Auth::user();
+
+        if (! Hash::check((string) $request->input('kata_sandi_saat_ini'), (string) $user->kata_sandi)) {
+            return back()->withErrors(['kata_sandi_saat_ini' => 'Password saat ini tidak sesuai.']);
+        }
 
         if (Hash::check($request->password, $user->kata_sandi)) {
             return back()->withErrors(['password' => 'Password baru harus berbeda dari password lama.']);

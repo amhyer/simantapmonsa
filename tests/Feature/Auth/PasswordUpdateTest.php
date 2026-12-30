@@ -31,6 +31,7 @@ class PasswordUpdateTest extends TestCase
         $response = $this
             ->actingAs($user)
             ->put('/force-password-change', [
+                'kata_sandi_saat_ini' => 'oldpassword',
                 'password' => 'newpassword123',
                 'password_confirmation' => 'newpassword123',
             ]);
@@ -49,11 +50,12 @@ class PasswordUpdateTest extends TestCase
         $response = $this
             ->actingAs($user)
             ->put('/force-password-change', [
+                'kata_sandi_saat_ini' => 'oldpassword',
                 'password' => 'oldpassword',
                 'password_confirmation' => 'oldpassword',
             ]);
 
-        $response->assertSessionHasErrors();
+        $response->assertSessionHasErrors('password');
     }
 
     public function test_password_confirmation_must_match(): void
@@ -65,10 +67,11 @@ class PasswordUpdateTest extends TestCase
         $response = $this
             ->actingAs($user)
             ->put('/force-password-change', [
+                'kata_sandi_saat_ini' => 'oldpassword',
                 'password' => 'newpassword123',
                 'password_confirmation' => 'differentpassword',
             ]);
 
-        $response->assertSessionHasErrors();
+        $response->assertSessionHasErrors('password');
     }
 }

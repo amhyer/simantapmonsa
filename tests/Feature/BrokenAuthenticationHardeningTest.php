@@ -104,6 +104,7 @@ class BrokenAuthenticationHardeningTest extends TestCase
 
         $this->actingAs($user)
             ->put(route('force-password-change.update'), [
+                'kata_sandi_saat_ini' => 'SandiAwal123',
                 'password' => 'SandiBaru789',
                 'password_confirmation' => 'SandiBaru789',
             ])
@@ -114,6 +115,36 @@ class BrokenAuthenticationHardeningTest extends TestCase
         $this->assertNotSame('token-lama-12345', $user->remember_token);
         $this->assertTrue(Hash::check('SandiBaru789', $user->kata_sandi));
         $this->assertDatabaseMissing('sessions', ['id' => 'sess-hijacked-force']);
+    }
+
+    public function test_force_password_change_menolak_password_saat_ini_yang_salah(): void
+    {
+        $user = User::factory()->create([
+            'peran' => 'guru',
+            'aktif' => true,
+            'force_password_change' => true,
+            'kata_sandi' => Hash::make('SandiAwal123'),
+            'remember_token' => 'token-lama-gagal',
+        ]);
+
+        $this->insertDbSession('sess-force-current-salah', $user->id);
+
+        $this->actingAs($user)
+            ->from(route('force-password-change.show'))
+            ->put(route('force-password-change.update'), [
+                'kata_sandi_saat_ini' => 'SandiSalah123',
+                'password' => 'SandiBaru789',
+                'password_confirmation' => 'SandiBaru789',
+            ])
+            ->assertRedirect(route('force-password-change.show'))
+            ->assertSessionHasErrors('kata_sandi_saat_ini');
+
+        $user->refresh();
+
+        $this->assertTrue((bool) $user->force_password_change);
+        $this->assertSame('token-lama-gagal', $user->remember_token);
+        $this->assertTrue(Hash::check('SandiAwal123', $user->kata_sandi));
+        $this->assertDatabaseHas('sessions', ['id' => 'sess-force-current-salah']);
     }
 
     public function test_account_profile_update_password_merotasi_remember_token_dan_menghapus_sesi_lain(): void
