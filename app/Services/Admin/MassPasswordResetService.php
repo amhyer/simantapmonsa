@@ -80,6 +80,8 @@ class MassPasswordResetService
         ];
     }
 
+    public const LOCK_SECONDS = 600;
+
     /**
      * @return array{locked: bool, queued?: bool, diproses: int, sisa: int, batas: int, ekspor_url: ?string, message: string}
      */
@@ -87,7 +89,7 @@ class MassPasswordResetService
     {
         $tenantId = TenantContext::id();
         $lockKey = 'reset_massal:tenant:'.($tenantId ?? 'single');
-        $lock = Cache::lock($lockKey, 120);
+        $lock = Cache::lock($lockKey, self::LOCK_SECONDS);
 
         if (! $lock->get()) {
             return [
