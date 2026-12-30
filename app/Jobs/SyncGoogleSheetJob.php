@@ -2,10 +2,11 @@
 
 namespace App\Jobs;
 
-use App\Models\SekolahSettings;
+use App\Jobs\Concerns\GuardsGoogleSheetTenant;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Services\GoogleSheetsService;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Support\Facades\Log;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\Log;
  */
 class SyncGoogleSheetJob implements ShouldQueue
 {
-    use Queueable;
+    use GuardsGoogleSheetTenant, Queueable;
 
     public int $tries = 3;
 
@@ -56,24 +57,27 @@ class SyncGoogleSheetJob implements ShouldQueue
 
     public function handle(): void
     {
+        if (! $this->hasValidSheetTenant()) {
+            return;
+        }
+
         TenantContext::run($this->tenantId, function (): void {
             $modelClass = $this->modelClass;
-            if (! class_exists($modelClass)) {
+            if (! is_a($modelClass, Model::class, true)) {
                 Log::warning("SyncGoogleSheetJob: kelas model tidak ditemukan {$modelClass}");
 
                 return;
             }
 
-            $model = $modelClass::find($this->modelKey);
-            if (! $model) {
-                Log::warning("SyncGoogleSheetJob: model {$modelClass}#{$this->modelKey} tidak ditemukan (sudah dihapus?).");
-
+            $spreadsheetId = $this->spreadsheetIdForTenant();
+            if ($spreadsheetId === null) {
                 return;
             }
 
-            $settings = SekolahSettings::first();
-            $googleSheet = $settings->pengaturan['google_sheet'] ?? null;
-            if (! $googleSheet || empty($googleSheet['terhubung']) || empty($googleSheet['spreadsheet_id'])) {
+            $model = $modelClass::find($this->modelKey);
+            if (! $model instanceof Model || ! $this->belongsToSheetTenant($model)) {
+                Log::warning('SyncGoogleSheetJob: data tidak ditemukan di sekolah tujuan.');
+
                 return;
             }
 
@@ -85,10 +89,10 @@ class SyncGoogleSheetJob implements ShouldQueue
             }
 
             $service = app(GoogleSheetsService::class);
-            $service->getOrCreateTab($googleSheet['spreadsheet_id'], $tabName);
-            $service->ensureHeaders($googleSheet['spreadsheet_id'], $tabName, config("google.headers.{$this->type}"));
+            $service->getOrCreateTab($spreadsheetId, $tabName);
+            $service->ensureHeaders($spreadsheetId, $tabName, config("google.headers.{$this->type}"));
             $rowData = $service->buildRow($this->type, $model);
-            $service->upsertRow($googleSheet['spreadsheet_id'], $tabName, $rowData);
+            $service->upsertRow($spreadsheetId, $tabName, $rowData);
         });
     }
 }

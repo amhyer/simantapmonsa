@@ -20,6 +20,7 @@ use App\Models\Tryout\Package;
 use App\Models\Tryout\Result as TryoutResult;
 use App\Models\Tryout\Session as TryoutSession;
 use App\Models\User;
+use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Tka\Kesiapan\KesiapanAkses;
 use App\Services\Tka\Kesiapan\KesiapanFilter;
@@ -261,8 +262,8 @@ class TkaKesiapanServiceTest extends TestCase
         Attempt::create(['tenant_id' => $this->tenantA->id, 'session_id' => $sesiSah->id, 'siswa_id' => $this->siswa->id, 'attempt_number' => 2, 'mulai_at' => '2027-01-14 08:00:00', 'selesai_at' => null, 'status' => 'berjalan']);
 
         // 3) Legacy CBT & Tryout yang belum di-backfill tetap terbaca bila sudah selesai
-        $cbtBank = CbtQuestionBank::create(['tenant_id' => $this->tenantA->id, 'guru_id' => $this->guruA->id, 'title' => 'Bank CBT MTK', 'subject' => 'Matematika']);
-        $cbtSesi = CbtTestSession::create(['tenant_id' => $this->tenantA->id, 'guru_id' => $this->guruA->id, 'bank_id' => $cbtBank->id, 'title' => 'CBT MTK', 'kelas' => '6A', 'opens_at' => now()->subDays(5), 'closes_at' => now()->addDay(), 'duration_minutes' => 30, 'status' => 'completed']);
+        $cbtBank = TenantContext::run($this->tenantA->id, fn () => CbtQuestionBank::create(['guru_id' => $this->guruA->id, 'title' => 'Bank CBT MTK', 'subject' => 'Matematika']));
+        $cbtSesi = TenantContext::run($this->tenantA->id, fn () => CbtTestSession::create(['guru_id' => $this->guruA->id, 'bank_id' => $cbtBank->id, 'title' => 'CBT MTK', 'kelas' => '6A', 'opens_at' => now()->subDays(5), 'closes_at' => now()->addDay(), 'duration_minutes' => 30, 'status' => 'completed']));
         $userSiswa = User::factory()->siswa()->create(['tenant_id' => $this->tenantA->id, 'nama_pengguna' => 'S001']);
         CbtResult::forceCreate(['tenant_id' => $this->tenantA->id, 'session_id' => $cbtSesi->id, 'siswa_id' => $this->siswa->id, 'user_id' => $userSiswa->id, 'started_at' => '2027-01-15 08:00:00', 'deadline_at' => '2027-01-15 08:30:00', 'submitted_at' => '2027-01-15 08:20:00', 'answers' => [], 'correct_count' => 9, 'score' => 90]);
 

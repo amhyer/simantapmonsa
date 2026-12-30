@@ -251,7 +251,7 @@ if (config('simantap.cbt_enabled', false)) {
 }
 
 // ==================== ADMIN CBT MANAGEMENT ====================
-Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:admin', 'school.context', 'force.password.change', 'mfa.setup', 'menu.telemetry'])->prefix('admin/cbt')->name('admin.cbt.')->group(function () {
+Route::middleware(['auth', 'role:admin', 'school.context', 'force.password.change', 'mfa.setup', 'module.asesmen', 'tenant.feature:cbt', 'menu.telemetry'])->prefix('admin/cbt')->name('admin.cbt.')->group(function () {
     Route::get('/', [CbtDashboardController::class, 'index'])->middleware('cbt.enabled')->name('dashboard');
 
     // Question Banks (Bank Soal — dapat disiapkan admin di mode persiapan)
@@ -285,7 +285,7 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:admin',
 });
 
 // ==================== ADMIN TRYOUT MANAGEMENT ====================
-Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:admin', 'school.context', 'force.password.change', 'mfa.setup', 'menu.telemetry'])->prefix('admin/tryout')->name('admin.tryout.')->group(function () {
+Route::middleware(['auth', 'role:admin', 'school.context', 'force.password.change', 'mfa.setup', 'module.asesmen', 'tenant.feature:cbt', 'menu.telemetry'])->prefix('admin/tryout')->name('admin.tryout.')->group(function () {
     Route::get('/statistics', [TryoutPackageAdminController::class, 'statistics'])->name('statistics');
 
     // Packages
@@ -323,7 +323,7 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:admin',
 });
 
 // ==================== ADMIN TKA MANAGEMENT ====================
-Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:admin', 'school.context', 'force.password.change', 'mfa.setup', 'menu.telemetry'])->prefix('admin/tka')->name('admin.tka.')->group(function () {
+Route::middleware(['auth', 'role:admin', 'school.context', 'force.password.change', 'mfa.setup', 'module.asesmen', 'tenant.feature:cbt', 'menu.telemetry'])->prefix('admin/tka')->name('admin.tka.')->group(function () {
     Route::get('/', [TkaAdminController::class, 'index'])->name('dashboard');
 
     // Dimensions Management
@@ -362,7 +362,7 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:admin',
 });
 
 // ==================== TRYOUT ROUTES ====================
-Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:guru,admin', 'school.context', 'force.password.change', 'mfa.setup'])->prefix('tryout')->name('tryout.')->group(function () {
+Route::middleware(['auth', 'role:guru,admin', 'school.context', 'force.password.change', 'mfa.setup', 'module.asesmen', 'tenant.feature:cbt'])->prefix('tryout')->name('tryout.')->group(function () {
     // Packages
     Route::resource('packages', TryoutPackageController::class);
 
@@ -382,7 +382,7 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:guru,ad
 });
 
 // Tryout Student Routes
-Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:siswa', 'school.context', 'force.password.change', 'mfa.setup'])->prefix('tryout/student')->name('tryout.student.')->group(function () {
+Route::middleware(['auth', 'role:siswa', 'school.context', 'force.password.change', 'mfa.setup', 'module.asesmen', 'tenant.feature:cbt'])->prefix('tryout/student')->name('tryout.student.')->group(function () {
     Route::get('/', [TryoutStudentController::class, 'index'])->name('index');
     Route::get('/{session}/start', [TryoutStudentController::class, 'start'])->name('start');
     Route::post('/{result}/answer', [TryoutStudentController::class, 'submitAnswer'])->middleware('throttle:exam-answer')->name('answer');
@@ -391,7 +391,7 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:siswa',
 });
 
 // ==================== TKA ENHANCED ROUTES ====================
-Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:guru', 'school.context', 'force.password.change', 'mfa.setup'])->prefix('tka')->name('tka.')->group(function () {
+Route::middleware(['auth', 'role:guru', 'school.context', 'force.password.change', 'mfa.setup', 'module.asesmen', 'tenant.feature:cbt'])->prefix('tka')->name('tka.')->group(function () {
     // Dimensions
     Route::resource('dimensions', TkaDimensionController::class);
     Route::post('/dimensions/{dimension}/item', [TkaDimensionController::class, 'addItem'])->name('dimensions.add-item');
@@ -410,7 +410,7 @@ Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:guru', 
 });
 
 // TKA Parent Routes
-Route::middleware(['module.asesmen', 'tenant.feature:cbt', 'auth', 'role:ortu', 'school.context', 'force.password.change', 'mfa.setup'])->prefix('tka/parent')->name('tka.parent.')->group(function () {
+Route::middleware(['auth', 'role:ortu', 'school.context', 'force.password.change', 'mfa.setup', 'module.asesmen', 'tenant.feature:cbt'])->prefix('tka/parent')->name('tka.parent.')->group(function () {
     Route::get('/', [TkaParentController::class, 'index'])->name('index');
     Route::get('/{report}', [TkaParentController::class, 'show'])->name('show');
 });
