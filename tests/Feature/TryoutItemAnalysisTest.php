@@ -21,6 +21,12 @@ class TryoutItemAnalysisTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['simantap.cbt_enabled' => true]);
+    }
+
     public function test_guru_can_view_item_analysis_with_difficulty_discrimination_and_distribution(): void
     {
         $guru = User::factory()->create(['peran' => 'guru', 'aktif' => true]);

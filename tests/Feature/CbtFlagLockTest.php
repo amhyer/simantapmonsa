@@ -146,8 +146,7 @@ class CbtFlagLockTest extends TestCase
         ];
 
         foreach ($adminCbtUrls as $url) {
-            $status = $this->get($url)->getStatusCode();
-            $this->assertContains($status, [302, 404]);
+            $this->get($url)->assertRedirect(route('login'));
         }
 
         $extraUsers = [
@@ -161,7 +160,7 @@ class CbtFlagLockTest extends TestCase
 
         foreach ($extraUsers as $user) {
             foreach ($adminCbtUrls as $url) {
-                $this->actingAs($user)->get($url)->assertNotFound();
+                $this->actingAs($user)->get($url)->assertForbidden();
             }
         }
     }

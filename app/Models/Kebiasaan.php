@@ -15,7 +15,6 @@ class Kebiasaan extends Model
     protected $table = 'kebiasaan';
 
     protected $fillable = [
-        'tenant_id',
         'uuid',
         'siswa_id',
         'tanggal',

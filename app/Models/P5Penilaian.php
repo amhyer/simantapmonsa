@@ -12,7 +12,6 @@ class P5Penilaian extends Model
     protected $table = 'p5_penilaian';
 
     protected $fillable = [
-        'tenant_id',
         'siswa_id',
         'tema',
         'dimensi',

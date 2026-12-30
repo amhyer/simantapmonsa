@@ -14,7 +14,7 @@ class CbtTestSession extends Model
 
     protected $table = 'cbt_test_sessions';
 
-    protected $fillable = ['id', 'tenant_id', 'guru_id', 'bank_id', 'title', 'kelas', 'opens_at', 'closes_at', 'duration_minutes', 'status', 'question_snapshot', 'participant_ids'];
+    protected $fillable = ['id', 'guru_id', 'bank_id', 'title', 'kelas', 'opens_at', 'closes_at', 'duration_minutes', 'status', 'question_snapshot', 'participant_ids'];
 
     protected function casts(): array
     {

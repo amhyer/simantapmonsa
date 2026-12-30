@@ -14,7 +14,6 @@ class MenuUsageDaily extends Model
     protected $fillable = [
         'visit_date',
         'scope_key',
-        'tenant_id',
         'role',
         'route_name',
         'visits',
