@@ -18,6 +18,7 @@ class PerkembanganController extends Controller
                 ['D']
             )
             ->groupBy('tahun_ajaran', 'semester')
+            ->toBase()
             ->get()
             ->groupBy(function (object $row): string {
                 return ($row->tahun_ajaran ?? '-').' '.ucfirst((string) ($row->semester ?? '-'));
@@ -55,6 +56,7 @@ class PerkembanganController extends Controller
         $sebaranRows = (clone $query)
             ->selectRaw('predikat, COUNT(*) as jumlah')
             ->groupBy('predikat')
+            ->toBase()
             ->get();
         $total = (int) $sebaranRows->sum('jumlah');
         $sebaranByPredikat = [];
@@ -73,6 +75,7 @@ class PerkembanganController extends Controller
         $perKelas = $semesterService->scope(NilaiErapot::whereNotNull('nilai_akhir'), null, $activeSemesterId)
             ->selectRaw('kelas, COUNT(*) as jumlah, SUM(nilai_akhir) as total_nilai')
             ->groupBy('kelas')
+            ->toBase()
             ->get()
             ->groupBy(fn (object $row): string => ($row->kelas ?: '-'))
             ->map(function ($items, string $kelas): array {
