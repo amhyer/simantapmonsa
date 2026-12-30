@@ -18,6 +18,7 @@ use App\Models\TemaKokurikuler;
 use App\Models\TranskripNilai;
 use App\Models\User;
 use App\Services\Backup\EraporXspBackupService;
+use App\Services\Backup\EraporXspRecordsImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -339,5 +340,115 @@ class EraporXspBackupRestoreTest extends TestCase
 
         @unlink($innerTmp);
         @unlink($outerTmp);
+    }
+
+    public function test_restore_from_xsp_melakukan_rollback_penuh_saat_gagal_di_tengah(): void
+    {
+        $admin = User::factory()->create([
+            'peran' => 'admin',
+            'aktif' => true,
+            'force_password_change' => false,
+        ]);
+
+        // Importer tiruan yang melempar exception setelah tabel awal (semester, sekolah, ptk, rombel, siswa) ditulis.
+        $failingImporter = new class extends EraporXspRecordsImporter
+        {
+            public function importAcademicRecords(
+                array $tables,
+                ?int $tenantId,
+                array $ctx,
+                \Closure $resolveSemesterMeta,
+                array &$stats,
+            ): void {
+                throw new \RuntimeException('Simulasi kegagalan di tengah fase impor akademik');
+            }
+        };
+
+        $svc = new EraporXspBackupService(null, $failingImporter);
+        $key = $svc->keyBinary();
+
+        $idSekolah = '508de7c4-0d26-e111-afd3-abf2101f474f';
+        $ptkUuid = '6ac57284-ad42-4130-885e-45a6b6b99d56';
+        $rombelUuid = '29604be2-5ae4-4d15-975b-176b852984be';
+        $siswaUuid = 'a09e6253-ff49-46e7-88a8-0826161e1c6d';
+
+        $entries = [
+            1 => ['nm_tabel' => 'semester', 'tabel' => 'public.semester', 'data' => [[
+                'semester_id' => '20252',
+                'tahun_ajaran_id' => '2025',
+                'nama_semester' => '2025/2026 Genap',
+                'semester' => '2',
+                'periode_aktif' => '1',
+            ]]],
+            2 => ['nm_tabel' => 'tabel sekolah', 'tabel' => 'public.tabel_sekolah', 'data' => [[
+                'sekolah_id' => $idSekolah,
+                'nama' => 'SDN ROLLBACK UJI',
+                'npsn' => '40319999',
+                'jenjang' => 'SD',
+            ]]],
+            3 => ['nm_tabel' => 'tabel ptk', 'tabel' => 'public.tabel_ptk', 'data' => [[
+                'ptk_id' => $ptkUuid,
+                'nama' => 'GURU ROLLBACK',
+                'nip' => '198705172020121999',
+                'jenis_kelamin' => 'L',
+            ]]],
+            6 => ['nm_tabel' => 'tabel siswa', 'tabel' => 'public.tabel_siswa', 'data' => [[
+                'peserta_didik_id' => $siswaUuid,
+                'nis' => '2021999001',
+                'nisn' => '3134999823',
+                'nm_siswa' => 'SISWA ROLLBACK',
+                'jenis_kelamin' => 'L',
+            ]]],
+            9 => ['nm_tabel' => 'tabel kelas', 'tabel' => 'public.tabel_kelas', 'data' => [[
+                'rombongan_belajar_id' => $rombelUuid,
+                'sekolah_id' => $idSekolah,
+                'semester_id' => '20252',
+                'ptk_id' => $ptkUuid,
+                'nm_kelas' => 'Kelas 4-B',
+                'tingkat_pendidikan_id' => '4',
+                'jenis_rombel' => '1',
+            ]]],
+        ];
+
+        $innerTmp = tempnam(sys_get_temp_dir(), 'xsp_rb_in_').'.zip';
+        $innerZip = new ZipArchive;
+        $this->assertTrue($innerZip->open($innerTmp, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true);
+        foreach ($entries as $idx => $spec) {
+            $env = [[
+                'id_sekolah' => $idSekolah,
+                'nm_tabel' => $spec['nm_tabel'],
+                'semester' => '20252',
+                'tahun' => '2025',
+                'tabel' => $spec['tabel'],
+                'jumlah' => count($spec['data']),
+                'data' => $spec['data'],
+            ]];
+            $innerZip->addFromString("bcke_{$idx}.enc", $svc->encryptEntry((string) json_encode($env), $key));
+        }
+        $innerZip->close();
+
+        $outerTmp = tempnam(sys_get_temp_dir(), 'xsp_rb_out_').'.xsp';
+        $outerZip = new ZipArchive;
+        $this->assertTrue($outerZip->open($outerTmp, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true);
+        $outerZip->addFile($innerTmp, 'file_hasilbackuprsp.xsp');
+        $outerZip->close();
+
+        try {
+            $svc->restoreFromXsp($outerTmp, $admin->tenant_id);
+            $this->fail('Seharusnya melempar RuntimeException saat impor gagal di tengah.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('Simulasi kegagalan', $e->getMessage());
+        } finally {
+            @unlink($innerTmp);
+            @unlink($outerTmp);
+        }
+
+        // All-or-nothing: tidak boleh ada satupun data parsial dari fase awal yang tertinggal.
+        $this->assertSame(0, Semester::where('semester_id', '20252')->count());
+        $this->assertSame(0, SekolahSettings::where('nama_sekolah', 'SDN ROLLBACK UJI')->count());
+        $this->assertSame(0, Ptk::where('nama', 'GURU ROLLBACK')->count());
+        $this->assertSame(0, Rombel::where('nama_rombel', '4-B')->count());
+        $this->assertSame(0, Siswa::where('nisn', '3134999823')->count());
+        $this->assertSame(0, NilaiErapot::count());
     }
 }

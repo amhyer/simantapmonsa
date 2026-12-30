@@ -40,12 +40,12 @@ class ExamReportService
             ->get()
             ->map(function (ExamAttempt $attempt) {
                 return [
-                    'peserta' => $attempt->siswa?->nama_peserta_didik ?? 'Siswa dihapus',
-                    'nis' => $attempt->siswa?->nis ?? '-',
+                    'peserta' => $attempt->siswa->nama_peserta_didik ?? 'Siswa dihapus',
+                    'nis' => $attempt->siswa->nis ?? '-',
                     'mulai' => $attempt->mulai_at,
                     'selesai' => $attempt->selesai_at,
                     'benar' => $this->jumlahBenar($attempt),
-                    'skor' => $attempt->result?->persentase ?? $attempt->nilai_total,
+                    'skor' => $attempt->result->persentase ?? $attempt->nilai_total,
                     'pelanggaran' => $attempt->violations_count,
                 ];
             })
@@ -76,17 +76,17 @@ class ExamReportService
                 $result = $attempt->result;
 
                 return [
-                    'peserta' => $attempt->siswa?->nama_peserta_didik ?? 'Siswa dihapus',
-                    'nis' => $attempt->siswa?->nis ?? '-',
+                    'peserta' => $attempt->siswa->nama_peserta_didik ?? 'Siswa dihapus',
+                    'nis' => $attempt->siswa->nis ?? '-',
                     'attempt_number' => $attempt->attempt_number,
                     'mulai' => $attempt->mulai_at,
                     'selesai' => $attempt->selesai_at,
-                    'nilai_total' => $result?->nilai_total ?? $attempt->nilai_total,
-                    'nilai_maksimal' => $result?->nilai_maksimal ?? $attempt->nilai_maksimal,
-                    'persentase' => $result?->persentase ?? 0,
-                    'lulus' => (bool) ($result?->lulus ?? false),
+                    'nilai_total' => $result->nilai_total ?? $attempt->nilai_total,
+                    'nilai_maksimal' => $result->nilai_maksimal ?? $attempt->nilai_maksimal,
+                    'persentase' => $result->persentase ?? 0,
+                    'lulus' => (bool) ($result->lulus ?? false),
                     'peringkat' => $result?->peringkat,
-                    'detail_per_mapel' => $result?->detail_per_section ?? [],
+                    'detail_per_mapel' => $result->detail_per_section ?? [],
                 ];
             })
             ->all();
@@ -110,7 +110,7 @@ class ExamReportService
         })->with('result')->get();
 
         $selesai = $attempts->filter(fn (ExamAttempt $a) => $a->selesai_at !== null);
-        $lulus = $selesai->filter(fn (ExamAttempt $a) => (bool) ($a->result?->lulus ?? false));
+        $lulus = $selesai->filter(fn (ExamAttempt $a) => (bool) ($a->result->lulus ?? false));
 
         return [
             'total_packages' => $totalPackages,

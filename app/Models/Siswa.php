@@ -14,6 +14,9 @@ use Illuminate\Support\Str;
 
 /**
  * @property int|null $tenant_id
+ * @property string|null $qr_generation_nonce
+ * @property bool $qr_revoked
+ * @property int $qr_version_counter
  */
 class Siswa extends Model
 {
@@ -66,7 +69,6 @@ class Siswa extends Model
         'penerima_kip',
         'no_kip',
         'qr_card_version',
-        'qr_previous_token_hash',
         'printed_at',
         'printed_version',
         'archived_at',
@@ -221,7 +223,8 @@ class Siswa extends Model
         return $this->hasMany(Dimensi::class, 'siswa_id');
     }
 
-    public function kebiasaan()
+    /** @return HasMany<Kebiasaan, $this> */
+    public function kebiasaan(): HasMany
     {
         return $this->hasMany(Kebiasaan::class, 'siswa_id');
     }

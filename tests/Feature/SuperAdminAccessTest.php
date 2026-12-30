@@ -108,4 +108,71 @@ class SuperAdminAccessTest extends TestCase
         $this->assertDatabaseMissing('tenants', ['id' => $tenantA->id]);
         $this->assertDatabaseMissing('users', ['id' => $adminA->id]);
     }
+
+    public function test_bulk_destroy_expired_tidak_menghapus_pending_rejected_nonaktif_manual_atau_dalam_grace(): void
+    {
+        config(['simantap.subscription_grace_days' => 7]);
+
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        $pending = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SD Pending',
+            'npsn' => '10000001',
+            'subdomain' => 'sdpending',
+            'aktif' => false,
+            'tgl_kedaluwarsa' => now()->subDays(30)->toDateString(),
+            'meta' => ['approval_status' => 'pending'],
+        ]);
+
+        $rejected = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SD Rejected',
+            'npsn' => '10000002',
+            'subdomain' => 'sdrejected',
+            'aktif' => false,
+            'tgl_kedaluwarsa' => now()->subDays(30)->toDateString(),
+            'meta' => ['approval_status' => 'rejected'],
+        ]);
+
+        $disabledManual = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SD Nonaktif Manual',
+            'npsn' => '10000003',
+            'subdomain' => 'sdnonaktif',
+            'aktif' => false,
+            'tgl_kedaluwarsa' => now()->addMonths(3)->toDateString(),
+        ]);
+
+        $inGrace = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SD Dalam Grace',
+            'npsn' => '10000004',
+            'subdomain' => 'sdgrace',
+            'aktif' => true,
+            'tgl_kedaluwarsa' => now()->subDays(5)->toDateString(),
+            'meta' => ['approval_status' => 'approved'],
+        ]);
+
+        $pastGrace = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'nama_sekolah' => 'SD Lewat Grace',
+            'npsn' => '10000005',
+            'subdomain' => 'sdpastgrace',
+            'aktif' => true,
+            'tgl_kedaluwarsa' => now()->subDays(10)->toDateString(),
+            'meta' => ['approval_status' => 'approved'],
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->post(route('superadmin.tenants.bulk-destroy-expired'))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('tenants', ['id' => $pending->id]);
+        $this->assertDatabaseHas('tenants', ['id' => $rejected->id]);
+        $this->assertDatabaseHas('tenants', ['id' => $disabledManual->id]);
+        $this->assertDatabaseHas('tenants', ['id' => $inGrace->id]);
+        $this->assertDatabaseMissing('tenants', ['id' => $pastGrace->id]);
+    }
 }

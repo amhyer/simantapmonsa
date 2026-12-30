@@ -63,6 +63,7 @@ class KelasDigitalPertemuan extends Model
         return parent::resolveRouteBinding($value, $field);
     }
 
+    /** @return BelongsTo<KelasDigitalModul, $this> */
     public function modul(): BelongsTo
     {
         return $this->belongsTo(KelasDigitalModul::class, 'modul_id');

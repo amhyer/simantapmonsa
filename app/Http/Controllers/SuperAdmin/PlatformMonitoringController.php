@@ -14,11 +14,11 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Services\AktivitasService;
 use App\Services\Backup\BackupDirectory;
+use App\Support\SchemaTableCache;
 use App\Support\ThrottledFailureLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class PlatformMonitoringController extends Controller
@@ -30,21 +30,21 @@ class PlatformMonitoringController extends Controller
         $tenantIds = $tenants->pluck('id')->all();
 
         $siswaCounts = Siswa::withoutGlobalScope(TenantScope::class)->withTrashed()
-            ->when(Schema::hasColumn('siswa', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
+            ->when(SchemaTableCache::hasColumn('siswa', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
             ->whereIn('tenant_id', $tenantIds)
             ->select('tenant_id', DB::raw('count(*) as total'))
             ->groupBy('tenant_id')
             ->pluck('total', 'tenant_id');
 
         $ptkCounts = Ptk::withoutGlobalScope('schoolOwnership')
-            ->when(Schema::hasColumn('ptk', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
+            ->when(SchemaTableCache::hasColumn('ptk', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
             ->whereIn('tenant_id', $tenantIds)
             ->select('tenant_id', DB::raw('count(*) as total'))
             ->groupBy('tenant_id')
             ->pluck('total', 'tenant_id');
 
         $rombelCounts = Rombel::withoutGlobalScope(TenantScope::class)
-            ->when(Schema::hasColumn('rombel', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
+            ->when(SchemaTableCache::hasColumn('rombel', 'deleted_at'), fn ($q) => $q->whereNull('deleted_at'))
             ->whereIn('tenant_id', $tenantIds)
             ->select('tenant_id', DB::raw('count(*) as total'))
             ->groupBy('tenant_id')
@@ -62,7 +62,7 @@ class PlatformMonitoringController extends Controller
             ->keyBy('tenant_id');
 
         $lastSyncMap = [];
-        if (Schema::hasTable('dapodik_sync_logs') && Schema::hasColumn('dapodik_sync_logs', 'tenant_id')) {
+        if (SchemaTableCache::has('dapodik_sync_logs') && SchemaTableCache::hasColumn('dapodik_sync_logs', 'tenant_id')) {
             $logs = DapodikSyncLog::withoutGlobalScope('tenant')
                 ->whereIn('tenant_id', $tenantIds)
                 ->orderByDesc('created_at')

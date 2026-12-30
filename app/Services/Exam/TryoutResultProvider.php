@@ -47,11 +47,11 @@ class TryoutResultProvider
     public function rincianDariLegacy(TryoutResult $result): array
     {
         return [
-            'siswa_nama' => $result->siswa?->nama_peserta_didik ?? '-',
-            'siswa_nis' => $result->siswa?->nis ?? '-',
-            'siswa_kelas' => $result->siswa?->kelas ?? '-',
-            'sesi_nama' => $result->session?->nama_sesi ?? '-',
-            'paket_nama' => $result->session?->package?->nama_paket ?? '-',
+            'siswa_nama' => $result->siswa->nama_peserta_didik ?? '-',
+            'siswa_nis' => $result->siswa->nis ?? '-',
+            'siswa_kelas' => $result->siswa->kelas ?? '-',
+            'sesi_nama' => $result->session->nama_sesi ?? '-',
+            'paket_nama' => $result->session->package->nama_paket ?? '-',
             'attempt_number' => (int) ($result->attempt_number ?? 1),
             'waktu_mulai' => $result->waktu_mulai,
             'waktu_selesai' => $result->waktu_selesai,
@@ -77,25 +77,25 @@ class TryoutResultProvider
         $result = $attempt->result;
 
         return [
-            'siswa_nama' => $attempt->siswa?->nama_peserta_didik ?? '-',
-            'siswa_nis' => $attempt->siswa?->nis ?? '-',
-            'siswa_kelas' => $attempt->siswa?->kelas ?? '-',
-            'sesi_nama' => $attempt->session?->nama ?? '-',
-            'paket_nama' => $attempt->session?->bank?->nama ?? '-',
+            'siswa_nama' => $attempt->siswa->nama_peserta_didik ?? '-',
+            'siswa_nis' => $attempt->siswa->nis ?? '-',
+            'siswa_kelas' => $attempt->siswa->kelas ?? '-',
+            'sesi_nama' => $attempt->session->nama ?? '-',
+            'paket_nama' => $attempt->session->bank->nama ?? '-',
             'attempt_number' => (int) ($attempt->attempt_number ?? 1),
             'waktu_mulai' => $attempt->mulai_at,
             'waktu_selesai' => $attempt->selesai_at,
             'durasi_detik' => $attempt->selesai_at && $attempt->mulai_at
                 ? (int) $attempt->selesai_at->diffInSeconds($attempt->mulai_at)
                 : null,
-            'lulus' => (bool) ($result?->lulus ?? false),
-            'nilai_total' => (float) ($result?->nilai_total ?? $attempt->nilai_total ?? 0),
-            'nilai_maksimal' => (float) ($result?->nilai_maksimal ?? $attempt->nilai_maksimal ?? 0),
-            'persentase' => (float) ($result?->persentase ?? 0),
+            'lulus' => (bool) ($result->lulus ?? false),
+            'nilai_total' => (float) ($result->nilai_total ?? $attempt->nilai_total ?? 0),
+            'nilai_maksimal' => (float) ($result->nilai_maksimal ?? $attempt->nilai_maksimal ?? 0),
+            'persentase' => (float) ($result->persentase ?? 0),
             'peringkat' => $result?->peringkat,
-            'detail_mapel' => $result?->detail_per_section ?? [],
-            'kelemahan' => $result?->analisis_kelemahan ?? [],
-            'rekomendasi' => (string) ($result?->rekomendasi ?? ''),
+            'detail_mapel' => $result->detail_per_section ?? [],
+            'kelemahan' => $result->analisis_kelemahan ?? [],
+            'rekomendasi' => (string) ($result->rekomendasi ?? ''),
         ];
     }
 
@@ -165,10 +165,10 @@ class TryoutResultProvider
     {
         return [
             'detail_url' => route('admin.tryout.results.show', $result),
-            'siswa_nama' => $result->siswa?->nama_peserta_didik ?? '-',
-            'siswa_kelas' => $result->siswa?->kelas ?? '-',
-            'sesi_nama' => $result->session?->nama_sesi ?? '-',
-            'paket_nama' => $result->session?->package?->nama_paket ?? '-',
+            'siswa_nama' => $result->siswa->nama_peserta_didik ?? '-',
+            'siswa_kelas' => $result->siswa->kelas ?? '-',
+            'sesi_nama' => $result->session->nama_sesi ?? '-',
+            'paket_nama' => $result->session->package->nama_paket ?? '-',
             'skor_total' => (float) $result->skor_total,
             'jumlah_benar' => $result->jumlah_benar,
             'jumlah_salah' => $result->jumlah_salah,
@@ -185,18 +185,18 @@ class TryoutResultProvider
 
         return [
             'detail_url' => route('admin.tryout.results.engine.show', $attempt),
-            'siswa_nama' => $attempt->siswa?->nama_peserta_didik ?? '-',
-            'siswa_kelas' => $attempt->siswa?->kelas ?? '-',
-            'sesi_nama' => $attempt->session?->nama ?? '-',
-            'paket_nama' => $attempt->session?->bank?->nama ?? '-',
-            'skor_total' => (float) ($result?->persentase ?? 0),
+            'siswa_nama' => $attempt->siswa->nama_peserta_didik ?? '-',
+            'siswa_kelas' => $attempt->siswa->kelas ?? '-',
+            'sesi_nama' => $attempt->session->nama ?? '-',
+            'paket_nama' => $attempt->session->bank->nama ?? '-',
+            'skor_total' => (float) ($result->persentase ?? 0),
             'jumlah_benar' => (int) ($attempt->benar_count ?? 0),
             'jumlah_salah' => (int) ($attempt->salah_count ?? 0),
             'jumlah_kosong' => (int) ($attempt->kosong_count ?? 0),
             'waktu_detik' => $attempt->selesai_at && $attempt->mulai_at
                 ? (int) $attempt->selesai_at->diffInSeconds($attempt->mulai_at)
                 : null,
-            'lulus' => (bool) ($result?->lulus ?? false),
+            'lulus' => (bool) ($result->lulus ?? false),
         ];
     }
 

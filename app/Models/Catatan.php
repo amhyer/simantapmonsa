@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -43,12 +44,12 @@ class Catatan extends Model
         });
     }
 
-    public function guru()
+    public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
     }
 
-    public function siswa()
+    public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class, 'siswa_id');
     }

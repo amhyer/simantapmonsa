@@ -56,20 +56,13 @@ class SupervisiPm extends Model
 
     protected $fillable = [
         'uuid',
-        'tenant_id',
         'guru_id',
-        'kepsek_id',
-        'pengawas_id',
         'tahun_ajaran',
         'semester',
-        'status',
         'skor_kelengkapan',
         'catatan_kepsek',
-        'disetujui_at',
-        'status_pengawas',
         'catatan_pengawas',
         'rekomendasi_rtl',
-        'diverifikasi_pengawas_at',
     ];
 
     protected function casts(): array
@@ -88,6 +81,12 @@ class SupervisiPm extends Model
         static::creating(function (self $model): void {
             if (! $model->uuid) {
                 $model->uuid = (string) Str::uuid();
+            }
+            if (! $model->status) {
+                $model->status = self::STATUS_MENUNGGU;
+            }
+            if (! $model->status_pengawas) {
+                $model->status_pengawas = self::PENGAWAS_MENUNGGU;
             }
         });
     }

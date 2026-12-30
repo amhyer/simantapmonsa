@@ -184,9 +184,7 @@ class FullSyncSheet extends Command
             $rows[] = ['Pengaturan', $key, is_array($value) ? json_encode($value) : $value];
         }
 
-        if (! empty($rows)) {
-            $service->syncBatch($spreadsheetId, $tabName, $rows);
-        }
+        $service->syncBatch($spreadsheetId, $tabName, $rows);
 
         $this->info("  ✓ {$tabName}: ".count($rows).' data ter-sync');
     }

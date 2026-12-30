@@ -38,7 +38,7 @@ class KktpController extends Controller
         $tingkat = $ctx['tingkat'];
         $this->scope->authorizeTingkat($guru, $tingkat, $tenantId);
         $fase = $ctx['fase'];
-        $mapelAktif = trim((string) $request->query('mapel', $mapelList->first()?->nama ?? 'Matematika'));
+        $mapelAktif = trim((string) $request->query('mapel', $mapelList->first()->nama ?? 'Matematika'));
         $this->scope->authorizeMapel($guru, $mapelAktif, $tenantId);
 
         $interval = KktpInterval::query()
@@ -220,9 +220,9 @@ class KktpController extends Controller
                 $tp->nama_mapel,
                 $tp->kode_tp,
                 $tp->deskripsi,
-                KktpItem::PENDEKATAN_LABELS[$tp->kktpItem?->pendekatan ?? 'deskripsi'] ?? 'Deskripsi Kriteria',
-                $tp->kktpItem?->kriteria ?? '',
-                $tp->kktpItem?->rubrik ?? '',
+                KktpItem::PENDEKATAN_LABELS[$tp->kktpItem->pendekatan ?? 'deskripsi'] ?? 'Deskripsi Kriteria',
+                $tp->kktpItem->kriteria ?? '',
+                $tp->kktpItem->rubrik ?? '',
             ], null, "A{$r}");
             $r++;
         }

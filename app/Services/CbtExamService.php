@@ -150,13 +150,13 @@ class CbtExamService
         if (! $result->submitted_at) {
             // Sesi lama/rusak bisa punya snapshot atau jawaban NULL; jangan
             // sampai scheduler finalisasi berhenti dengan TypeError.
-            $result->update(CbtScoring::grade(
+            $result->forceFill(CbtScoring::grade(
                 is_array($session->question_snapshot) ? $session->question_snapshot : [],
                 $mergedAnswers
             ) + [
                 'answers' => $mergedAnswers,
                 'submitted_at' => now(),
-            ]);
+            ])->save();
         }
 
         if ($this->pakaiEngineBaru()) {

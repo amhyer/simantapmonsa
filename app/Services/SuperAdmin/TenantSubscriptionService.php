@@ -37,6 +37,16 @@ class TenantSubscriptionService
             if ($wasRenewed) {
                 unset($meta['last_expiry_reminder_sent'], $meta['is_trial']);
             }
+            $oldDomain = strtolower(trim((string) ($locked->domain_kustom ?? '')));
+            if ($domainKustom !== ($oldDomain !== '' ? $oldDomain : null)) {
+                unset(
+                    $meta['domain_kustom_verified_at'],
+                    $meta['domain_kustom_dns_domain'],
+                    $meta['domain_kustom_dns_status'],
+                    $meta['domain_kustom_dns_message'],
+                    $meta['domain_kustom_dns_checked_at'],
+                );
+            }
 
             $locked->update([
                 'nama_sekolah' => $validated['nama_sekolah'],

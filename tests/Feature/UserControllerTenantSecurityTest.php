@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ApiKey;
 use App\Models\Nilai;
 use App\Models\Siswa;
 use App\Models\User;
@@ -11,6 +12,7 @@ use App\Services\Admin\UserAccountService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 class UserControllerTenantSecurityTest extends TestCase
@@ -38,6 +40,38 @@ class UserControllerTenantSecurityTest extends TestCase
             'subdomain' => 'uc-sec-'.$code,
             'aktif' => true,
         ]);
+    }
+
+    public function test_parent_owned_records_are_isolated_in_active_school(): void
+    {
+        $a = $this->createTenant('0043');
+        $b = $this->createTenant('0044');
+        $teacherA = User::factory()->guru()->create(['tenant_id' => $a->id]);
+        $teacherB = User::factory()->guru()->create(['tenant_id' => $b->id]);
+        $keyA = ApiKey::generate($teacherA->id)['model'];
+        $keyB = ApiKey::generate($teacherB->id)['model'];
+        TenantContext::set($a->id);
+        $this->assertTrue(ApiKey::whereKey($keyA)->exists());
+        $this->assertFalse(ApiKey::whereKey($keyB)->exists());
+        $this->expectException(NotFoundHttpException::class);
+        ApiKey::generate($teacherB->id);
+    }
+
+    public function test_account_pages_filter_the_whole_school_without_rewriting_legacy_email(): void
+    {
+        $tenant = $this->createTenant('0041');
+        $admin = User::factory()->admin()->create(['tenant_id' => $tenant->id, 'aktif' => true, 'force_password_change' => false]);
+        User::factory()->guru()->count(10)->create(['tenant_id' => $tenant->id, 'nama_lengkap' => 'Guru Awal']);
+        $last = User::factory()->guru()->create([
+            'tenant_id' => $tenant->id, 'nama_lengkap' => 'Zeta Terakhir', 'email' => 'zeta@erapor.id',
+        ]);
+        User::factory()->guru()->create(['tenant_id' => $this->createTenant('0042')->id, 'nama_lengkap' => 'Zeta Luar']);
+
+        $this->actingAs($admin)->get(route('admin.users.index', ['peran' => 'guru', 'page' => 2]))
+            ->assertOk()->assertViewHas('users', fn ($users) => $users->total() === 11 && $users->first()->is($last));
+        $this->get(route('admin.users.index', ['q' => 'zEtA']))
+            ->assertOk()->assertSee('Zeta Terakhir')->assertDontSee('Zeta Luar')->assertDontSee('Guru Awal');
+        $this->assertSame('zeta@erapor.id', $last->fresh()->email);
     }
 
     public function test_admin_tenant_a_cannot_mutate_or_delete_tenant_b_users_via_http(): void

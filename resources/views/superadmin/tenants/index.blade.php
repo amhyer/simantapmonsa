@@ -212,7 +212,7 @@
     <div class="card-header" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
         <h3><i class="fas fa-school" style="margin-right:8px;color:#4338CA"></i>Daftar Sekolah &amp; Status Resource</h3>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <form method="POST" action="{{ route('superadmin.tenants.bulk-destroy-expired') }}" style="margin:0" data-confirm="PERINGATAN: Seluruh sekolah yang telah melewati masa aktif langganan hosting atau nonaktif akan DIHAPUS PERMANEN dari sistem beserta seluruh data akun dan nilainya. Lanjutkan?">
+            <form method="POST" action="{{ route('superadmin.tenants.bulk-destroy-expired') }}" style="margin:0" data-confirm="PERINGATAN: Hanya sekolah aktif yang telah melewati masa kedaluwarsa + masa tenggang (tidak termasuk pending/ditolak/nonaktif manual) yang akan DIHAPUS PERMANEN beserta seluruh datanya. Lanjutkan?">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-outline-danger" style="display:inline-flex;align-items:center;gap:6px">
                     <i class="fas fa-calendar-times"></i> Hapus Sekolah Expired Hosting

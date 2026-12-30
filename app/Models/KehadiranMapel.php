@@ -4,8 +4,13 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
+/**
+ * @property int $total
+ * @property int $tercatat
+ */
 class KehadiranMapel extends Model
 {
     use BelongsToTenant;
@@ -44,17 +49,20 @@ class KehadiranMapel extends Model
         });
     }
 
-    public function jadwalPelajaran()
+    /** @return BelongsTo<JadwalPelajaran, $this> */
+    public function jadwalPelajaran(): BelongsTo
     {
         return $this->belongsTo(JadwalPelajaran::class, 'jadwal_pelajaran_id');
     }
 
-    public function siswa()
+    /** @return BelongsTo<Siswa, $this> */
+    public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class, 'siswa_id');
     }
 
-    public function guru()
+    /** @return BelongsTo<User, $this> */
+    public function guru(): BelongsTo
     {
         return $this->belongsTo(User::class, 'guru_id');
     }

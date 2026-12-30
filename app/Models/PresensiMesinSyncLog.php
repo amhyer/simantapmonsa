@@ -16,7 +16,7 @@ class PresensiMesinSyncLog extends Model
     protected $hidden = ['user_agent'];
 
     protected $fillable = [
-        'uuid', 'tenant_id', 'user_id', 'source', 'status',
+        'uuid', 'user_id', 'source', 'status',
         'jumlah_scan', 'dibuat', 'diperbarui', 'tetap', 'dilindungi',
         'nik_tidak_dikenal', 'contoh_nik_tidak_dikenal', 'pesan_error',
         'ip_address', 'user_agent', 'started_at', 'finished_at', 'duration_seconds',

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\Tenant\CustomDomainDnsVerifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -57,6 +58,10 @@ class SuperAdminTenantSubscriptionTest extends TestCase
             'subdomain' => 'smpmandiri',
             'domain_kustom' => 'cbt.smpmandiri.sch.id',
             'aktif' => true,
+            'meta' => [
+                'domain_kustom_verified_at' => now()->toIso8601String(),
+                'domain_kustom_dns_domain' => 'cbt.smpmandiri.sch.id',
+            ],
         ]);
 
         $guru = User::factory()->guru()->create(['tenant_id' => $tenant->id]);
@@ -246,5 +251,86 @@ class SuperAdminTenantSubscriptionTest extends TestCase
         $res->assertSessionHas('success');
         $akunBebas->refresh();
         $this->assertSame($sekolahBaru->id, $akunBebas->tenant_id);
+    }
+
+    public function test_domain_kustom_belum_terverifikasi_ditolak_dan_perubahan_domain_menghapus_verifikasi(): void
+    {
+        config([
+            'simantap.multi_tenant_enabled' => true,
+            'app.url' => 'https://simantap.sch.id',
+            'security.trust_hosts_enabled' => true,
+        ]);
+
+        $superAdmin = User::factory()->superAdmin()->create();
+        $tenant = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'npsn' => '40307099',
+            'nama_sekolah' => 'SDN Belum Verif',
+            'subdomain' => 'sdnbelumverif',
+            'domain_kustom' => 'unverified.sdn.sch.id',
+            'aktif' => true,
+        ]);
+
+        // 1. Belum terverifikasi: IdentifyTenant menolak (404 via header), portalUrl fallback ke subdomain
+        $this->withHeaders(['X-Tenant-Domain' => 'unverified.sdn.sch.id'])
+            ->get('/login')
+            ->assertNotFound();
+        $this->flushHeaders();
+        $this->assertSame('https://sdnbelumverif.simantap.sch.id/login', $tenant->portalUrl('/login'));
+
+        // 2. Tandai terverifikasi, lalu ubah domain_kustom via update -> verifikasi lama terhapus
+        $tenant->update([
+            'meta' => [
+                'domain_kustom_verified_at' => now()->toIso8601String(),
+                'domain_kustom_dns_domain' => 'unverified.sdn.sch.id',
+                'domain_kustom_dns_status' => 'verified',
+            ],
+        ]);
+        $this->assertTrue($tenant->fresh()->hasVerifiedCustomDomain());
+
+        $this->actingAs($superAdmin)->put(route('superadmin.tenants.update', $tenant->uuid), [
+            'nama_sekolah' => 'SDN Belum Verif',
+            'wilayah' => 'Makassar',
+            'domain_kustom' => 'BARU.SDN.SCH.ID',
+            'paket' => 'standar',
+            'kuota_siswa' => 500,
+            'kuota_storage_mb' => 2048,
+        ])->assertSessionHas('success');
+
+        $tenant->refresh();
+        $this->assertSame('baru.sdn.sch.id', $tenant->domain_kustom);
+        $this->assertFalse($tenant->hasVerifiedCustomDomain());
+        $this->assertArrayNotHasKey('domain_kustom_verified_at', $tenant->meta ?? []);
+
+        // 3. Validasi unique case-insensitive: sekolah lain tidak boleh memakai 'BARU.SDN.SCH.ID'
+        $tenantLain = Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'npsn' => '40307100',
+            'nama_sekolah' => 'SDN Duplikat',
+            'subdomain' => 'sdnduplikat',
+            'aktif' => true,
+        ]);
+
+        $resDup = $this->actingAs($superAdmin)
+            ->put(route('superadmin.tenants.update', $tenantLain->uuid), [
+                'nama_sekolah' => 'SDN Duplikat',
+                'domain_kustom' => 'BARU.SDN.SCH.ID',
+                'paket' => 'standar',
+                'kuota_siswa' => 500,
+                'kuota_storage_mb' => 2048,
+            ]);
+        $resDup->assertSessionHasErrors('domain_kustom');
+
+        // TrustHosts menolak domain kustom yang belum terverifikasi
+        $this->get('https://baru.sdn.sch.id/login')->assertStatus(400);
+
+        // 4. CustomDomainDnsVerifier fail-closed bila APP_URL localhost
+        config(['app.url' => 'http://localhost']);
+        $verifier = new CustomDomainDnsVerifier(
+            fn (string $host, int $type): array => $type === DNS_A ? [['ip' => '127.0.0.1']] : []
+        );
+        $res = $verifier->verify('baru.sdn.sch.id');
+        $this->assertFalse($res['ok']);
+        $this->assertSame('invalid_app_url', $res['status']);
     }
 }

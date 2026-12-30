@@ -109,18 +109,22 @@ class ExamGradingService
      */
     public function simpanJawaban(Attempt $attempt, Question $question, ?string $jawaban): Answer
     {
-        [$isBenar, $poin] = self::nilai($question, $jawaban);
-        $kosong = $jawaban === null || trim($jawaban) === '';
-
         return Answer::updateOrCreate(
             ['attempt_id' => $attempt->id, 'question_id' => $question->id],
-            [
-                'jawaban' => $kosong ? null : $jawaban,
-                'adalah_benar' => $isBenar,
-                'poin_diperoleh' => $poin,
-                'dijawab_at' => now(),
-            ]
+            self::answerAttributes($question, $jawaban)
         );
+    }
+
+    public static function answerAttributes(Question $question, ?string $jawaban): array
+    {
+        [$isBenar, $poin] = self::nilai($question, $jawaban);
+
+        return [
+            'jawaban' => $jawaban === null || trim($jawaban) === '' ? null : $jawaban,
+            'adalah_benar' => $isBenar,
+            'poin_diperoleh' => $poin,
+            'dijawab_at' => now(),
+        ];
     }
 
     private static function benarPilihanGanda(Question $question, string $jawaban): bool

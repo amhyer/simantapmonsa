@@ -88,21 +88,34 @@ class SupervisiPmController extends Controller
         $semester = (int) $data['semester'];
         $detail = $this->service->detailGuru($tenantId, $guru, $data['tahun_ajaran'], $semester);
 
-        $supervisi = SupervisiPm::updateOrCreate(
-            [
-                'tenant_id' => $tenantId,
+        $supervisi = SupervisiPm::query()
+            ->when(
+                $tenantId !== null,
+                fn ($q) => $q->where('tenant_id', $tenantId),
+                fn ($q) => $q->whereNull('tenant_id')
+            )
+            ->where('guru_id', $guru->id)
+            ->where('tahun_ajaran', $data['tahun_ajaran'])
+            ->where('semester', $semester)
+            ->first();
+
+        if ($supervisi === null) {
+            $supervisi = new SupervisiPm([
                 'guru_id' => $guru->id,
                 'tahun_ajaran' => $data['tahun_ajaran'],
                 'semester' => $semester,
-            ],
-            [
-                'kepsek_id' => $kepsek->id,
-                'status' => $data['status'],
-                'skor_kelengkapan' => $detail['persen'],
-                'catatan_kepsek' => ! empty($data['catatan_kepsek']) ? trim((string) $data['catatan_kepsek']) : null,
-                'disetujui_at' => $data['status'] === SupervisiPm::STATUS_DISETUJUI ? now() : null,
-            ]
-        );
+            ]);
+            $supervisi->tenant_id = $tenantId;
+        }
+
+        $supervisi->fill([
+            'skor_kelengkapan' => $detail['persen'],
+            'catatan_kepsek' => ! empty($data['catatan_kepsek']) ? trim((string) $data['catatan_kepsek']) : null,
+        ]);
+        $supervisi->kepsek_id = $kepsek->id;
+        $supervisi->status = $data['status'];
+        $supervisi->disetujui_at = $data['status'] === SupervisiPm::STATUS_DISETUJUI ? now() : null;
+        $supervisi->save();
 
         AktivitasService::tambah(
             'Supervisi Pembelajaran Mendalam: '.$supervisi->statusLabel(),

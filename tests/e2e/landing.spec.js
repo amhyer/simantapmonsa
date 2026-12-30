@@ -61,37 +61,35 @@ test('aset pihak ketiga dimuat dari bundle sendiri, tanpa satu pun permintaan CD
     const lintasAsal = eksternal.filter((u) => !u.startsWith(origin));
     expect(lintasAsal, `masih ada permintaan keluar: ${lintasAsal.join(', ')}`).toEqual([]);
 
-    // 2. Chart.js tersedia sebagai konstruktor global DAN benar-benar bisa
-    //    menggambar — bukan sekadar objeknya ada.
-    const chartSiap = await page.evaluate(() => typeof window.Chart === 'function');
-    expect(chartSiap, 'window.Chart tidak tersedia — modul charts.js gagal dimuat').toBe(true);
+    // Hanya halaman yang merender grafik yang memerlukan bundle Chart.js.
+    const hasCharts = await page.locator('#tka-statistik canvas').count() > 0;
+    const chartRequests = eksternal.filter(url => /\/charts(?:-[\w-]+)?\.js$/.test(new URL(url).pathname));
+    expect(chartRequests.length > 0).toBe(hasCharts);
+    expect(await page.evaluate(() => typeof window.Chart === 'function')).toBe(hasCharts);
+    if (hasCharts) {
+        const grafikBerfungsi = await page.evaluate(() => {
+            const kanvas = document.createElement('canvas');
+            kanvas.width = 20;
+            kanvas.height = 20;
+            document.body.appendChild(kanvas);
 
-    // Grafiknya diuji dengan kanvas sintetis, bukan dengan <canvas> milik halaman.
-    // Alasannya: kanvas statistik di landing berada di dalam `@if($lastUpdate)`,
-    // sehingga di CI (basis data kosong, tanpa data TKA) jumlahnya nol dan
-    // assertion semacam itu akan gagal bukan karena Chart.js rusak.
-    const grafikBerfungsi = await page.evaluate(() => {
-        const kanvas = document.createElement('canvas');
-        kanvas.width = 20;
-        kanvas.height = 20;
-        document.body.appendChild(kanvas);
+            try {
+                const grafik = new window.Chart(kanvas, {
+                    type: 'bar',
+                    data: { labels: ['a'], datasets: [{ data: [1] }] },
+                    options: { animation: false, responsive: false },
+                });
 
-        try {
-            const grafik = new window.Chart(kanvas, {
-                type: 'bar',
-                data: { labels: ['a'], datasets: [{ data: [1] }] },
-                options: { animation: false, responsive: false },
-            });
+                const terdaftar = Boolean(window.Chart.getChart(kanvas));
+                grafik.destroy();
 
-            const terdaftar = Boolean(window.Chart.getChart(kanvas));
-            grafik.destroy();
-
-            return terdaftar;
-        } finally {
-            kanvas.remove();
-        }
-    });
-    expect(grafikBerfungsi, 'Chart.js termuat tetapi tidak bisa membuat grafik').toBe(true);
+                return terdaftar;
+            } finally {
+                kanvas.remove();
+            }
+        });
+        expect(grafikBerfungsi, 'Chart.js termuat tetapi tidak bisa membuat grafik').toBe(true);
+    }
 
     // 3. AOS terinisialisasi: setiap elemen [data-aos] diberi kelas `aos-init`.
     //    Bila init dipanggil terlalu dini (sebelum modul deferred jalan),

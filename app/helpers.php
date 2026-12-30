@@ -10,8 +10,8 @@ use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Support\TenantMode;
 use App\Services\Platform\PlatformSettingService;
 use App\Services\SemesterAktifService;
+use App\Support\SchemaTableCache;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 
 if (! function_exists('tenantCacheScope')) {
     function tenantCacheScope(?int $tenantId = null): string
@@ -50,8 +50,8 @@ if (! function_exists('setting')) {
             : $settingsBase.'/settings-'.preg_replace('/[^a-zA-Z0-9_-]/', '_', $scope).'.json';
         $cacheKey = 'app_settings:'.$scope;
 
-        $settings = Cache::remember($cacheKey, 300, function () use ($tenantId, $path): array {
-            if (Schema::hasTable('sekolah_settings')) {
+        $settings = SchemaTableCache::remember('app_settings', $scope, fn (): array => Cache::remember($cacheKey, 300, function () use ($tenantId, $path): array {
+            if (SchemaTableCache::has('sekolah_settings')) {
                 $row = SekolahSettings::withoutGlobalScope(TenantScope::class)
                     ->when(
                         $tenantId !== null,
@@ -67,15 +67,16 @@ if (! function_exists('setting')) {
             }
 
             return file_exists($path) ? (json_decode((string) file_get_contents($path), true) ?? []) : [];
-        });
+        }));
 
         if (is_array($key)) {
             if (! auth()->check() || ! in_array(auth()->user()->peran, ['admin', 'super_admin'], true)) {
                 return false;
             }
             $settings = array_merge($settings, $key);
+            SchemaTableCache::forget('app_settings', $scope);
 
-            if (Schema::hasTable('sekolah_settings')) {
+            if (SchemaTableCache::has('sekolah_settings')) {
                 $row = SekolahSettings::withoutGlobalScope(TenantScope::class)
                     ->when(
                         $tenantId !== null,
@@ -345,20 +346,22 @@ if (! function_exists('tenantFeatureEnabled')) {
         }
 
         try {
-            if (! Schema::hasTable('tenants')) {
+            if (! SchemaTableCache::has('tenants')) {
                 return true;
             }
 
-            $compute = function () use ($tid): array {
-                $raw = Tenant::query()->whereKey($tid)->value('meta');
-                $meta = is_string($raw) ? (json_decode($raw, true) ?? []) : (is_array($raw) ? $raw : []);
+            $features = SchemaTableCache::remember('tenant_features', (string) $tid, function () use ($tid): array {
+                $compute = function () use ($tid): array {
+                    $raw = Tenant::query()->whereKey($tid)->value('meta');
+                    $meta = is_string($raw) ? (json_decode($raw, true) ?? []) : (is_array($raw) ? $raw : []);
 
-                return is_array($meta['features'] ?? null) ? $meta['features'] : [];
-            };
+                    return is_array($meta['features'] ?? null) ? $meta['features'] : [];
+                };
 
-            $features = app()->runningUnitTests()
-                ? $compute()
-                : Cache::remember("tenant:features:{$tid}", 300, $compute);
+                return app()->runningUnitTests()
+                    ? $compute()
+                    : Cache::remember("tenant:features:{$tid}", 300, $compute);
+            });
 
             if (! array_key_exists($feature, $features)) {
                 return true;
@@ -416,8 +419,10 @@ if (! function_exists('guruAdalahWaliKelas')) {
 if (! function_exists('forgetSemesterAktifLabelCache')) {
     function forgetSemesterAktifLabelCache(?int $tenantId = null): void
     {
-        Cache::forget('app_semester_aktif_label:v2:'.tenantCacheScope($tenantId));
+        $scope = tenantCacheScope($tenantId);
+        Cache::forget('app_semester_aktif_label:v2:'.$scope);
         Cache::forget('app_semester_aktif_label:v1');
+        SchemaTableCache::forget('semester_aktif_label', $scope);
     }
 }
 
@@ -428,11 +433,12 @@ if (! function_exists('semesterAktifLabel')) {
      */
     function semesterAktifLabel(): ?string
     {
-        $cacheKey = 'app_semester_aktif_label:v2:'.tenantCacheScope();
+        $scope = tenantCacheScope();
+        $cacheKey = 'app_semester_aktif_label:v2:'.$scope;
 
-        return Cache::remember($cacheKey, 300, function () {
+        return SchemaTableCache::remember('semester_aktif_label', $scope, fn (): ?string => Cache::remember($cacheKey, 300, function () {
             try {
-                if (! Schema::hasTable('semesters')) {
+                if (! SchemaTableCache::has('semesters')) {
                     return null;
                 }
                 $semester = app(SemesterAktifService::class)->current();
@@ -447,7 +453,7 @@ if (! function_exists('semesterAktifLabel')) {
             } catch (Throwable) {
                 return null;
             }
-        });
+        }));
     }
 }
 

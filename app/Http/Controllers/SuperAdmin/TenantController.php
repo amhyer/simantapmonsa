@@ -14,17 +14,19 @@ use App\Models\User;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Support\TenantMode;
+use App\Services\Platform\PlatformSettingService;
 use App\Services\SemesterAktifService;
 use App\Services\SuperAdmin\TenantDataDeletionService;
 use App\Services\SuperAdmin\TenantSubscriptionService;
 use App\Services\Tenant\CustomDomainDnsVerifier;
 use App\Services\Tenant\TenantQuotaService;
+use App\Support\SchemaTableCache;
 use App\Support\SchoolLevel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class TenantController extends Controller
@@ -187,6 +189,11 @@ class TenantController extends Controller
 
     public function update(Request $request, Tenant $tenant, TenantSubscriptionService $subscriptions)
     {
+        if ($request->has('domain_kustom')) {
+            $normalizedDomain = strtolower(trim((string) $request->input('domain_kustom')));
+            $request->merge(['domain_kustom' => $normalizedDomain !== '' ? $normalizedDomain : null]);
+        }
+
         $validated = $request->validate([
             'nama_sekolah' => 'required|string|max:255',
             'wilayah' => 'nullable|string|max:100',
@@ -354,18 +361,44 @@ class TenantController extends Controller
 
     public function destroy(Request $request, Tenant $tenant)
     {
+        $meta = is_array($tenant->meta) ? $tenant->meta : [];
+        $approvalStatus = strtolower((string) ($meta['approval_status'] ?? ($tenant->aktif ? 'approved' : 'inactive')));
+
+        // Pendaftaran pending/ditolak harus ditangani lewat alur persetujuan,
+        // bukan dihapus permanen dari menu hapus sekolah.
+        if (in_array($approvalStatus, ['pending', 'rejected'], true)) {
+            return redirect()->route('superadmin.tenants.index')
+                ->with('error', "Sekolah '{$tenant->nama_sekolah}' berstatus {$approvalStatus} dan tidak dapat dihapus permanen melalui menu ini.");
+        }
+
         $today = now()->toDateString();
         $isExpired = $tenant->tgl_kedaluwarsa && $tenant->tgl_kedaluwarsa < $today;
         $isForced = $request->boolean('force') || $request->input('confirm') === '1';
 
-        // Sekolah aktif yang belum kedaluwarsa dilindungi kecuali ada konfirmasi paksa (force=1)
-        if ($tenant->aktif && ! $isExpired && ! $isForced) {
-            return redirect()->route('superadmin.tenants.index')
-                ->with('error', 'Penghapusan sekolah sementara dinonaktifkan. Nonaktifkan sekolah sampai prosedur penghapusan data per tenant tersedia dan diuji.');
+        // Sekolah aktif, nonaktif manual, maupun kedaluwarsa hanya boleh
+        // dihapus permanen setelah konfirmasi eksplisit force/confirm.
+        if (! $isForced) {
+            $alasan = $tenant->aktif && ! $isExpired
+                ? 'Penghapusan sekolah sementara dinonaktifkan. Nonaktifkan sekolah sampai prosedur penghapusan data per tenant tersedia dan diuji.'
+                : 'Penghapusan permanen sekolah nonaktif/kedaluwarsa wajib memakai konfirmasi eksplisit (force/confirm).';
+
+            return redirect()->route('superadmin.tenants.index')->with('error', $alasan);
         }
 
         $nama = $tenant->nama_sekolah;
+        $tenantId = $tenant->id;
+        $aktifSebelumnya = (bool) $tenant->aktif;
+        $isExpired = $tenant->tgl_kedaluwarsa && $tenant->tgl_kedaluwarsa < $today;
         $this->deleteTenantData($tenant);
+
+        Log::warning('Superadmin menghapus permanen tenant.', [
+            'tenant_id' => $tenantId,
+            'nama_sekolah' => $nama,
+            'approval_status' => $approvalStatus,
+            'aktif_sebelumnya' => $aktifSebelumnya,
+            'kedaluwarsa' => (bool) $isExpired,
+            'actor_id' => $request->user()?->id,
+        ]);
 
         return redirect()->route('superadmin.tenants.index')
             ->with('success', "Sekolah '{$nama}' dan seluruh data akun/nilainya berhasil dihapus permanen.");
@@ -373,23 +406,39 @@ class TenantController extends Controller
 
     public function destroyExpiredTenants(Request $request)
     {
-        $today = now()->toDateString();
-        $expiredTenants = Tenant::where(function ($q) use ($today) {
-            $q->whereNotNull('tgl_kedaluwarsa')
-                ->where('tgl_kedaluwarsa', '<', $today);
-        })->orWhere('aktif', false)->get();
+        $graceDays = app(PlatformSettingService::class)->subscriptionGraceDays();
+        $cutoffDate = now()->subDays($graceDays)->toDateString();
+
+        $expiredTenants = Tenant::query()
+            ->where('aktif', true)
+            ->whereNotNull('tgl_kedaluwarsa')
+            ->where('tgl_kedaluwarsa', '<', $cutoffDate)
+            ->get()
+            ->filter(function (Tenant $tenant): bool {
+                $status = strtolower((string) ($tenant->meta['approval_status'] ?? 'approved'));
+
+                return ! in_array($status, ['pending', 'rejected'], true);
+            })
+            ->values();
 
         if ($expiredTenants->isEmpty()) {
-            return back()->with('info', 'Tidak ditemukan sekolah dengan status hosting kedaluwarsa atau nonaktif.');
+            return back()->with('info', 'Tidak ditemukan sekolah aktif yang melewati masa kedaluwarsa dan masa tenggang.');
         }
 
         $count = 0;
         foreach ($expiredTenants as $tenant) {
+            $nama = $tenant->nama_sekolah;
+            $tenantId = $tenant->id;
             $this->deleteTenantData($tenant);
+            Log::warning('Superadmin menghapus permanen tenant kedaluwarsa (bulk).', [
+                'tenant_id' => $tenantId,
+                'nama_sekolah' => $nama,
+                'actor_id' => $request->user()?->id,
+            ]);
             $count++;
         }
 
-        return back()->with('success', "Sebanyak {$count} sekolah yang belum memperpanjang hosting / nonaktif berhasil dihapus permanen.");
+        return back()->with('success', "Sebanyak {$count} sekolah yang melewati masa kedaluwarsa dan masa tenggang berhasil dihapus permanen.");
     }
 
     protected function deleteTenantData(Tenant $tenant): void
@@ -463,7 +512,7 @@ class TenantController extends Controller
             ]);
 
             // Auto-provision pengaturan dasar sekolah agar siap pakai saat login pertama
-            if (Schema::hasTable('sekolah_settings')) {
+            if (SchemaTableCache::has('sekolah_settings')) {
                 SekolahSettings::withoutGlobalScope(TenantScope::class)->firstOrCreate(
                     ['tenant_id' => $tenant->id],
                     [
@@ -486,122 +535,5 @@ class TenantController extends Controller
 
         return redirect()->route('superadmin.tenants.index')
             ->with('success', "Sekolah '{$validated['nama_sekolah']}', pengaturan awal, dan akun administrator berhasil didaftarkan.");
-    }
-
-    public function users(Request $request)
-    {
-        $search = trim((string) $request->get('q', ''));
-        $peran = $request->get('peran');
-        $wilayah = $request->get('wilayah');
-        $tenantId = $request->get('tenant_id');
-        $tab = $request->get('tab', 'semua'); // 'semua', 'per_sekolah', 'per_wilayah'
-        $perPageParam = $request->get('per_page', '10');
-
-        $query = User::withTrashed()->whereNull('deleted_at')->with('tenant');
-
-        if ($search !== '') {
-            $needle = '%'.mb_strtolower($search, 'UTF-8').'%';
-            $query->where(fn ($q) => $q->whereRaw('LOWER(nama_lengkap) LIKE ?', [$needle])
-                ->orWhereRaw('LOWER(nama_pengguna) LIKE ?', [$needle])
-                ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$needle]));
-        }
-
-        if ($peran !== null && $peran !== '') {
-            $query->where('peran', $peran);
-        }
-
-        if ($tenantId === 'unassigned') {
-            $query->whereNull('tenant_id');
-        } elseif ($tenantId !== null && $tenantId !== '') {
-            $query->where('tenant_id', $tenantId);
-        }
-
-        if ($wilayah !== null && $wilayah !== '') {
-            $query->whereHas('tenant', fn ($q) => $q->where('wilayah', $wilayah));
-        }
-
-        $perPage = $perPageParam === 'all' ? max(1, (clone $query)->count()) : (int) $perPageParam;
-        if (! in_array($perPage, [10, 20, 50, 100], true) && $perPageParam !== 'all') {
-            $perPage = 10;
-            $perPageParam = '10';
-        }
-
-        $users = $query->orderByDesc('created_at')->paginate($perPage)->withQueryString();
-
-        // Daftar wilayah unik untuk filter & rekap
-        $wilayahList = Tenant::whereNotNull('wilayah')
-            ->where('wilayah', '!=', '')
-            ->distinct()
-            ->orderBy('wilayah')
-            ->pluck('wilayah');
-
-        // Daftar sekolah untuk filter
-        $tenantsList = Tenant::query()
-            ->when($wilayah, fn ($q) => $q->where('wilayah', $wilayah))
-            ->orderBy('nama_sekolah')
-            ->get(['id', 'nama_sekolah', 'wilayah', 'npsn', 'subdomain']);
-
-        // Rekap per-sekolah
-        $rekapSekolah = Tenant::withCount([
-            'users as total_akun',
-            'users as guru_count' => fn ($q) => $q->where('peran', 'guru'),
-            'users as siswa_count' => fn ($q) => $q->where('peran', 'siswa'),
-            'users as admin_count' => fn ($q) => $q->where('peran', 'admin'),
-            'users as tendik_count' => fn ($q) => $q->whereIn('peran', ['tendik', 'kepsek']),
-        ])
-            ->when($wilayah, fn ($q) => $q->where('wilayah', $wilayah))
-            ->orderBy('nama_sekolah')
-            ->get();
-
-        // Rekap per-wilayah (1 query agregat lintas wilayah, menggantikan N+1 per wilayah)
-        $wilayahStats = DB::table('users')
-            ->join('tenants', 'tenants.id', '=', 'users.tenant_id')
-            ->whereNull('users.deleted_at')
-            ->whereNotNull('tenants.wilayah')
-            ->where('tenants.wilayah', '!=', '')
-            ->select('tenants.wilayah')
-            ->selectRaw('COUNT(*) as total_akun')
-            ->selectRaw("SUM(CASE WHEN users.peran = 'siswa' THEN 1 ELSE 0 END) as total_siswa")
-            ->selectRaw("SUM(CASE WHEN users.peran = 'guru' THEN 1 ELSE 0 END) as total_guru")
-            ->selectRaw("SUM(CASE WHEN users.peran = 'admin' THEN 1 ELSE 0 END) as total_admin")
-            ->groupBy('tenants.wilayah')
-            ->get()
-            ->keyBy('wilayah');
-
-        $rekapWilayah = Tenant::query()
-            ->whereNotNull('wilayah')
-            ->where('wilayah', '!=', '')
-            ->select('wilayah', DB::raw('count(id) as total_sekolah'))
-            ->groupBy('wilayah')
-            ->orderBy('wilayah')
-            ->get()
-            ->map(function ($rw) use ($wilayahStats) {
-                $stat = $wilayahStats->get($rw->wilayah);
-                $rw->total_akun = (int) ($stat->total_akun ?? 0);
-                $rw->total_siswa = (int) ($stat->total_siswa ?? 0);
-                $rw->total_guru = (int) ($stat->total_guru ?? 0);
-                $rw->total_admin = (int) ($stat->total_admin ?? 0);
-
-                return $rw;
-            });
-
-        $totalUsersPlatform = User::withTrashed()->whereNull('deleted_at')->count();
-        $totalUnassigned = User::withTrashed()->whereNull('deleted_at')->whereNull('tenant_id')->where('peran', '!=', 'super_admin')->count();
-
-        return view('superadmin.users.index', compact(
-            'users',
-            'search',
-            'peran',
-            'wilayah',
-            'tenantId',
-            'tab',
-            'perPageParam',
-            'wilayahList',
-            'tenantsList',
-            'rekapSekolah',
-            'rekapWilayah',
-            'totalUsersPlatform',
-            'totalUnassigned'
-        ));
     }
 }

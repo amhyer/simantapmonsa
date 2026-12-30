@@ -7,10 +7,12 @@ use App\Models\PlatformNotification;
 use App\Models\PlatformNotificationReceipt;
 use App\Models\SchoolSupportTicket;
 use App\Modules\Tenant\Contexts\TenantContext;
+use App\Services\Navigation\RoleTaskSummaryService;
+use App\Support\SchemaTableCache;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class SchoolNotificationController extends Controller
@@ -35,7 +37,7 @@ class SchoolNotificationController extends Controller
             ->latest()
             ->paginate(15);
 
-        $tickets = Schema::hasTable('school_support_tickets')
+        $tickets = SchemaTableCache::has('school_support_tickets')
             ? SchoolSupportTicket::query()
                 ->where('tenant_id', $tenantId)
                 ->with(['sender:id,nama_lengkap', 'replier:id,nama_lengkap'])
@@ -60,14 +62,15 @@ class SchoolNotificationController extends Controller
             'pesan.required' => 'Rincian kendala atau permohonan wajib diisi.',
         ]);
 
-        SchoolSupportTicket::create([
-            'tenant_id' => $tenantId,
+        $ticket = new SchoolSupportTicket([
             'user_id' => auth()->id(),
             'kategori' => $validated['kategori'],
             'subjek' => trim($validated['subjek']),
             'pesan' => trim($validated['pesan']),
-            'status' => 'menunggu',
         ]);
+        $ticket->tenant_id = $tenantId;
+        $ticket->status = 'menunggu';
+        $ticket->save();
 
         return back()->with('success', 'Permohonan bantuan berhasil dikirim ke Super Admin. Balasan akan tampil di halaman ini.');
     }
@@ -86,37 +89,56 @@ class SchoolNotificationController extends Controller
 
         $tanggapan = trim((string) ($validated['tanggapan_sekolah'] ?? ''));
 
-        if ($notification->wajib_tindak_lanjut && $tanggapan === '') {
-            $existing = PlatformNotificationReceipt::query()
-                ->where('notification_id', $notification->id)
-                ->where('tenant_id', $tenantId)
-                ->first();
+        $receipt = PlatformNotificationReceipt::query()
+            ->where('notification_id', $notification->id)
+            ->where('tenant_id', $tenantId)
+            ->first();
 
-            if (! $existing || empty($existing->tanggapan_sekolah)) {
+        if ($notification->wajib_tindak_lanjut && $tanggapan === '') {
+            if (! $receipt || empty($receipt->tanggapan_sekolah)) {
                 return back()->withErrors([
                     'tanggapan_sekolah' => 'Pemberitahuan ini berstatus Wajib Tindak Lanjut. Mohon isi keterangan tindak lanjut / konfirmasi sekolah terlebih dahulu.',
                 ]);
             }
         }
 
-        $payload = [
-            'read_by_user_id' => auth()->id(),
-            'read_at' => now(),
-            'acknowledged_at' => now(),
-        ];
+        $now = now();
+        $applyAcknowledge = static function (PlatformNotificationReceipt $target) use ($now, $tanggapan): void {
+            $target->read_by_user_id = auth()->id();
+            $target->read_at = $now;
+            $target->acknowledged_at = $now;
 
-        if ($tanggapan !== '') {
-            $payload['tanggapan_sekolah'] = $tanggapan;
-            $payload['replied_at'] = now();
+            if ($tanggapan !== '') {
+                $target->tanggapan_sekolah = $tanggapan;
+                $target->replied_at = $now;
+            }
+        };
+
+        if (! $receipt) {
+            $receipt = new PlatformNotificationReceipt;
+            $receipt->notification_id = $notification->id;
+            $receipt->tenant_id = $tenantId;
+            $applyAcknowledge($receipt);
+
+            try {
+                $receipt->save();
+            } catch (UniqueConstraintViolationException $e) {
+                $existing = PlatformNotificationReceipt::query()
+                    ->where('notification_id', $notification->id)
+                    ->where('tenant_id', $tenantId)
+                    ->first();
+
+                if (! $existing) {
+                    throw $e;
+                }
+
+                $applyAcknowledge($existing);
+                $existing->save();
+            }
+        } else {
+            $applyAcknowledge($receipt);
+            $receipt->save();
         }
-
-        PlatformNotificationReceipt::query()->updateOrCreate(
-            [
-                'notification_id' => $notification->id,
-                'tenant_id' => $tenantId,
-            ],
-            $payload
-        );
 
         // Bust cache banner & badge pemberitahuan (composer AppServiceProvider,
         // key sidebar-admin-platform-notifs-v1) agar pengakuan langsung terlihat.
@@ -124,7 +146,7 @@ class SchoolNotificationController extends Controller
 
         // Daftar notifikasi topbar ter-cache singkat di RoleTaskSummaryService;
         // invalidate agar pemberitahuan yang baru diakui langsung hilang.
-        app(\App\Services\Navigation\RoleTaskSummaryService::class)->forgetFor(auth()->user());
+        app(RoleTaskSummaryService::class)->forgetFor(auth()->user());
 
         return back()->with('success', $tanggapan !== ''
             ? 'Konfirmasi & laporan tindak lanjut sekolah berhasil dikirim ke Super Admin.'

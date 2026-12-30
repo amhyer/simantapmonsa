@@ -13,10 +13,21 @@ use App\Services\SemesterAktifService;
 use App\Support\InitialPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class TranskripController extends Controller
 {
+    private function saveGrades(array $grades): void
+    {
+        // Siswa dan mapel telah dibatasi ke sekolah aktif sebelum membentuk pasangan unik.
+        foreach (array_chunk(array_values($grades), 80) as $batch) {
+            TranskripNilai::upsert($batch, ['siswa_id', 'mata_pelajaran_id'], [
+                'nama_mapel', 'nilai_akhir', 'predikat', 'deleted_at',
+            ]);
+        }
+    }
+
     private function mapelTranskrip()
     {
         return MataPelajaran::where('aktif', true)
@@ -90,30 +101,24 @@ class TranskripController extends Controller
         ]);
 
         DB::transaction(function () use ($validated): void {
-            $ids = array_map('intval', array_keys($validated['mapel']));
-            $existingById = $ids === []
-                ? collect()
-                : MataPelajaran::whereIn('id', $ids)->get()->keyBy('id');
+            $mapelMap = MataPelajaran::whereIn('id', array_keys($validated['mapel']))
+                ->get()
+                ->keyBy('id');
 
             foreach ($validated['mapel'] as $id => $row) {
-                $mapel = $existingById->get((int) $id);
+                $mapel = $mapelMap->get($id);
                 if (! $mapel) {
                     continue;
                 }
-                $kelompok = $row['kelompok'] ?? null;
-                $urutan = (int) ($row['urutan'] ?? 0);
-                $masukTranskrip = (bool) ($row['masuk_transkrip'] ?? false);
 
-                if (
-                    $mapel->kelompok !== $kelompok
-                    || (int) $mapel->urutan !== $urutan
-                    || (bool) $mapel->masuk_transkrip !== $masukTranskrip
-                ) {
-                    $mapel->update([
-                        'kelompok' => $kelompok,
-                        'urutan' => $urutan,
-                        'masuk_transkrip' => $masukTranskrip,
-                    ]);
+                $mapel->fill([
+                    'kelompok' => $row['kelompok'] ?? null,
+                    'urutan' => (int) ($row['urutan'] ?? 0),
+                    'masuk_transkrip' => (bool) ($row['masuk_transkrip'] ?? false),
+                ]);
+
+                if ($mapel->isDirty()) {
+                    $mapel->save();
                 }
             }
         });
@@ -140,6 +145,7 @@ class TranskripController extends Controller
 
     public function updateNomor(Request $request, Siswa $siswa)
     {
+        $this->authorize('manage', $siswa);
         $ijazahRule = Rule::unique('siswa', 'nomor_ijazah')
             ->ignore($siswa->id)
             ->where(fn ($q) => TenantContext::check()
@@ -242,6 +248,7 @@ class TranskripController extends Controller
 
     public function formInput(Siswa $siswa)
     {
+        $this->authorize('manage', $siswa);
         $mapel = $this->mapelTranskrip();
         $nilai = TranskripNilai::where('siswa_id', $siswa->id)
             ->get()
@@ -252,6 +259,7 @@ class TranskripController extends Controller
 
     public function storeInput(Request $request, Siswa $siswa)
     {
+        $this->authorize('manage', $siswa);
         $validated = $request->validate([
             'nilai' => 'required|array',
             'nilai.*' => 'nullable|numeric|min:0|max:100',
@@ -261,34 +269,26 @@ class TranskripController extends Controller
         $disimpan = 0;
 
         DB::transaction(function () use ($validated, $mapelById, $siswa, &$disimpan) {
-            $existingByMapel = TranskripNilai::where('siswa_id', $siswa->id)
-                ->whereIn('mata_pelajaran_id', $mapelById->keys()->all())
-                ->get()
-                ->keyBy('mata_pelajaran_id');
-
+            $grades = [];
             foreach ($mapelById as $mapelId => $mapel) {
                 $mentah = $validated['nilai'][$mapelId] ?? null;
                 if ($mentah === null || $mentah === '') {
                     continue;
                 }
                 $angka = round((float) $mentah, 2);
-                $payload = [
+                $grades[$siswa->id.'|'.$mapel->id] = [
+                    'tenant_id' => $siswa->tenant_id,
+                    'uuid' => (string) Str::uuid(),
+                    'siswa_id' => $siswa->id,
+                    'mata_pelajaran_id' => $mapel->id,
                     'nama_mapel' => $mapel->nama,
                     'nilai_akhir' => $angka,
                     'predikat' => TranskripNilai::tentukanPredikat($angka),
+                    'deleted_at' => null,
                 ];
-
-                $existing = $existingByMapel->get($mapelId);
-                if ($existing !== null) {
-                    $existing->update($payload);
-                } else {
-                    $existingByMapel->put($mapelId, TranskripNilai::create([
-                        'siswa_id' => $siswa->id,
-                        'mata_pelajaran_id' => $mapelId,
-                    ] + $payload));
-                }
                 $disimpan++;
             }
+            $this->saveGrades($grades);
         });
 
         return redirect()->route('admin.transkrip.input')
@@ -332,6 +332,7 @@ class TranskripController extends Controller
         $disimpan = 0;
 
         DB::transaction(function () use ($rows, $mapelByKode, &$disimpan) {
+            $grades = [];
             $nisnList = [];
             foreach ($rows as $row) {
                 $nisn = trim((string) ($row['nisn'] ?? ''));
@@ -347,14 +348,6 @@ class TranskripController extends Controller
             $siswaByNisn = Siswa::whereIn('nisn', array_values($nisnList))
                 ->get()
                 ->keyBy(fn (Siswa $s): string => trim((string) $s->nisn));
-
-            $siswaIds = $siswaByNisn->pluck('id')->all();
-            $existingMap = [];
-            if ($siswaIds !== []) {
-                foreach (TranskripNilai::whereIn('siswa_id', $siswaIds)->get() as $existingRow) {
-                    $existingMap[(int) $existingRow->siswa_id][(int) $existingRow->mata_pelajaran_id] = $existingRow;
-                }
-            }
 
             foreach ($rows as $row) {
                 $nisn = trim((string) ($row['nisn'] ?? ''));
@@ -372,24 +365,19 @@ class TranskripController extends Controller
                 if (! $siswa || ! $mapel) {
                     continue;
                 }
-
-                $payload = [
+                $grades[$siswa->id.'|'.$mapel->id] = [
+                    'tenant_id' => $siswa->tenant_id,
+                    'uuid' => (string) Str::uuid(),
+                    'siswa_id' => $siswa->id,
+                    'mata_pelajaran_id' => $mapel->id,
                     'nama_mapel' => $mapel->nama,
                     'nilai_akhir' => $angka,
                     'predikat' => TranskripNilai::tentukanPredikat($angka),
+                    'deleted_at' => null,
                 ];
-
-                $existing = $existingMap[(int) $siswa->id][(int) $mapel->id] ?? null;
-                if ($existing !== null) {
-                    $existing->update($payload);
-                } else {
-                    $existingMap[(int) $siswa->id][(int) $mapel->id] = TranskripNilai::create([
-                        'siswa_id' => $siswa->id,
-                        'mata_pelajaran_id' => $mapel->id,
-                    ] + $payload);
-                }
                 $disimpan++;
             }
+            $this->saveGrades($grades);
         });
 
         return back()->with('success', "Import nilai transkrip selesai: {$disimpan} disimpan, {$skipped} baris dilewati.");
@@ -455,6 +443,7 @@ class TranskripController extends Controller
 
     public function showCetak(Siswa $siswa)
     {
+        $this->authorize('viewAkademik', $siswa);
         $nilai = TranskripNilai::where('siswa_id', $siswa->id)
             ->with('mapel')
             ->get()

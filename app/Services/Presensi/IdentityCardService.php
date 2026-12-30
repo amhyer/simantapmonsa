@@ -369,7 +369,6 @@ class IdentityCardService
         $jkLabel = match ($siswa->jenis_kelamin) {
             'L' => 'Laki-laki',
             'P' => 'Perempuan',
-            default => '-',
         };
 
         return [
@@ -380,7 +379,7 @@ class IdentityCardService
             'nomor_induk_label' => 'NIS / NISN',
             'nomor_induk' => $nisText,
             'unit_label' => 'Kelas / Rombel',
-            'unit' => $siswa->rombel?->nama_rombel ?? $siswa->kelas ?? '-',
+            'unit' => $siswa->rombel->nama_rombel ?? $siswa->kelas ?? '-',
             'info_tambahan_label' => 'Jenis Kelamin',
             'info_tambahan' => $jkLabel,
             'foto_url' => $siswa->fotoUrl(),

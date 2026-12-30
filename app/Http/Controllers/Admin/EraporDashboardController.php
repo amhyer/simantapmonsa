@@ -17,7 +17,7 @@ use App\Models\TranskripNilai;
 use App\Models\User;
 use App\Services\Admin\StatusKerjaAdminService;
 use App\Services\SemesterAktifService;
-use Illuminate\Support\Facades\Schema;
+use App\Support\SchemaTableCache;
 
 class EraporDashboardController extends Controller
 {
@@ -38,8 +38,8 @@ class EraporDashboardController extends Controller
         $totalPembelajaran = $semesterService->scope(JadwalPelajaran::query(), null, $activeSemesterId)->count();
         $totalMapel = MataPelajaran::where('aktif', true)->count();
         $totalNilaiErapor = $semesterService->scope(NilaiErapot::query(), null, $activeSemesterId)->count();
-        $totalP5 = Schema::hasTable('p5_penilaian') ? P5Penilaian::count() : 0;
-        $totalTranskrip = Schema::hasTable('transkrip_nilai') ? TranskripNilai::count() : 0;
+        $totalP5 = SchemaTableCache::has('p5_penilaian') ? P5Penilaian::count() : 0;
+        $totalTranskrip = SchemaTableCache::has('transkrip_nilai') ? TranskripNilai::count() : 0;
 
         $kokurikulerStats = [
             'tema' => TemaKokurikuler::count(),

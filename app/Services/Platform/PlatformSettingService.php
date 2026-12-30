@@ -3,6 +3,7 @@
 namespace App\Services\Platform;
 
 use App\Models\PlatformSetting;
+use App\Support\SchemaTableCache;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -23,27 +24,29 @@ class PlatformSettingService
     public static function allPlain(): array
     {
         try {
-            if (! Schema::hasTable('platform_settings')) {
+            if (! SchemaTableCache::has('platform_settings')) {
                 return [];
             }
 
-            $compute = function (): array {
-                $rows = PlatformSetting::query()
-                    ->where('is_encrypted', false)
-                    ->pluck('nilai', 'kunci')
-                    ->all();
+            return SchemaTableCache::remember('platform_settings', 'all_plain', function (): array {
+                $compute = function (): array {
+                    $rows = PlatformSetting::query()
+                        ->where('is_encrypted', false)
+                        ->pluck('nilai', 'kunci')
+                        ->all();
 
-                $out = [];
-                foreach ($rows as $k => $v) {
-                    $out[(string) $k] = (string) ($v ?? '');
-                }
+                    $out = [];
+                    foreach ($rows as $k => $v) {
+                        $out[(string) $k] = (string) ($v ?? '');
+                    }
 
-                return $out;
-            };
+                    return $out;
+                };
 
-            return app()->runningUnitTests()
-                ? $compute()
-                : Cache::remember(self::CACHE_KEY, 300, $compute);
+                return app()->runningUnitTests()
+                    ? $compute()
+                    : Cache::remember(self::CACHE_KEY, 300, $compute);
+            });
         } catch (Throwable) {
             return [];
         }
@@ -123,6 +126,7 @@ class PlatformSettingService
     public static function forgetCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        SchemaTableCache::forget('platform_settings');
     }
 
     /**

@@ -63,6 +63,7 @@ class FotoSiswaController extends Controller
 
     public function storeFotoSiswaSatuan(Request $request, Siswa $siswa, SiswaFotoStorage $fotoStorage)
     {
+        $this->authorize('manage', $siswa);
         $request->validate([
             'foto' => 'required|image|mimes:jpeg,jpg,png,webp|max:2048',
         ], [
@@ -115,6 +116,7 @@ class FotoSiswaController extends Controller
 
     public function destroyFotoSiswa(Siswa $siswa, SiswaFotoStorage $fotoStorage)
     {
+        $this->authorize('manage', $siswa);
         $fotoStorage->deleteFromAllDisks($siswa->foto);
         $siswa->update(['foto' => null]);
 

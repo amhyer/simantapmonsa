@@ -23,8 +23,6 @@ use Illuminate\Support\Str;
  */
 class PresensiMesinSyncController extends Controller
 {
-    private const KUNCI_SINKRON_TERAKHIR = 'presensi.mesin.terakhir_tarik';
-
     /**
      * Terima payload { scans: [...], pegawai: [...] } dari presensi bridge.
      */
@@ -71,7 +69,7 @@ class PresensiMesinSyncController extends Controller
                 ], 422);
             }
 
-            if ($nik === null || $waktu === false) {
+            if ($nik === null) {
                 continue;
             }
 
@@ -118,12 +116,12 @@ class PresensiMesinSyncController extends Controller
             'source' => 'presensi-bridge',
             'status' => 'berhasil',
             'jumlah_scan' => count($scans),
-            'dibuat' => (int) ($hasil['dibuat'] ?? 0),
-            'diperbarui' => (int) ($hasil['diperbarui'] ?? 0),
-            'tetap' => (int) ($hasil['tetap'] ?? 0),
-            'dilindungi' => (int) ($hasil['dilindungi'] ?? 0),
-            'nik_tidak_dikenal' => (int) ($hasil['nik_tidak_dikenal'] ?? 0),
-            'contoh_nik_tidak_dikenal' => (array) ($hasil['contoh_nik_tidak_dikenal'] ?? []),
+            'dibuat' => (int) $hasil['dibuat'],
+            'diperbarui' => (int) $hasil['diperbarui'],
+            'tetap' => (int) $hasil['tetap'],
+            'dilindungi' => (int) $hasil['dilindungi'],
+            'nik_tidak_dikenal' => (int) $hasil['nik_tidak_dikenal'],
+            'contoh_nik_tidak_dikenal' => (array) $hasil['contoh_nik_tidak_dikenal'],
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'started_at' => $startedAt,
@@ -145,12 +143,12 @@ class PresensiMesinSyncController extends Controller
             'success' => true,
             'source' => 'presensi-bridge',
             'scan' => count($scans),
-            'dibuat' => (int) ($hasil['dibuat'] ?? 0),
-            'diperbarui' => (int) ($hasil['diperbarui'] ?? 0),
-            'tetap' => (int) ($hasil['tetap'] ?? 0),
-            'dilindungi' => (int) ($hasil['dilindungi'] ?? 0),
-            'nik_tidak_dikenal' => (int) ($hasil['nik_tidak_dikenal'] ?? 0),
-            'contoh_nik_tidak_dikenal' => (array) ($hasil['contoh_nik_tidak_dikenal'] ?? []),
+            'dibuat' => (int) $hasil['dibuat'],
+            'diperbarui' => (int) $hasil['diperbarui'],
+            'tetap' => (int) $hasil['tetap'],
+            'dilindungi' => (int) $hasil['dilindungi'],
+            'nik_tidak_dikenal' => (int) $hasil['nik_tidak_dikenal'],
+            'contoh_nik_tidak_dikenal' => (array) $hasil['contoh_nik_tidak_dikenal'],
         ]);
     }
 

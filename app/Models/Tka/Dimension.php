@@ -39,6 +39,7 @@ class Dimension extends Model
         });
     }
 
+    /** @return BelongsTo<Semester, $this> */
     public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class);

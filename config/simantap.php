@@ -50,7 +50,8 @@ return [
     'school_registration_enabled' => (bool) env('SIMANTAP_SCHOOL_REGISTRATION', true),
 
     // Moderasi pendaftaran sekolah baru oleh Super Admin (status pending hingga disetujui).
-    'school_registration_require_approval' => (bool) env('SIMANTAP_SCHOOL_REGISTRATION_REQUIRE_APPROVAL', false),
+    // Default aman: sekolah baru tidak aktif sampai email terverifikasi dan disetujui.
+    'school_registration_require_approval' => (bool) env('SIMANTAP_SCHOOL_REGISTRATION_REQUIRE_APPROVAL', true),
 
     // Masa uji coba (trial) bawaan dalam hari saat sekolah mendaftar mandiri (0 = tanpa batas waktu).
     'school_registration_trial_days' => max(0, (int) env('SIMANTAP_SCHOOL_TRIAL_DAYS', 30)),

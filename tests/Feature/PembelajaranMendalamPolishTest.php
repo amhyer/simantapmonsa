@@ -88,7 +88,7 @@ class PembelajaranMendalamPolishTest extends TestCase
             'deskripsi' => 'CP Sebelum Disetujui',
         ]);
 
-        SupervisiPm::create([
+        SupervisiPm::forceCreate([
             'tenant_id' => $this->tenant->id,
             'guru_id' => $this->guru->id,
             'kepsek_id' => $this->kepsek->id,

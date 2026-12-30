@@ -4,6 +4,7 @@ namespace App\Models\Tka;
 
 use App\Models\Siswa;
 use App\Models\User;
+use App\Modules\Tenant\Traits\BelongsToTenantThroughParent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +12,13 @@ use Illuminate\Support\Str;
 
 class ParentReport extends Model
 {
+    use BelongsToTenantThroughParent;
+
+    protected const TENANT_PARENTS = [
+        'assessment_id' => 'tka_student_assessments',
+        'siswa_id' => 'siswa',
+    ];
+
     protected $table = 'tka_parent_reports';
 
     protected $fillable = [

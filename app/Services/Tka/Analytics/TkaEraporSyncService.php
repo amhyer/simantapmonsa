@@ -100,6 +100,12 @@ class TkaEraporSyncService
             $jadwalId,
             $profile
         ) {
+            app(SemesterGuard::class)->lockTerbuka(
+                (string) $tahunAjaran,
+                (string) $semesterLabel,
+                $semesterModel?->id !== null ? (int) $semesterModel->id : null,
+            );
+
             $judulPenilaian = "Integrasi Kognitif TKA ({$semesterLabel} {$tahunAjaran})";
 
             $jenisNilai = match ($komponen) {

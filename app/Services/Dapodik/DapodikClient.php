@@ -4,6 +4,7 @@ namespace App\Services\Dapodik;
 
 use App\Modules\Tenant\Support\TenantMode;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -41,7 +42,7 @@ class DapodikClient
         return DapodikHostGuard::resolvePinnedIpFor($this->host);
     }
 
-    private function pinnedRequest(): \Illuminate\Http\Client\PendingRequest
+    private function pinnedRequest(): PendingRequest
     {
         $options = [];
         $pinnedIp = $this->resolvePinnedIp();

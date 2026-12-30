@@ -44,7 +44,7 @@ class MultiSchoolStage4BrandingTest extends TestCase
         $this->assertSame('SIMANTAP Nusantara', platformBrandName());
 
         PlatformSetting::query()->where('kunci', 'platform_name')->delete();
-        Cache::forget(PlatformSettingService::CACHE_KEY);
+        PlatformSettingService::forgetCache();
 
         config(['simantap.multi_tenant_enabled' => false]);
         $this->assertSame('SIMANTAP_MONSA', platformBrandName());

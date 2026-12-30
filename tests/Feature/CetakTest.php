@@ -332,14 +332,14 @@ class CetakTest extends TestCase
         $waliKelas = User::factory()->guru()->create(['nama_lengkap' => 'Budi Wali Kelas']);
         $guruMapel = User::factory()->guru()->create(['nama_lengkap' => 'Siti Guru Mapel']);
 
-        $sem = \App\Models\Semester::create([
+        $sem = Semester::create([
             'semester_id' => '20261',
             'tahun_ajaran' => '2026/2027',
             'nama_semester' => 'ganjil',
         ]);
 
         $rombel = Rombel::create([
-            'dapodik_id' => (string) \Illuminate\Support\Str::uuid(),
+            'dapodik_id' => (string) Str::uuid(),
             'semester_id' => $sem->id,
             'nama_rombel' => 'Kelas 4.A',
             'tingkat' => '4',
@@ -347,7 +347,7 @@ class CetakTest extends TestCase
         ]);
 
         $siswa = Siswa::create([
-            'uuid' => (string) \Illuminate\Support\Str::uuid(),
+            'uuid' => (string) Str::uuid(),
             'semester_id' => $sem->id,
             'rombel_id' => $rombel->id,
             'guru_id' => $guruMapel->id,

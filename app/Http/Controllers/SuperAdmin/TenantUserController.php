@@ -8,17 +8,120 @@ use App\Modules\Tenant\Models\Tenant;
 use App\Services\SuperAdmin\TenantDataDeletionService;
 use App\Support\SessionSecurity;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
-/**
- * Pengelolaan akses pengguna lintas sekolah oleh Super Admin:
- * tautan tenant, mode impersonate, reset kredensial/MFA admin sekolah, dan hapus akun.
- */
-class TenantAccessController extends Controller
+class TenantUserController extends Controller
 {
+    public function users(Request $request)
+    {
+        $search = trim((string) $request->get('q', ''));
+        $peran = $request->get('peran');
+        $wilayah = $request->get('wilayah');
+        $tenantId = $request->get('tenant_id');
+        $tab = $request->get('tab', 'semua'); // 'semua', 'per_sekolah', 'per_wilayah'
+        $perPageParam = $request->get('per_page', '10');
+
+        $query = User::withTrashed()->whereNull('deleted_at')->with('tenant');
+
+        if ($search !== '') {
+            $needle = '%'.mb_strtolower($search, 'UTF-8').'%';
+            $query->where(fn ($q) => $q->whereRaw('LOWER(nama_lengkap) LIKE ?', [$needle])
+                ->orWhereRaw('LOWER(nama_pengguna) LIKE ?', [$needle])
+                ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$needle]));
+        }
+
+        if ($peran !== null && $peran !== '') {
+            $query->where('peran', $peran);
+        }
+
+        if ($tenantId === 'unassigned') {
+            $query->whereNull('tenant_id');
+        } elseif ($tenantId !== null && $tenantId !== '') {
+            $query->where('tenant_id', $tenantId);
+        }
+
+        if ($wilayah !== null && $wilayah !== '') {
+            $query->whereHas('tenant', fn ($q) => $q->where('wilayah', $wilayah));
+        }
+
+        $perPage = $perPageParam === 'all' ? max(1, (clone $query)->count()) : (int) $perPageParam;
+        if (! in_array($perPage, [10, 20, 50, 100], true) && $perPageParam !== 'all') {
+            $perPage = 10;
+            $perPageParam = '10';
+        }
+
+        $users = $query->orderByDesc('created_at')->paginate($perPage)->withQueryString();
+
+        // Daftar wilayah unik untuk filter & rekap
+        $wilayahList = Tenant::whereNotNull('wilayah')
+            ->where('wilayah', '!=', '')
+            ->distinct()
+            ->orderBy('wilayah')
+            ->pluck('wilayah');
+
+        // Daftar sekolah untuk filter
+        $tenantsList = Tenant::query()
+            ->when($wilayah, fn ($q) => $q->where('wilayah', $wilayah))
+            ->orderBy('nama_sekolah')
+            ->get(['id', 'nama_sekolah', 'wilayah', 'npsn', 'subdomain']);
+
+        // Rekap per-sekolah
+        $rekapSekolah = Tenant::withCount([
+            'users as total_akun',
+            'users as guru_count' => fn ($q) => $q->where('peran', 'guru'),
+            'users as siswa_count' => fn ($q) => $q->where('peran', 'siswa'),
+            'users as admin_count' => fn ($q) => $q->where('peran', 'admin'),
+            'users as tendik_count' => fn ($q) => $q->whereIn('peran', ['tendik', 'kepsek']),
+        ])
+            ->when($wilayah, fn ($q) => $q->where('wilayah', $wilayah))
+            ->orderBy('nama_sekolah')
+            ->get();
+
+        // Rekap per-wilayah
+        $rekapWilayah = Tenant::query()
+            ->whereNotNull('wilayah')
+            ->where('wilayah', '!=', '')
+            ->select('wilayah', DB::raw('count(id) as total_sekolah'))
+            ->groupBy('wilayah')
+            ->orderBy('wilayah')
+            ->get()
+            ->map(function (Tenant $rw): object {
+                $tenantIds = Tenant::where('wilayah', $rw->wilayah)->pluck('id');
+
+                return (object) [
+                    'wilayah' => (string) $rw->wilayah,
+                    'total_sekolah' => (int) $rw->getAttribute('total_sekolah'),
+                    'total_akun' => User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->count(),
+                    'total_siswa' => User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'siswa')->count(),
+                    'total_guru' => User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'guru')->count(),
+                    'total_admin' => User::withTrashed()->whereNull('deleted_at')->whereIn('tenant_id', $tenantIds)->where('peran', 'admin')->count(),
+                ];
+            });
+
+        $totalUsersPlatform = User::withTrashed()->whereNull('deleted_at')->count();
+        $totalUnassigned = User::withTrashed()->whereNull('deleted_at')->whereNull('tenant_id')->where('peran', '!=', 'super_admin')->count();
+
+        return view('superadmin.users.index', compact(
+            'users',
+            'search',
+            'peran',
+            'wilayah',
+            'tenantId',
+            'tab',
+            'perPageParam',
+            'wilayahList',
+            'tenantsList',
+            'rekapSekolah',
+            'rekapWilayah',
+            'totalUsersPlatform',
+            'totalUnassigned'
+        ));
+    }
+
     public function assignTenant(Request $request, User $user)
     {
         $validated = $request->validate([

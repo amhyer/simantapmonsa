@@ -71,19 +71,20 @@ class PlatformBillingController extends Controller
 
         $tenant = Tenant::findOrFail((int) $validated['tenant_id']);
 
-        $invoice = TenantInvoice::create([
-            'tenant_id' => $tenant->id,
+        $invoice = new TenantInvoice([
             'nomor_invoice' => TenantInvoice::generateNomorInvoice($tenant->id),
             'judul' => $validated['judul'],
             'paket' => $validated['paket'],
             'durasi_bulan' => (int) $validated['durasi_bulan'],
             'nominal' => (int) $validated['nominal'],
-            'status' => 'unpaid',
             'tgl_terbit' => now()->toDateString(),
             'tgl_jatuh_tempo' => $validated['tgl_jatuh_tempo'] ?? now()->addDays(14)->toDateString(),
-            'catatan_superadmin' => $validated['catatan_superadmin'] ?? null,
-            'created_by' => auth()->id(),
         ]);
+        $invoice->tenant_id = $tenant->id;
+        $invoice->status = 'unpaid';
+        $invoice->catatan_superadmin = $validated['catatan_superadmin'] ?? null;
+        $invoice->created_by = auth()->id();
+        $invoice->save();
 
         if ($request->boolean('kirim_notifikasi', true)) {
             PlatformNotification::create([
@@ -152,12 +153,11 @@ class PlatformBillingController extends Controller
                     ];
                 }
 
-                $lockedInvoice->update([
-                    'status' => 'paid',
-                    'tgl_bayar' => $lockedInvoice->tgl_bayar ?? now(),
-                    'verified_by' => auth()->id(),
-                    'catatan_superadmin' => ($validated['catatan_superadmin'] ?? null) ?: 'Pembayaran telah diverifikasi lunas oleh Pengelola Platform.',
-                ]);
+                $lockedInvoice->status = 'paid';
+                $lockedInvoice->tgl_bayar = $lockedInvoice->tgl_bayar ?? now();
+                $lockedInvoice->verified_by = auth()->id();
+                $lockedInvoice->catatan_superadmin = ($validated['catatan_superadmin'] ?? null) ?: 'Pembayaran telah diverifikasi lunas oleh Pengelola Platform.';
+                $lockedInvoice->save();
 
                 if ($tenant) {
                     $baseDate = ($tenant->tgl_kedaluwarsa && $tenant->tgl_kedaluwarsa->isFuture())
@@ -199,10 +199,9 @@ class PlatformBillingController extends Controller
             }
 
             if ($validated['keputusan'] === 'cancel') {
-                $lockedInvoice->update([
-                    'status' => 'cancelled',
-                    'catatan_superadmin' => ($validated['catatan_superadmin'] ?? null) ?: 'Dibatalkan oleh Super Admin.',
-                ]);
+                $lockedInvoice->status = 'cancelled';
+                $lockedInvoice->catatan_superadmin = ($validated['catatan_superadmin'] ?? null) ?: 'Dibatalkan oleh Super Admin.';
+                $lockedInvoice->save();
 
                 return [
                     'flash' => 'success',
@@ -227,10 +226,9 @@ class PlatformBillingController extends Controller
                 ];
             }
 
-            $lockedInvoice->update([
-                'status' => 'unpaid',
-                'catatan_superadmin' => ($validated['catatan_superadmin'] ?? null) ?: 'Bukti pembayaran belum sesuai, silakan unggah ulang bukti transfer yang jelas.',
-            ]);
+            $lockedInvoice->status = 'unpaid';
+            $lockedInvoice->catatan_superadmin = ($validated['catatan_superadmin'] ?? null) ?: 'Bukti pembayaran belum sesuai, silakan unggah ulang bukti transfer yang jelas.';
+            $lockedInvoice->save();
 
             return [
                 'flash' => 'success',

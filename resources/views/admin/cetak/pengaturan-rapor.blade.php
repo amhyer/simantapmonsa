@@ -77,7 +77,7 @@
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
                         <div>
                             <div style="font-weight:700;font-size:13px;margin-bottom:4px">
-                                <i class="fas fa-signature" style="margin-right:6px;color:var(--navy)"></i>Logo, Stempel &amp; Tanda Tangan Digital
+                                <i class="fas fa-signature" style="margin-right:6px;color:var(--navy)"></i>Logo, Stempel &amp; Tanda Tangan Digital per Wali Kelas
                             </div>
                             <div style="font-size:12px;color:var(--muted)">
                                 Unggah TTD Kepala Sekolah ({{ !empty($raporConfig['ttd_kepsek_data_uri']) ? 'sudah terunggah' : 'belum ada' }}) dan TTD Wali Kelas ({{ count($ttdWaliMap ?? []) }}/{{ ($waliKelasList ?? collect())->count() }} wali kelas) dipusatkan di tab <strong>Logo &amp; TTD</strong> agar tidak ada form unggah ganda.

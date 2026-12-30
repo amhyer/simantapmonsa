@@ -16,15 +16,10 @@ class SchoolSupportTicket extends Model
 
     protected $fillable = [
         'uuid',
-        'tenant_id',
         'user_id',
         'kategori',
         'subjek',
         'pesan',
-        'status',
-        'balasan_pusat',
-        'replied_by_id',
-        'replied_at',
     ];
 
     protected function casts(): array
@@ -40,6 +35,9 @@ class SchoolSupportTicket extends Model
         static::creating(function (self $model): void {
             if (! $model->uuid) {
                 $model->uuid = (string) Str::uuid();
+            }
+            if (! $model->status) {
+                $model->status = 'menunggu';
             }
         });
     }

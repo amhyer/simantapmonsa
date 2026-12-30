@@ -143,7 +143,7 @@ class ExamEngineFoundationTest extends TestCase
             'question_snapshot' => [['id' => $q1->id, 'prompt' => 'Soal 1', 'correct_answer' => 'C']],
             'participant_ids' => [$this->siswa->id],
         ]);
-        CbtResult::create([
+        CbtResult::forceCreate([
             'session_id' => $sesi->id, 'siswa_id' => $this->siswa->id, 'user_id' => $akun->id,
             'started_at' => now()->subMinutes(30), 'deadline_at' => now()->subMinute(),
             'submitted_at' => now(), 'answers' => [$q1->id => 'C'], 'correct_count' => 1, 'score' => 100.0,

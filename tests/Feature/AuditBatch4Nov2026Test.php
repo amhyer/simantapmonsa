@@ -141,14 +141,20 @@ class AuditBatch4Nov2026Test extends TestCase
             'kata_sandi_confirmation' => 'SandiKuat123!@#',
         ]);
 
-        $validRes->assertRedirect(route('admin.dashboard'));
+        $tenantMerdeka = Tenant::where('npsn', '88776655')->firstOrFail();
+        $validRes->assertRedirect(route('sekolah.status', $tenantMerdeka->uuid));
+        $this->assertGuest();
+        $this->assertFalse($tenantMerdeka->aktif);
+        $this->assertTrue($tenantMerdeka->isPendingApproval());
         $this->assertDatabaseHas('tenants', [
             'npsn' => '88776655',
             'subdomain' => 'sdn-merdeka-01',
+            'aktif' => 0,
         ]);
         $this->assertDatabaseHas('users', [
             'nama_pengguna' => 'op_merdeka01',
             'email' => 'operator.merdeka@sekolah.sch.id',
+            'aktif' => 0,
         ]);
     }
 

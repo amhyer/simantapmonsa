@@ -276,9 +276,9 @@ class IdentifyTenant
         return Cache::remember("tenant:domain:{$domain}", 60, function () use ($domain): ?array {
             $row = Tenant::query()
                 ->where('domain_kustom', $domain)
-                ->first(['id', 'aktif', 'tgl_kedaluwarsa', 'paket', 'kuota_siswa']);
+                ->first(['id', 'aktif', 'tgl_kedaluwarsa', 'paket', 'kuota_siswa', 'domain_kustom', 'meta']);
 
-            if (! $row) {
+            if (! $row || ! $row->hasVerifiedCustomDomain()) {
                 return null;
             }
 

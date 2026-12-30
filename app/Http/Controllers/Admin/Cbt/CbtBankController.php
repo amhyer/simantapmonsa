@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin\Cbt;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Cbt\CbtBankRequest;
+use App\Http\Requests\Cbt\StoreCbtQuestionRequest;
 use App\Models\CbtQuestion;
 use App\Models\CbtQuestionBank;
 use App\Models\User;
 use App\Services\AktivitasService;
+use App\Services\Cbt\CbtQuestionService;
 use App\Services\Exam\LegacyExamMapper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -140,6 +142,59 @@ class CbtBankController extends Controller
         if (config('simantap.exam_engine_cbt', true)) {
             app(LegacyExamMapper::class)->bankCbt($bank);
         }
+    }
+
+    public function storeQuestion(StoreCbtQuestionRequest $request, CbtQuestionBank $bank, CbtQuestionService $questions)
+    {
+        $question = $questions->create($bank, $request->validated());
+
+        AktivitasService::tambah(
+            'Tambah Soal CBT (Admin)',
+            "Menambahkan soal #{$question->id} pada bank \"{$bank->title}\".",
+            'cbt_questions',
+            $question->id,
+            ['bank_id' => $bank->id]
+        );
+
+        return redirect()->route('admin.cbt.banks.show', $bank)->with('success', 'Soal ditambahkan.');
+    }
+
+    public function updateQuestion(
+        StoreCbtQuestionRequest $request,
+        CbtQuestionBank $bank,
+        CbtQuestion $question,
+        CbtQuestionService $questions
+    ) {
+        abort_unless((int) $question->bank_id === (int) $bank->id, 404);
+        $questions->update($question, $request->validated());
+
+        AktivitasService::ubah(
+            'Perbarui Soal CBT (Admin)',
+            "Memperbarui soal #{$question->id} pada bank \"{$bank->title}\".",
+            'cbt_questions',
+            $question->id,
+            [],
+            ['bank_id' => $bank->id]
+        );
+
+        return redirect()->route('admin.cbt.banks.show', $bank)->with('success', 'Soal diperbarui.');
+    }
+
+    public function destroyQuestion(CbtQuestionBank $bank, CbtQuestion $question, CbtQuestionService $questions)
+    {
+        abort_unless((int) $question->bank_id === (int) $bank->id, 404);
+        $questionId = $question->id;
+        $questions->delete($question);
+
+        AktivitasService::hapus(
+            'Hapus Soal CBT (Admin)',
+            "Menghapus soal #{$questionId} dari bank \"{$bank->title}\".",
+            'cbt_questions',
+            $questionId,
+            ['bank_id' => $bank->id]
+        );
+
+        return redirect()->route('admin.cbt.banks.show', $bank)->with('success', 'Soal dihapus.');
     }
 
     public function statistics()

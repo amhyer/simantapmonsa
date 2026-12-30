@@ -88,16 +88,14 @@ class KehadiranController extends Controller
 
                 $tercatatCounts = Kehadiran::whereIn('siswa_id', $allEligibleIds)
                     ->whereDate('tanggal', $today)
-                    ->selectRaw('siswa_id')
                     ->distinct()
-                    ->get()
                     ->pluck('siswa_id')
                     ->flip();
 
                 foreach ($jadwalHariIni as $jadwal) {
                     if (! $jadwal->presensi_mapel_terpisah && isset($jadwal->_eligibleIds)) {
                         $jadwal->jumlah_hadir_hari_ini = $jadwal->_eligibleIds
-                            ->sum(fn ($id) => $hadirCounts->get($id)?->total ?? 0);
+                            ->sum(fn ($id) => $hadirCounts->get($id)->total ?? 0);
                         $tercatat = $jadwal->_eligibleIds
                             ->filter(fn ($id) => $tercatatCounts->has($id))
                             ->count();
@@ -148,7 +146,7 @@ class KehadiranController extends Controller
         })->all();
 
         return view('presensi.kartu-cetak', [
-            'judul' => 'Kartu Identitas Siswa — '.($jadwal->rombel?->nama_rombel ?? $jadwal->kelas),
+            'judul' => 'Kartu Identitas Siswa — '.($jadwal->rombel->nama_rombel ?? $jadwal->kelas),
             'subjudul' => $jadwal->mata_pelajaran.' ('.count($cardItems).' siswa)',
             'cards' => $cardItems,
             'kembaliUrl' => route('guru.kehadiran.index'),
@@ -243,11 +241,11 @@ class KehadiranController extends Controller
                 $daily->restore();
             }
             $dailyAlreadyPresent = $daily?->status === 'H'
-                && $daily?->waktu_masuk !== null
-                && $daily?->metode === 'qr';
+                && $daily->waktu_masuk !== null
+                && $daily->metode === 'qr';
 
             if (! $daily) {
-                $daily = Kehadiran::create([
+                $daily = new Kehadiran([
                     'uuid' => (string) Str::uuid(),
                     'guru_id' => auth()->id(),
                     'siswa_id' => $student->id,
@@ -255,21 +253,23 @@ class KehadiranController extends Controller
                     'status' => 'H',
                     'waktu_masuk' => $now,
                     'jadwal_pelajaran_id' => $jadwal->id,
-                    'dicatat_oleh' => auth()->id(),
                     'metode' => 'qr',
                 ]);
+                $daily->dicatat_oleh = auth()->id();
+                $daily->save();
             } elseif (! $dailyAlreadyPresent) {
-                $daily->update([
+                $daily->fill([
                     'guru_id' => auth()->id(),
                     'status' => 'H',
                     'waktu_masuk' => $now,
                     'jadwal_pelajaran_id' => $daily->jadwal_pelajaran_id ?: $jadwal->id,
-                    'dicatat_oleh' => auth()->id(),
                     'metode' => 'qr',
                     'keterangan' => $daily->status === 'A'
                         ? 'Siswa hadir setelah sebelumnya ditandai belum hadir.'
                         : $daily->keterangan,
                 ]);
+                $daily->dicatat_oleh = auth()->id();
+                $daily->save();
             }
 
             $mapelAlreadyPresent = false;
@@ -281,8 +281,8 @@ class KehadiranController extends Controller
                     ->lockForUpdate()
                     ->first();
                 $mapelAlreadyPresent = $mapelAttendance?->status === 'H'
-                    && $mapelAttendance?->waktu_hadir !== null
-                    && $mapelAttendance?->metode === 'qr';
+                    && $mapelAttendance->waktu_hadir !== null
+                    && $mapelAttendance->metode === 'qr';
 
                 if ($mapelAttendance && in_array($mapelAttendance->status, ['S', 'I'], true)) {
                     abort(409, 'Status sakit/izin mapel sudah tercatat. Verifikasi sebelum melakukan scan.');
@@ -410,10 +410,10 @@ class KehadiranController extends Controller
                 'status' => $status,
                 'waktu_masuk' => $status === 'H' ? ($record->waktu_masuk ?? $time) : null,
                 'jadwal_pelajaran_id' => $record->jadwal_pelajaran_id ?: $jadwal->id,
-                'dicatat_oleh' => auth()->id(),
                 'metode' => $status === 'H' && $record->metode === 'qr' && $record->waktu_masuk ? 'qr' : 'manual',
                 'keterangan' => $validated['keterangan'] ?? null,
             ]);
+            $record->dicatat_oleh = auth()->id();
             if (! $record->exists) {
                 $record->uuid ??= (string) Str::uuid();
             }
@@ -497,10 +497,10 @@ class KehadiranController extends Controller
             'status' => $validated['status'],
             'waktu_masuk' => $validated['status'] === 'H' ? ($record->waktu_masuk ?? now()) : null,
             'jadwal_pelajaran_id' => $record->jadwal_pelajaran_id ?: $jadwal->id,
-            'dicatat_oleh' => auth()->id(),
             'metode' => $validated['status'] === 'H' && $record->metode === 'qr' && $record->waktu_masuk ? 'qr' : 'manual',
             'keterangan' => $validated['keterangan'] ?? null,
         ]);
+        $record->dicatat_oleh = auth()->id();
         $record->save();
         AktivitasService::log('kehadiran', 'Ubah status kehadiran siswa', null, 'kehadiran', $record->id, $before, ['status' => $record->status, 'siswa_id' => $siswa->id]);
 
@@ -573,10 +573,10 @@ class KehadiranController extends Controller
                         'status' => 'H',
                         'waktu_masuk' => $record->waktu_masuk ?? $now,
                         'jadwal_pelajaran_id' => $record->jadwal_pelajaran_id ?: $jadwal->id,
-                        'dicatat_oleh' => auth()->id(),
                         'metode' => 'manual',
                         'keterangan' => 'Tandai hadir serentak',
                     ]);
+                    $record->dicatat_oleh = auth()->id();
                     $record->save();
                     $updatedCount++;
                     $changedDaily[] = $record;

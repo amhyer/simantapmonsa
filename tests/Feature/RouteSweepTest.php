@@ -347,20 +347,21 @@ class RouteSweepTest extends TestCase
             ? array_fill_keys(range(9302, 9306), 'A')
             : [];
 
-        return CbtResult::query()->updateOrCreate(
-            ['id' => E2eFixtureSeeder::CBT_RESULT_ID],
-            [
-                'session_id' => E2eFixtureSeeder::CBT_SESSION_ID,
-                'siswa_id' => E2eFixtureSeeder::STUDENT_IDS['siswa_a1'],
-                'user_id' => E2eFixtureSeeder::USER_IDS['siswa_a1'],
-                'started_at' => now()->subMinute(),
-                'deadline_at' => now()->addMinutes(59),
-                'submitted_at' => $submitted ? now() : null,
-                'answers' => $answers,
-                'correct_count' => $submitted ? 5 : 0,
-                'score' => $submitted ? 100 : null,
-            ]
-        );
+        $result = CbtResult::find(E2eFixtureSeeder::CBT_RESULT_ID) ?? new CbtResult;
+        $result->forceFill([
+            'id' => E2eFixtureSeeder::CBT_RESULT_ID,
+            'session_id' => E2eFixtureSeeder::CBT_SESSION_ID,
+            'siswa_id' => E2eFixtureSeeder::STUDENT_IDS['siswa_a1'],
+            'user_id' => E2eFixtureSeeder::USER_IDS['siswa_a1'],
+            'started_at' => now()->subMinute(),
+            'deadline_at' => now()->addMinutes(59),
+            'submitted_at' => $submitted ? now() : null,
+            'answers' => $answers,
+            'correct_count' => $submitted ? 5 : 0,
+            'score' => $submitted ? 100 : null,
+        ])->save();
+
+        return $result;
     }
 
     private function pathFor(object $route): string

@@ -165,11 +165,11 @@ class PresensiRekapQuery
             // Data hari terpilih (Harian)
             $todayRec = $userRecords[$params['tanggal']] ?? null;
             $menitHari = 0;
-            $statusHari = $todayRec?->status ?? 'belum_absen';
+            $statusHari = $todayRec->status ?? 'belum_absen';
             $jamMasuk = $todayRec?->waktu_masuk ? Carbon::parse($todayRec->waktu_masuk)->format('H:i') : '-';
             $jamPulang = $todayRec?->waktu_pulang ? Carbon::parse($todayRec->waktu_pulang)->format('H:i') : '-';
 
-            if ($todayRec?->waktu_masuk && $todayRec?->waktu_pulang) {
+            if ($todayRec?->waktu_masuk && $todayRec->waktu_pulang) {
                 $menitHari = max(0, Carbon::parse($todayRec->waktu_masuk)->diffInMinutes(Carbon::parse($todayRec->waktu_pulang), false));
             }
 
@@ -338,7 +338,7 @@ class PresensiRekapQuery
                         $totalMenitKeseluruhan += $menit;
                         $label = PresensiLaporanController::formatShortHours($menit);
                         $tipe = 'jam';
-                    } elseif ($rec->waktu_masuk && ! $rec->waktu_pulang) {
+                    } elseif ($rec->waktu_masuk) {
                         $label = '0j';
                         $tipe = 'belum_pulang';
                     } else {
@@ -451,20 +451,18 @@ class PresensiRekapQuery
                 $rec = $userRecs[$d] ?? null;
                 $kode = '';
                 if ($rec) {
-                    $st = strtoupper((string) $rec->status);
-                    if ($st === 'H' || $st === 'HADIR') {
-                        $kode = 'H';
-                        $h++;
-                    } elseif ($st === 'S' || $st === 'SAKIT') {
-                        $kode = 'S';
-                        $s++;
-                    } elseif ($st === 'I' || $st === 'IZIN') {
-                        $kode = 'I';
-                        $i++;
-                    } elseif ($st === 'A' || $st === 'ALPA') {
-                        $kode = 'A';
-                        $a++;
-                    }
+                    $kode = match ($rec->status) {
+                        'H' => 'H',
+                        'S' => 'S',
+                        'I' => 'I',
+                        'A' => 'A',
+                    };
+                    match ($kode) {
+                        'H' => $h++,
+                        'S' => $s++,
+                        'I' => $i++,
+                        'A' => $a++,
+                    };
                 }
                 $daily[$d] = [
                     'has_record' => $rec !== null,
@@ -554,16 +552,12 @@ class PresensiRekapQuery
             $alpaTahun = 0;
 
             foreach ($userRecords as $tgl => $kh) {
-                $st = strtoupper((string) $kh->status);
-                if ($st === 'H' || $st === 'HADIR') {
-                    $hadirTahun++;
-                } elseif ($st === 'S' || $st === 'SAKIT') {
-                    $sakitTahun++;
-                } elseif ($st === 'I' || $st === 'IZIN') {
-                    $izinTahun++;
-                } elseif ($st === 'A' || $st === 'ALPA') {
-                    $alpaTahun++;
-                }
+                match ($kh->status) {
+                    'H' => $hadirTahun++,
+                    'S' => $sakitTahun++,
+                    'I' => $izinTahun++,
+                    'A' => $alpaTahun++,
+                };
             }
 
             // Bulanan
@@ -577,27 +571,22 @@ class PresensiRekapQuery
                 $tglStr = $currM->toDateString();
                 if (isset($userRecords[$tglStr])) {
                     $kh = $userRecords[$tglStr];
-                    $st = strtoupper((string) $kh->status);
-                    if ($st === 'H' || $st === 'HADIR') {
-                        $hadirBulan++;
-                    } elseif ($st === 'S' || $st === 'SAKIT') {
-                        $sakitBulan++;
-                    } elseif ($st === 'I' || $st === 'IZIN') {
-                        $izinBulan++;
-                    } elseif ($st === 'A' || $st === 'ALPA') {
-                        $alpaBulan++;
-                    }
+                    match ($kh->status) {
+                        'H' => $hadirBulan++,
+                        'S' => $sakitBulan++,
+                        'I' => $izinBulan++,
+                        'A' => $alpaBulan++,
+                    };
                 }
             }
 
             // Harian
             $todayKh = $userRecords[$params['tanggal']] ?? null;
-            $statusRaw = $todayKh?->status ? strtoupper((string) $todayKh->status) : null;
-            $statusHari = match ($statusRaw) {
-                'H', 'HADIR' => 'Hadir',
-                'S', 'SAKIT' => 'Sakit',
-                'I', 'IZIN' => 'Izin',
-                'A', 'ALPA' => 'Alpa',
+            $statusHari = match ($todayKh->status ?? null) {
+                'H' => 'Hadir',
+                'S' => 'Sakit',
+                'I' => 'Izin',
+                'A' => 'Alpa',
                 default => 'Belum Absen',
             };
             $jamMasuk = $todayKh?->waktu_masuk ? Carbon::parse($todayKh->waktu_masuk)->format('H:i') : '-';
@@ -636,7 +625,7 @@ class PresensiRekapQuery
                 'status' => $statusHari,
                 'jam_masuk' => $jamMasuk,
                 'metode' => $todayKh?->metode ? strtoupper($todayKh->metode) : '-',
-                'keterangan' => $todayKh?->keterangan ?? '-',
+                'keterangan' => $todayKh->keterangan ?? '-',
                 'hadir_bulan' => $hadirBulan,
                 'sakit_bulan' => $sakitBulan,
                 'izin_bulan' => $izinBulan,

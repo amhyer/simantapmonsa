@@ -7,8 +7,15 @@ use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
+/**
+ * @property ?int $durasi_total_detik
+ * @property ?Carbon $waktu_mulai
+ * @property-read ?Session $session
+ * @property-read ?Siswa $siswa
+ */
 class Result extends Model
 {
     use BelongsToTenant;

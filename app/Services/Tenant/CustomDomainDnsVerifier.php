@@ -83,9 +83,9 @@ class CustomDomainDnsVerifier
 
         if ($expectedHost === '' || in_array($expectedHost, ['localhost', '127.0.0.1', '::1'], true)) {
             return [
-                'ok' => true,
-                'status' => 'resolved',
-                'message' => "DNS untuk {$cleanDomain} terbaca (".count($normalizedRecords).' record). Atur APP_URL produksi untuk membandingkan target host secara otomatis.',
+                'ok' => false,
+                'status' => 'invalid_app_url',
+                'message' => 'APP_URL platform belum mengarah ke host produksi yang valid, sehingga kepemilikan DNS tidak dapat diverifikasi.',
                 'expected_host' => $expectedHost,
                 'records' => $normalizedRecords,
             ];

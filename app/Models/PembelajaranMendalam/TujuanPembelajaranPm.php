@@ -82,6 +82,7 @@ class TujuanPembelajaranPm extends Model
         return $this->belongsTo(User::class, 'guru_id');
     }
 
+    /** @return HasOne<KktpItem, $this> */
     public function kktpItem(): HasOne
     {
         return $this->hasOne(KktpItem::class, 'tp_id');

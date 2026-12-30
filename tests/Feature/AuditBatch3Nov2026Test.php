@@ -58,6 +58,10 @@ class AuditBatch3Nov2026Test extends TestCase
             'subdomain' => 'sekolah-'.$npsn,
             'domain_kustom' => $customDomain,
             'aktif' => true,
+            'meta' => $customDomain ? [
+                'domain_kustom_verified_at' => now()->toIso8601String(),
+                'domain_kustom_dns_domain' => $customDomain,
+            ] : null,
         ]);
     }
 

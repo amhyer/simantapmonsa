@@ -34,19 +34,6 @@
 @endsection
 
 @section('content')
-<style>
-    .wizard-grid {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 12px;
-    }
-    @media (max-width: 1200px) { .wizard-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 768px) {
-        .wizard-grid { grid-template-columns: 1fr; }
-        #quickActionMenu { left: 0 !important; right: auto !important; }
-    }
-</style>
-
 @include('admin.partials.platform-notifications-banner')
 
 @php

@@ -7,6 +7,8 @@ use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -20,6 +22,9 @@ use Illuminate\Support\Str;
  * @property string $peran
  * @property string|null $nip
  * @property bool|null $is_wali_kelas
+ * @property string|null $qr_generation_nonce
+ * @property bool $qr_revoked
+ * @property int $qr_version_counter
  */
 class User extends Authenticatable
 {
@@ -34,7 +39,6 @@ class User extends Authenticatable
         'nama_lengkap',
         'nama_pengguna',
         'email',
-        'email_verified_at',
         'kata_sandi',
         'peran',
         'terhubung_dengan',
@@ -51,7 +55,6 @@ class User extends Authenticatable
         'nik',
         'foto',
         'qr_card_version',
-        'qr_previous_token_hash',
         'printed_at',
         'printed_version',
     ];
@@ -174,7 +177,8 @@ class User extends Authenticatable
         return route('media.pegawai.foto', ['user' => $this->uuid]);
     }
 
-    public function siswa()
+    /** @return HasMany<Siswa, $this> */
+    public function siswa(): HasMany
     {
         return $this->hasMany(Siswa::class, 'guru_id');
     }
@@ -194,7 +198,8 @@ class User extends Authenticatable
         return $this->hasMany(PresensiPegawai::class, 'user_id');
     }
 
-    public function pengaturanGuru()
+    /** @return HasOne<PengaturanGuru, $this> */
+    public function pengaturanGuru(): HasOne
     {
         return $this->hasOne(PengaturanGuru::class, 'guru_id');
     }

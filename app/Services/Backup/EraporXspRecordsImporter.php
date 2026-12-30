@@ -11,10 +11,10 @@ use App\Models\TemaKokurikuler;
 use App\Models\TranskripNilai;
 use App\Models\User;
 use App\Modules\Tenant\Scopes\TenantScope;
+use App\Support\SchemaTableCache;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -26,6 +26,8 @@ class EraporXspRecordsImporter
      * @param  array<string, array{rows: array<int, array<string, mixed>>}>  $tables
      * @param  array<string, mixed>  $ctx
      * @param  array<string, int|string>  $stats
+     *
+     * @param-out  array<string, mixed>  $stats
      */
     public function importAcademicRecords(
         array $tables,
@@ -34,6 +36,7 @@ class EraporXspRecordsImporter
         Closure $resolveSemesterMeta,
         array &$stats
     ): void {
+        $pending = [];
         $mapelCodeToName = $ctx['mapelCodeToName'];
         $mapelCodeToModelId = $ctx['mapelCodeToModelId'];
         $rombelUuidToInfo = $ctx['rombelUuidToInfo'];
@@ -43,7 +46,7 @@ class EraporXspRecordsImporter
         $jadwalLookup = $ctx['jadwalLookup'];
 
         // 9. Tujuan Pembelajaran / Capaian TP e-Rapor (`public.tabel_capaiantp`)
-        if (Schema::hasTable('capaian_pembelajaran')) {
+        if (SchemaTableCache::has('capaian_pembelajaran')) {
             foreach ($tables['public.tabel_capaiantp']['rows'] ?? [] as $row) {
                 $kdMapel = trim((string) ($row['mata_pelajaran_id'] ?? ''));
                 $mapelNama = $mapelCodeToName[$kdMapel] ?? $kdMapel;
@@ -68,18 +71,15 @@ class EraporXspRecordsImporter
                     'kode_cp' => $kodeCp !== '' ? mb_substr($kodeCp, 0, 50) : null,
                     'updated_at' => now(),
                 ];
-                if (Schema::hasColumn('capaian_pembelajaran', 'tenant_id')) {
+                if (SchemaTableCache::hasColumn('capaian_pembelajaran', 'tenant_id')) {
                     $cpData['tenant_id'] = $tenantId;
                 }
 
-                DB::table('capaian_pembelajaran')->updateOrInsert(
-                    array_filter([
-                        'tenant_id' => Schema::hasColumn('capaian_pembelajaran', 'tenant_id') ? $tenantId : null,
-                        'mata_pelajaran' => $mapelNama,
-                        'kode_cp' => $kodeCp ?: substr(md5($deskripsi), 0, 12),
-                    ], fn ($v) => $v !== null),
-                    array_merge($cpData, ['created_at' => now()])
-                );
+                $cpData['kode_cp'] ??= substr(md5($deskripsi), 0, 12);
+                self::queueRow($pending, 'capaian_pembelajaran', [
+                    'mata_pelajaran' => $cpData['mata_pelajaran'],
+                    'kode_cp' => $cpData['kode_cp'],
+                ], $cpData + ['created_at' => now()]);
                 $stats['capaian_pembelajaran']++;
             }
         }
@@ -195,7 +195,7 @@ class EraporXspRecordsImporter
 
         // 11. Nilai SKL / Transkrip Ijazah (`public.tabel_nilaiskl`)
         $transkripUniqueKeys = [];
-        $transkripHasTenant = Schema::hasColumn('transkrip_nilai', 'tenant_id');
+        $transkripHasTenant = SchemaTableCache::hasColumn('transkrip_nilai', 'tenant_id');
         foreach ($tables['public.tabel_nilaiskl']['rows'] ?? [] as $row) {
             $pdUuid = trim((string) ($row['peserta_didik_id'] ?? ''));
             $kdMapel = trim((string) ($row['mata_pelajaran_id'] ?? ''));
@@ -223,15 +223,10 @@ class EraporXspRecordsImporter
                 'updated_at' => $nowStr,
             ];
 
-            $existingTranskrip = DB::table('transkrip_nilai')->where($transkripKey)->first(['id']);
-            if ($existingTranskrip) {
-                DB::table('transkrip_nilai')->where('id', $existingTranskrip->id)->update($transkripPayload);
-            } else {
-                DB::table('transkrip_nilai')->insert(array_merge($transkripKey, $transkripPayload, [
-                    'uuid' => (string) Str::uuid(),
-                    'created_at' => $nowStr,
-                ]));
-            }
+            self::queueRow($pending, 'transkrip_nilai', $transkripKey, $transkripPayload + [
+                'uuid' => (string) Str::uuid(),
+                'created_at' => $nowStr,
+            ]);
             $transkripUniqueKeys[$siswaId.'|'.$mapelNama] = true;
         }
         $stats['transkrip_nilai'] = count($transkripUniqueKeys);
@@ -272,7 +267,7 @@ class EraporXspRecordsImporter
             $stats['ekstrakurikuler']++;
         }
 
-        if (Schema::hasTable('siswa_ekstrakurikuler')) {
+        if (SchemaTableCache::has('siswa_ekstrakurikuler')) {
             $defaultEks = null;
             foreach ($tables['public.tabel_nilai_ekstra']['rows'] ?? [] as $row) {
                 $pdUuid = trim((string) ($row['peserta_didik_id'] ?? ''));
@@ -305,17 +300,20 @@ class EraporXspRecordsImporter
                     'keterangan' => trim((string) ($row['deskripsi'] ?? '')) ?: null,
                     'updated_at' => now(),
                 ];
-                if (Schema::hasColumn('siswa_ekstrakurikuler', 'tenant_id')) {
+                if (SchemaTableCache::hasColumn('siswa_ekstrakurikuler', 'tenant_id')) {
                     $eksPayload['tenant_id'] = $tenantId;
                 }
 
-                DB::table('siswa_ekstrakurikuler')->updateOrInsert(
+                self::queueRow($pending, 'siswa_ekstrakurikuler',
                     ['siswa_id' => $siswaId, 'ekstrakurikuler_id' => $eksId],
                     array_merge($eksPayload, ['created_at' => now()])
                 );
                 $stats['siswa_ekstrakurikuler']++;
             }
         }
+
+        self::writeRows($pending, $tenantId);
+        unset($pending);
 
         $this->importSupplementaryRecords(
             $tables,
@@ -338,6 +336,8 @@ class EraporXspRecordsImporter
      * @param  array<string, array<string, mixed>>  $anggotaUuidToInfo
      * @param  array<string, array<string, mixed>>  $rombelUuidToInfo
      * @param  array<string, int|string>  $stats
+     *
+     * @param-out  array<string, mixed>  $stats
      */
     private function importSupplementaryRecords(
         array $tables,
@@ -351,8 +351,9 @@ class EraporXspRecordsImporter
         Closure $resolveSemesterMeta,
         array &$stats
     ): void {
+        $pending = [];
         // 13. Kenaikan Kelas (`public.tabel_kenaikan`)
-        if (Schema::hasTable('kenaikan_kelas')) {
+        if (SchemaTableCache::has('kenaikan_kelas')) {
             foreach ($tables['public.tabel_kenaikan']['rows'] ?? [] as $row) {
                 $pdUuid = trim((string) ($row['peserta_didik_id'] ?? ''));
                 $siswaId = $siswaUuidToId[$pdUuid] ?? null;
@@ -362,7 +363,7 @@ class EraporXspRecordsImporter
                 $semMeta = $resolveSemesterMeta((string) ($row['semester_id'] ?? ''));
                 $naik = in_array((string) ($row['kenaikan'] ?? '1'), ['1', '3', 'true', 'Ya'], true);
 
-                DB::table('kenaikan_kelas')->updateOrInsert(
+                self::queueRow($pending, 'kenaikan_kelas',
                     [
                         'tenant_id' => $tenantId,
                         'siswa_id' => $siswaId,
@@ -381,8 +382,8 @@ class EraporXspRecordsImporter
         }
 
         // 13b. Ketidakhadiran Rapor (`public.tabel_kehadiran` -> `kehadiran`)
-        if (Schema::hasTable('kehadiran') && ! empty($tables['public.tabel_kehadiran']['rows'])) {
-            $kehadiranHasTenant = Schema::hasColumn('kehadiran', 'tenant_id');
+        if (SchemaTableCache::has('kehadiran') && ! empty($tables['public.tabel_kehadiran']['rows'])) {
+            $kehadiranHasTenant = SchemaTableCache::hasColumn('kehadiran', 'tenant_id');
             // Hanya hapus ulang rekap kehadiran untuk semester yang benar-benar ada
             // di dalam file .xsp ini, agar restore parsial 1 semester tidak menghapus
             // rekap .xsp semester lain milik tenant yang sama.
@@ -476,6 +477,11 @@ class EraporXspRecordsImporter
         }
 
         // 14. Catatan Wali Kelas (`public.tabel_cat_wali`)
+        $existingCatatan = Catatan::withoutGlobalScope(TenantScope::class)->withTrashed()
+            ->whereIn('siswa_id', array_values($siswaUuidToId))->where('jenis', 'umum')
+            ->where('tenant_id', $tenantId)->get()->keyBy(fn ($item) => self::rowKey([
+                $item->getRawOriginal('siswa_id'), $item->getRawOriginal('tanggal'), $item->getRawOriginal('jenis'),
+            ]));
         foreach ($tables['public.tabel_cat_wali']['rows'] ?? [] as $row) {
             $pdUuid = trim((string) ($row['peserta_didik_id'] ?? ''));
             $siswaId = $siswaUuidToId[$pdUuid] ?? null;
@@ -493,7 +499,7 @@ class EraporXspRecordsImporter
                 ? ($isGenap ? ($yr + 1).'-06-20' : "{$yr}-12-20")
                 : now()->toDateString();
 
-            Catatan::withoutGlobalScope(TenantScope::class)->withTrashed()->updateOrCreate(
+            self::saveRecord($existingCatatan, Catatan::class,
                 [
                     'tenant_id' => $tenantId,
                     'siswa_id' => $siswaId,
@@ -512,13 +518,17 @@ class EraporXspRecordsImporter
         }
 
         // 15. Tanggal Rapor (`public.tabel_tanggalrapor`)
+        $existingTanggalRapor = TanggalRapor::withoutGlobalScope(TenantScope::class)
+            ->where('tenant_id', $tenantId)->get()->keyBy(fn ($item) => self::rowKey([
+                $item->getRawOriginal('tahun_ajaran'), $item->getRawOriginal('semester'),
+            ]));
         foreach ($tables['public.tabel_tanggalrapor']['rows'] ?? [] as $row) {
             $semMeta = $resolveSemesterMeta((string) ($row['semester_id'] ?? ''));
             $tgl = trim((string) ($row['tanggal'] ?? ''));
             if ($tgl === '') {
                 continue;
             }
-            TanggalRapor::withoutGlobalScope(TenantScope::class)->updateOrCreate(
+            self::saveRecord($existingTanggalRapor, TanggalRapor::class,
                 [
                     'tenant_id' => $tenantId,
                     'tahun_ajaran' => $semMeta['tahun_ajaran'],
@@ -535,13 +545,17 @@ class EraporXspRecordsImporter
 
         // 16. Kokurikuler & P5 (`projec.*`)
         $temaUuidToId = [];
+        $existingTemaKokurikuler = TemaKokurikuler::withoutGlobalScope(TenantScope::class)
+            ->where('tenant_id', $tenantId)->get()->keyBy(fn ($item) => self::rowKey([
+                $item->getRawOriginal('nama'),
+            ]));
         foreach ($tables['projec.tema_kokurikuler']['rows'] ?? [] as $row) {
             $tUuid = trim((string) ($row['id_tema'] ?? ''));
             $nama = trim((string) ($row['nama_tema'] ?? ''));
             if ($nama === '') {
                 continue;
             }
-            $tema = TemaKokurikuler::withoutGlobalScope(TenantScope::class)->updateOrCreate(
+            $tema = self::saveRecord($existingTemaKokurikuler, TemaKokurikuler::class,
                 ['tenant_id' => $tenantId, 'nama' => $nama],
                 ['deskripsi' => 'Tema Kokurikuler e-Rapor', 'aktif' => ((string) ($row['status'] ?? '1')) === '1']
             );
@@ -553,6 +567,10 @@ class EraporXspRecordsImporter
 
         $firstKegiatanId = null;
         $kegiatanUuidToId = [];
+        $existingKegiatanKokurikuler = KegiatanKokurikuler::withoutGlobalScope(TenantScope::class)
+            ->where('tenant_id', $tenantId)->get()->keyBy(fn ($item) => self::rowKey([
+                $item->getRawOriginal('nama'),
+            ]));
         foreach ($tables['projec.kegiatan_kokurikuler']['rows'] ?? [] as $row) {
             $kUuid = trim((string) ($row['id_kegiatan'] ?? ''));
             $nama = trim((string) ($row['nama_kegiatan'] ?? ''));
@@ -560,7 +578,7 @@ class EraporXspRecordsImporter
                 continue;
             }
             $temaId = $temaUuidToId[trim((string) ($row['id_tema'] ?? ''))] ?? reset($temaUuidToId) ?: null;
-            $keg = KegiatanKokurikuler::withoutGlobalScope(TenantScope::class)->updateOrCreate(
+            $keg = self::saveRecord($existingKegiatanKokurikuler, KegiatanKokurikuler::class,
                 ['tenant_id' => $tenantId, 'nama' => mb_substr($nama, 0, 255)],
                 [
                     'tema_id' => $temaId,
@@ -587,6 +605,10 @@ class EraporXspRecordsImporter
 
         $kelompokUuidToId = [];
         if ($firstKegiatanId) {
+            $existingKelompokKokurikuler = KelompokKokurikuler::withoutGlobalScope(TenantScope::class)
+                ->where('tenant_id', $tenantId)->get()->keyBy(fn ($item) => self::rowKey([
+                    $item->getRawOriginal('kegiatan_id'), $item->getRawOriginal('nama'),
+                ]));
             foreach ($tables['projec.tabel_klp_kokurikuler']['rows'] ?? [] as $row) {
                 $klpUuid = trim((string) ($row['kelompok_id'] ?? ''));
                 $nmKlp = trim((string) ($row['nm_kelompok'] ?? ''));
@@ -594,7 +616,7 @@ class EraporXspRecordsImporter
                     continue;
                 }
                 $kegId = $kelompokToKegiatanId[$klpUuid] ?? $firstKegiatanId;
-                $klp = KelompokKokurikuler::withoutGlobalScope(TenantScope::class)->updateOrCreate(
+                $klp = self::saveRecord($existingKelompokKokurikuler, KelompokKokurikuler::class,
                     ['tenant_id' => $tenantId, 'kegiatan_id' => $kegId, 'nama' => $nmKlp],
                     ['keterangan' => 'Fase '.trim((string) ($row['fase'] ?? 'A'))]
                 );
@@ -605,7 +627,7 @@ class EraporXspRecordsImporter
             }
         }
 
-        if (Schema::hasTable('anggota_kelompok') && $kelompokUuidToId !== []) {
+        if (SchemaTableCache::has('anggota_kelompok') && $kelompokUuidToId !== []) {
             $anggotaUpsertMap = [];
             foreach ($tables['projec.tabel_anggotaklp_kokurikuler']['rows'] ?? [] as $row) {
                 $klpUuid = trim((string) ($row['kelompok_id'] ?? ''));
@@ -628,7 +650,7 @@ class EraporXspRecordsImporter
             $stats['anggota_kelompok'] = count($anggotaUpsertMap);
         }
 
-        if (Schema::hasTable('p5_penilaian') && ! empty($tables['projec.tabel_deskripsikurikuler']['rows'])) {
+        if (SchemaTableCache::has('p5_penilaian') && ! empty($tables['projec.tabel_deskripsikurikuler']['rows'])) {
             foreach ($tables['projec.tabel_deskripsikurikuler']['rows'] as $row) {
                 $pdUuid = trim((string) ($row['peserta_didik_id'] ?? ''));
                 $siswaId = $siswaUuidToId[$pdUuid] ?? null;
@@ -637,7 +659,7 @@ class EraporXspRecordsImporter
                     continue;
                 }
                 $semMeta = $resolveSemesterMeta((string) ($row['semester_id'] ?? '20251'));
-                DB::table('p5_penilaian')->updateOrInsert(
+                self::queueRow($pending, 'p5_penilaian',
                     [
                         'tenant_id' => $tenantId,
                         'siswa_id' => $siswaId,
@@ -658,7 +680,7 @@ class EraporXspRecordsImporter
         }
 
         $projekUuidToTitle = [];
-        if (Schema::hasTable('p5_projek')) {
+        if (SchemaTableCache::has('p5_projek')) {
             foreach ($tables['projec.profil_project']['rows'] ?? [] as $row) {
                 $pUuid = trim((string) ($row['id_project'] ?? ''));
                 $nama = trim((string) ($row['nama_project'] ?? ''));
@@ -676,22 +698,16 @@ class EraporXspRecordsImporter
                     'koordinator_id' => $fallbackGuruId,
                     'updated_at' => now(),
                 ];
-                if (Schema::hasColumn('p5_projek', 'tenant_id')) {
+                if (SchemaTableCache::hasColumn('p5_projek', 'tenant_id')) {
                     $pData['tenant_id'] = $tenantId;
                 }
 
-                DB::table('p5_projek')->updateOrInsert(
-                    array_filter([
-                        'tenant_id' => Schema::hasColumn('p5_projek', 'tenant_id') ? $tenantId : null,
-                        'nama' => $nama,
-                    ], fn ($v) => $v !== null),
-                    array_merge($pData, ['created_at' => now()])
-                );
+                self::queueRow($pending, 'p5_projek', ['nama' => $nama], $pData + ['created_at' => now()]);
                 $stats['p5_projek']++;
             }
         }
 
-        if (Schema::hasTable('p5_penilaian')) {
+        if (SchemaTableCache::has('p5_penilaian')) {
             foreach ($tables['projec.nilai_catatanprojek']['rows'] ?? [] as $row) {
                 $pdUuid = trim((string) ($row['peserta_didik_id'] ?? ''));
                 $siswaId = $siswaUuidToId[$pdUuid] ?? null;
@@ -703,7 +719,7 @@ class EraporXspRecordsImporter
                 $ta = strlen($th) === 4 ? ($th.'/'.((int) $th + 1)) : $th;
                 $tema = $projekUuidToTitle[trim((string) ($row['id_project'] ?? ''))] ?? 'Projek P5';
 
-                DB::table('p5_penilaian')->updateOrInsert(
+                self::queueRow($pending, 'p5_penilaian',
                     [
                         'tenant_id' => $tenantId,
                         'siswa_id' => $siswaId,
@@ -720,6 +736,64 @@ class EraporXspRecordsImporter
                     ]
                 );
                 $stats['p5_penilaian']++;
+            }
+        }
+        self::writeRows($pending, $tenantId);
+    }
+
+    private static function saveRecord($records, string $model, array $keys, array $values)
+    {
+        $key = self::rowKey(array_diff_key($keys, ['tenant_id' => true]));
+        $record = $records->get($key) ?? new $model($keys);
+        $record->fill($values)->save();
+        $records->put($key, $record);
+
+        return $record;
+    }
+
+    private static function queueRow(array &$pending, string $table, array $keys, array $values): void
+    {
+        unset($keys['tenant_id']);
+        $pending[$table]['columns'] = array_keys($keys);
+        $pending[$table]['rows'][self::rowKey($keys)] = $keys + $values;
+    }
+
+    private static function rowKey(array $values): string
+    {
+        return serialize(array_map('strval', array_values($values)));
+    }
+
+    /** Beberapa tabel lama tidak memiliki indeks unik untuk kunci bisnisnya. */
+    private static function writeRows(array $pending, ?int $tenantId): void
+    {
+        foreach ($pending as $table => $group) {
+            $query = DB::table($table);
+            $hasTenant = SchemaTableCache::hasColumn($table, 'tenant_id');
+            if ($hasTenant) {
+                $query->where('tenant_id', $tenantId);
+            }
+            $columns = $group['columns'];
+            $rows = $group['rows'];
+            $existing = [];
+            foreach (array_chunk(array_unique(array_column($rows, $columns[0])), 500) as $keys) {
+                foreach ((clone $query)->whereIn($columns[0], $keys)->get(['id', ...$columns]) as $row) {
+                    $existing[self::rowKey(array_map(fn ($column) => $row->{$column}, $columns))] = $row->id;
+                }
+            }
+            $inserts = [];
+            foreach ($rows as $key => $row) {
+                if (isset($existing[$key])) {
+                    unset($row['uuid'], $row['created_at']);
+                    (clone $query)->where('id', $existing[$key])->update($row);
+                } else {
+                    if ($hasTenant) {
+                        $row['tenant_id'] = $tenantId;
+                    }
+                    $inserts[] = $row;
+                }
+            }
+            foreach (array_chunk($inserts, 60) as $batch) {
+                DB::table($table)->insert($batch);
             }
         }
     }

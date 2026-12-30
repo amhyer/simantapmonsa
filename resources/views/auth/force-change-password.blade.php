@@ -33,6 +33,7 @@
             <div class="auth-info">
                 Anda harus mengubah password sebelum melanjutkan.
                 <ul>
+                    <li>Masukkan password saat ini untuk verifikasi</li>
                     <li>Minimal 8 karakter</li>
                     <li>Tidak boleh sama dengan password lama</li>
                 </ul>
@@ -42,8 +43,12 @@
                 @csrf
                 @method('PUT')
                 <div class="form-group">
+                    <label for="kata_sandi_saat_ini">Password Saat Ini</label>
+                    <input type="password" id="kata_sandi_saat_ini" name="kata_sandi_saat_ini" class="form-control" required autofocus autocomplete="current-password" placeholder="Masukkan password saat ini">
+                </div>
+                <div class="form-group">
                     <label for="password">Password Baru</label>
-                    <input type="password" id="password" name="password" class="form-control" required autofocus autocomplete="new-password" placeholder="Masukkan password baru (min. 8 karakter)">
+                    <input type="password" id="password" name="password" class="form-control" required autocomplete="new-password" placeholder="Masukkan password baru (min. 8 karakter)">
                 </div>
                 <div class="form-group">
                     <label for="password_confirmation">Konfirmasi Password</label>

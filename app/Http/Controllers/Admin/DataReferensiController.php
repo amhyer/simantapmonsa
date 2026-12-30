@@ -138,7 +138,7 @@ class DataReferensiController extends Controller
                         'kelas' => $ptk->jabatan,
                         'kkm' => function_exists('getKKM') ? getKKM() : 75,
                         'semester' => $semester?->nama_semester ? ucfirst($semester->nama_semester) : 'Ganjil',
-                        'tahun_pelajaran' => $semester?->tahun_ajaran ?? (date('Y').'/'.(date('Y') + 1)),
+                        'tahun_pelajaran' => $semester->tahun_ajaran ?? (date('Y').'/'.(date('Y') + 1)),
                         'pembaruan' => now(),
                     ]
                 );
@@ -216,10 +216,14 @@ class DataReferensiController extends Controller
         $pembelajaran = JadwalPelajaran::findOrFail($pembelajaran);
         try {
             $pembelajaran->delete();
-        } catch (QueryException $e) {
-            // kehadiran_mapel.jadwal_pelajaran_id memakai RESTRICT: jangan
-            // biarkan tombol Hapus memunculkan 500 saat data masih terpakai.
-            return back()->with('error', 'Jadwal pembelajaran masih digunakan oleh data kehadiran mapel dan tidak dapat dihapus.');
+        } catch (\Throwable $e) {
+            if ($e instanceof QueryException) {
+                // kehadiran_mapel.jadwal_pelajaran_id memakai RESTRICT: jangan
+                // biarkan tombol Hapus memunculkan 500 saat data masih terpakai.
+                return back()->with('error', 'Jadwal pembelajaran masih digunakan oleh data kehadiran mapel dan tidak dapat dihapus.');
+            }
+
+            throw $e;
         }
 
         return back()->with('success', 'Jadwal pembelajaran berhasil dihapus.');
@@ -250,20 +254,29 @@ class DataReferensiController extends Controller
             ->whereNull('jadwal_pelajaran_id')
             ->orderBy('id')
             ->chunkById(250, function ($scores) use ($resolver, &$checked, &$matched): void {
+                $scheduleIds = $resolver->resolveBatch($scores);
+                /** @var array<int, list<int>> $scoreIdsByJadwal */
+                $scoreIdsByJadwal = [];
+
                 foreach ($scores as $score) {
                     $checked++;
-                    $jadwalId = $resolver->resolve($score);
+                    $jadwalId = $scheduleIds[$score->id] ?? null;
 
                     if ($jadwalId === null) {
                         continue;
                     }
 
+                    $scoreIdsByJadwal[(int) $jadwalId][] = (int) $score->getKey();
+                }
+
+                $now = now();
+                foreach ($scoreIdsByJadwal as $jadwalId => $ids) {
                     $matched += NilaiErapot::query()
-                        ->whereKey($score->getKey())
+                        ->whereIn('id', $ids)
                         ->whereNull('jadwal_pelajaran_id')
                         ->update([
                             'jadwal_pelajaran_id' => $jadwalId,
-                            'updated_at' => now(),
+                            'updated_at' => $now,
                         ]);
                 }
             });
@@ -298,11 +311,11 @@ class DataReferensiController extends Controller
                 ->chunkById(500, function ($scores) use ($output): void {
                     foreach ($scores as $score) {
                         $cells = [
-                            $score->siswa?->nama_peserta_didik ?? 'Siswa dihapus',
-                            $score->siswa?->nis ?? '-',
+                            $score->siswa->nama_peserta_didik ?? 'Siswa dihapus',
+                            $score->siswa->nis ?? '-',
                             $score->mata_pelajaran ?: '(kosong)',
                             $score->kelas ?: '-',
-                            $score->semester ?: '-',
+                            $score->semester,
                             $score->tahun_ajaran ?: '-',
                             'Belum terpetakan',
                         ];
@@ -389,30 +402,24 @@ class DataReferensiController extends Controller
         \Log::info('Mapel meta diperbarui', ['jumlah_mapel' => count($validated['mapel'])]);
 
         DB::transaction(function () use ($validated): void {
-            $ids = array_map('intval', array_keys($validated['mapel']));
-            $existingById = $ids === []
-                ? collect()
-                : MataPelajaran::whereIn('id', $ids)->get()->keyBy('id');
+            $mapelMap = MataPelajaran::whereIn('id', array_keys($validated['mapel']))
+                ->get()
+                ->keyBy('id');
 
             foreach ($validated['mapel'] as $id => $row) {
-                $mapel = $existingById->get((int) $id);
+                $mapel = $mapelMap->get($id);
                 if (! $mapel) {
                     continue;
                 }
-                $kelompok = $row['kelompok'] ?? null;
-                $urutan = (int) ($row['urutan'] ?? 0);
-                $masukTranskrip = (bool) ($row['masuk_transkrip'] ?? false);
 
-                if (
-                    $mapel->kelompok !== $kelompok
-                    || (int) $mapel->urutan !== $urutan
-                    || (bool) $mapel->masuk_transkrip !== $masukTranskrip
-                ) {
-                    $mapel->update([
-                        'kelompok' => $kelompok,
-                        'urutan' => $urutan,
-                        'masuk_transkrip' => $masukTranskrip,
-                    ]);
+                $mapel->fill([
+                    'kelompok' => $row['kelompok'] ?? null,
+                    'urutan' => (int) ($row['urutan'] ?? 0),
+                    'masuk_transkrip' => (bool) ($row['masuk_transkrip'] ?? false),
+                ]);
+
+                if ($mapel->isDirty()) {
+                    $mapel->save();
                 }
             }
         });
@@ -456,6 +463,14 @@ class DataReferensiController extends Controller
         $ids = array_keys($validated['ptk']);
         $ptkById = Ptk::whereIn('id', $ids)->get()->keyBy('id');
         abort_unless(count($ids) === $ptkById->count(), 404);
+        $nips = $ptkById->pluck('nip')->filter();
+        $logins = $ptkById->map(fn ($ptk) => Str::slug($ptk->nama, ''))->merge($nips)->filter();
+        $linkedUsers = User::forSchool()->where(fn ($query) => $query
+            ->whereIn('dapodik_id', $ptkById->pluck('dapodik_id')->filter())
+            ->orWhereIn('nip', $nips)->orWhereIn('nama_pengguna', $logins))->get();
+        $byDapodik = $linkedUsers->keyBy('dapodik_id');
+        $byNip = $linkedUsers->keyBy('nip');
+        $byLogin = $linkedUsers->keyBy('nama_pengguna');
         foreach ($validated['ptk'] as $id => $row) {
             $ptkModel = $ptkById->get($id);
             if (! $ptkModel) {
@@ -480,21 +495,11 @@ class DataReferensiController extends Controller
             $ptkModel->update($dataToUpdate);
 
             // Sinkronkan NIP, nama bergelar, peran, & jabatan ke akun User terkait jika ada
-            $linkedUser = null;
-            if (! empty($ptkModel->dapodik_id)) {
-                $linkedUser = User::forSchool()->where('dapodik_id', $ptkModel->dapodik_id)->first();
+            $linkedUser = $ptkModel->dapodik_id ? $byDapodik->get($ptkModel->dapodik_id) : null;
+            if (! $linkedUser && $oldNip) {
+                $linkedUser = $byNip->get($oldNip) ?? $byLogin->get($oldNip);
             }
-            if (! $linkedUser && ! empty($oldNip)) {
-                $linkedUser = User::forSchool()->where(function ($q) use ($oldNip) {
-                    $q->where('nip', $oldNip)->orWhere('nama_pengguna', $oldNip);
-                })->first();
-            }
-            if (! $linkedUser) {
-                $slug = Str::slug($ptkModel->nama, '');
-                if ($slug !== '') {
-                    $linkedUser = User::forSchool()->where('nama_pengguna', $slug)->first();
-                }
-            }
+            $linkedUser ??= $byLogin->get(Str::slug($ptkModel->nama, ''));
             if ($linkedUser) {
                 $peranSync = 'guru';
                 if ($ptkModel->isKepsek()) {
@@ -525,7 +530,7 @@ class DataReferensiController extends Controller
     public function logoTtd()
     {
         $sekolah = SekolahSettings::first();
-        $pengaturan = $sekolah?->pengaturan ?? [];
+        $pengaturan = $sekolah->pengaturan ?? [];
         $ttdWaliMap = app(\App\Services\Cetak\RaporMediaConfigService::class)->resolveTtdWaliMap($sekolah);
 
         $rombelAktif = app(SemesterAktifService::class)

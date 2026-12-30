@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use App\Services\SemesterAktifService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -64,7 +65,24 @@ class Rombel extends Model
             return false;
         }
 
-        $query = static::where('nama_rombel', $kelas)
+        return self::lockedClasses([$kelas])->exists();
+    }
+
+    /** @param list<string> $classes */
+    public static function firstLockedClass(array $classes): ?string
+    {
+        if (! $classes) {
+            return null;
+        }
+
+        return static::apakahTerkunciGlobal()
+            ? $classes[0]
+            : self::lockedClasses($classes)->value('nama_rombel');
+    }
+
+    private static function lockedClasses(array $classes): Builder
+    {
+        $query = static::whereIn('nama_rombel', $classes)
             ->where('kunci_input_rapor', true);
 
         $activeSemesterId = app(SemesterAktifService::class)->currentId();
@@ -74,7 +92,7 @@ class Rombel extends Model
             });
         }
 
-        return $query->exists();
+        return $query;
     }
 
     /** @return BelongsTo<Semester, $this> */

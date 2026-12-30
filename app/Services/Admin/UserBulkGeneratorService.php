@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\AktivitasService;
 use App\Services\SemesterAktifService;
 use App\Support\InitialPassword;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -356,6 +357,8 @@ class UserBulkGeneratorService
         }
 
         // 3. Eksekusi seluruh penulisan DB dalam transaksi singkat (tanpa bcrypt di dalam lock).
+        $kkmGuruIdsToFlush = [];
+
         DB::transaction(function () use (
             $ptkUpdates,
             $ptkCreations,
@@ -363,8 +366,12 @@ class UserBulkGeneratorService
             $siswaCreations,
             $kkmDefault,
             $namaSemesterDefault,
-            $tahunAjaranDefault
-        ) {
+            $tahunAjaranDefault,
+            &$kkmGuruIdsToFlush
+        ): void {
+            $nowStr = now()->toDateTimeString();
+            $pengaturanGuruRows = [];
+
             foreach ($ptkUpdates as $item) {
                 $existing = $item['user'];
                 if ($item['restore']) {
@@ -374,33 +381,79 @@ class UserBulkGeneratorService
                     $existing->update($item['payload']);
                 }
                 if ($item['ensure_pengaturan']) {
-                    PengaturanGuru::firstOrCreate(
-                        ['guru_id' => $existing->id],
-                        [
-                            'nama_guru' => $item['nama_guru'],
-                            'kkm' => $kkmDefault,
-                            'semester' => $namaSemesterDefault,
-                            'tahun_pelajaran' => $tahunAjaranDefault,
-                            'pembaruan' => now(),
-                        ]
-                    );
+                    $pengaturanGuruRows[(int) $existing->id] = [
+                        'guru_id' => (int) $existing->id,
+                        'nama_guru' => $item['nama_guru'],
+                        'kkm' => $kkmDefault,
+                        'semester' => $namaSemesterDefault,
+                        'tahun_pelajaran' => $tahunAjaranDefault,
+                        'pembaruan' => $nowStr,
+                        'created_at' => $nowStr,
+                        'updated_at' => $nowStr,
+                    ];
                 }
             }
 
-            foreach ($ptkCreations as $item) {
-                $user = User::create($item['payload']);
-                if ($item['is_guru']) {
-                    PengaturanGuru::firstOrCreate(
-                        ['guru_id' => $user->id],
-                        [
-                            'nama_guru' => $user->nama_lengkap,
+            if ($ptkCreations !== []) {
+                $ptkInsertRows = [];
+                $ptkGuruMetaByUuid = [];
+                foreach ($ptkCreations as $item) {
+                    $payload = $item['payload'];
+                    $uuid = (string) $payload['uuid'];
+                    $ptkInsertRows[] = [
+                        'uuid' => $uuid,
+                        'tenant_id' => $payload['tenant_id'],
+                        'tenant_owned' => $payload['tenant_id'] !== null,
+                        'nama_lengkap' => $payload['nama_lengkap'],
+                        'nama_pengguna' => $payload['nama_pengguna'],
+                        'email' => $payload['email'],
+                        'kata_sandi' => $payload['kata_sandi'],
+                        'peran' => $payload['peran'],
+                        'aktif' => (bool) $payload['aktif'],
+                        'force_password_change' => (bool) $payload['force_password_change'],
+                        'sandi_awal_diterbitkan_at' => $nowStr,
+                        'dapodik_id' => $payload['dapodik_id'],
+                        'nip' => $payload['nip'],
+                        'created_at' => $nowStr,
+                        'updated_at' => $nowStr,
+                    ];
+                    if ($item['is_guru']) {
+                        $ptkGuruMetaByUuid[$uuid] = (string) $payload['nama_lengkap'];
+                    }
+                }
+
+                foreach (array_chunk($ptkInsertRows, 200) as $chunk) {
+                    User::insert($chunk);
+                }
+
+                if ($ptkGuruMetaByUuid !== []) {
+                    $createdIdsByUuid = User::whereIn('uuid', array_keys($ptkGuruMetaByUuid))
+                        ->pluck('id', 'uuid');
+
+                    foreach ($ptkGuruMetaByUuid as $uuid => $namaGuru) {
+                        $guruId = $createdIdsByUuid->get($uuid);
+                        if ($guruId === null) {
+                            continue;
+                        }
+                        $pengaturanGuruRows[(int) $guruId] = [
+                            'guru_id' => (int) $guruId,
+                            'nama_guru' => $namaGuru,
                             'kkm' => $kkmDefault,
                             'semester' => $namaSemesterDefault,
                             'tahun_pelajaran' => $tahunAjaranDefault,
-                            'pembaruan' => now(),
-                        ]
-                    );
+                            'pembaruan' => $nowStr,
+                            'created_at' => $nowStr,
+                            'updated_at' => $nowStr,
+                        ];
+                    }
                 }
+            }
+
+            if ($pengaturanGuruRows !== []) {
+                foreach (array_chunk(array_values($pengaturanGuruRows), 200) as $chunk) {
+                    PengaturanGuru::insertOrIgnore($chunk);
+                }
+                $kkmGuruIdsToFlush = array_keys($pengaturanGuruRows);
             }
 
             foreach ($siswaUpdates as $item) {
@@ -413,10 +466,47 @@ class UserBulkGeneratorService
                 }
             }
 
-            foreach ($siswaCreations as $payload) {
-                User::create($payload);
+            if ($siswaCreations !== []) {
+                $siswaInsertRows = [];
+                foreach ($siswaCreations as $payload) {
+                    $siswaInsertRows[] = [
+                        'uuid' => (string) $payload['uuid'],
+                        'tenant_id' => $payload['tenant_id'],
+                        'tenant_owned' => $payload['tenant_id'] !== null,
+                        'nama_lengkap' => $payload['nama_lengkap'],
+                        'nama_pengguna' => $payload['nama_pengguna'],
+                        'email' => $payload['email'],
+                        'kata_sandi' => $payload['kata_sandi'],
+                        'peran' => $payload['peran'],
+                        'terhubung_dengan' => json_encode($payload['terhubung_dengan'], JSON_THROW_ON_ERROR),
+                        'kelas_mata_pelajaran' => $payload['kelas_mata_pelajaran'],
+                        'aktif' => (bool) $payload['aktif'],
+                        'force_password_change' => (bool) $payload['force_password_change'],
+                        'sandi_awal_diterbitkan_at' => $nowStr,
+                        'dapodik_id' => $payload['dapodik_id'],
+                        'created_at' => $nowStr,
+                        'updated_at' => $nowStr,
+                    ];
+                }
+
+                foreach (array_chunk($siswaInsertRows, 200) as $chunk) {
+                    User::insert($chunk);
+                }
             }
         });
+
+        // Karena PengaturanGuru::insertOrIgnore() melewati event Eloquent saved(),
+        // bust cache KKM secara eksplisit agar konsisten dengan PengaturanGuru::booted().
+        if ($kkmGuruIdsToFlush !== []) {
+            foreach ($kkmGuruIdsToFlush as $guruId) {
+                if (function_exists('forgetKKMCache')) {
+                    forgetKKMCache((int) $guruId, $tenantId);
+                } else {
+                    Cache::forget('kkm-guru-'.$guruId);
+                    Cache::forget('kkm-global');
+                }
+            }
+        }
 
         AktivitasService::tambah(
             'Generate Semua Pengguna',

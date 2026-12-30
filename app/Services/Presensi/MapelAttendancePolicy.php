@@ -36,6 +36,9 @@ class MapelAttendancePolicy
      * Siswa yang agama-nya diketahui tidak ditampilkan pada mapel agama lain.
      * Data agama yang kosong tetap ditampilkan agar kesalahan impor tidak
      * menghilangkan siswa dari daftar guru tanpa mekanisme koreksi.
+     *
+     * @param  iterable<int, Siswa>  $students
+     * @return list<Siswa>
      */
     public function siswaSesuaiMapel(iterable $students, JadwalPelajaran $jadwal): array
     {

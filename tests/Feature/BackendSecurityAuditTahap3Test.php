@@ -136,7 +136,7 @@ class BackendSecurityAuditTahap3Test extends TestCase
             'aktif' => true,
         ]);
 
-        $invoice = TenantInvoice::create([
+        $invoice = TenantInvoice::forceCreate([
             'tenant_id' => $tenant->id,
             'nomor_invoice' => 'INV-TEST-001',
             'judul' => 'Perpanjangan 6 Bulan',
@@ -211,7 +211,7 @@ class BackendSecurityAuditTahap3Test extends TestCase
         $this->assertSame('paid', $invoice->fresh()->status);
 
         // Invoice cancelled tidak boleh diunggah bukti atau di-approve
-        $cancelledInvoice = TenantInvoice::create([
+        $cancelledInvoice = TenantInvoice::forceCreate([
             'tenant_id' => $tenant->id,
             'nomor_invoice' => 'INV-TEST-002',
             'judul' => 'Tagihan Batal',

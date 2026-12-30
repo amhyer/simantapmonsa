@@ -7,19 +7,23 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\Dapodik\DapodikSyncService;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 
-class DapodikAutoSyncJob implements ShouldQueue
+class DapodikAutoSyncJob implements ShouldBeUnique, ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 3;
 
     public int $timeout = 900;
+
+    public int $uniqueFor = 900;
 
     /** @var array<int, int> */
     public array $backoff = [60, 300, 900];
@@ -31,6 +35,26 @@ class DapodikAutoSyncJob implements ShouldQueue
     public function __construct(?int $tenantId = null)
     {
         $this->tenantId = $tenantId ?? TenantContext::id();
+    }
+
+    public function uniqueId(): string
+    {
+        return 'dapodik-auto-sync:'.($this->tenantId ?? 'single');
+    }
+
+    /**
+     * Cegah dua worker atau proses retry menjalankan sinkronisasi
+     * untuk tenant yang sama secara tumpang-tindih.
+     *
+     * @return array<int, object>
+     */
+    public function middleware(): array
+    {
+        return [
+            (new WithoutOverlapping($this->uniqueId()))
+                ->expireAfter($this->timeout)
+                ->dontRelease(),
+        ];
     }
 
     /**

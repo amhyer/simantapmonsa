@@ -8,6 +8,7 @@ use App\Models\CbtQuestion;
 use App\Models\CbtQuestionBank;
 use App\Models\CbtResult;
 use App\Models\CbtTestSession;
+use App\Models\JadwalPelajaran;
 use App\Models\MataPelajaran;
 use App\Models\NilaiErapot;
 use App\Models\PresensiMesinSyncLog;
@@ -346,6 +347,24 @@ class AuditRemediationNov2026Test extends TestCase
     {
         $guru1 = User::factory()->guru()->create();
         $guru2 = User::factory()->guru()->create();
+
+        // Guru pengganti WAJIB punya penugasan sah (jadwal_pelajaran) untuk dapat
+        // memperbarui baris nilai milik guru lain — lihat F-01/F-05 hardening otorisasi.
+        $semesterUji = Semester::create([
+            'semester_id' => '20261',
+            'tahun_ajaran' => '2026/2027',
+            'nama_semester' => 'ganjil',
+        ]);
+        JadwalPelajaran::create([
+            'guru_id' => $guru2->id,
+            'semester_id' => $semesterUji->id,
+            'kelas' => '6A',
+            'mata_pelajaran' => 'Matematika',
+            'hari' => 'Senin',
+            'jam_mulai' => '07:00',
+            'jam_selesai' => '08:00',
+        ]);
+
         $siswa = Siswa::create([
             'guru_id' => $guru1->id,
             'nama_guru' => $guru1->nama_lengkap,

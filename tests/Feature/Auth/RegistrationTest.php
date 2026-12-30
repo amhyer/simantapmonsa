@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Modules\Tenant\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -45,7 +46,7 @@ class RegistrationTest extends TestCase
                 $this->post('/logout');
             }
 
-            $this->post(route('sekolah.register.store'), [
+            $response = $this->post(route('sekolah.register.store'), [
                 'nama_sekolah' => 'SD Negeri Uji '.$peran,
                 'npsn' => $npsn,
                 'jenjang' => 'SD',
@@ -57,7 +58,13 @@ class RegistrationTest extends TestCase
                 'peran' => $peran,
                 'kata_sandi' => 'PasswordSuper123!',
                 'kata_sandi_confirmation' => 'PasswordSuper123!',
-            ])->assertRedirect(route('admin.dashboard'));
+            ]);
+
+            $tenant = Tenant::where('npsn', $npsn)->firstOrFail();
+            $response->assertRedirect(route('sekolah.status', $tenant->uuid));
+            $this->assertGuest();
+            $this->assertFalse($tenant->aktif);
+            $this->assertTrue($tenant->isPendingApproval());
 
             $this->assertDatabaseMissing('users', [
                 'nama_pengguna' => 'op_sekolah_'.$peran,
@@ -66,6 +73,7 @@ class RegistrationTest extends TestCase
             $this->assertDatabaseHas('users', [
                 'nama_pengguna' => 'op_sekolah_'.$peran,
                 'peran' => 'admin',
+                'aktif' => 0,
             ]);
         }
     }

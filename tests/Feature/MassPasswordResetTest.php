@@ -169,6 +169,7 @@ class MassPasswordResetTest extends TestCase
         ]);
 
         $this->actingAs($siswa)->put(route('force-password-change.update'), [
+            'kata_sandi_saat_ini' => 'OldPass123!',
             'password' => 'NewSecurePass!99',
             'password_confirmation' => 'NewSecurePass!99',
         ])->assertRedirect('/dashboard');

@@ -8,6 +8,10 @@ class StoreCbtQuestionRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        if ($this->user()?->peran === 'admin' && $this->routeIs('admin.cbt.*')) {
+            return true;
+        }
+
         $bank = $this->route('bank');
         $question = $this->route('question');
 

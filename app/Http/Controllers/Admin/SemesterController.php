@@ -43,6 +43,7 @@ class SemesterController extends Controller
 
     public function destroy(Semester $semester)
     {
+        $this->authorize('manage', $semester);
         $inUse = $semester->siswa()->withoutGlobalScope(TenantScope::class)->withTrashed()->exists()
             || $semester->ptk()->withoutGlobalScope('schoolOwnership')->exists()
             || $semester->rombel()->withoutGlobalScope(TenantScope::class)->exists();
@@ -62,6 +63,7 @@ class SemesterController extends Controller
 
     public function activate(Semester $semester)
     {
+        $this->authorize('manage', $semester);
         $sebelumnya = $this->semesterAktif->current();
         $this->semesterAktif->activate($semester, SemesterAktifService::SUMBER_MANUAL);
 
@@ -80,6 +82,7 @@ class SemesterController extends Controller
 
     public function close(Semester $semester)
     {
+        $this->authorize('manage', $semester);
         if ($semester->isTerkunci()) {
             return redirect()->route('admin.semester.index')
                 ->with('info', "Semester {$semester->label} sudah dalam keadaan ditutup.");

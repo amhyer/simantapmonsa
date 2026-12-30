@@ -282,7 +282,7 @@ class GuruClassIsolationTest extends TestCase
 
     public function test_guru_terkunci_supervisi_kepsek_ditolak_pada_endpoint_mutasi_dan_bulk(): void
     {
-        SupervisiPm::create([
+        SupervisiPm::forceCreate([
             'tenant_id' => $this->tenant->id,
             'guru_id' => $this->guruKelas1->id,
             'tahun_ajaran' => '2026/2027',

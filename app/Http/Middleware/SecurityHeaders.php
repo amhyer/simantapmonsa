@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\CspPolicyBuilder;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -50,8 +51,10 @@ class SecurityHeaders
             $headers->set('Strict-Transport-Security', "max-age={$maxAge}");
         }
 
-        // Opsional, kosong secara default — lihat config/security.php.
-        if ($csp = config('security.content_security_policy')) {
+        // Opsional, kosong secara default — aktif lewat SECURITY_CSP (override)
+        // atau SIMANTAP_CSP_ENFORCE=true (directive self-hosted) khusus respons HTML.
+        $csp = CspPolicyBuilder::resolveEnforcePolicy();
+        if ($csp !== '' && CspPolicyBuilder::shouldApply($request, $response)) {
             $headers->set('Content-Security-Policy', $csp);
         }
 

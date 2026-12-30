@@ -182,7 +182,7 @@ class PresensiMesinService
 
                 $statusBaru = $this->statusMasuk($group, $user->jenjang);
 
-                PresensiPegawai::create([
+                $recordBaru = new PresensiPegawai([
                     'user_id' => $user->id,
                     'tanggal' => $group['tanggal']->toDateString(),
                     'status' => $statusBaru,
@@ -191,8 +191,9 @@ class PresensiMesinService
                     'metode' => 'mesin',
                     'metode_masuk' => $group['masuk'] ? 'mesin' : null,
                     'metode_pulang' => $group['pulang'] ? 'mesin' : null,
-                    'diperbarui_oleh' => $userId,
                 ]);
+                $recordBaru->diperbarui_oleh = $userId;
+                $recordBaru->save();
 
                 if ($statusBaru === 'terlambat') {
                     $hasil['perubahan'][] = [

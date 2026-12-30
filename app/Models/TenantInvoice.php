@@ -16,13 +16,11 @@ class TenantInvoice extends Model
 
     protected $fillable = [
         'uuid',
-        'tenant_id',
         'nomor_invoice',
         'judul',
         'paket',
         'durasi_bulan',
         'nominal',
-        'status',
         'tgl_terbit',
         'tgl_jatuh_tempo',
         'tgl_bayar',
@@ -30,9 +28,6 @@ class TenantInvoice extends Model
         'pengirim_nama',
         'bukti_bayar_path',
         'catatan_sekolah',
-        'catatan_superadmin',
-        'created_by',
-        'verified_by',
     ];
 
     protected function casts(): array
@@ -52,6 +47,9 @@ class TenantInvoice extends Model
         static::creating(function (self $model): void {
             if (! $model->uuid) {
                 $model->uuid = (string) Str::uuid();
+            }
+            if (! $model->status) {
+                $model->status = 'unpaid';
             }
         });
     }

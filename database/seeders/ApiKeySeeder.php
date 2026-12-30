@@ -41,7 +41,7 @@ class ApiKeySeeder extends Seeder
             // basis data menyimpan hash-nya saja.
             $plaintextKey = Str::random(64);
 
-            $apiKey = ApiKey::create([
+            $apiKey = ApiKey::forceCreate([
                 'user_id' => $user->id,
                 'name' => 'Dapodik Bridge',
                 'key' => null,

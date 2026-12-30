@@ -14,13 +14,7 @@ class PlatformNotificationReceipt extends Model
     protected $table = 'platform_notification_receipts';
 
     protected $fillable = [
-        'notification_id',
-        'tenant_id',
-        'read_by_user_id',
-        'read_at',
-        'acknowledged_at',
         'tanggapan_sekolah',
-        'replied_at',
     ];
 
     protected function casts(): array

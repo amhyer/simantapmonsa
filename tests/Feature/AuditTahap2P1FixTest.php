@@ -152,7 +152,7 @@ class AuditTahap2P1FixTest extends TestCase
 
     public function test_b3_semester_terkunci_memblokir_mutasi_kehadiran_dimensi_p5_jurnal_dan_kebiasaan(): void
     {
-        Semester::create([
+        Semester::forceCreate([
             'semester_id' => '20261',
             'tahun_ajaran' => '2026/2027',
             'nama_semester' => 'ganjil',

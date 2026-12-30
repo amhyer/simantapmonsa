@@ -19,8 +19,8 @@ class TindakLanjut extends Model
     protected $table = 'tka_kesiapan_tindak_lanjut';
 
     protected $fillable = [
-        'uuid', 'tenant_id', 'siswa_id', 'tahun_ajaran', 'semester', 'indikator_kode', 'rekomendasi',
-        'bukti_ref', 'status', 'catatan_guru', 'disunting_guru', 'dibuat_oleh', 'diubah_oleh',
+        'uuid', 'tahun_ajaran', 'semester', 'indikator_kode', 'rekomendasi',
+        'bukti_ref', 'catatan_guru',
     ];
 
     protected $casts = ['bukti_ref' => 'array', 'disunting_guru' => 'boolean'];

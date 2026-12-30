@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Tenant\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PresensiPegawai extends Model
 {
@@ -12,7 +13,6 @@ class PresensiPegawai extends Model
     protected $table = 'presensi_pegawai';
 
     protected $fillable = [
-        'tenant_id',
         'user_id',
         'tanggal',
         'status',
@@ -29,8 +29,6 @@ class PresensiPegawai extends Model
         'metode',
         'metode_masuk',
         'metode_pulang',
-        'diperbarui_oleh',
-        'alasan_koreksi',
     ];
 
     protected function casts(): array
@@ -48,22 +46,26 @@ class PresensiPegawai extends Model
         ];
     }
 
-    public function pegawai()
+    /** @return BelongsTo<User, $this> */
+    public function pegawai(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function editor()
+    /** @return BelongsTo<User, $this> */
+    public function editor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'diperbarui_oleh');
     }
 
-    public function lokasiMasuk()
+    /** @return BelongsTo<PresensiLokasi, $this> */
+    public function lokasiMasuk(): BelongsTo
     {
         return $this->belongsTo(PresensiLokasi::class, 'masuk_lokasi_id');
     }
 
-    public function lokasiPulang()
+    /** @return BelongsTo<PresensiLokasi, $this> */
+    public function lokasiPulang(): BelongsTo
     {
         return $this->belongsTo(PresensiLokasi::class, 'pulang_lokasi_id');
     }

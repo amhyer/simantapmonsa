@@ -535,6 +535,9 @@ class KelasDigitalController extends Controller
         $statusBaru = $validated['status'] ?? 'dinilai';
 
         DB::transaction(function () use ($pengumpulan, $tugas, $kelasDigital, $guru, $siswa, $nilaiAngka, $nilaiSkala100, $validated, $statusBaru): void {
+            app(SemesterGuard::class)->lockTerbuka(
+                semesterId: $kelasDigital->semester_id !== null ? (int) $kelasDigital->semester_id : null,
+            );
             $nilaiRecord = null;
             if ($statusBaru === 'dinilai' && $tugas->sinkron_ke_nilai) {
                 $nilaiRecord = $this->access->syncNilaiKeDaftarNilai(
@@ -547,14 +550,13 @@ class KelasDigitalController extends Controller
                 );
             }
 
-            $pengumpulan->update([
-                'nilai' => $nilaiAngka,
-                'catatan_guru' => $validated['catatan_guru'] ?? null,
-                'status' => $statusBaru,
-                'dinilai_oleh' => $guru->id,
-                'dinilai_pada' => now(),
-                'nilai_id' => $nilaiRecord?->id ?? $pengumpulan->nilai_id,
-            ]);
+            $pengumpulan->nilai = $nilaiAngka;
+            $pengumpulan->catatan_guru = $validated['catatan_guru'] ?? null;
+            $pengumpulan->status = $statusBaru;
+            $pengumpulan->dinilai_oleh = $guru->id;
+            $pengumpulan->dinilai_pada = now();
+            $pengumpulan->nilai_id = $nilaiRecord->id ?? $pengumpulan->nilai_id;
+            $pengumpulan->save();
         });
 
         $pesan = $tugas->sinkron_ke_nilai && $statusBaru === 'dinilai'
