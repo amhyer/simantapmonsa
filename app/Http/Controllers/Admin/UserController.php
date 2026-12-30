@@ -124,6 +124,7 @@ class UserController extends Controller
             $request->has('is_wali_kelas'),
             $request->input('is_wali_kelas') !== null ? (string) $request->input('is_wali_kelas') : null,
             $request->user()?->id,
+            $request->hasSession() ? $request->session()->getId() : null,
         );
 
         return redirect()->route('admin.users.index')
@@ -322,7 +323,11 @@ class UserController extends Controller
     public function resetPasswordInstan(Request $request, User $user)
     {
         $this->authorizeAccount($user);
-        $hasil = $this->accounts->resetPasswordInstan($user, $request->user()?->id);
+        $hasil = $this->accounts->resetPasswordInstan(
+            $user,
+            $request->user()?->id,
+            $request->hasSession() ? $request->session()->getId() : null,
+        );
 
         if ($request->expectsJson() || $request->ajax()) {
             // Respons memuat kredensial (sandi baru). Cegah penyimpanan pada cache

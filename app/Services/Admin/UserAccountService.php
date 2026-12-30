@@ -9,6 +9,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Services\AktivitasService;
 use App\Support\InitialPassword;
+use App\Support\SessionSecurity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -184,12 +185,13 @@ class UserAccountService
     /**
      * @param  array<string, mixed>  $validated
      */
-    public function update(User $user, array $validated, bool $hasIsWaliKelas, ?string $rawIsWaliKelas, ?int $actorId): User
+    public function update(User $user, array $validated, bool $hasIsWaliKelas, ?string $rawIsWaliKelas, ?int $actorId, ?string $exceptSessionId = null): User
     {
         $terhubungDengan = in_array($validated['peran'], ['ortu', 'siswa'], true)
             ? array_values(array_map('intval', $validated['terhubung_dengan'] ?? []))
             : [];
         $this->validateStudentLinks($terhubungDengan);
+        $wasActive = (bool) $user->aktif;
 
         $data = [
             'nama_lengkap' => $validated['nama_lengkap'],
@@ -211,7 +213,10 @@ class UserAccountService
             $data['is_wali_kelas'] = null;
         }
 
-        if (! empty($validated['kata_sandi'])) {
+        $passwordChanged = ! empty($validated['kata_sandi']);
+        $deactivated = $wasActive && ! (bool) ($data['aktif'] ?? $user->aktif);
+
+        if ($passwordChanged) {
             $data['kata_sandi'] = Hash::make($validated['kata_sandi']);
 
             if ($user->id !== $actorId) {
@@ -220,6 +225,16 @@ class UserAccountService
         }
 
         $user->update($data);
+
+        if ($passwordChanged || $deactivated) {
+            $user->forceFill(['remember_token' => Str::random(60)])->save();
+
+            $preserveCurrentSession = $passwordChanged && ! $deactivated && $user->id === $actorId
+                ? $exceptSessionId
+                : null;
+
+            SessionSecurity::invalidateUserSessions((int) $user->id, $preserveCurrentSession);
+        }
 
         AktivitasService::ubah(
             'Ubah Akun: '.$user->nama_lengkap,
@@ -293,7 +308,7 @@ class UserAccountService
     /**
      * @return array{password_baru: string, message: string}
      */
-    public function resetPasswordInstan(User $user, ?int $actorId): array
+    public function resetPasswordInstan(User $user, ?int $actorId, ?string $exceptSessionId = null): array
     {
         $passwordBaru = InitialPassword::generate();
         $forceChange = $user->id !== $actorId
@@ -304,7 +319,11 @@ class UserAccountService
             'kata_sandi' => Hash::make($passwordBaru),
             'force_password_change' => $forceChange,
             'sandi_awal_diterbitkan_at' => now(),
+            'remember_token' => Str::random(60),
         ])->save();
+
+        $preserveCurrentSession = $user->id === $actorId ? $exceptSessionId : null;
+        SessionSecurity::invalidateUserSessions((int) $user->id, $preserveCurrentSession);
 
         AktivitasService::ubah(
             'Reset Sandi Instan: '.$user->nama_lengkap,
@@ -331,6 +350,11 @@ class UserAccountService
     {
         $statusBaru = ! $user->aktif;
         $user->update(['aktif' => $statusBaru]);
+
+        if (! $statusBaru) {
+            $user->forceFill(['remember_token' => Str::random(60)])->save();
+            SessionSecurity::invalidateUserSessions((int) $user->id);
+        }
 
         $labelAksi = $statusBaru ? 'Aktifkan' : 'Non-aktifkan';
         AktivitasService::ubah(

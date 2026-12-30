@@ -35,6 +35,17 @@ class BrokenAuthenticationHardeningTest extends TestCase
         ]);
     }
 
+    private function createTenant(string $code): Tenant
+    {
+        return Tenant::create([
+            'uuid' => (string) Str::uuid(),
+            'npsn' => '4033'.$code,
+            'nama_sekolah' => 'SDN Sesi '.$code,
+            'subdomain' => 'sdn-sesi-'.$code,
+            'aktif' => true,
+        ]);
+    }
+
     public function test_reset_sandi_menghapus_semua_sesi_aktif_pengguna_di_database(): void
     {
         Notification::fake();
@@ -252,5 +263,122 @@ class BrokenAuthenticationHardeningTest extends TestCase
         $this->assertNotSame('token-lama-school-admin', $schoolAdmin->remember_token);
         $this->assertTrue(Hash::check('SandiAdminBaru2026!', $schoolAdmin->kata_sandi));
         $this->assertDatabaseMissing('sessions', ['id' => 'sess-hijacked-school-admin']);
+    }
+
+    public function test_admin_update_password_merotasi_token_dan_mencabut_sesi_target(): void
+    {
+        config(['simantap.multi_tenant_enabled' => true]);
+
+        $tenant = $this->createTenant('7101');
+        $admin = User::factory()->admin()->create([
+            'tenant_id' => $tenant->id,
+            'aktif' => true,
+            'force_password_change' => false,
+        ]);
+        $target = User::factory()->guru()->create([
+            'tenant_id' => $tenant->id,
+            'nama_lengkap' => 'Guru Target Update',
+            'nama_pengguna' => 'guru.target.update',
+            'email' => 'guru.target.update@sekolah.test',
+            'kata_sandi' => Hash::make('SandiLama123!'),
+            'aktif' => true,
+            'force_password_change' => false,
+            'remember_token' => 'token-lama-update',
+        ]);
+        $other = User::factory()->guru()->create([
+            'tenant_id' => $tenant->id,
+            'nama_pengguna' => 'guru.lain.update',
+            'email' => 'guru.lain.update@sekolah.test',
+        ]);
+
+        $this->insertDbSession('sess-admin-update-target', $target->id);
+        $this->insertDbSession('sess-admin-update-other', $other->id);
+
+        $this->actingAs($admin)
+            ->put(route('admin.users.update', $target), [
+                'nama_lengkap' => 'Guru Target Diperbarui',
+                'nama_pengguna' => $target->nama_pengguna,
+                'email' => $target->email,
+                'peran' => 'guru',
+                'kata_sandi' => 'SandiBaruAdmin123!',
+                'aktif' => true,
+            ])
+            ->assertRedirect(route('admin.users.index'));
+
+        $target->refresh();
+
+        $this->assertNotSame('token-lama-update', $target->remember_token);
+        $this->assertTrue(Hash::check('SandiBaruAdmin123!', $target->kata_sandi));
+        $this->assertTrue((bool) $target->force_password_change);
+        $this->assertDatabaseMissing('sessions', ['id' => 'sess-admin-update-target']);
+        $this->assertDatabaseHas('sessions', ['id' => 'sess-admin-update-other']);
+    }
+
+    public function test_admin_reset_password_instan_merotasi_token_dan_mencabut_sesi_target(): void
+    {
+        config(['simantap.multi_tenant_enabled' => true]);
+
+        $tenant = $this->createTenant('7102');
+        $admin = User::factory()->admin()->create([
+            'tenant_id' => $tenant->id,
+            'aktif' => true,
+            'force_password_change' => false,
+        ]);
+        $target = User::factory()->guru()->create([
+            'tenant_id' => $tenant->id,
+            'nama_pengguna' => 'guru.target.reset',
+            'email' => 'guru.target.reset@sekolah.test',
+            'kata_sandi' => Hash::make('SandiLama123!'),
+            'aktif' => true,
+            'force_password_change' => false,
+            'remember_token' => 'token-lama-reset',
+        ]);
+
+        $this->insertDbSession('sess-admin-reset-target', $target->id);
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('admin.users.reset-password', $target))
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $passwordBaru = $response->json('password_baru');
+        $target->refresh();
+
+        $this->assertNotSame('token-lama-reset', $target->remember_token);
+        $this->assertTrue(Hash::check($passwordBaru, $target->kata_sandi));
+        $this->assertTrue((bool) $target->force_password_change);
+        $this->assertDatabaseMissing('sessions', ['id' => 'sess-admin-reset-target']);
+    }
+
+    public function test_admin_toggle_nonaktif_merotasi_token_dan_mencabut_sesi_target(): void
+    {
+        config(['simantap.multi_tenant_enabled' => true]);
+
+        $tenant = $this->createTenant('7103');
+        $admin = User::factory()->admin()->create([
+            'tenant_id' => $tenant->id,
+            'aktif' => true,
+            'force_password_change' => false,
+        ]);
+        $target = User::factory()->guru()->create([
+            'tenant_id' => $tenant->id,
+            'nama_pengguna' => 'guru.target.nonaktif',
+            'email' => 'guru.target.nonaktif@sekolah.test',
+            'aktif' => true,
+            'remember_token' => 'token-lama-nonaktif',
+        ]);
+
+        $this->insertDbSession('sess-admin-nonaktif-target', $target->id);
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.users.toggle-aktif', $target))
+            ->assertOk()
+            ->assertJson(['success' => true, 'aktif' => false]);
+
+        $target->refresh();
+
+        $this->assertFalse((bool) $target->aktif);
+        $this->assertNotSame('token-lama-nonaktif', $target->remember_token);
+        $this->assertDatabaseMissing('sessions', ['id' => 'sess-admin-nonaktif-target']);
     }
 }
