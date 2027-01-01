@@ -1096,7 +1096,7 @@ class ModelMassAssignmentHardeningTest extends TestCase
                 'semester_id' => $semester->id,
                 'kode_dimensi' => 'DIM-MA-1',
                 'nama_dimensi' => 'Bernalar Kritis',
-                'kategori' => 'bernalar_kritis',
+                'kategori' => 'kreatif',
                 'threshold_siap' => 3.0,
                 'aktif' => true,
                 'rubrik_penilaian' => [1 => 'belum', 2 => 'sedang', 3 => 'baik', 4 => 'sangat baik'],

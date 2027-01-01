@@ -24,6 +24,18 @@ class Semester extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (self $model): void {
+            if (! empty($model->nama_semester)) {
+                $norm = mb_strtolower(trim((string) $model->nama_semester));
+                if (in_array($norm, ['ganjil', 'genap'], true)) {
+                    $model->nama_semester = $norm;
+                }
+            }
+        });
+    }
+
     public function dikunciOleh()
     {
         return $this->belongsTo(User::class, 'dikunci_oleh');

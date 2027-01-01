@@ -50,6 +50,15 @@ class NilaiErapot extends Model
             }
         });
         static::saving(function (self $model): void {
+            if (! empty($model->semester)) {
+                $smtTrim = mb_strtolower(trim((string) $model->semester));
+                if ($smtTrim === 'ganjil') {
+                    $model->semester = 'Ganjil';
+                } elseif ($smtTrim === 'genap') {
+                    $model->semester = 'Genap';
+                }
+            }
+
             if ($model->semester_id !== null || empty($model->tahun_ajaran) || empty($model->semester)) {
                 return;
             }

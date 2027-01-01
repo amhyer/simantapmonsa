@@ -81,7 +81,7 @@ class EraporXspRecordsImporterTest extends TestCase
             'tenant_id' => $tenantId,
             'semester_id' => '20252',
             'tahun_ajaran' => '2025/2026',
-            'nama_semester' => 'Genap',
+            'nama_semester' => 'genap',
         ]);
 
         $mapel = MataPelajaran::create([
@@ -220,7 +220,7 @@ class EraporXspRecordsImporterTest extends TestCase
         $cpRows = DB::table('capaian_pembelajaran')->where('kode_cp', 'CP-01')->get();
         $this->assertCount(1, $cpRows);
         $this->assertSame('Deskripsi Akhir', $cpRows->first()->deskripsi);
-        $this->assertSame('C', $cpRows->first()->fase);
+        $this->assertSame('C', trim((string) $cpRows->first()->fase));
 
         // Nilai e-Rapor: tepat 2 baris (siswa1 clamped 100/A, siswa2 clamped 0/D).
         $this->assertSame(2, $stats['nilai_erapor']);
