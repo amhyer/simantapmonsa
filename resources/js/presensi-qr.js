@@ -342,7 +342,8 @@ function initStatusForms() {
                 if (!response.ok || !data.success) throw new Error(data.message || 'Gagal menyimpan status.');
 
                 const row = form.closest('[data-attendance-row]');
-                const cell = row?.querySelector(`[data-status-${data.cakupan}]`);
+                const statusAttr = data.cakupan === 'harian' ? 'daily' : data.cakupan;
+                const cell = row?.querySelector(`[data-status-${statusAttr}]`);
                 if (cell) {
                     cell.textContent = `${statusLabels[data.status] || data.status}${data.waktu ? ` · ${data.waktu}` : ''}`;
                     cell.dataset.status = data.status;

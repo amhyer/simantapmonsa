@@ -55,6 +55,8 @@ services:
         value: "false"
       - key: SIMANTAP_CBT_ENABLED
         value: "true"
+      - key: PRESENSI_WAJIB_GPS_SCAN_QR_PEGAWAI
+        value: "false"
       - key: RUN_MIGRATIONS
         value: "true"
       - key: AUTO_SEED_DEMO

@@ -96,14 +96,17 @@ if [ "${AUTO_SEED_DEMO:-false}" = "true" ]; then
         php artisan db:seed --force --no-interaction || echo "[SIMANTAP] Seeder dilewati/gagal (cek APP_ENV atau SIMANTAP_ALLOW_SEED)." >&2
     else
         echo "[SIMANTAP] Data pengguna sudah ada (${USER_COUNT}) — melewati auto-seed utama."
-        JADWAL_COUNT="$(php -r '
+        NEED_DEMO_CONTEXT="$(php -r '
             require "vendor/autoload.php";
             $app = require "bootstrap/app.php";
             $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-            echo \App\Models\JadwalPelajaran::query()->count();
-        ' 2>/dev/null || echo "skip")"
-        if [ "${JADWAL_COUNT}" = "0" ]; then
-            echo "[SIMANTAP] Jadwal pelajaran demo masih kosong — menjalankan DemoJadwalSeeder..."
+            $missing = \App\Models\JadwalPelajaran::query()->count() === 0
+                || \App\Models\Rombel::query()->count() === 0
+                || \App\Models\SekolahSettings::query()->count() === 0;
+            echo $missing ? "yes" : "no";
+        ' 2>/dev/null || echo "no")"
+        if [ "${NEED_DEMO_CONTEXT}" = "yes" ]; then
+            echo "[SIMANTAP] Melengkapi konteks demo (sekolah SMP, rombel, jadwal, CBT)..."
             php artisan db:seed --class=DemoJadwalSeeder --force --no-interaction || true
         fi
     fi
