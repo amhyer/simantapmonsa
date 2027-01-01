@@ -85,3 +85,4 @@ node_modules/
 
 # Artefak hasil test lokal (jangan commit)
 /storage/test-results.txt
+.neon

@@ -50,11 +50,16 @@ php artisan route:cache
 php artisan view:cache
 
 # Jalankan migrasi otomatis (dengan retry singkat untuk cold wake-up Neon PostgreSQL)
+# Menggunakan koneksi direct (unpooled) bila tersedia sesuai praktik terbaik Neon PgBouncer
 if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
+    MIGRATE_DB_FLAG=""
+    if [ "${DB_CONNECTION:-pgsql}" = "pgsql" ] && [ -n "${DATABASE_URL_UNPOOLED:-}${DB_URL_UNPOOLED:-}" ]; then
+        MIGRATE_DB_FLAG="--database=pgsql_direct"
+    fi
     echo "[SIMANTAP] Menjalankan migrasi basis data..."
     ATTEMPT=1
     MAX_ATTEMPTS=5
-    until php artisan migrate --force --no-interaction; do
+    until php artisan migrate ${MIGRATE_DB_FLAG} --force --no-interaction; do
         if [ "${ATTEMPT}" -ge "${MAX_ATTEMPTS}" ]; then
             echo "[SIMANTAP] Migrasi gagal setelah ${MAX_ATTEMPTS} percobaan." >&2
             exit 1
