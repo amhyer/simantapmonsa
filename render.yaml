@@ -1,0 +1,59 @@
+# Render Blueprint untuk deploy gratis sementara / pengujian fitur SIMANTAP
+# Panduan: hubungkan repo ini di Render (New + -> Blueprint) dan isi APP_KEY serta DB_URL dari Neon PostgreSQL.
+services:
+  - type: web
+    name: simantap-staging
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: SIMANTAP Staging
+      - key: APP_ENV
+        value: staging
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_TIMEZONE
+        value: Asia/Makassar
+      - key: APP_LOCALE
+        value: id
+      - key: APP_FALLBACK_LOCALE
+        value: id
+      - key: APP_KEY
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_ENCRYPT
+        value: "true"
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: MAIL_MAILER
+        value: log
+      - key: SIMANTAP_TRUSTED_PROXIES
+        value: "*"
+      - key: SIMANTAP_TRUST_HOSTS_ENABLED
+        value: "true"
+      - key: SIMANTAP_MULTI_TENANT
+        value: "false"
+      - key: SIMANTAP_CBT_ENABLED
+        value: "true"
+      - key: RUN_MIGRATIONS
+        value: "true"
+      - key: AUTO_SEED_DEMO
+        value: "true"
