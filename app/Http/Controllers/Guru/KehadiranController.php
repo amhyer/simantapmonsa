@@ -693,8 +693,16 @@ class KehadiranController extends Controller
         if ($jadwal->rombel_id) {
             $belongsToClass = (int) $siswa->rombel_id === (int) $jadwal->rombel_id;
         } else {
+            $normalizeKelas = static function (?string $value): string {
+                $trimmed = trim((string) $value);
+                if (preg_match('/^kelas\s+(.+)$/i', $trimmed, $m)) {
+                    $trimmed = trim($m[1]);
+                }
+
+                return Str::lower($trimmed);
+            };
             $belongsToClass = filled($jadwal->kelas)
-                && Str::lower(trim((string) $siswa->kelas)) === Str::lower(trim((string) $jadwal->kelas));
+                && $normalizeKelas($siswa->kelas) === $normalizeKelas($jadwal->kelas);
         }
 
         if (! $belongsToClass) {
