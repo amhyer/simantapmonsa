@@ -10,6 +10,16 @@ elif [ -z "${APP_URL:-}" ] && [ -n "${RAILWAY_PUBLIC_DOMAIN:-}" ]; then
     export APP_URL="https://${RAILWAY_PUBLIC_DOMAIN}"
 fi
 
+# Izinkan host healthcheck & domain publik Railway di middleware TrustHosts
+if [ -n "${RAILWAY_PROJECT_ID:-}${RAILWAY_ENVIRONMENT_ID:-}${RAILWAY_PUBLIC_DOMAIN:-}" ]; then
+    RAILWAY_HOSTS="healthcheck.railway.app,*.up.railway.app"
+    if [ -n "${SIMANTAP_TRUSTED_HOSTS:-}" ]; then
+        export SIMANTAP_TRUSTED_HOSTS="${SIMANTAP_TRUSTED_HOSTS},${RAILWAY_HOSTS}"
+    else
+        export SIMANTAP_TRUSTED_HOSTS="${RAILWAY_HOSTS}"
+    fi
+fi
+
 if [ -z "${DB_URL:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
     export DB_URL="${DATABASE_URL}"
 fi
