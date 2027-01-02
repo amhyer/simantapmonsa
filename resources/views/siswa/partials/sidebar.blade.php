@@ -2,9 +2,8 @@
     $menuSiswa = [
         ['label' => 'MENU SISWA', 'items' => [
             ['route' => 'siswa.dashboard', 'icon' => 'lucide-home', 'label' => 'Beranda'],
-            // Kelas Digital: item menu ini ikut flag modul (fallback `cbt` bila
-            // flag `e-learning` belum pernah diset superadmin). Item lain di
-            // submenu "Belajar" (Materi, Kuis) tidak bergantung flag itu.
+            // Kelas Digital mengikuti flag tenant `e-learning` via modulElearningAktif()
+            // (default aktif bila belum diset; tidak bergantung flag `cbt`).
             ['label' => 'Belajar', 'icon' => 'lucide-book-open', 'open' => request()->routeIs('siswa.kelas-digital.*', 'siswa.materi.*', 'siswa.kuis.*'), 'children' => [
                 ['route' => 'siswa.kelas-digital.index', 'icon' => 'lucide-school', 'label' => 'Kelas Digital', 'elearning' => true],
                 ['route' => 'siswa.materi.index', 'icon' => 'lucide-book-open', 'label' => 'Materi'],

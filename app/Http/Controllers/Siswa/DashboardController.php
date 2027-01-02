@@ -17,6 +17,7 @@ use App\Services\Exam\CbtDashboardProvider;
 use App\Services\NilaiService;
 use App\Services\SemesterAktifService;
 use App\Support\SchoolLevel;
+use Illuminate\Support\Facades\Route;
 
 class DashboardController extends Controller
 {
@@ -109,7 +110,7 @@ class DashboardController extends Controller
 
         // Modul CBT: data disiapkan provider (engine `exam_*` atau tabel lama,
         // dipilih lewat simantap.exam_engine_readers).
-        $cbtAktif = modulAsesmenAktif();
+        $cbtAktif = modulAsesmenAktif() && Route::has('cbt.student.index');
         $cbtUjian = $cbtAktif ? $this->cbt->ujianTersedia($siswa) : [];
         $cbtHasil = $cbtAktif ? $this->cbt->hasilTerbaru($siswa->id) : [];
 

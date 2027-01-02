@@ -394,17 +394,13 @@ if (! function_exists('modulElearningAktif')) {
     /**
      * Apakah e-learning (Kelas Digital) tersedia di menu siswa.
      *
-     * Catatan: flag tenant yang tersedia di panel superadmin adalah
-     * `erapor`, `cbt`, `ai`, `presensi`; rute kelas digital TIDAK punya
-     * gerbang feature. Karena `tenantFeatureEnabled()` bernilai true bila
-     * flag belum pernah diset, helper ini praktis hanya mensyaratkan rute
-     * kelas digital terdaftar; flag `e-learning`/`cbt` yang eksplisit false
-     * tetap menyembunyikan item menu (bukan izin data).
+     * Default aktif selama rute kelas digital terdaftar dan flag tenant
+     * `e-learning` tidak diset eksplisit `false` (tidak bergantung flag `cbt`).
      */
-    function modulElearningAktif(): bool
+    function modulElearningAktif(?int $explicitTenantId = null): bool
     {
         return Route::has('siswa.kelas-digital.index')
-            && (tenantFeatureEnabled('e-learning') || tenantFeatureEnabled('cbt'));
+            && tenantFeatureEnabled('e-learning', $explicitTenantId);
     }
 }
 

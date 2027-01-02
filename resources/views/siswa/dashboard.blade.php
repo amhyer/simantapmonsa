@@ -367,7 +367,7 @@
         </div>
     </div>
     
-    @if(modulAsesmenAktif())
+    @if(modulAsesmenAktif() && \Illuminate\Support\Facades\Route::has('cbt.student.index'))
     {{-- CBT Ujian Section (modul mati / rute tak terdaftar: kartu disembunyikan) --}}
     <div class="card">
         <div class="card-header">

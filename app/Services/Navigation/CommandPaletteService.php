@@ -46,6 +46,7 @@ class CommandPaletteService
             'erapor' => tenantFeatureEnabled('erapor', $tenantId),
             'cbt' => tenantFeatureEnabled('cbt', $tenantId),
             'presensi' => tenantFeatureEnabled('presensi', $tenantId),
+            'e-learning' => tenantFeatureEnabled('e-learning', $tenantId),
         ];
         $adminAvail = $user->peran === 'admin'
             ? SchoolDataAvailabilityService::status($tenantId)
@@ -210,7 +211,7 @@ class CommandPaletteService
             ['title' => 'Jurnal Mengajar Harian', 'category' => 'Pembelajaran', 'route' => 'guru.perangkat.jurnal.index', 'icon' => 'fas fa-book-reader', 'keywords' => 'jurnal harian catatan mengajar cetak pdf'],
             ['title' => 'Tujuan Pembelajaran (TP Cepat)', 'category' => 'Pembelajaran', 'route' => 'guru.tp.index', 'icon' => 'fas fa-bullseye', 'keywords' => 'tp tujuan kurikulum'],
             ['title' => 'Materi Ajar', 'category' => 'Pembelajaran', 'route' => 'guru.materi.index', 'icon' => 'fas fa-book-open', 'keywords' => 'bahan ajar modul'],
-            ['title' => 'Profil Lulusan', 'category' => 'Pembelajaran', 'route' => 'tka.dimensions.index', 'feature' => 'cbt', 'icon' => 'fas fa-seedling', 'keywords' => 'dimensi p5 pembelajaran mendalam'],
+            ['title' => 'Profil Lulusan', 'category' => 'Pembelajaran', 'route' => 'tka.dimensions.index', 'asesmen' => true, 'feature' => 'cbt', 'icon' => 'fas fa-seedling', 'keywords' => 'dimensi p5 pembelajaran mendalam'],
             ['title' => 'Input Nilai Cepat', 'category' => 'Asesmen', 'route' => 'guru.input-nilai.index', 'icon' => 'fas fa-keyboard', 'keywords' => 'nilai formatif sumatif'],
             ['title' => 'Input Nilai e-Rapor', 'category' => 'Asesmen', 'route' => 'guru.nilai-erapor.index', 'icon' => 'fas fa-file-signature', 'feature' => 'erapor', 'keywords' => 'nilai rapor akhir'],
             ['title' => 'Input Projek P5', 'category' => 'Asesmen', 'route' => 'guru.p5.index', 'icon' => 'fas fa-star', 'feature' => 'erapor', 'keywords' => 'kokurikuler p5'],
@@ -250,7 +251,7 @@ class CommandPaletteService
     {
         return [
             ['title' => 'Beranda Siswa', 'category' => 'Menu Siswa', 'route' => 'siswa.dashboard', 'icon' => 'fas fa-home', 'keywords' => 'beranda utama'],
-            ['title' => 'Kelas Digital', 'category' => 'Belajar', 'route' => 'siswa.kelas-digital.index', 'icon' => 'fas fa-chalkboard', 'keywords' => 'elearning kelas online materi tugas kumpul'],
+            ['title' => 'Kelas Digital', 'category' => 'Belajar', 'route' => 'siswa.kelas-digital.index', 'icon' => 'fas fa-chalkboard', 'feature' => 'e-learning', 'keywords' => 'elearning kelas online materi tugas kumpul'],
             ['title' => 'Materi Pelajaran', 'category' => 'Belajar', 'route' => 'siswa.materi.index', 'icon' => 'fas fa-book-open', 'keywords' => 'modul bacaan'],
             ['title' => 'Kuis Online', 'category' => 'Belajar', 'route' => 'siswa.kuis.index', 'icon' => 'fas fa-clipboard-list', 'keywords' => 'latihan soal'],
             ['title' => 'Nilaiku', 'category' => 'Capaian', 'route' => 'siswa.nilai.index', 'icon' => 'fas fa-chart-line', 'keywords' => 'hasil belajar'],

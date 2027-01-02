@@ -38,7 +38,7 @@
                 $kementerian = 'KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI';
             }
             if (in_array($jenjangSekolah, ['MI', 'MTs', 'MA'], true)) {
-                $kementerian = 'KEMENTERIAN AGAMA REPUBLIK INDONESIA';
+                $kementerian = 'KEMENTERIAN AGAMA';
             }
         } catch (\Throwable $e) {
             // Pertahankan label bawaan SD bila konteks sekolah tidak tersedia.

@@ -6,7 +6,7 @@
     @include('siswa.partials.sidebar')
 @endsection
 
-@section('page_title', 'Detail Nilai: {{ $jenis }}')
+@section('page_title', 'Detail Nilai: ' . $jenis)
 @section('page_subtitle', 'Rincian penilaian')
 
 @section('content')
