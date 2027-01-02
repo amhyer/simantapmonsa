@@ -44,7 +44,7 @@
                     <input type="hidden" name="jenis" value="{{ $jenisFilter }}">
                 @endif
                 <input type="text" name="q" value="{{ $cari }}" placeholder="Cari judul, mapel, kelas..."
-                       style="padding:7px 10px;border:1px solid #E4E7EC;border-radius:8px;font-size:13px;min-width:190px">
+                       style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;min-width:190px">
                 <button type="submit" class="btn btn-sm btn-ghost" aria-label="Cari"><i class="fas fa-search"></i></button>
             </form>
         </div>
@@ -53,7 +53,7 @@
     {{-- Pintasan Buat Cepat per Jenis --}}
     <div class="card" style="margin-bottom:16px">
         <div class="card-body">
-            <div style="font-size:12px;font-weight:700;color:#667085;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px">
                 Buat Cepat dengan Template Kurikulum Merdeka
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -70,13 +70,13 @@
     <div class="card" style="margin-bottom:18px">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
             <strong>Daftar Perangkat Ajar Saya</strong>
-            <span style="font-size:12px;color:#667085">Menampilkan {{ $perangkatList->count() }} dari {{ $perangkatList->total() }} dokumen</span>
+            <span style="font-size:12px;color:var(--muted)">Menampilkan {{ $perangkatList->count() }} dari {{ $perangkatList->total() }} dokumen</span>
         </div>
         <div class="card-body" style="padding:0">
             @if($perangkatList->isEmpty())
-                <div style="padding:36px 20px;text-align:center;color:#667085">
+                <div style="padding:36px 20px;text-align:center;color:var(--muted)">
                     <div style="font-size:28px;margin-bottom:8px;opacity:.45"><i class="fas fa-folder-open"></i></div>
-                    <div style="font-weight:600;color:#344054;margin-bottom:4px">Belum ada perangkat ajar tersimpan</div>
+                    <div style="font-weight:600;color:var(--text);margin-bottom:4px">Belum ada perangkat ajar tersimpan</div>
                     <p style="font-size:13px;margin:0 0 14px">Mulai menyusun CP, TP, ATP, Prota, Promes, Modul Ajar, atau KKM dengan template siap pakai.</p>
                     <a href="{{ route('guru.perangkat.create', ['jenis' => $jenisFilter ?: 'cp']) }}" class="btn btn-sm">
                         <i class="fas fa-plus"></i> Buat Perangkat Pertama
@@ -102,25 +102,25 @@
                                         <span class="badge badge-info">{{ $item->jenisRingkas() }}</span>
                                     </td>
                                     <td>
-                                        <a href="{{ route('guru.perangkat.show', $item) }}" style="font-weight:600;color:#101828;text-decoration:none">
+                                        <a href="{{ route('guru.perangkat.show', $item) }}" style="font-weight:600;color:var(--text);text-decoration:none">
                                             {{ $item->judul }}
                                         </a>
                                         @if($item->kelasDigital)
-                                            <div style="font-size:11px;color:#667085">
+                                            <div style="font-size:11px;color:var(--muted)">
                                                 <i class="fas fa-chalkboard"></i> Terhubung: {{ $item->kelasDigital->nama_kelas }}
                                             </div>
                                         @endif
                                     </td>
                                     <td>
                                         <div>{{ $item->mata_pelajaran }}</div>
-                                        <small style="color:#667085">
+                                        <small style="color:var(--muted)">
                                             Kelas {{ $item->rombel?->nama_rombel ?? $item->kelas }}
                                             @if($item->fase) • Fase {{ $item->fase }} @endif
                                         </small>
                                     </td>
                                     <td>
                                         <div>{{ $item->semester ?? '-' }}</div>
-                                        <small style="color:#667085">{{ $item->tahun_ajaran ?? '-' }}</small>
+                                        <small style="color:var(--muted)">{{ $item->tahun_ajaran ?? '-' }}</small>
                                     </td>
                                     <td>
                                         <span class="badge {{ $item->status === 'final' ? 'badge-ok' : 'badge-warn' }}">
@@ -167,7 +167,7 @@
             </div>
             <div class="card-body" style="padding:0">
                 @if($perangkatPengajarKelas->isEmpty())
-                    <div style="padding:20px;color:#667085;font-size:13px">
+                    <div style="padding:20px;color:var(--muted);font-size:13px">
                         Belum ada perangkat ajar yang dibagikan oleh guru mata pelajaran lain untuk kelas binaan Anda.
                     </div>
                 @else

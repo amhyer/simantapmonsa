@@ -115,7 +115,7 @@
                 </div>
             @else
                 <div class="empty-state">
-                    <div class="icon">📝</div>
+                    <div class="icon" style="color:var(--navy)"><i class="fas fa-file-circle-question"></i></div>
                     <h4>Belum ada data soal</h4>
                     <p>Selesaikan kuis terlebih dahulu untuk melihat analisis soal.</p>
                 </div>
@@ -130,7 +130,7 @@
         </div>
         <div class="card-body tight">
             @if(count($matriksSiswa))
-                <div class="table-wrapper">
+                <div class="table-wrapper" role="region" aria-label="Matriks Capaian Per Siswa" tabindex="0">
                     <table style="width:100%;border-collapse:collapse">
                         <thead>
                             <tr>
@@ -159,7 +159,7 @@
                                         @php $skor = $siswa['skor'][$kuis->id] ?? null; @endphp
                                         <td style="padding:10px 8px;border-bottom:1px solid var(--line);text-align:center">
                                             @if($skor !== null)
-                                                <span style="display:inline-block;min-width:36px;padding:3px 6px;border-radius:6px;font-size:11px;font-weight:700;background:{{ $skor >= 70 ? '#E6F5F0' : ($skor >= 50 ? '#FEF3E2' : '#FEE9E7') }};color:{{ $skor >= 70 ? 'var(--ok)' : ($skor >= 50 ? 'var(--warn)' : 'var(--bad)') }}">
+                                                <span class="{{ $skor >= $kkm ? 'guru-pill-ok' : ($skor >= ($kkm - 15) ? 'guru-pill-warn' : 'guru-pill-bad') }}" style="min-width:36px;justify-content:center">
                                                     {{ formatAngka($skor, 0) }}
                                                 </span>
                                             @else
@@ -169,13 +169,13 @@
                                     @endforeach
                                     <td style="padding:10px 8px;border-bottom:1px solid var(--line);text-align:center">
                                         @if($siswa['rata_rata'] > 0)
-                                            <b style="font-size:13px;{{ $siswa['rata_rata'] >= 70 ? 'color:var(--ok)' : 'color:var(--bad)' }}">{{ formatAngka($siswa['rata_rata'], 1) }}</b>
+                                            <b style="font-size:13px;{{ $siswa['rata_rata'] >= $kkm ? 'color:var(--ok)' : 'color:var(--bad)' }}">{{ formatAngka($siswa['rata_rata'], 1) }}</b>
                                         @else
                                             <span style="color:var(--muted)">—</span>
                                         @endif
                                     </td>
                                     <td style="padding:10px 8px;border-bottom:1px solid var(--line);text-align:center">
-                                        @if($siswa['rata_rata'] >= 70)
+                                        @if($siswa['rata_rata'] >= $kkm)
                                             <span class="tag tag-ok">Tuntas</span>
                                         @elseif($siswa['rata_rata'] > 0)
                                             <span class="tag tag-bad">Belum</span>
@@ -190,7 +190,7 @@
                 </div>
             @else
                 <div class="empty-state">
-                    <div class="icon">📋</div>
+                    <div class="icon" style="color:var(--navy)"><i class="fas fa-table-cells"></i></div>
                     <h4>Belum ada data</h4>
                     <p>Hasil kuis akan ditampilkan di matriks ini.</p>
                 </div>
@@ -204,6 +204,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const labels = <x-chart-data :value="$kuisLabels ?? []" />;
             const rataData = <x-chart-data :value="$kuisRataRata ?? []" />;
+            const kkm = {{ (int) ($kkm ?? 70) }};
 
             const ctx1 = document.getElementById('chartPerforma').getContext('2d');
             new Chart(ctx1, {
@@ -213,13 +214,13 @@
                     datasets: [{
                         label: 'Rata-rata Kelas',
                         data: rataData,
-                        backgroundColor: rataData.map(v => v >= 70 ? 'rgba(18,128,92,0.75)' : 'rgba(180,35,24,0.75)'),
-                        borderColor: rataData.map(v => v >= 70 ? '#12805C' : getComputedStyle(document.documentElement).getPropertyValue('--bad').trim()),
+                        backgroundColor: rataData.map(v => v >= kkm ? 'rgba(18,128,92,0.75)' : 'rgba(180,35,24,0.75)'),
+                        borderColor: rataData.map(v => v >= kkm ? '#12805C' : getComputedStyle(document.documentElement).getPropertyValue('--bad').trim()),
                         borderWidth: 1.5,
                         borderRadius: 6
                     }, {
                         label: 'KKM',
-                        data: Array(labels.length).fill(70),
+                        data: Array(labels.length).fill(kkm),
                         type: 'line',
                         borderColor: '#B8860B',
                         borderDash: [6, 4],

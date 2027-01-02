@@ -30,8 +30,8 @@
 
 <div class="card" style="margin-bottom:1.25rem">
     <div class="card-body">
-        <div style="font-size:.78rem;font-weight:700;text-transform:uppercase;color:#64748b;margin-bottom:.35rem">Instruksi Tugas</div>
-        <div style="white-space:pre-line;font-size:.9rem;color:#1e293b;line-height:1.55">{{ $tugas->instruksi }}</div>
+        <div style="font-size:.78rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem">Instruksi Tugas</div>
+        <div style="white-space:pre-line;font-size:.9rem;color:var(--text);line-height:1.55">{{ $tugas->instruksi }}</div>
     </div>
 </div>
 
@@ -41,7 +41,7 @@
     </div>
     <div class="card-body" style="padding:0">
         @if($peserta->isEmpty() && $pengumpulanTambahan->isEmpty())
-            <p style="padding:1.25rem;color:#64748b;font-size:.875rem">Belum ada siswa pada kelas ini maupun pengumpulan tugas.</p>
+            <p style="padding:1.25rem;color:var(--muted);font-size:.875rem">Belum ada siswa pada kelas ini maupun pengumpulan tugas.</p>
         @else
             <div class="table-wrapper">
                 <table>
@@ -62,7 +62,7 @@
                                 <td>{{ $rowNo++ }}</td>
                                 <td>
                                     <strong>{{ $s->nama_peserta_didik }}</strong>
-                                    <div style="font-size:.75rem;color:#64748b">{{ $s->nisn ?: 'Tanpa NISN' }}</div>
+                                    <div style="font-size:.75rem;color:var(--muted)">{{ $s->nisn ?: 'Tanpa NISN' }}</div>
                                 </td>
                                 <td>
                                     @if(!$sub)
@@ -77,13 +77,13 @@
                                         <span class="badge badge-blue">Dikumpulkan</span>
                                     @endif
                                     @if($sub?->dikumpulkan_pada)
-                                        <div style="font-size:.73rem;color:#64748b;margin-top:.2rem">{{ $sub->dikumpulkan_pada->format('d M Y H:i') }}</div>
+                                        <div style="font-size:.73rem;color:var(--muted);margin-top:.2rem">{{ $sub->dikumpulkan_pada->format('d M Y H:i') }}</div>
                                     @endif
                                 </td>
                                 <td style="max-width:300px">
                                     @if($sub)
                                         @if($sub->jawaban_teks)
-                                            <div style="font-size:.82rem;color:#1e293b;white-space:pre-line;margin-bottom:.35rem">{{ \Illuminate\Support\Str::limit($sub->jawaban_teks, 250) }}</div>
+                                            <div style="font-size:.82rem;color:var(--text);white-space:pre-line;margin-bottom:.35rem">{{ \Illuminate\Support\Str::limit($sub->jawaban_teks, 250) }}</div>
                                         @endif
                                         @if($sub->file_path)
                                             <a href="{{ route('guru.kelas-digital.pengumpulan.download', [$kelasDigital, $sub]) }}" class="btn btn-outline btn-sm">

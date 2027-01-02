@@ -41,7 +41,7 @@
                 <input type="file" name="file_excel" accept=".xlsx,.xls,.csv" required
                        style="padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
                 <button type="submit" class="btn btn-sm"><i class="fas fa-upload"></i> Mulai Import</button>
-                <small style="color:#667085">Kolom: <code>No | Mata Pelajaran | Fase | Elemen | Kode TP | Rumusan Tujuan Pembelajaran</code>.</small>
+                <small style="color:var(--muted)">Kolom: <code>No | Mata Pelajaran | Fase | Elemen | Kode TP | Rumusan Tujuan Pembelajaran</code>.</small>
             </form>
         </div>
     </div>
@@ -73,7 +73,7 @@
     </div>
 
     {{-- Form Tambah Manual & AI --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-bottom:16px">
         <div class="card">
             <div class="card-header"><strong><i class="fas fa-plus-circle"></i> Tambah Tujuan Pembelajaran</strong></div>
             <div class="card-body">
@@ -165,7 +165,7 @@
                                   style="width:100%;padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px"></textarea>
                     </div>
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                        <small style="color:#667085">CP tersimpan otomatis dijadikan acuan AI.</small>
+                        <small style="color:var(--muted)">CP tersimpan otomatis dijadikan acuan AI.</small>
                         <button type="submit" class="btn btn-sm" {{ !$aiQuota['configured'] ? 'disabled' : '' }}>
                             <i class="fas fa-sparkles"></i> Susun TP dengan AI
                         </button>
@@ -179,11 +179,11 @@
     <div class="card">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
             <strong>Daftar Tujuan Pembelajaran</strong>
-            <span style="font-size:12px;color:#667085">Total {{ $tpList->total() }} TP</span>
+            <span style="font-size:12px;color:var(--muted)">Total {{ $tpList->total() }} TP</span>
         </div>
         <div class="card-body" style="padding:0">
             @if($tpList->isEmpty())
-                <div style="padding:32px;text-align:center;color:#667085">
+                <div style="padding:32px;text-align:center;color:var(--muted)">
                     Belum ada Tujuan Pembelajaran. Tambahkan secara manual atau gunakan <strong>Susun TP dengan AI</strong>.
                 </div>
             @else
@@ -215,11 +215,11 @@
                                             <span class="badge badge-warning" style="margin-left:6px;font-size:10px">AI</span>
                                         @endif
                                     </td>
-                                    <td style="font-size:12px;color:#475467">
+                                    <td style="font-size:12px;color:var(--muted)">
                                         @if($tp->kelas_target)
                                             Kls {{ $tp->kelas_target }} · S{{ $tp->semester_target ?: '-' }} ({{ $tp->alokasi_jp }} JP)
                                         @else
-                                            <span style="color:#98A2B3">Belum di-ATP</span>
+                                            <span style="color:var(--muted)">Belum di-ATP</span>
                                         @endif
                                     </td>
                                     <td style="text-align:right;white-space:nowrap">

@@ -35,7 +35,7 @@
     <div class="card-body" style="padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
         <form method="POST" action="{{ route('guru.pm.konteks.simpan') }}" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
             @csrf
-            <span style="font-size:11px;font-weight:700;color:#667085;text-transform:uppercase;letter-spacing:.3px">Konteks Aktif:</span>
+            <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px">Konteks Aktif:</span>
             <select name="tingkat" onchange="this.form.submit()" style="padding:4px 8px;border:1px solid #D0D5DD;border-radius:6px;font-size:12px;font-weight:600">
                 @foreach($pmAllowedTingkat as $t)
                     <option value="{{ $t }}" {{ $pmCtx['tingkat'] === $t ? 'selected' : '' }}>
@@ -68,7 +68,7 @@
             </span>
         @endif
     </div>
-    <div class="card-body" style="padding:8px 14px;border-top:1px solid #F2F4F7;display:flex;flex-wrap:wrap;gap:5px">
+    <div class="card-body" style="padding:8px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:5px">
         @foreach($pmTabs as $tab)
             @if(\Illuminate\Support\Facades\Route::has($tab['route']))
                 <a href="{{ route($tab['route']) }}"

@@ -770,6 +770,17 @@
             .page-content { padding: 0; }
             .card { box-shadow: none; }
             body { background: #fff; }
+            .guru-laporan-print .btn,
+            .guru-laporan-print form,
+            .guru-laporan-print .card-header .tag { display: none !important; }
+            .guru-laporan-print .card { break-inside: avoid; border: 1px solid #ddd !important; margin-bottom: 12px !important; }
+            .guru-laporan-print .grid { display: block !important; }
+            .guru-laporan-print .grid .card,
+            .guru-laporan-print .grid .stat-card { margin-bottom: 12px !important; }
+            .guru-laporan-print .stat-card { border: 1px solid #ddd !important; box-shadow: none !important; }
+            .guru-laporan-print .chart-container { page-break-inside: avoid; }
+            .guru-laporan-print table { page-break-inside: auto; }
+            .guru-laporan-print tr { page-break-inside: avoid; }
         }
         .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
         .toast { padding: 12px 20px; border-radius: 10px; background: var(--navy); color: #fff; font-weight: 500; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); animation: slideUp 0.3s ease; display: flex; align-items: center; gap: 10px; }
@@ -1837,4 +1848,149 @@
             gap: 8px;
             border-radius: 0 0 var(--radius) var(--radius);
         }
+
+        /* ============================================================
+           UTILITAS RESPONSIF & TOKEN HALAMAN GURU (dark-mode safe)
+           ============================================================ */
+        .guru-filter-erapor {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+            gap: 12px;
+            align-items: end;
+        }
+        @media (max-width: 1024px) {
+            .guru-filter-erapor {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 600px) {
+            .guru-filter-erapor {
+                grid-template-columns: 1fr;
+            }
+        }
+        .guru-form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .guru-form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .guru-form-grid-2-1 {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            gap: 12px;
+        }
+        .guru-form-grid-auto {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+            gap: 12px;
+        }
+        @media (max-width: 768px) {
+            .guru-form-grid-3,
+            .guru-form-grid-2-1 {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 640px) {
+            .guru-form-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .guru-avatar-pill {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--info-soft);
+            color: var(--navy);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10.5px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        html[data-theme="dark"] .guru-avatar-pill {
+            color: #93c5fd;
+        }
+        .guru-nilai-cell-input {
+            width: 74px;
+            text-align: center;
+            padding: 6px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 12.5px;
+            background: var(--card);
+            color: var(--text);
+        }
+        .guru-nilai-cell-input:focus {
+            border-color: var(--gold);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.18);
+        }
+        .guru-nilai-cell-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .guru-card-footer-hint {
+            padding: 10px 16px;
+            border-top: 1px solid var(--line);
+            background: var(--surface-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--muted);
+            border-radius: 0 0 var(--radius) var(--radius);
+        }
+        .guru-kbd {
+            background: var(--surface-muted);
+            color: var(--text);
+            border: 1px solid var(--line);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .guru-surface-box {
+            background: var(--surface-subtle);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            color: var(--text);
+        }
+        .guru-info-box {
+            background: var(--info-soft);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            color: var(--text);
+            font-size: 13px;
+        }
+        .guru-pill-ok,
+        .guru-pill-bad,
+        .guru-pill-info,
+        .guru-pill-warn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 9px;
+            border-radius: var(--radius-pill);
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .guru-pill-ok { background: var(--ok-soft); color: var(--ok); }
+        .guru-pill-bad { background: var(--bad-soft); color: var(--bad); }
+        .guru-pill-info { background: var(--info-soft); color: var(--navy); }
+        .guru-pill-warn { background: var(--warn-soft); color: var(--warn); }
+        html[data-theme="dark"] .guru-pill-ok { color: #34d399; }
+        html[data-theme="dark"] .guru-pill-bad { color: #f87171; }
+        html[data-theme="dark"] .guru-pill-info { color: #93c5fd; }
+        html[data-theme="dark"] .guru-pill-warn { color: #fbbf24; }
+
 

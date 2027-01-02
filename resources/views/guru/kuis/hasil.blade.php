@@ -31,33 +31,33 @@
 
     <div class="card" style="margin-bottom:16px">
         <div class="card-header">
-            <h3>Yang sudah mengerjakan</h3>
+            <h3><i class="fas fa-check-circle" style="margin-right:8px;color:var(--ok)"></i>Yang sudah mengerjakan</h3>
             <span class="tag tag-ok">{{ $hasil->count() }} siswa</span>
         </div>
         <div class="card-body tight">
             @if($hasil->count())
-                <div class="table-wrapper">
+                <div class="table-wrapper" role="region" aria-label="Siswa Sudah Mengerjakan Kuis" tabindex="0">
                     <table style="width:100%;border-collapse:collapse">
                         <thead>
-                            <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
-                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Siswa</th>
-                                <th style="padding:11px 14px;text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Skor</th>
-                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Benar</th>
-                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Status</th>
+                            <tr>
+                                <th>Siswa</th>
+                                <th style="text-align:right">Skor</th>
+                                <th style="text-align:center">Benar</th>
+                                <th style="text-align:center">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($hasil->sortByDesc('skor') as $h)
                                 <tr>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
+                                    <td>
                                         <div style="display:flex;align-items:center;gap:11px">
                                             <span class="avatar">{{ substr($h->siswa->nama_peserta_didik ?? '?', 0, 2) }}</span>
                                             <b>{{ $h->siswa->nama_peserta_didik ?? '—' }}</b>
                                         </div>
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right"><b>{{ $h->skor }}</b></td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $h->benar }}/{{ $h->total }}</td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
+                                    <td style="text-align:right"><b>{{ $h->skor }}</b></td>
+                                    <td style="text-align:center">{{ $h->benar }}/{{ $h->total }}</td>
+                                    <td style="text-align:center">
                                         @if($h->tuntas)
                                             <span class="tag tag-ok">Tuntas</span>
                                         @else
@@ -70,7 +70,10 @@
                     </table>
                 </div>
             @else
-                <div class="empty"><div class="icon">📝</div><b>Belum ada yang mengerjakan</b></div>
+                <div class="empty-state">
+                    <div class="icon" style="color:var(--navy)"><i class="fas fa-clipboard-list"></i></div>
+                    <h4>Belum ada yang mengerjakan</h4>
+                </div>
             @endif
         </div>
     </div>
@@ -78,22 +81,22 @@
     @if($belum->count())
         <div class="card">
             <div class="card-header">
-                <h3>Belum mengerjakan</h3>
+                <h3><i class="fas fa-hourglass-half" style="margin-right:8px;color:var(--bad)"></i>Belum mengerjakan</h3>
                 <span class="tag tag-bad">{{ $belum->count() }} siswa</span>
             </div>
             <div class="card-body tight">
-                <div class="table-wrapper">
+                <div class="table-wrapper" role="region" aria-label="Siswa Belum Mengerjakan Kuis" tabindex="0">
                     <table style="width:100%;border-collapse:collapse">
                         <tbody>
                             @foreach($belum as $s)
                                 <tr>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
+                                    <td>
                                         <div style="display:flex;align-items:center;gap:11px">
                                             <span class="avatar">{{ substr($s->nama_peserta_didik, 0, 2) }}</span>
                                             <b>{{ $s->nama_peserta_didik }}</b>
                                         </div>
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right"><span class="tag tag-mut">Belum</span></td>
+                                    <td style="text-align:right"><span class="tag tag-mut">Belum</span></td>
                                 </tr>
                             @endforeach
                         </tbody>

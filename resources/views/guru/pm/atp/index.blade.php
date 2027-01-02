@@ -53,8 +53,8 @@
         @foreach($ringkasan as $r)
             <div class="card">
                 <div class="card-body" style="padding:12px">
-                    <div style="font-size:12px;color:#667085;font-weight:600">Kelas {{ $r['kelas'] }} · Semester {{ $r['semester'] }}</div>
-                    <div style="font-size:18px;font-weight:700;color:#101828;margin-top:4px">
+                    <div style="font-size:12px;color:var(--muted);font-weight:600">Kelas {{ $r['kelas'] }} · Semester {{ $r['semester'] }}</div>
+                    <div style="font-size:18px;font-weight:700;color:var(--text);margin-top:4px">
                         {{ $r['jumlah_tp'] }} TP · {{ $r['total_jp'] }} JP
                     </div>
                 </div>
@@ -84,7 +84,7 @@
             <strong>Editor Alur Tujuan Pembelajaran — {{ $mapelAktif }} (Fase {{ $faseAktif }})</strong>
         </div>
         @if($tpList->isEmpty())
-            <div class="card-body" style="text-align:center;color:#667085;padding:32px">
+            <div class="card-body" style="text-align:center;color:var(--muted);padding:32px">
                 Belum ada Tujuan Pembelajaran untuk <strong>{{ $mapelAktif }}</strong> Fase {{ $faseAktif }}.
                 <div style="margin-top:10px">
                     <a href="{{ route('guru.pm.tp.index', ['mapel' => $mapelAktif, 'fase' => $faseAktif]) }}" class="btn btn-sm">
@@ -120,7 +120,7 @@
                                                 @if($tp->kode_tp)<code style="margin-right:4px">{{ $tp->kode_tp }}</code>@endif
                                                 <strong>{{ $tp->elemen }}</strong>
                                             </div>
-                                            <div style="color:#344054;margin-top:2px">{{ $tp->deskripsi }}</div>
+                                            <div style="color:var(--text);margin-top:2px">{{ $tp->deskripsi }}</div>
                                         </td>
                                         <td>
                                             <select name="items[{{ $tp->id }}][kelas_target]" style="width:100%;padding:6px;border:1px solid #D0D5DD;border-radius:6px;font-size:13px">
@@ -152,7 +152,7 @@
                         </table>
                     </div>
                 </div>
-                <div class="card-body" style="border-top:1px solid #EAECF0;display:flex;justify-content:flex-end">
+                <div class="card-body" style="border-top:1px solid var(--line);display:flex;justify-content:flex-end">
                     <button type="submit" class="btn"><i class="fas fa-save"></i> Simpan Alur ATP</button>
                 </div>
             </form>

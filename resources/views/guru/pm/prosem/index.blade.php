@@ -49,25 +49,25 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px">
         <div class="card">
             <div class="card-body" style="padding:12px">
-                <div style="font-size:12px;color:#667085">Minggu Efektif Sem {{ $semester }}</div>
-                <div style="font-size:20px;font-weight:700;color:#101828">{{ $ringkasan['total_efektif'] }} Minggu</div>
+                <div style="font-size:12px;color:var(--muted)">Minggu Efektif Sem {{ $semester }}</div>
+                <div style="font-size:20px;font-weight:700;color:var(--text)">{{ $ringkasan['total_efektif'] }} Minggu</div>
             </div>
         </div>
         <div class="card">
             <div class="card-body" style="padding:12px">
-                <div style="font-size:12px;color:#667085">JP Tersedia ({{ $jpPerMinggu }} JP/mgg)</div>
-                <div style="font-size:20px;font-weight:700;color:#101828">{{ $ringkasan['jp_tersedia'] }} JP</div>
+                <div style="font-size:12px;color:var(--muted)">JP Tersedia ({{ $jpPerMinggu }} JP/mgg)</div>
+                <div style="font-size:20px;font-weight:700;color:var(--text)">{{ $ringkasan['jp_tersedia'] }} JP</div>
             </div>
         </div>
         <div class="card">
             <div class="card-body" style="padding:12px">
-                <div style="font-size:12px;color:#667085">JP Direncanakan di Prosem</div>
+                <div style="font-size:12px;color:var(--muted)">JP Direncanakan di Prosem</div>
                 <div style="font-size:20px;font-weight:700;color:#027A48">{{ $totalJpProsem }} JP</div>
             </div>
         </div>
         <div class="card">
             <div class="card-body" style="padding:12px">
-                <div style="font-size:12px;color:#667085;margin-bottom:6px">Susun Otomatis dari Prota ({{ $jumlahProtaSem }} materi)</div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Susun Otomatis dari Prota ({{ $jumlahProtaSem }} materi)</div>
                 <form method="POST" action="{{ route('guru.pm.prosem.susun') }}" style="display:flex;gap:6px;align-items:center">
                     @csrf
                     <input type="hidden" name="tahun_ajaran" value="{{ $tahunAjaran }}">
@@ -142,7 +142,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="40" style="text-align:center;padding:28px;color:#667085">
+                                <td colspan="40" style="text-align:center;padding:28px;color:var(--muted)">
                                     Belum ada distribusi Program Semester. Klik <strong>Susun Prosem</strong> di atas untuk mengisi otomatis dari Prota, atau tambahkan baris manual di bawah.
                                 </td>
                             </tr>
@@ -154,7 +154,7 @@
     </div>
 
     {{-- Tambah Baris Manual & Daftar Baris --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px">
         <div class="card">
             <div class="card-header"><strong><i class="fas fa-plus-circle"></i> Tambah Baris Prosem Manual</strong></div>
             <div class="card-body">
@@ -207,7 +207,7 @@
             <div class="card-header"><strong>Rincian Slot Mingguan ({{ $prosemRows->count() }} baris)</strong></div>
             <div class="card-body" style="padding:0">
                 @if($prosemRows->isEmpty())
-                    <div style="padding:24px;text-align:center;color:#667085;font-size:13px">Belum ada baris mingguan.</div>
+                    <div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">Belum ada baris mingguan.</div>
                 @else
                     <div class="table-wrapper">
                         <table class="table">

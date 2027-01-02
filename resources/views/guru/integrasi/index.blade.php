@@ -121,28 +121,28 @@
                 <form action="{{ route('guru.integrasi.update-settings') }}" method="POST">
                     @csrf
                     <div style="display:grid;gap:12px;margin-bottom:16px">
-                        <label style="display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;{{ ($sinkronNilai ?? true) ? 'border-color:var(--navy);background:#EEF2F9;' : '' }}">
+                        <label style="display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;{{ ($sinkronNilai ?? true) ? 'border-color:var(--navy);background:var(--info-soft);' : 'background:var(--card);' }}">
                             <input type="checkbox" name="sinkron_nilai" value="1" {{ ($sinkronNilai ?? true) ? 'checked' : '' }} style="width:18px;height:18px;accent-color:var(--navy)">
                             <div>
                                 <b style="font-size:14px">Nilai Siswa</b>
                                 <div style="font-size:12px;color:var(--muted)">Semua data nilai dari kuis dan penilaian</div>
                             </div>
                         </label>
-                        <label style="display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;{{ ($sinkronKehadiran ?? true) ? 'border-color:var(--navy);background:#EEF2F9;' : '' }}">
+                        <label style="display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;{{ ($sinkronKehadiran ?? true) ? 'border-color:var(--navy);background:var(--info-soft);' : 'background:var(--card);' }}">
                             <input type="checkbox" name="sinkron_kehadiran" value="1" {{ ($sinkronKehadiran ?? true) ? 'checked' : '' }} style="width:18px;height:18px;accent-color:var(--navy)">
                             <div>
                                 <b style="font-size:14px">Kehadiran</b>
                                 <div style="font-size:12px;color:var(--muted)">Data kehadiran harian siswa</div>
                             </div>
                         </label>
-                        <label style="display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;{{ ($sinkronKebiasaan ?? false) ? 'border-color:var(--navy);background:#EEF2F9;' : '' }}">
+                        <label style="display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;{{ ($sinkronKebiasaan ?? false) ? 'border-color:var(--navy);background:var(--info-soft);' : 'background:var(--card);' }}">
                             <input type="checkbox" name="sinkron_kebiasaan" value="1" {{ ($sinkronKebiasaan ?? false) ? 'checked' : '' }} style="width:18px;height:18px;accent-color:var(--navy)">
                             <div>
                                 <b style="font-size:14px">7 Kebiasaan</b>
                                 <div style="font-size:12px;color:var(--muted)">Laporan kebiasaan dari orang tua</div>
                             </div>
                         </label>
-                        <label style="display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;{{ ($sinkronDimensi ?? false) ? 'border-color:var(--navy);background:#EEF2F9;' : '' }}">
+                        <label style="display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;{{ ($sinkronDimensi ?? false) ? 'border-color:var(--navy);background:var(--info-soft);' : 'background:var(--card);' }}">
                             <input type="checkbox" name="sinkron_dimensi" value="1" {{ ($sinkronDimensi ?? false) ? 'checked' : '' }} style="width:18px;height:18px;accent-color:var(--navy)">
                             <div>
                                 <b style="font-size:14px">Profil Lulusan</b>
@@ -164,7 +164,7 @@
         </div>
         <div class="card-body tight">
             @if(count($riwayatSinkron ?? []))
-                <div class="table-wrapper">
+                <div class="table-wrapper" role="region" aria-label="Riwayat Sinkronisasi Google Sheets" tabindex="0">
                     <table>
                         <thead>
                             <tr>
@@ -196,7 +196,7 @@
                 </div>
             @else
                 <div class="empty-state">
-                    <div class="icon">🔄</div>
+                    <div class="icon" style="color:var(--navy)"><i class="fas fa-rotate"></i></div>
                     <h4>Belum ada riwayat</h4>
                     <p>Riwayat sinkronisasi akan muncul di sini.</p>
                 </div>
@@ -213,10 +213,10 @@
                     const label = this.closest('label');
                     if (this.checked) {
                         label.style.borderColor = 'var(--navy)';
-                        label.style.background = '#EEF2F9';
+                        label.style.background = 'var(--info-soft)';
                     } else {
                         label.style.borderColor = 'var(--line)';
-                        label.style.background = '#fff';
+                        label.style.background = 'var(--card)';
                     }
                 });
             });

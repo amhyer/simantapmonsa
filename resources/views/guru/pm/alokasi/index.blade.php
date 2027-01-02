@@ -42,15 +42,15 @@
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
                         <strong style="font-size:13px">Kelas {{ $tingkat }}</strong>
                         <a href="{{ route('guru.pm.alokasi.pdf', ['tahun_ajaran' => $tahunAjaran, 'tingkat' => $tingkat]) }}"
-                           target="_blank" title="Cetak Kelas {{ $tingkat }}" style="font-size:11px;color:#475467">
+                           target="_blank" title="Cetak Kelas {{ $tingkat }}" style="font-size:11px;color:var(--muted)">
                             <i class="fas fa-print"></i>
                         </a>
                     </div>
-                    <div style="font-size:20px;font-weight:700;color:#101828">{{ $sum['total_minggu'] }} <span style="font-size:12px;font-weight:500;color:#667085">JP/mgg</span></div>
-                    <div style="font-size:11px;color:#667085;margin-top:2px">
+                    <div style="font-size:20px;font-weight:700;color:var(--text)">{{ $sum['total_minggu'] }} <span style="font-size:12px;font-weight:500;color:var(--muted)">JP/mgg</span></div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:2px">
                         Intra: {{ $sum['intra'] }} · Ko: {{ $sum['ko'] }}
                     </div>
-                    <div style="font-size:11px;color:#475467;margin-top:2px">
+                    <div style="font-size:11px;color:var(--muted);margin-top:2px">
                         {{ $sum['total_tahun'] }} JP/tahun ({{ $sum['minggu_efektif'] }} mgg)
                     </div>
                 </div>
@@ -63,7 +63,7 @@
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
             <div>
                 <strong>Matriks Alokasi Waktu (JP / Minggu)</strong>
-                <span style="font-size:12px;color:#667085;margin-left:6px">Tahun Ajaran {{ $tahunAjaran }} · 1 JP = 35 menit</span>
+                <span style="font-size:12px;color:var(--muted);margin-left:6px">Tahun Ajaran {{ $tahunAjaran }} · 1 JP = 35 menit</span>
             </div>
         </div>
         @php
@@ -92,7 +92,7 @@
                         <tbody>
                             @foreach($namaMapelList as $namaMapel)
                                 <tr>
-                                    <td style="font-weight:600;color:#101828">{{ $namaMapel }}</td>
+                                    <td style="font-weight:600;color:var(--text)">{{ $namaMapel }}</td>
                                     @foreach($daftarTingkatAlokasi as $t)
                                         @php
                                             $intra = $matrix[$namaMapel][$t]['intra'] ?? 0;
@@ -123,7 +123,7 @@
                             @endforeach
                         </tbody>
                         <tfoot>
-                            <tr style="background:#F9FAFB;font-weight:700">
+                            <tr style="background:var(--surface-subtle);font-weight:700">
                                 <td>Total JP / Minggu</td>
                                 @foreach($daftarTingkatAlokasi as $t)
                                     <td style="text-align:center;border-left:1px solid #EAECF0">{{ $ringkasanTingkat[$t]['intra'] ?? 0 }}</td>
@@ -135,7 +135,7 @@
                 </div>
             </div>
             @if($canEdit ?? false)
-                <div class="card-body" style="border-top:1px solid #EAECF0;display:flex;justify-content:flex-end">
+                <div class="card-body" style="border-top:1px solid var(--line);display:flex;justify-content:flex-end">
                     <button type="submit" class="btn">
                         <i class="fas fa-save"></i> Simpan Alokasi Waktu
                     </button>

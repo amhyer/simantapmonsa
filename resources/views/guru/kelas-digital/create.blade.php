@@ -22,7 +22,7 @@
                 @error('nama_kelas') <p style="color:var(--bad);font-size:.78rem;margin-top:.25rem">{{ $message }}</p> @enderror
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem">
                 <div class="form-group">
                     <label class="form-label" for="mata_pelajaran">Mata Pelajaran <span style="color:var(--bad)">*</span></label>
                     <input id="mata_pelajaran" list="daftar-mapel-kd" type="text" name="mata_pelajaran" class="form-input" value="{{ old('mata_pelajaran') }}" placeholder="Contoh: Matematika" required>
@@ -63,7 +63,7 @@
             <div class="form-group" style="display:flex;align-items:center;gap:.5rem">
                 <input type="hidden" name="aktif" value="0">
                 <input id="aktif" type="checkbox" name="aktif" value="1" @checked(old('aktif', true))>
-                <label for="aktif" style="font-size:.875rem;color:#334155">Aktifkan kelas agar langsung tampil di akun siswa</label>
+                <label for="aktif" style="font-size:.875rem;color:var(--text)">Aktifkan kelas agar langsung tampil di akun siswa</label>
             </div>
 
             <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.25rem">

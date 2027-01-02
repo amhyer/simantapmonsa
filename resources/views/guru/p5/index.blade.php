@@ -124,7 +124,7 @@
                 </div>
 
                 @if($siswa->isNotEmpty())
-                    <div style="padding:16px;border-top:1px solid #E4E7EC;display:flex;justify-content:flex-end">
+                    <div style="padding:16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end">
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save"></i> Simpan Capaian & Catatan P5
                         </button>

@@ -34,15 +34,15 @@
         <div class="card-header"><strong>Identitas Dokumen</strong></div>
         <div class="card-body">
             <div class="grid grid-3" style="gap:12px;font-size:13px">
-                <div><span style="color:#667085">Jenis:</span><br><strong>{{ $perangkat->jenisLabel() }}</strong></div>
-                <div><span style="color:#667085">Mata Pelajaran:</span><br><strong>{{ $perangkat->mata_pelajaran }}</strong></div>
-                <div><span style="color:#667085">Kelas / Fase:</span><br><strong>{{ $perangkat->rombel?->nama_rombel ?? $perangkat->kelas }}{{ $perangkat->fase ? ' • Fase '.$perangkat->fase : '' }}</strong></div>
-                <div><span style="color:#667085">Penyusun:</span><br><strong>{{ $perangkat->guru?->nama_lengkap ?? '-' }}</strong></div>
-                <div><span style="color:#667085">Tahun Ajaran / Semester:</span><br><strong>{{ $perangkat->tahun_ajaran ?? '-' }} • {{ $perangkat->semester ?? '-' }}</strong></div>
-                <div><span style="color:#667085">Alokasi Waktu:</span><br><strong>{{ $perangkat->alokasi_waktu ?: '-' }}</strong></div>
+                <div><span style="color:var(--muted)">Jenis:</span><br><strong>{{ $perangkat->jenisLabel() }}</strong></div>
+                <div><span style="color:var(--muted)">Mata Pelajaran:</span><br><strong>{{ $perangkat->mata_pelajaran }}</strong></div>
+                <div><span style="color:var(--muted)">Kelas / Fase:</span><br><strong>{{ $perangkat->rombel?->nama_rombel ?? $perangkat->kelas }}{{ $perangkat->fase ? ' • Fase '.$perangkat->fase : '' }}</strong></div>
+                <div><span style="color:var(--muted)">Penyusun:</span><br><strong>{{ $perangkat->guru?->nama_lengkap ?? '-' }}</strong></div>
+                <div><span style="color:var(--muted)">Tahun Ajaran / Semester:</span><br><strong>{{ $perangkat->tahun_ajaran ?? '-' }} • {{ $perangkat->semester ?? '-' }}</strong></div>
+                <div><span style="color:var(--muted)">Alokasi Waktu:</span><br><strong>{{ $perangkat->alokasi_waktu ?: '-' }}</strong></div>
             </div>
             @if($perangkat->ringkasan)
-                <p style="margin:14px 0 0;font-size:13px;color:#344054">{{ $perangkat->ringkasan }}</p>
+                <p style="margin:14px 0 0;font-size:13px;color:var(--text)">{{ $perangkat->ringkasan }}</p>
             @endif
             @if($perangkat->kelasDigital)
                 <div style="margin-top:12px">
@@ -72,7 +72,7 @@
                     <div><strong>Konten / Materi Esensial:</strong><br>{!! nl2br(e($k['konten_materi'] ?? '-')) !!}</div>
                 </div>
                 @if(!empty($k['catatan_fase']))
-                    <p style="margin-top:12px;color:#667085"><em>{{ $k['catatan_fase'] }}</em></p>
+                    <p style="margin-top:12px;color:var(--muted)"><em>{{ $k['catatan_fase'] }}</em></p>
                 @endif
 
             @elseif($perangkat->jenis === 'tp')
@@ -89,7 +89,7 @@
                                     <td>{{ $row['jp'] ?? '-' }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" style="text-align:center;color:#667085">Belum ada baris TP.</td></tr>
+                                <tr><td colspan="4" style="text-align:center;color:var(--muted)">Belum ada baris TP.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -113,7 +113,7 @@
                                     <td>{{ $row['dimensi_profil'] ?? '-' }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="7" style="text-align:center;color:#667085">Belum ada alur tujuan pembelajaran.</td></tr>
+                                <tr><td colspan="7" style="text-align:center;color:var(--muted)">Belum ada alur tujuan pembelajaran.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -133,13 +133,13 @@
                                     <td>{{ $row['keterangan'] ?? '-' }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" style="text-align:center;color:#667085">Belum ada unit Prota.</td></tr>
+                                <tr><td colspan="5" style="text-align:center;color:var(--muted)">Belum ada unit Prota.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
                 @if(!empty($k['catatan_tahunan']))
-                    <p style="color:#667085">{{ $k['catatan_tahunan'] }}</p>
+                    <p style="color:var(--muted)">{{ $k['catatan_tahunan'] }}</p>
                 @endif
 
             @elseif($perangkat->jenis === 'promes')
@@ -157,13 +157,13 @@
                                     <td>{{ $row['keterangan'] ?? '-' }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" style="text-align:center;color:#667085">Belum ada jadwal Promes.</td></tr>
+                                <tr><td colspan="5" style="text-align:center;color:var(--muted)">Belum ada jadwal Promes.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
                 @if(!empty($k['catatan_kalender']))
-                    <p style="color:#667085">{{ $k['catatan_kalender'] }}</p>
+                    <p style="color:var(--muted)">{{ $k['catatan_kalender'] }}</p>
                 @endif
 
             @elseif($perangkat->jenis === 'modul_ajar')
@@ -197,7 +197,7 @@
                     <div>Kompleksitas: <strong>{{ $k['kompleksitas'] ?? '-' }}</strong></div>
                     <div>Daya Dukung: <strong>{{ $k['daya_dukung'] ?? '-' }}</strong></div>
                     <div>Intake: <strong>{{ $k['intake'] ?? '-' }}</strong></div>
-                    <div>Nilai KKM/KKTP: <strong style="font-size:18px;color:#0F766E">{{ $k['nilai_kkm'] ?? '-' }}</strong></div>
+                    <div>Nilai KKM/KKTP: <strong style="font-size:18px;color:var(--ok)">{{ $k['nilai_kkm'] ?? '-' }}</strong></div>
                 </div>
                 <ul style="padding-left:18px">
                     <li><strong>Perlu Bimbingan:</strong> {{ $k['interval_perlu_bimbingan'] ?? '-' }}</li>
@@ -206,7 +206,7 @@
                     <li><strong>Sangat Baik:</strong> {{ $k['interval_sangat_baik'] ?? '-' }}</li>
                 </ul>
                 @if(!empty($k['catatan_penilaian']))
-                    <p style="color:#667085">{{ $k['catatan_penilaian'] }}</p>
+                    <p style="color:var(--muted)">{{ $k['catatan_penilaian'] }}</p>
                 @endif
             @endif
         </div>

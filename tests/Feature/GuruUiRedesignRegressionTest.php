@@ -145,4 +145,66 @@ class GuruUiRedesignRegressionTest extends TestCase
             ->assertDontSee('background:#f8fafc', false)
             ->assertDontSee('color:#0f172a', false);
     }
+
+    public function test_nilai_erapor_dan_laporan_hormati_kkm_guru_dan_kunci_semester(): void
+    {
+        $guru = User::factory()->guru()->create();
+
+        PengaturanGuru::create([
+            'guru_id' => $guru->id,
+            'nama_guru' => $guru->nama_lengkap,
+            'mata_pelajaran' => 'Matematika',
+            'kelas' => '5A',
+            'kkm' => 76,
+        ]);
+
+        Semester::forceCreate([
+            'semester_id' => '20262',
+            'tahun_ajaran' => '2026/2027',
+            'nama_semester' => 'genap',
+            'dikunci_at' => now(),
+        ]);
+
+        $this->actingAs($guru)
+            ->get(route('guru.nilai-erapor.index', ['semester' => 'Genap', 'tahun_ajaran' => '2026/2027']))
+            ->assertOk()
+            ->assertSee('guru-filter-erapor', false)
+            ->assertSee('KKM: 76')
+            ->assertSee('SEMESTER_TERKUNCI = true', false);
+
+        $this->actingAs($guru)
+            ->get(route('guru.laporan.index'))
+            ->assertOk()
+            ->assertSee('guru-laporan-print', false)
+            ->assertSee('KKM: 76')
+            ->assertDontSee('[onclick*="print"]', false);
+    }
+
+    public function test_semua_view_web_guru_bebas_inline_style_dan_header_tabel_hardcoded(): void
+    {
+        $base = resource_path('views/guru');
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base));
+
+        $pelanggaran = [];
+        foreach ($iterator as $file) {
+            if (! $file->isFile() || ! str_ends_with($file->getFilename(), '.blade.php')) {
+                continue;
+            }
+            $path = str_replace('\\', '/', $file->getPathname());
+            if (str_contains($path, '/pdf/') || str_ends_with($path, '/pdf.blade.php') || str_ends_with($path, '-pdf.blade.php') || str_ends_with($path, '/pdf-bulk.blade.php')) {
+                continue;
+            }
+            $isi = (string) file_get_contents($file->getPathname());
+            $rel = str_replace(str_replace('\\', '/', base_path()).'/', '', $path);
+
+            if (str_contains($isi, '<style')) {
+                $pelanggaran[] = "{$rel}: masih memuat <style> inline";
+            }
+            if (stripos($isi, 'background:#FAFBFD') !== false) {
+                $pelanggaran[] = "{$rel}: masih memuat background:#FAFBFD hardcoded";
+            }
+        }
+
+        $this->assertSame([], $pelanggaran, "Ditemukan pelanggaran kebersihan UI di view guru:\n - ".implode("\n - ", $pelanggaran));
+    }
 }

@@ -58,7 +58,7 @@
                 <button type="submit" class="btn btn-sm">
                     <i class="fas fa-print"></i> Cetak Bundel Lengkap PDF
                 </button>
-                <span style="font-size:12px;color:#667085">Berisi: Cover + Alokasi + CP + TP/ATP + KKTP + Prota + Prosem + Daftar RPM &amp; Jurnal + TTD &amp; Stempel.</span>
+                <span style="font-size:12px;color:var(--muted)">Berisi: Cover + Alokasi + CP + TP/ATP + KKTP + Prota + Prosem + Daftar RPM &amp; Jurnal + TTD &amp; Stempel.</span>
             </form>
         </div>
     </div>
@@ -112,7 +112,7 @@
                 </div>
 
                 <div>
-                    <div id="lbl-gen-mapel" style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">Pilih Mata Pelajaran * <span style="font-weight:400;color:#667085">(otomatis mengikuti Jadwal Pelajaran bila tersedia)</span></div>
+                    <div id="lbl-gen-mapel" style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">Pilih Mata Pelajaran * <span style="font-weight:400;color:var(--muted)">(otomatis mengikuti Jadwal Pelajaran bila tersedia)</span></div>
                     <div role="group" aria-labelledby="lbl-gen-mapel" style="display:flex;flex-wrap:wrap;gap:8px">
                         @php $selectedMapel = $inputPreview['mapel'] ?? []; @endphp
                         @foreach($mapelList as $m)
@@ -133,9 +133,9 @@
                     </div>
                 </div>
 
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:12px;background:#F9FAFB;border:1px solid #EAECF0;border-radius:8px">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;padding:12px;background:var(--surface-subtle);border:1px solid var(--line);border-radius:8px">
                     <div>
-                        <div style="font-size:12px;font-weight:700;color:#344054;margin-bottom:6px">Keluaran Dokumen</div>
+                        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px">Keluaran Dokumen</div>
                         <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:4px">
                             <input type="checkbox" name="buat_modul" value="1" {{ ($inputPreview['buat_modul'] ?? 1) ? 'checked' : '' }}>
                             Buat Modul Ajar / RPM (1 modul per materi Prosem/Prota)
@@ -146,7 +146,7 @@
                         </label>
                     </div>
                     <div>
-                        <div style="font-size:12px;font-weight:700;color:#344054;margin-bottom:6px">Mode Penyusunan RPM</div>
+                        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px">Mode Penyusunan RPM</div>
                         <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:4px">
                             <input type="radio" name="mode" value="cepat" {{ ($inputPreview['mode'] ?? 'cepat') === 'cepat' ? 'checked' : '' }}>
                             <strong>Cepat (tanpa AI)</strong> — instan dari CP, TP &amp; Prosem
@@ -155,7 +155,7 @@
                             <input type="radio" name="mode" value="ai" {{ ($inputPreview['mode'] ?? 'cepat') === 'ai' ? 'checked' : '' }} {{ !$aiQuota['configured'] ? 'disabled' : '' }}>
                             <strong>Lengkap dengan AI (Gemini)</strong> — maks 5 modul/batch
                         </label>
-                        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475467;margin-left:18px">
+                        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-left:18px">
                             <input type="checkbox" name="sertakan_lkpd" value="1" {{ !empty($inputPreview['sertakan_lkpd']) ? 'checked' : '' }}>
                             Sertakan LKPD &amp; Rubrik Penilaian (mode AI)
                         </label>
@@ -185,7 +185,7 @@
             </div>
             <div class="card-body" style="padding:0">
                 @if(empty($rencanaPreview['items']))
-                    <div style="padding:24px;text-align:center;color:#667085">Tidak ada pertemuan efektif dalam rentang tanggal ini.</div>
+                    <div style="padding:24px;text-align:center;color:var(--muted)">Tidak ada pertemuan efektif dalam rentang tanggal ini.</div>
                 @else
                     <div class="table-wrapper">
                         <table class="table">
@@ -227,7 +227,7 @@
     @endif
 
     {{-- 2. Pembuat Satuan dengan AI: RPM & Jurnal --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px">
         <div class="card">
             <div class="card-header"><strong><i class="fas fa-magic"></i> Buat 1 Modul Ajar / RPM dengan AI</strong></div>
             <div class="card-body">

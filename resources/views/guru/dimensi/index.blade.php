@@ -20,15 +20,15 @@
 
 <div class="card" style="margin-bottom:16px">
     <div class="card-header">
-        <h3>📝 Input Dimensi</h3>
+        <h3><i class="fas fa-pen-to-square" style="margin-right:8px;color:var(--navy)"></i>Input Dimensi</h3>
     </div>
     <div class="card-body">
         <form id="formDimensi">
             @csrf
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+            <div class="guru-form-grid-2" style="margin-bottom:12px">
                 <div>
-                    <label for="fld-guru-dimensi-siswa-id" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px">Siswa</label>
-                    <select id="fld-guru-dimensi-siswa-id" name="siswa_id" required style="width:100%;padding:9px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="fld-guru-dimensi-siswa-id">Siswa</label>
+                    <select id="fld-guru-dimensi-siswa-id" name="siswa_id" required class="form-control w-100">
                         <option value="">Pilih Siswa</option>
                         @foreach($siswa as $s)
                             <option value="{{ $s->id }}">{{ $s->nama_peserta_didik }} ({{ $s->kelas }})</option>
@@ -36,8 +36,8 @@
                     </select>
                 </div>
                 <div>
-                    <label for="fld-guru-dimensi-no-dimensi" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px">No Dimensi (1-8)</label>
-                    <select id="fld-guru-dimensi-no-dimensi" name="no_dimensi" required style="width:100%;padding:9px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="fld-guru-dimensi-no-dimensi">No Dimensi (1-8)</label>
+                    <select id="fld-guru-dimensi-no-dimensi" name="no_dimensi" required class="form-control w-100">
                         <option value="">Pilih No</option>
                         @for($i = 1; $i <= 8; $i++)
                             <option value="{{ $i }}">{{ $i }}</option>
@@ -45,10 +45,10 @@
                     </select>
                 </div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+            <div class="guru-form-grid-2" style="margin-bottom:14px">
                 <div>
-                    <label for="fld-guru-dimensi-dimensi" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px">Dimensi</label>
-                    <select id="fld-guru-dimensi-dimensi" name="dimensi" required style="width:100%;padding:9px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="fld-guru-dimensi-dimensi">Dimensi</label>
+                    <select id="fld-guru-dimensi-dimensi" name="dimensi" required class="form-control w-100">
                         <option value="">Pilih Dimensi</option>
                         @foreach(['Beriman & Bertakwa','Mandiri','Bergotong Royong','Bernalar Kritis','Kreatif','Berkebinekaan Global','Bernegara Pancasila','Majemuk'] as $d)
                             <option value="{{ $d }}">{{ $d }}</option>
@@ -56,45 +56,45 @@
                     </select>
                 </div>
                 <div>
-                    <label for="fld-guru-dimensi-skor" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px">Skor (1-4)</label>
-                    <input id="fld-guru-dimensi-skor" type="number" name="skor" min="1" max="4" step="0.1" required style="width:100%;padding:9px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="fld-guru-dimensi-skor">Skor (1-4)</label>
+                    <input id="fld-guru-dimensi-skor" type="number" name="skor" min="1" max="4" step="0.1" required class="form-control w-100">
                 </div>
             </div>
-            <button type="submit" class="btn btn-sm" style="background:#1F3864;color:#fff">💾 Simpan Dimensi</button>
+            <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save"></i> Simpan Dimensi</button>
         </form>
     </div>
 </div>
 
 <div class="card">
-    <div class="card-header"><h3>📋 Daftar Dimensi</h3></div>
+    <div class="card-header"><h3><i class="fas fa-clipboard-list" style="margin-right:8px;color:var(--navy)"></i>Daftar Dimensi</h3></div>
     <div class="card-body tight">
         @if($dimensi->count())
-            <div class="table-wrapper">
+            <div class="table-wrapper" role="region" aria-label="Daftar Dimensi Profil Lulusan" tabindex="0">
                 <table style="width:100%;border-collapse:collapse">
                     <thead>
-                        <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
-                            <th style="padding:10px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">No</th>
-                            <th style="padding:10px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">Siswa</th>
-                            <th style="padding:10px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">Dimensi</th>
-                            <th style="padding:10px 12px;text-align:center;font-size:10px;text-transform:uppercase;color:#667085">Skor</th>
-                            <th style="padding:10px 12px;text-align:center;font-size:10px;text-transform:uppercase;color:#667085">Predikat</th>
-                            <th style="padding:10px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">Catatan</th>
-                            <th style="padding:10px 12px;text-align:center;font-size:10px;text-transform:uppercase;color:#667085">Aksi</th>
+                        <tr>
+                            <th style="width:48px">No</th>
+                            <th>Siswa</th>
+                            <th>Dimensi</th>
+                            <th style="text-align:center">Skor</th>
+                            <th style="text-align:center">Predikat</th>
+                            <th>Catatan</th>
+                            <th style="text-align:center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($dimensi as $i => $d)
-                            <tr style="border-bottom:1px solid #F2F4F7">
-                                <td style="padding:8px 12px;font-size:12px;color:#888">{{ $i + 1 }}</td>
-                                <td style="padding:8px 12px;font-weight:600;font-size:12px">{{ $d->nama_siswa ?? $d->siswa?->nama_peserta_didik ?? '-' }}</td>
-                                <td style="padding:8px 12px;font-size:12px">{{ $d->dimensi }}</td>
-                                <td style="padding:8px 12px;text-align:center"><span style="background:#EEF2FF;color:#4338CA;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">{{ $d->skor }}</span></td>
-                                <td style="padding:8px 12px;text-align:center;font-size:12px;font-weight:600">{{ $d->predikat ?? '-' }}</td>
-                                <td style="padding:8px 12px;font-size:12px;color:#667085">{{ $d->catatan ?? '-' }}</td>
-                                <td style="padding:8px 12px;text-align:center">
-                                    <form action="{{ route('guru.dimensi.destroy', $d->id) }}" method="POST" style="display:inline" data-confirm="Hapus?">
+                            <tr>
+                                <td style="font-size:12px;color:var(--muted)">{{ $i + 1 }}</td>
+                                <td style="font-weight:600;font-size:12.5px">{{ $d->nama_siswa ?? $d->siswa?->nama_peserta_didik ?? '-' }}</td>
+                                <td style="font-size:12.5px">{{ $d->dimensi }}</td>
+                                <td style="text-align:center"><span class="guru-pill-info">{{ $d->skor }}</span></td>
+                                <td style="text-align:center;font-size:12.5px;font-weight:600">{{ $d->predikat ?? '-' }}</td>
+                                <td style="font-size:12.5px;color:var(--muted)">{{ $d->catatan ?? '-' }}</td>
+                                <td style="text-align:center">
+                                    <form action="{{ route('guru.dimensi.destroy', $d->id) }}" method="POST" style="display:inline" data-confirm="Hapus data dimensi ini?">
                                         @csrf @method('DELETE')
-                                        <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus">🗑</button>
+                                        <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus dimensi" title="Hapus"><i class="fas fa-trash"></i></button>
                                     </form>
                                 </td>
                             </tr>
@@ -103,10 +103,10 @@
                 </table>
             </div>
         @else
-            <div style="text-align:center;padding:40px;color:#888">
-                <div style="font-size:48px;margin-bottom:12px">🌱</div>
+            <div class="empty-state">
+                <div class="icon" style="color:var(--ok)"><i class="fas fa-seedling"></i></div>
                 <h4>Belum ada dimensi profil lulusan</h4>
-                <p style="font-size:13px">Isi form di atas untuk menambahkan dimensi.</p>
+                <p>Isi form di atas untuk menambahkan dimensi.</p>
             </div>
         @endif
     </div>

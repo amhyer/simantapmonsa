@@ -19,14 +19,14 @@
 </div>
 
 <div class="card" style="margin-bottom:16px">
-    <div class="card-header"><h3>📝 Tambah Catatan</h3></div>
+    <div class="card-header"><h3><i class="fas fa-pen-to-square" style="margin-right:8px;color:var(--navy)"></i>Tambah Catatan</h3></div>
     <div class="card-body">
         <form id="formCatatan">
             @csrf
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px">
+            <div class="guru-form-grid-3" style="margin-bottom:12px">
                 <div>
-                    <label for="fld-guru-catatan-siswa-id" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px">Siswa</label>
-                    <select id="fld-guru-catatan-siswa-id" name="siswa_id" required style="width:100%;padding:9px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="fld-guru-catatan-siswa-id">Siswa</label>
+                    <select id="fld-guru-catatan-siswa-id" name="siswa_id" required class="form-control w-100">
                         <option value="">Pilih Siswa</option>
                         @foreach($siswa as $s)
                             <option value="{{ $s->id }}">{{ $s->nama_peserta_didik }}</option>
@@ -34,12 +34,12 @@
                     </select>
                 </div>
                 <div>
-                    <label for="fld-guru-catatan-tanggal" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px">Tanggal</label>
-                    <input id="fld-guru-catatan-tanggal" type="date" name="tanggal" value="{{ date('Y-m-d') }}" required style="width:100%;padding:9px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="fld-guru-catatan-tanggal">Tanggal</label>
+                    <input id="fld-guru-catatan-tanggal" type="date" name="tanggal" value="{{ date('Y-m-d') }}" required class="form-control w-100">
                 </div>
                 <div>
-                    <label for="fld-guru-catatan-jenis" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px">Jenis</label>
-                    <select id="fld-guru-catatan-jenis" name="jenis" style="width:100%;padding:9px;border:1px solid #E4E7EC;border-radius:8px">
+                    <label class="form-label" for="fld-guru-catatan-jenis">Jenis</label>
+                    <select id="fld-guru-catatan-jenis" name="jenis" class="form-control w-100">
                         <option value="apresiasi">Apresiasi</option>
                         <option value="perhatian">Perlu Perhatian</option>
                         <option value="umum">Umum</option>
@@ -48,44 +48,54 @@
             </div>
             <div style="margin-bottom:12px">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-                    <label style="font-weight:600;font-size:12px;margin:0" for="catatanTextarea">Catatan</label>
-                    <small id="catatanCounter" style="font-size:11.5px;color:#667085;font-weight:600">0 / 1000 karakter</small>
+                    <label class="form-label" style="margin:0" for="catatanTextarea">Catatan</label>
+                    <small id="catatanCounter" style="font-size:11.5px;color:var(--muted);font-weight:600">0 / 1000 karakter</small>
                 </div>
-                <textarea id="catatanTextarea" name="catatan" rows="3" maxlength="1000" required placeholder="Tuliskan catatan tentang siswa..." style="width:100%;padding:9px;border:1px solid #E4E7EC;border-radius:8px;resize:vertical"></textarea>
+                <textarea id="catatanTextarea" name="catatan" rows="3" maxlength="1000" required placeholder="Tuliskan catatan tentang siswa..." class="form-control w-100" style="resize:vertical"></textarea>
             </div>
-            <button type="submit" class="btn btn-sm" style="background:#1F3864;color:#fff">💾 Simpan Catatan</button>
+            <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save"></i> Simpan Catatan</button>
         </form>
     </div>
 </div>
 
 <div class="card">
-    <div class="card-header"><h3>📋 Riwayat Catatan</h3></div>
+    <div class="card-header"><h3><i class="fas fa-clipboard-list" style="margin-right:8px;color:var(--navy)"></i>Riwayat Catatan</h3></div>
     <div class="card-body tight">
         @if($catatan->count())
             @foreach($catatan->take(30) as $c)
-                @php $jenisColor = match($c->jenis){'apresiasi'=>'#D1FAE5,#065F46','perhatian'=>'#FEE2E2,var(--bad)',default=>'#F3F4F6,#6B7280'}; @endphp
-                @php [$bg,$fg] = explode(',', $jenisColor); @endphp
-                <div style="padding:12px 16px;border-bottom:1px solid #F2F4F7;display:flex;gap:12px;align-items:start">
-                    <div style="width:8px;height:8px;border-radius:50%;background:{{ $bg }};margin-top:6px;flex-shrink:0"></div>
-                    <div style="flex:1">
-                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-                            <span style="font-weight:600;font-size:13px">{{ $c->nama_siswa ?? $c->siswa?->nama_peserta_didik ?? '-' }}</span>
-                            <span style="background:{{ $bg }};color:{{ $fg }};padding:1px 8px;border-radius:12px;font-size:10px;font-weight:600">{{ $c->jenis ?? '-' }}</span>
-                            <span style="font-size:11px;color:#888">{{ \Carbon\Carbon::parse($c->tanggal)->format('d/m/Y') }}</span>
+                @php
+                    $dotColor = match($c->jenis) {
+                        'apresiasi' => 'var(--ok)',
+                        'perhatian' => 'var(--bad)',
+                        default => 'var(--muted)',
+                    };
+                    $pillClass = match($c->jenis) {
+                        'apresiasi' => 'guru-pill-ok',
+                        'perhatian' => 'guru-pill-bad',
+                        default => 'tag tag-mut',
+                    };
+                @endphp
+                <div style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:start">
+                    <div style="width:8px;height:8px;border-radius:50%;background:{{ $dotColor }};margin-top:7px;flex-shrink:0"></div>
+                    <div style="flex:1;min-width:0">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                            <span style="font-weight:600;font-size:13px;color:var(--text)">{{ $c->nama_siswa ?? $c->siswa?->nama_peserta_didik ?? '-' }}</span>
+                            <span class="{{ $pillClass }}" style="font-size:10.5px">{{ $c->jenis ?? '-' }}</span>
+                            <span style="font-size:11.5px;color:var(--muted)">{{ \Carbon\Carbon::parse($c->tanggal)->format('d/m/Y') }}</span>
                         </div>
-                        <div style="font-size:13px;color:#333;line-height:1.5">{{ $c->catatan }}</div>
+                        <div style="font-size:13px;color:var(--text);line-height:1.55">{{ $c->catatan }}</div>
                     </div>
-                    <form action="{{ route('guru.catatan.destroy', $c->id) }}" method="POST" data-confirm="Hapus?">
+                    <form action="{{ route('guru.catatan.destroy', $c->id) }}" method="POST" data-confirm="Hapus catatan ini?">
                         @csrf @method('DELETE')
-                        <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus">🗑</button>
+                        <button class="btn btn-ghost btn-sm" style="color:var(--bad)" type="submit" aria-label="Hapus catatan" title="Hapus"><i class="fas fa-trash"></i></button>
                     </form>
                 </div>
             @endforeach
         @else
-            <div style="text-align:center;padding:40px;color:#888">
-                <div style="font-size:48px;margin-bottom:12px">🗒️</div>
+            <div class="empty-state">
+                <div class="icon" style="color:var(--navy)"><i class="fas fa-note-sticky"></i></div>
                 <h4>Belum ada catatan</h4>
-                <p style="font-size:13px">Buat catatan pertama tentang siswa.</p>
+                <p>Buat catatan pertama tentang siswa.</p>
             </div>
         @endif
     </div>
@@ -98,7 +108,7 @@ if (catatanTextarea && catatanCounter) {
     const syncCounter = () => {
         const len = catatanTextarea.value.length;
         catatanCounter.textContent = `${len} / 1000 karakter`;
-        catatanCounter.style.color = len >= 980 ? 'var(--bad)' : (len >= 850 ? '#B54708' : '#667085');
+        catatanCounter.style.color = len >= 980 ? 'var(--bad)' : (len >= 850 ? 'var(--warn)' : 'var(--muted)');
     };
     catatanTextarea.addEventListener('input', syncCounter);
     syncCounter();

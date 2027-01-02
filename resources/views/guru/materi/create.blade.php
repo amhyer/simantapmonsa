@@ -22,26 +22,26 @@
                 <div class="grid grid-2" style="margin-bottom:16px">
                     <div>
                         <label for="fld-materi-create-judul" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Judul *</label>
-                        <input id="fld-materi-create-judul" type="text" name="judul" value="{{ old('judul') }}" required style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <input id="fld-materi-create-judul" type="text" name="judul" value="{{ old('judul') }}" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px">
                     </div>
                     <div>
                         <label for="fld-materi-create-tanggal" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Tanggal *</label>
-                        <input id="fld-materi-create-tanggal" type="date" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}" required style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <input id="fld-materi-create-tanggal" type="date" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px">
                     </div>
                 </div>
                 <div class="grid grid-2" style="margin-bottom:16px">
                     <div>
                         <label for="fld-materi-create-mata-pelajaran" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Mata Pelajaran *</label>
-                        <input id="fld-materi-create-mata-pelajaran" type="text" name="mata_pelajaran" value="{{ old('mata_pelajaran', auth()->user()->mata_pelajaran ?? '') }}" required style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <input id="fld-materi-create-mata-pelajaran" type="text" name="mata_pelajaran" value="{{ old('mata_pelajaran', auth()->user()->mata_pelajaran ?? '') }}" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px">
                     </div>
                     <div>
                         <label for="fld-materi-create-kelas" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Kelas *</label>
-                        <input id="fld-materi-create-kelas" type="text" name="kelas" value="{{ old('kelas', auth()->user()->kelas_mata_pelajaran) }}" required style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px">
+                        <input id="fld-materi-create-kelas" type="text" name="kelas" value="{{ old('kelas', auth()->user()->kelas_mata_pelajaran) }}" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px">
                     </div>
                 </div>
                 <div style="margin-bottom:16px">
                     <label for="fld-materi-create-tautan" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Tautan Sumber (opsional)</label>
-                    <input id="fld-materi-create-tautan" type="url" name="tautan" value="{{ old('tautan') }}" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px" placeholder="https://...">
+                    <input id="fld-materi-create-tautan" type="url" name="tautan" value="{{ old('tautan') }}" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px" placeholder="https://...">
                 </div>
             </div>
         </div>
@@ -51,11 +51,11 @@
             <div class="card-body">
                 <div style="margin-bottom:16px">
                     <label for="fld-materi-create-tujuan" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Tujuan Pembelajaran *</label>
-                    <textarea id="fld-materi-create-tujuan" name="tujuan" rows="3" required style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px;font-size:14px">{{ old('tujuan') }}</textarea>
+                    <textarea id="fld-materi-create-tujuan" name="tujuan" rows="3" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px">{{ old('tujuan') }}</textarea>
                 </div>
                 <div style="margin-bottom:16px">
                     <label for="fld-materi-create-konten" style="font-weight:600;font-size:13px;display:block;margin-bottom:6px">Materi Pokok *</label>
-                    <textarea id="fld-materi-create-konten" name="konten" rows="8" required style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px;font-size:14px">{{ old('konten') }}</textarea>
+                    <textarea id="fld-materi-create-konten" name="konten" rows="8" required style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px">{{ old('konten') }}</textarea>
                 </div>
             </div>
         </div>
@@ -83,7 +83,7 @@
         </div>
 
         <div style="display:flex;gap:10px">
-            <button type="submit" class="btn">💾 Simpan Materi</button>
+            <button type="submit" class="btn"><i class="fas fa-save"></i> Simpan Materi</button>
             <a href="{{ route('guru.materi.index') }}" class="btn btn-ghost">Batal</a>
         </div>
     </form>

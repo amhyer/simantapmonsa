@@ -17,30 +17,30 @@
         <a href="{{ route('guru.siswa.index') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> Kembali</a>
     </div>
     <div class="card-body">
-        <p style="font-size:13px;color:#667085;margin:0 0 16px 0">
+        <p style="font-size:13px;color:var(--muted);margin:0 0 16px 0">
             Pilih kelas, centang siswa yang ingin diambil. ID siswa dipertahankan (data tidak duplikat).
         </p>
 
-        <div style="display:flex;gap:12px;align-items:end;margin-bottom:16px">
-            <div style="flex:1">
-                <label style="font-size:12px;color:#667085;display:block;margin-bottom:4px" for="kelasSelect">Pilih Kelas</label>
-                <select id="kelasSelect" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px;font-size:13px">
+        <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px">
+            <div style="flex:1;min-width:200px">
+                <label class="form-label" for="kelasSelect">Pilih Kelas</label>
+                <select id="kelasSelect" class="form-control w-100">
                     <option value="">-- Pilih Kelas --</option>
                     @foreach($kelasList as $k)
                         <option value="{{ $k }}">{{ $k }}</option>
                     @endforeach
                 </select>
             </div>
-            <button onclick="loadSiswa()" class="btn btn-primary" id="btnLoad"><i class="fas fa-search"></i> Cari</button>
+            <button type="button" onclick="loadSiswa()" class="btn btn-primary" id="btnLoad"><i class="fas fa-search"></i> Cari</button>
         </div>
 
         <div id="hasilPungut" style="display:none">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
                 <h4 style="margin:0;font-size:14px">Daftar Siswa</h4>
-                <div style="display:flex;gap:8px">
-                    <button onclick="centangSemua()" class="btn btn-ghost btn-sm"><i class="fas fa-check-double"></i> Centang Semua</button>
-                    <button onclick="batalSemua()" class="btn btn-ghost btn-sm"><i class="fas fa-times"></i> Batal Semua</button>
-                    <button onclick="simpanPungut()" class="btn btn-primary btn-sm" id="btnSimpan" disabled><i class="fas fa-save"></i> Ambil yang Dipilih</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" onclick="centangSemua()" class="btn btn-ghost btn-sm"><i class="fas fa-check-double"></i> Centang Semua</button>
+                    <button type="button" onclick="batalSemua()" class="btn btn-ghost btn-sm"><i class="fas fa-times"></i> Batal Semua</button>
+                    <button type="button" onclick="simpanPungut()" class="btn btn-primary btn-sm" id="btnSimpan" disabled><i class="fas fa-save"></i> Ambil yang Dipilih</button>
                 </div>
             </div>
             <div id="daftarSiswa" style="overflow-x:auto"></div>
@@ -68,28 +68,24 @@ function loadSiswa() {
 
 function renderSiswa(list) {
     if (list.length === 0) {
-        document.getElementById('daftarSiswa').innerHTML = '<div style="text-align:center;padding:20px;color:#888">Tidak ada siswa tersedia di kelas ini.</div>';
+        document.getElementById('daftarSiswa').innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted)">Tidak ada siswa tersedia di kelas ini.</div>';
         return;
     }
 
-    let html = '<div class="table-wrapper"><table style="width:100%;border-collapse:collapse">';
-    html += '<thead><tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">';
-    html += '<th style="padding:8px 12px;text-align:left;width:40px"><input type="checkbox" id="cekSemua" onchange="toggleSemua(this)"></th>';
-    html += '<th style="padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">Nama</th>';
-    html += '<th style="padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">NIS</th>';
-    html += '<th style="padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">JK</th>';
-    html += '<th style="padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">Kelas</th>';
-    html += '<th style="padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;color:#667085">Orang Tua</th>';
+    let html = '<div class="table-wrapper" role="region" aria-label="Daftar Siswa Kelas Lain" tabindex="0"><table style="width:100%;border-collapse:collapse">';
+    html += '<thead><tr>';
+    html += '<th style="width:40px"><input type="checkbox" id="cekSemua" aria-label="Pilih semua siswa" onchange="toggleSemua(this)"></th>';
+    html += '<th>Nama</th><th>NIS</th><th>JK</th><th>Kelas</th><th>Orang Tua</th>';
     html += '</tr></thead><tbody>';
 
     list.forEach(s => {
-        html += '<tr style="border-bottom:1px solid #F2F4F7">';
-        html += '<td style="padding:8px 12px"><input type="checkbox" class="cek-siswa" value="' + s.id + '" onchange="updateBtn()"></td>';
-        html += '<td style="padding:8px 12px;font-size:13px"><b>' + esc(s.nama_peserta_didik) + '</b></td>';
-        html += '<td style="padding:8px 12px;font-size:12px;color:#667085">' + esc(s.nis) + '</td>';
-        html += '<td style="padding:8px 12px"><span class="tag ' + (s.jenis_kelamin === 'L' ? 'tag-primary' : 'tag-gold') + '">' + s.jenis_kelamin + '</span></td>';
-        html += '<td style="padding:8px 12px;font-size:12px">' + esc(s.kelas) + '</td>';
-        html += '<td style="padding:8px 12px;font-size:12px;color:#667085">' + esc(s.nama_orang_tua || '-') + '</td>';
+        html += '<tr>';
+        html += '<td><input type="checkbox" class="cek-siswa" value="' + esc(String(s.id)) + '" aria-label="Pilih ' + esc(s.nama_peserta_didik) + '" onchange="updateBtn()"></td>';
+        html += '<td style="font-size:13px"><b>' + esc(s.nama_peserta_didik) + '</b></td>';
+        html += '<td style="font-size:12px;color:var(--muted)">' + esc(s.nis) + '</td>';
+        html += '<td><span class="tag ' + (s.jenis_kelamin === 'L' ? 'tag-primary' : 'tag-gold') + '">' + esc(s.jenis_kelamin) + '</span></td>';
+        html += '<td style="font-size:12px">' + esc(s.kelas) + '</td>';
+        html += '<td style="font-size:12px;color:var(--muted)">' + esc(s.nama_orang_tua || '-') + '</td>';
         html += '</tr>';
     });
 
@@ -97,7 +93,7 @@ function renderSiswa(list) {
     document.getElementById('daftarSiswa').innerHTML = html;
 }
 
-function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+function esc(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
 
 function toggleSemua(el) {
     document.querySelectorAll('.cek-siswa').forEach(c => c.checked = el.checked);

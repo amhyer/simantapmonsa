@@ -11,7 +11,7 @@
 @section('content')
     @include('guru.pm._nav')
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px">
         {{-- Form Upload TTD Guru --}}
         <div class="card">
             <div class="card-header"><strong><i class="fas fa-signature"></i> Tanda Tangan Digital Saya</strong></div>
@@ -19,14 +19,14 @@
                 <form method="POST" action="{{ route('guru.pm.ttd.store') }}" enctype="multipart/form-data" style="display:grid;gap:12px">
                     @csrf
 
-                    <div style="text-align:center;padding:16px;background:#F9FAFB;border:1px dashed #D0D5DD;border-radius:10px">
+                    <div style="text-align:center;padding:16px;background:var(--surface-subtle);border:1px dashed #D0D5DD;border-radius:10px">
                         @if($preview['ttd_guru_uri'])
                             <img src="{{ $preview['ttd_guru_uri'] }}" alt="Tanda Tangan Saya"
                                  style="max-height:90px;max-width:220px;margin-bottom:8px">
                             <div style="font-size:12px;color:#027A48;font-weight:600">Tanda tangan digital aktif</div>
                         @else
-                            <div style="font-size:28px;color:#98A2B3;margin-bottom:4px"><i class="fas fa-pen-nib"></i></div>
-                            <div style="font-size:12px;color:#667085">Belum ada gambar tanda tangan. Unggah file PNG transparan (maks 2MB).</div>
+                            <div style="font-size:28px;color:var(--muted);margin-bottom:4px"><i class="fas fa-pen-nib"></i></div>
+                            <div style="font-size:12px;color:var(--muted)">Belum ada gambar tanda tangan. Unggah file PNG transparan (maks 2MB).</div>
                         @endif
                     </div>
 
@@ -74,11 +74,11 @@
         <div class="card">
             <div class="card-header"><strong><i class="fas fa-file-pdf"></i> Pratinjau Blok Tanda Tangan di Cetakan PDF</strong></div>
             <div class="card-body">
-                <div style="background:#FFFFFF;border:1px solid #E4E7EC;border-radius:10px;padding:18px;font-size:12px">
+                <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;font-size:12px">
                     @include('guru.pm.pdf._ttd', ['sekolah' => $sekolah, 'guru' => $guru])
                 </div>
 
-                <div style="margin-top:14px;padding:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;font-size:12px;color:#475467;line-height:1.5">
+                <div style="margin-top:14px;padding:12px;background:var(--surface-subtle);border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.5">
                     <strong>Status Aset Sekolah:</strong>
                     <ul style="margin:6px 0 0;padding-left:18px">
                         <li>TTD Kepala Sekolah: <strong>{{ $preview['ttd_kepsek_uri'] ? 'Sudah terpasang' : 'Belum diunggah oleh Admin' }}</strong></li>

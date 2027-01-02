@@ -30,7 +30,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+                    <div class="guru-form-grid-2" style="gap:10px;margin-bottom:12px">
                         <div>
                             <label for="fld-guru-tp-fase" class="form-label">Fase</label>
                             @php

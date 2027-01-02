@@ -32,30 +32,30 @@
     @endif
 
     {{-- Ringkasan Efektif --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:16px">
         <div class="card">
             <div class="card-body" style="padding:14px">
-                <div style="font-size:12px;color:#667085;font-weight:600">Semester 1 (Ganjil) · {{ $tahunAjaran }}</div>
-                <div style="font-size:20px;font-weight:700;color:#101828;margin-top:4px">{{ $sem1['total_efektif'] }} Minggu Efektif</div>
-                <div style="font-size:12px;color:#475467;margin-top:2px">
+                <div style="font-size:12px;color:var(--muted);font-weight:600">Semester 1 (Ganjil) · {{ $tahunAjaran }}</div>
+                <div style="font-size:20px;font-weight:700;color:var(--text);margin-top:4px">{{ $sem1['total_efektif'] }} Minggu Efektif</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">
                     Total {{ $sem1['total_minggu'] }} mgg · Tidak efektif {{ $sem1['total_tidak_efektif'] }} mgg · {{ $sem1['total_hari_efektif'] }} hari efektif
                 </div>
             </div>
         </div>
         <div class="card">
             <div class="card-body" style="padding:14px">
-                <div style="font-size:12px;color:#667085;font-weight:600">Semester 2 (Genap) · {{ $tahunAjaran }}</div>
-                <div style="font-size:20px;font-weight:700;color:#101828;margin-top:4px">{{ $sem2['total_efektif'] }} Minggu Efektif</div>
-                <div style="font-size:12px;color:#475467;margin-top:2px">
+                <div style="font-size:12px;color:var(--muted);font-weight:600">Semester 2 (Genap) · {{ $tahunAjaran }}</div>
+                <div style="font-size:20px;font-weight:700;color:var(--text);margin-top:4px">{{ $sem2['total_efektif'] }} Minggu Efektif</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">
                     Total {{ $sem2['total_minggu'] }} mgg · Tidak efektif {{ $sem2['total_tidak_efektif'] }} mgg · {{ $sem2['total_hari_efektif'] }} hari efektif
                 </div>
             </div>
         </div>
         <div class="card">
             <div class="card-body" style="padding:14px">
-                <div style="font-size:12px;color:#667085;font-weight:600">Total 1 Tahun Ajaran</div>
-                <div style="font-size:20px;font-weight:700;color:#101828;margin-top:4px">{{ $sem1['total_efektif'] + $sem2['total_efektif'] }} Minggu Efektif</div>
-                <div style="font-size:12px;color:#475467;margin-top:2px">
+                <div style="font-size:12px;color:var(--muted);font-weight:600">Total 1 Tahun Ajaran</div>
+                <div style="font-size:20px;font-weight:700;color:var(--text);margin-top:4px">{{ $sem1['total_efektif'] + $sem2['total_efektif'] }} Minggu Efektif</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px">
                     {{ $sem1['total_hari_efektif'] + $sem2['total_hari_efektif'] }} hari efektif · {{ $hariLibur->count() }} agenda libur tercatat
                 </div>
             </div>
@@ -143,7 +143,7 @@
                 </div>
             </div>
             @if($canEdit ?? false)
-                <div class="card-body" style="border-top:1px solid #EAECF0;display:flex;justify-content:flex-end">
+                <div class="card-body" style="border-top:1px solid var(--line);display:flex;justify-content:flex-end">
                     <button type="submit" class="btn"><i class="fas fa-save"></i> Simpan Kalender Pendidikan</button>
                 </div>
             @endif
@@ -151,7 +151,7 @@
     </div>
 
     {{-- Hari Libur & Kegiatan Sekolah --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px">
         @if($canEdit ?? false)
         <div class="card">
             <div class="card-header"><strong><i class="fas fa-calendar-times"></i> Tambah Hari Libur / Non-Efektif</strong></div>
@@ -164,7 +164,7 @@
                         <input id="fld-pm-kalender-nama" type="text" name="nama" required placeholder="Misal: Libur Semester 1 / Hari Kemerdekaan RI"
                                style="width:100%;padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
                     </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div class="guru-form-grid-2" style="gap:8px">
                         <div>
                             <label for="fld-pm-kalender-tanggal-mulai" style="font-size:12px;font-weight:600">Tanggal Mulai *</label>
                             <input id="fld-pm-kalender-tanggal-mulai" type="date" name="tanggal_mulai" required
@@ -201,7 +201,7 @@
             <div class="card-header"><strong>Daftar Hari Libur ({{ $hariLibur->count() }})</strong></div>
             <div class="card-body" style="padding:0">
                 @if($hariLibur->isEmpty())
-                    <div style="padding:28px;text-align:center;color:#667085;font-size:13px">
+                    <div style="padding:28px;text-align:center;color:var(--muted);font-size:13px">
                         Belum ada hari libur khusus yang dicatat untuk tahun ajaran {{ $tahunAjaran }}.
                     </div>
                 @else

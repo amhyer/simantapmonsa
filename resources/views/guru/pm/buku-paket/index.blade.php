@@ -21,7 +21,7 @@
     <div class="card" style="margin-bottom:16px">
         <div class="card-body" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-                <span style="font-size:12px;font-weight:700;color:#667085;margin-right:4px">KELAS:</span>
+                <span style="font-size:12px;font-weight:700;color:var(--muted);margin-right:4px">KELAS:</span>
                 @foreach(($pmAllowedTingkat ?? \App\Support\SchoolLevel::allowedTingkatForUser(auth()->user())) as $t)
                     <a href="{{ route('guru.pm.buku-paket.index', ['tingkat' => $t, 'mapel' => $mapelAktif]) }}"
                        class="btn btn-sm {{ $tingkat === $t ? '' : 'btn-ghost' }}">Kelas {{ $t }}</a>
@@ -38,7 +38,7 @@
         </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px">
         {{-- Form Buku Paket --}}
         <div class="card">
             <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -117,7 +117,7 @@
                                 <tr>
                                     <td style="font-weight:600">
                                         <a href="{{ route('guru.pm.buku-paket.index', ['tingkat' => $tingkat, 'mapel' => $m->nama]) }}"
-                                           style="color:#101828;text-decoration:none">
+                                           style="color:var(--text);text-decoration:none">
                                             {{ $m->nama }}
                                         </a>
                                     </td>

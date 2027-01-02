@@ -26,7 +26,7 @@
     <div class="card" style="margin-bottom:16px">
         <div class="card-body" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-                <span style="font-size:12px;font-weight:700;color:#667085;margin-right:4px">KELAS:</span>
+                <span style="font-size:12px;font-weight:700;color:var(--muted);margin-right:4px">KELAS:</span>
                 @foreach(($pmAllowedTingkat ?? \App\Support\SchoolLevel::allowedTingkatForUser(auth()->user())) as $t)
                     <a href="{{ route('guru.pm.prota.index', ['tahun_ajaran' => $tahunAjaran, 'tingkat' => $t, 'mapel' => $mapelAktif]) }}"
                        class="btn btn-sm {{ $tingkat === $t ? '' : 'btn-ghost' }}">Kelas {{ $t }}</a>
@@ -47,21 +47,21 @@
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px">
         <div class="card">
             <div class="card-body" style="padding:12px">
-                <div style="font-size:12px;color:#667085;font-weight:600">Semester 1 · JP Tersedia</div>
-                <div style="font-size:20px;font-weight:700;color:#101828">{{ $sem1['jp_tersedia'] }} JP</div>
-                <div style="font-size:12px;color:#475467">{{ $sem1['total_efektif'] }} mgg efektif × {{ $jpPerMinggu }} JP/mgg · Prota: <strong>{{ $totalJpSem1 }} JP</strong></div>
+                <div style="font-size:12px;color:var(--muted);font-weight:600">Semester 1 · JP Tersedia</div>
+                <div style="font-size:20px;font-weight:700;color:var(--text)">{{ $sem1['jp_tersedia'] }} JP</div>
+                <div style="font-size:12px;color:var(--muted)">{{ $sem1['total_efektif'] }} mgg efektif × {{ $jpPerMinggu }} JP/mgg · Prota: <strong>{{ $totalJpSem1 }} JP</strong></div>
             </div>
         </div>
         <div class="card">
             <div class="card-body" style="padding:12px">
-                <div style="font-size:12px;color:#667085;font-weight:600">Semester 2 · JP Tersedia</div>
-                <div style="font-size:20px;font-weight:700;color:#101828">{{ $sem2['jp_tersedia'] }} JP</div>
-                <div style="font-size:12px;color:#475467">{{ $sem2['total_efektif'] }} mgg efektif × {{ $jpPerMinggu }} JP/mgg · Prota: <strong>{{ $totalJpSem2 }} JP</strong></div>
+                <div style="font-size:12px;color:var(--muted);font-weight:600">Semester 2 · JP Tersedia</div>
+                <div style="font-size:20px;font-weight:700;color:var(--text)">{{ $sem2['jp_tersedia'] }} JP</div>
+                <div style="font-size:12px;color:var(--muted)">{{ $sem2['total_efektif'] }} mgg efektif × {{ $jpPerMinggu }} JP/mgg · Prota: <strong>{{ $totalJpSem2 }} JP</strong></div>
             </div>
         </div>
         <div class="card">
             <div class="card-body" style="padding:12px">
-                <div style="font-size:12px;color:#667085;font-weight:600">Sesuaikan JP / Minggu</div>
+                <div style="font-size:12px;color:var(--muted);font-weight:600">Sesuaikan JP / Minggu</div>
                 <form method="GET" action="{{ route('guru.pm.prota.index') }}" style="display:flex;gap:6px;margin-top:6px">
                     <input type="hidden" name="tahun_ajaran" value="{{ $tahunAjaran }}">
                     <input type="hidden" name="tingkat" value="{{ $tingkat }}">
@@ -202,7 +202,7 @@
                     </table>
                 </div>
             </div>
-            <div class="card-body" style="border-top:1px solid #EAECF0;display:flex;justify-content:space-between;align-items:center">
+            <div class="card-body" style="border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
                 <a href="{{ route('guru.pm.prosem.index', ['tahun_ajaran' => $tahunAjaran, 'tingkat' => $tingkat, 'mapel' => $mapelAktif]) }}"
                    class="btn btn-sm btn-ghost">
                     Lanjut ke Program Semester <i class="fas fa-arrow-right"></i>

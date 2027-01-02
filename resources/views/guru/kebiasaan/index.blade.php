@@ -50,8 +50,8 @@
 
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:end">
         <div>
-            <label style="font-weight:600;font-size:13px;display:block;margin-bottom:4px" for="filterTanggal">Filter Tanggal</label>
-            <input type="date" id="filterTanggal" value="{{ $tanggalFilter }}" max="{{ date('Y-m-d') }}" onchange="window.location.href='?tanggal='+this.value" style="padding:8px 12px;border:1px solid var(--line);border-radius:8px">
+            <label class="form-label" for="filterTanggal">Filter Tanggal</label>
+            <input type="date" id="filterTanggal" class="form-control" value="{{ $tanggalFilter }}" max="{{ date('Y-m-d') }}" onchange="window.location.href='?tanggal='+encodeURIComponent(this.value)">
         </div>
     </div>
 
@@ -65,18 +65,18 @@
                 <span class="tag tag-primary">{{ count($data) }} laporan</span>
             </div>
             <div class="card-body tight">
-                <div class="table-wrapper">
+                <div class="table-wrapper" role="region" aria-label="Laporan 7 Kebiasaan {{ $tanggal }}" tabindex="0">
                     <table>
                         <thead>
                             <tr>
                                 <th>Siswa</th>
-                                <th style="text-align:center">🌅 Bangun Pagi</th>
-                                <th style="text-align:center">🕋 Beribadah</th>
-                                <th style="text-align:center">🏃 Olahraga</th>
-                                <th style="text-align:center">🍎 Makan Sehat</th>
-                                <th style="text-align:center">📖 Belajar</th>
-                                <th style="text-align:center">🤝 Bermasyarakat</th>
-                                <th style="text-align:center">🌙 Tidur Cepat</th>
+                                <th style="text-align:center"><i class="fas fa-sun" aria-hidden="true"></i> Bangun Pagi</th>
+                                <th style="text-align:center"><i class="fas fa-hands-praying" aria-hidden="true"></i> Beribadah</th>
+                                <th style="text-align:center"><i class="fas fa-person-running" aria-hidden="true"></i> Olahraga</th>
+                                <th style="text-align:center"><i class="fas fa-apple-whole" aria-hidden="true"></i> Makan Sehat</th>
+                                <th style="text-align:center"><i class="fas fa-book-open" aria-hidden="true"></i> Belajar</th>
+                                <th style="text-align:center"><i class="fas fa-handshake" aria-hidden="true"></i> Bermasyarakat</th>
+                                <th style="text-align:center"><i class="fas fa-moon" aria-hidden="true"></i> Tidur Cepat</th>
                                 <th style="text-align:right">Rata-rata</th>
                                 <th>Catatan</th>
                                 <th style="text-align:right">Aksi</th>
@@ -152,7 +152,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="empty-state">
-                    <div class="icon">📋</div>
+                    <div class="icon" style="color:var(--navy)"><i class="fas fa-clipboard-list"></i></div>
                     <h4>Belum ada laporan kebiasaan</h4>
                     <p>Laporan dari orang tua akan muncul di sini.</p>
                 </div>

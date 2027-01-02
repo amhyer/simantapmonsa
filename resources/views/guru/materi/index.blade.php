@@ -27,7 +27,7 @@
                         <span class="tag tag-gold">{{ $m->mata_pelajaran }}</span>
                     </div>
                     <div class="card-body">
-                        <div style="font-size:12.5px;color:#667085;margin-bottom:10px">
+                        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">
                             {{ \Carbon\Carbon::parse($m->tanggal)->translatedFormat('l, d F Y') }} · Kelas {{ $m->kelas }}
                         </div>
 
@@ -43,7 +43,7 @@
 
                         @if($m->dimensi)
                             <div style="margin-bottom:12px">
-                                <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085;font-weight:700;margin-bottom:6px">Dimensi Profil Lulusan</div>
+                                <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700;margin-bottom:6px">Dimensi Profil Lulusan</div>
                                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                                     @foreach($m->dimensi as $d)
                                         <span class="tag tag-gold">{{ $dimensiList[$d] ?? $d }}</span>
@@ -56,7 +56,7 @@
                             <b>Tujuan pembelajaran</b><br>{{ $m->tujuan_pembelajaran }}
                         </div>
 
-                        <div style="font-size:14px;color:#344054;max-height:110px;overflow:hidden;position:relative">
+                        <div style="font-size:14px;color:var(--text);max-height:110px;overflow:hidden;position:relative">
                             {{ Str::limit($m->materi_pokok, 200) }}
                         </div>
 
@@ -72,7 +72,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="empty">
-                    <div class="icon">📚</div>
+                    <div class="icon" style="color:var(--navy)"><i class="fas fa-book-open"></i></div>
                     <b>Belum ada materi ajar</b>
                     <div>Susun materi agar siswa dapat membacanya.</div>
                     <div style="margin-top:14px"><a href="{{ route('guru.materi.create') }}" class="btn">+ Tambah materi</a></div>

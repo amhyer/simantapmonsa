@@ -21,7 +21,7 @@
     @include('guru.pm._nav')
 
     {{-- Form Tambah Manual & Rancang dengan AI --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-bottom:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:16px">
         <div class="card">
             <div class="card-header"><strong><i class="fas fa-plus-circle"></i> Tambah Kegiatan Kokurikuler</strong></div>
             <div class="card-body">
@@ -58,14 +58,14 @@
                         <div id="lbl-koku-dimensi" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Dimensi Profil Lulusan (8 Dimensi)</div>
                         <div role="group" aria-labelledby="lbl-koku-dimensi" style="display:flex;flex-wrap:wrap;gap:6px">
                             @foreach($dimensiList as $dim)
-                                <label style="font-size:12px;display:flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid #E4E7EC;border-radius:6px">
+                                <label style="font-size:12px;display:flex;align-items:center;gap:4px;padding:3px 7px;border:1px solid var(--line);border-radius:6px">
                                     <input type="checkbox" name="dimensi_profil[]" value="{{ $dim }}">
                                     {{ $dim }}
                                 </label>
                             @endforeach
                         </div>
                     </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div class="guru-form-grid-2" style="gap:8px">
                         <div>
                             <label for="fld-pm-kokurikuler-tanggal-mulai" style="font-size:12px;font-weight:600">Tanggal Mulai</label>
                             <input id="fld-pm-kokurikuler-tanggal-mulai" type="date" name="tanggal_mulai" style="width:100%;padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
@@ -82,7 +82,7 @@
                         <textarea id="fld-koku-rangkaian" name="rangkaian_kegiatan" aria-label="Rangkaian tahapan kegiatan" rows="2" placeholder="Rangkaian tahapan kegiatan..."
                                   style="width:100%;padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px"></textarea>
                     </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div class="guru-form-grid-2" style="gap:8px">
                         <div>
                             <label for="fld-pm-kokurikuler-mitra" style="font-size:12px;font-weight:600">Mitra / Kolaborator</label>
                             <input id="fld-pm-kokurikuler-mitra" type="text" name="mitra" placeholder="Orang tua, puskesmas, dll."
@@ -129,7 +129,7 @@
                                   style="width:100%;padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px"></textarea>
                     </div>
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                        <small style="color:#667085">Otomatis menyusun dimensi, tujuan, tahapan, mitra & refleksi.</small>
+                        <small style="color:var(--muted)">Otomatis menyusun dimensi, tujuan, tahapan, mitra & refleksi.</small>
                         <button type="submit" class="btn btn-sm" {{ !$aiQuota['configured'] ? 'disabled' : '' }}>
                             <i class="fas fa-sparkles"></i> Rancang dengan AI
                         </button>
@@ -143,11 +143,11 @@
     <div class="card">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
             <strong>Daftar Kegiatan Kokurikuler ({{ $tahunAjaran }})</strong>
-            <span style="font-size:12px;color:#667085">Total {{ $list->total() }} kegiatan</span>
+            <span style="font-size:12px;color:var(--muted)">Total {{ $list->total() }} kegiatan</span>
         </div>
         <div class="card-body" style="padding:0">
             @if($list->isEmpty())
-                <div style="padding:32px;text-align:center;color:#667085">
+                <div style="padding:32px;text-align:center;color:var(--muted)">
                     Belum ada kegiatan Kokurikuler. Tambahkan manual atau klik <strong>Rancang dengan AI</strong>.
                 </div>
             @else
@@ -172,7 +172,7 @@
                                     <td>
                                         <div style="font-weight:600">{{ $item->tema_judul }}</div>
                                         @if($item->tujuan)
-                                            <div style="font-size:12px;color:#667085;margin-top:2px">{{ \Illuminate\Support\Str::limit($item->tujuan, 100) }}</div>
+                                            <div style="font-size:12px;color:var(--muted);margin-top:2px">{{ \Illuminate\Support\Str::limit($item->tujuan, 100) }}</div>
                                         @endif
                                     </td>
                                     <td style="font-size:12px">{{ $item->bentukLabel() }}</td>
@@ -234,7 +234,7 @@
                             @foreach($bentukLabels as $kode => $label)<option value="{{ $kode }}">{{ $label }}</option>@endforeach
                         </select>
                     </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div class="guru-form-grid-2" style="gap:8px">
                         <div>
                             <label style="font-size:12px;font-weight:600" for="editKokuMulai">Tanggal Mulai</label>
                             <input type="date" id="editKokuMulai" name="tanggal_mulai" style="width:100%;padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
@@ -252,7 +252,7 @@
                         <label style="font-size:12px;font-weight:600" for="editKokuRangkaian">Rangkaian Kegiatan</label>
                         <textarea id="editKokuRangkaian" name="rangkaian_kegiatan" rows="3" style="width:100%;padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px"></textarea>
                     </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div class="guru-form-grid-2" style="gap:8px">
                         <div>
                             <label style="font-size:12px;font-weight:600" for="editKokuMitra">Mitra</label>
                             <input type="text" id="editKokuMitra" name="mitra" style="width:100%;padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">

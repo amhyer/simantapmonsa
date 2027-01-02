@@ -202,7 +202,7 @@
                 </div>
             @else
                 <div class="empty-state">
-                    <div class="icon">📊</div>
+                    <div class="icon" style="color:var(--navy)"><i class="fas fa-chart-bar"></i></div>
                     <h4>Belum ada data</h4>
                     <p>Input penilaian dimensi pada menu Profil Lulusan terlebih dahulu.</p>
                 </div>

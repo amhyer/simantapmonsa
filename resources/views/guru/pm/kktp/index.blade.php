@@ -27,7 +27,7 @@
     <div class="card" style="margin-bottom:16px">
         <div class="card-body" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-                <span style="font-size:12px;font-weight:700;color:#667085;margin-right:4px">KELAS:</span>
+                <span style="font-size:12px;font-weight:700;color:var(--muted);margin-right:4px">KELAS:</span>
                 @foreach(($pmAllowedTingkat ?? \App\Support\SchoolLevel::allowedTingkatForUser(auth()->user())) as $t)
                     <a href="{{ route('guru.pm.kktp.index', ['tingkat' => $t, 'mapel' => $mapelAktif]) }}"
                        class="btn btn-sm {{ $tingkat === $t ? '' : 'btn-ghost' }}">Kelas {{ $t }}</a>
@@ -99,7 +99,7 @@
     <div class="card">
         <div class="card-header"><strong>Kriteria Ketercapaian per Tujuan Pembelajaran</strong></div>
         @if($tpList->isEmpty())
-            <div class="card-body" style="text-align:center;color:#667085;padding:32px">
+            <div class="card-body" style="text-align:center;color:var(--muted);padding:32px">
                 Belum ada TP untuk <strong>{{ $mapelAktif }}</strong> Fase {{ $fase }}.
                 <div style="margin-top:10px">
                     <a href="{{ route('guru.pm.tp.index', ['mapel' => $mapelAktif, 'fase' => $fase]) }}" class="btn btn-sm">
@@ -128,7 +128,7 @@
                                         <td style="font-size:13px;line-height:1.4">
                                             @if($tp->kode_tp)<code>{{ $tp->kode_tp }}</code> @endif
                                             <strong>{{ $tp->elemen }}</strong>
-                                            <div style="margin-top:3px;color:#344054">{{ $tp->deskripsi }}</div>
+                                            <div style="margin-top:3px;color:var(--text)">{{ $tp->deskripsi }}</div>
                                         </td>
                                         <td>
                                             <select name="items[{{ $tp->id }}][pendekatan]"
@@ -156,7 +156,7 @@
                         </table>
                     </div>
                 </div>
-                <div class="card-body" style="border-top:1px solid #EAECF0;display:flex;justify-content:flex-end">
+                <div class="card-body" style="border-top:1px solid var(--line);display:flex;justify-content:flex-end">
                     <button type="submit" class="btn"><i class="fas fa-save"></i> Simpan KKTP per TP</button>
                 </div>
             </form>

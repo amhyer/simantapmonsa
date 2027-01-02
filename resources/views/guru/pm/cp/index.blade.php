@@ -39,7 +39,7 @@
                 <input type="file" name="file_excel" accept=".xlsx,.xls,.csv" required
                        style="padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px">
                 <button type="submit" class="btn btn-sm"><i class="fas fa-upload"></i> Mulai Import</button>
-                <small style="color:#667085">Kolom: <code>No | Mata Pelajaran | Fase | Elemen | Capaian Pembelajaran</code> (sama dengan format Export Excel).</small>
+                <small style="color:var(--muted)">Kolom: <code>No | Mata Pelajaran | Fase | Elemen | Capaian Pembelajaran</code> (sama dengan format Export Excel).</small>
             </form>
         </div>
     </div>
@@ -71,7 +71,7 @@
     </div>
 
     {{-- Form Tambah Manual & Susun dengan AI --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-bottom:16px">
         <div class="card">
             <div class="card-header"><strong><i class="fas fa-plus-circle"></i> Tambah Capaian Pembelajaran</strong></div>
             <div class="card-body">
@@ -148,7 +148,7 @@
                                   style="width:100%;padding:7px 10px;border:1px solid #D0D5DD;border-radius:8px;font-size:13px"></textarea>
                     </div>
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                        <small style="color:#667085">Menghasilkan draf CP per elemen yang dapat Anda sunting.</small>
+                        <small style="color:var(--muted)">Menghasilkan draf CP per elemen yang dapat Anda sunting.</small>
                         <button type="submit" class="btn btn-sm" {{ !$aiQuota['configured'] ? 'disabled' : '' }}>
                             <i class="fas fa-sparkles"></i> Susun dengan AI
                         </button>
@@ -162,11 +162,11 @@
     <div class="card">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
             <strong>Daftar Capaian Pembelajaran</strong>
-            <span style="font-size:12px;color:#667085">Total {{ $cpList->total() }} CP</span>
+            <span style="font-size:12px;color:var(--muted)">Total {{ $cpList->total() }} CP</span>
         </div>
         <div class="card-body" style="padding:0">
             @if($cpList->isEmpty())
-                <div style="padding:32px;text-align:center;color:#667085">
+                <div style="padding:32px;text-align:center;color:var(--muted)">
                     Belum ada data Capaian Pembelajaran. Tambahkan secara manual atau gunakan tombol <strong>Susun dengan AI</strong> di atas.
                 </div>
             @else

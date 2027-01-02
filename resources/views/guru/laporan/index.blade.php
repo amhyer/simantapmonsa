@@ -13,16 +13,18 @@
     <a href="{{ route('guru.laporan.pdf', array_filter(['kelas' => $kelasFilter, 'semester_id' => $semesterId, 'mata_pelajaran' => $mapelFilter])) }}" class="btn btn-primary btn-sm" target="_blank">
         <i class="fas fa-file-pdf" style="margin-right:6px"></i>Download PDF
     </a>
-    <button onclick="window.print()" class="btn btn-ghost btn-sm"><i class="fas fa-print" style="margin-right:6px"></i>Cetak</button>
+    <button type="button" onclick="window.print()" class="btn btn-ghost btn-sm"><i class="fas fa-print" style="margin-right:6px"></i>Cetak</button>
 @endsection
 
 @section('content')
+    <div class="guru-laporan-print">
+    @php $kkmGuru = (int) getKKM(auth()->id()); @endphp
     <form method="GET" action="{{ route('guru.laporan.index') }}" style="margin-bottom:20px">
         <div class="card">
             <div class="card-body" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
                 <div style="flex:1;min-width:150px">
-                    <label for="fld-guru-laporan-kelas" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px;color:#667085">Kelas</label>
-                    <select id="fld-guru-laporan-kelas" name="kelas" onchange="this.form.submit()" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px;font-size:13px">
+                    <label class="form-label" for="fld-guru-laporan-kelas">Kelas</label>
+                    <select id="fld-guru-laporan-kelas" name="kelas" onchange="this.form.submit()" class="form-control w-100">
                         <option value="">Semua Kelas</option>
                         @foreach($allKelas as $k)
                             <option value="{{ $k }}" {{ $kelasFilter == $k ? 'selected' : '' }}>{{ $k }}</option>
@@ -30,8 +32,8 @@
                     </select>
                 </div>
                 <div style="flex:1;min-width:150px">
-                    <label for="fld-guru-laporan-semester-id" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px;color:#667085">Semester</label>
-                    <select id="fld-guru-laporan-semester-id" name="semester_id" onchange="this.form.submit()" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px;font-size:13px">
+                    <label class="form-label" for="fld-guru-laporan-semester-id">Semester</label>
+                    <select id="fld-guru-laporan-semester-id" name="semester_id" onchange="this.form.submit()" class="form-control w-100">
                         <option value="">Semua Semester</option>
                         @foreach($allSemesters as $s)
                             <option value="{{ $s->id }}" {{ $semesterId == $s->id ? 'selected' : '' }}>{{ $s->nama_semester ?? $s->id }}</option>
@@ -39,8 +41,8 @@
                     </select>
                 </div>
                 <div style="flex:1;min-width:150px">
-                    <label for="fld-guru-laporan-mata-pelajaran" style="font-weight:600;font-size:12px;display:block;margin-bottom:4px;color:#667085">Mata Pelajaran</label>
-                    <select id="fld-guru-laporan-mata-pelajaran" name="mata_pelajaran" onchange="this.form.submit()" style="width:100%;padding:8px 12px;border:1px solid #E4E7EC;border-radius:8px;font-size:13px">
+                    <label class="form-label" for="fld-guru-laporan-mata-pelajaran">Mata Pelajaran</label>
+                    <select id="fld-guru-laporan-mata-pelajaran" name="mata_pelajaran" onchange="this.form.submit()" class="form-control w-100">
                         <option value="">Semua Mapel</option>
                         @foreach($allMapel as $m)
                             <option value="{{ $m }}" {{ $mapelFilter == $m ? 'selected' : '' }}>{{ $m }}</option>
@@ -63,11 +65,11 @@
             <div class="stat-value">{{ $stats['total_siswa'] }}</div>
             <div class="stat-change">Aktif</div>
         </div>
-        <div class="stat-card {{ $stats['rata_nilai'] >= 70 ? 'ok' : ($stats['rata_nilai'] > 0 ? 'bad' : 'primary') }}">
+        <div class="stat-card {{ $stats['rata_nilai'] >= $kkmGuru ? 'ok' : ($stats['rata_nilai'] > 0 ? 'bad' : 'primary') }}">
             <i class="fas fa-chart-line stat-icon"></i>
             <div class="stat-label">Rata-rata Nilai</div>
             <div class="stat-value">{{ $stats['rata_nilai'] > 0 ? formatAngka($stats['rata_nilai'], 1) : '—' }}</div>
-            <div class="stat-change">KKM: 70</div>
+            <div class="stat-change">KKM: {{ $kkmGuru }}</div>
         </div>
         <div class="stat-card ok">
             <i class="fas fa-check-circle stat-icon"></i>
@@ -113,59 +115,59 @@
         </div>
         <div class="card-body tight">
             @if(count($dataLaporan))
-                <div class="table-wrapper">
+                <div class="table-wrapper" role="region" aria-label="Data Laporan Siswa" tabindex="0">
                     <table style="width:100%;border-collapse:collapse">
                         <thead>
-                            <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
-                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">No</th>
-                                <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Nama Siswa</th>
-                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">NIS</th>
-                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kelas</th>
-                                <th style="padding:11px 14px;text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Nilai Akhir</th>
-                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Predikat</th>
-                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Mapel</th>
-                                <th style="padding:11px 14px;text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Kehadiran</th>
-                                <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Status</th>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Siswa</th>
+                                <th style="text-align:center">NIS</th>
+                                <th style="text-align:center">Kelas</th>
+                                <th style="text-align:right">Nilai Akhir</th>
+                                <th style="text-align:center">Predikat</th>
+                                <th style="text-align:center">Mapel</th>
+                                <th style="text-align:right">Kehadiran</th>
+                                <th style="text-align:center">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($dataLaporan as $i => $data)
                                 <tr>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $i + 1 }}</td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">
+                                    <td>{{ $i + 1 }}</td>
+                                    <td>
                                         <div style="display:flex;align-items:center;gap:11px">
                                             <span class="avatar">{{ substr($data['siswa']->nama_peserta_didik, 0, 2) }}</span>
                                             <b>{{ $data['siswa']->nama_peserta_didik }}</b>
                                         </div>
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $data['siswa']->nis }}</td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">{{ $data['siswa']->kelas }}</td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
-                                        <b style="font-size:15px;{{ ($data['nilai_akhir'] ?? 0) >= 70 ? 'color:var(--ok)' : (($data['nilai_akhir'] ?? 0) > 0 ? 'color:var(--bad)' : '') }}">
+                                    <td style="text-align:center">{{ $data['siswa']->nis }}</td>
+                                    <td style="text-align:center">{{ $data['siswa']->kelas }}</td>
+                                    <td style="text-align:right">
+                                        <b style="font-size:15px;{{ ($data['nilai_akhir'] ?? 0) >= $kkmGuru ? 'color:var(--ok)' : (($data['nilai_akhir'] ?? 0) > 0 ? 'color:var(--bad)' : '') }}">
                                             {{ ($data['nilai_akhir'] ?? 0) > 0 ? formatAngka($data['nilai_akhir'], 1) : '—' }}
                                         </b>
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
+                                    <td style="text-align:center">
                                         @if($data['predikat'])
                                             <span class="tag {{ $data['predikat']['kelas'] }}">{{ $data['predikat']['huruf'] }} · {{ $data['predikat']['label'] }}</span>
                                         @else
                                             <span class="tag tag-mut">—</span>
                                         @endif
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
+                                    <td style="text-align:center">
                                         @if($data['nilai_per_mapel']->count())
-                                            <span style="font-size:12px;color:#667085">{{ $data['nilai_per_mapel']->count() }} mapel</span>
+                                            <span style="font-size:12px;color:var(--muted)">{{ $data['nilai_per_mapel']->count() }} mapel</span>
                                         @else
                                             <span class="tag tag-mut">—</span>
                                         @endif
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
+                                    <td style="text-align:right">
                                         <span style="{{ $data['kehadiran_persen'] >= 90 ? 'color:var(--ok)' : ($data['kehadiran_persen'] >= 75 ? 'color:var(--gold)' : 'color:var(--bad)') }}">
                                             <b>{{ $data['kehadiran_persen'] }}%</b>
                                         </span>
                                     </td>
-                                    <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
-                                        @if(($data['nilai_akhir'] ?? 0) >= 70)
+                                    <td style="text-align:center">
+                                        @if(($data['nilai_akhir'] ?? 0) >= $kkmGuru)
                                             <span class="tag tag-ok">Tuntas</span>
                                         @elseif(($data['nilai_akhir'] ?? 0) > 0)
                                             <span class="tag tag-bad">Belum Tuntas</span>
@@ -184,44 +186,44 @@
                     $detailNilai = $firstLaporan !== null ? ($firstLaporan['nilai_per_mapel'] ?? collect()) : collect();
                 @endphp
                 @if(count($dataLaporan) > 0 && $detailNilai->count() > 0)
-                    <div style="margin-top:20px">
-                        <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--navy)">
-                            <i class="fas fa-layer-group" style="margin-right:6px"></i>Detail Nilai per Mata Pelajaran
+                    <div style="margin-top:20px;padding:0 16px 16px">
+                        <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text)">
+                            <i class="fas fa-layer-group" style="margin-right:6px;color:var(--navy)"></i>Detail Nilai per Mata Pelajaran
                         </h3>
-                        <div class="table-wrapper">
+                        <div class="table-wrapper" role="region" aria-label="Detail Nilai per Mata Pelajaran" tabindex="0">
                             <table style="width:100%;border-collapse:collapse">
                                 <thead>
-                                    <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
-                                        <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">No</th>
-                                        <th style="padding:11px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Nama Siswa</th>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Siswa</th>
                                         @php
                                             $allMapels = collect($dataLaporan)->flatMap(fn($d) => $d['nilai_per_mapel']->pluck('nama'))->unique()->sort()->values();
                                         @endphp
                                         @foreach($allMapels as $m)
-                                            <th style="padding:11px 14px;text-align:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">{{ $m }}</th>
+                                            <th style="text-align:center">{{ $m }}</th>
                                         @endforeach
-                                        <th style="padding:11px 14px;text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#667085">Rata-rata</th>
+                                        <th style="text-align:right">Rata-rata</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach($dataLaporan as $i => $data)
                                         <tr>
-                                            <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC">{{ $i + 1 }}</td>
-                                            <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC"><b>{{ $data['siswa']->nama_peserta_didik }}</b></td>
+                                            <td>{{ $i + 1 }}</td>
+                                            <td><b>{{ $data['siswa']->nama_peserta_didik }}</b></td>
                                             @foreach($allMapels as $m)
                                                 @php
                                                     $mapelData = $data['nilai_per_mapel']->firstWhere('nama', $m);
                                                 @endphp
-                                                <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:center">
+                                                <td style="text-align:center">
                                                     @if($mapelData)
-                                                        <b style="color:{{ $mapelData['rata_rata'] >= 70 ? 'var(--ok)' : 'var(--bad)' }}">{{ $mapelData['rata_rata'] }}</b>
-                                                        <span style="font-size:10px;color:#667085"> ({{ $mapelData['predikat'] }})</span>
+                                                        <b style="color:{{ $mapelData['rata_rata'] >= $kkmGuru ? 'var(--ok)' : 'var(--bad)' }}">{{ $mapelData['rata_rata'] }}</b>
+                                                        <span style="font-size:10.5px;color:var(--muted)"> ({{ $mapelData['predikat'] }})</span>
                                                     @else
-                                                        <span style="color:#999">—</span>
+                                                        <span style="color:var(--muted)">—</span>
                                                     @endif
                                                 </td>
                                             @endforeach
-                                            <td style="padding:11px 14px;border-bottom:1px solid #E4E7EC;text-align:right">
+                                            <td style="text-align:right">
                                                 <b style="font-size:14px">{{ formatAngka($data['nilai_akhir'], 1) }}</b>
                                             </td>
                                         </tr>
@@ -232,19 +234,21 @@
                     </div>
                 @endif
             @else
-                <div class="empty">
-                    <div class="icon">🖨️</div>
-                    <b>Belum ada data laporan</b>
-                    <div>Masukkan nilai siswa untuk melihat laporan.</div>
+                <div class="empty-state">
+                    <div class="icon" style="color:var(--navy)"><i class="fas fa-print"></i></div>
+                    <h4>Belum ada data laporan</h4>
+                    <p>Masukkan nilai siswa untuk melihat laporan.</p>
                 </div>
             @endif
         </div>
+    </div>
     </div>
 
     @push('scripts')
     @vite('resources/js/charts.js')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            const kkm = {{ $kkmGuru }};
             const predikatLabels = ['A', 'B', 'C', 'D'];
             const predikatValues = [
                 {{ $predikatDistribusi['A'] }},
@@ -299,13 +303,13 @@
                         datasets: [{
                             label: 'Rata-rata',
                             data: mapelValues,
-                            backgroundColor: mapelValues.map(v => v >= 70 ? 'rgba(18,128,92,0.75)' : 'rgba(180,35,24,0.75)'),
-                            borderColor: mapelValues.map(v => v >= 70 ? '#12805C' : getComputedStyle(document.documentElement).getPropertyValue('--bad').trim()),
+                            backgroundColor: mapelValues.map(v => v >= kkm ? 'rgba(18,128,92,0.75)' : 'rgba(180,35,24,0.75)'),
+                            borderColor: mapelValues.map(v => v >= kkm ? '#12805C' : getComputedStyle(document.documentElement).getPropertyValue('--bad').trim()),
                             borderWidth: 1.5,
                             borderRadius: 6
                         }, {
                             label: 'KKM',
-                            data: Array(mapelLabels.length).fill(70),
+                            data: Array(mapelLabels.length).fill(kkm),
                             type: 'line',
                             borderColor: '#B8860B',
                             borderDash: [6, 4],
@@ -327,21 +331,5 @@
             @endif
         });
     </script>
-    <style>
-        @media print {
-            .sidebar, .topbar, .sidebar-overlay, .toast-container,
-            [onclick*="print"], .btn, form, .card-header .tag { display: none !important; }
-            .main-content { margin-left: 0 !important; }
-            .page-content { padding: 0 !important; }
-            .card { break-inside: avoid; box-shadow: none !important; border: 1px solid #ddd !important; margin-bottom: 12px !important; }
-            .grid { display: block !important; }
-            .grid .card, .grid .stat-card { margin-bottom: 12px !important; }
-            .stat-card { border: 1px solid #ddd !important; box-shadow: none !important; }
-            body { font-size: 11px !important; }
-            .chart-container { page-break-inside: avoid; }
-            table { page-break-inside: auto; }
-            tr { page-break-inside: avoid; }
-        }
-    </style>
     @endpush
 @endsection

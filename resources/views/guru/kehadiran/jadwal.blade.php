@@ -17,8 +17,8 @@
                 </button>
             </form>
         @endif
-        <a href="{{ route('guru.kehadiran.kartu-kelas', $jadwal) }}" class="btn btn-ghost btn-sm">🪪 Cetak Kartu Kelas</a>
-        <a href="{{ route('guru.kehadiran.index') }}" class="btn btn-ghost btn-sm">← Kembali</a>
+        <a href="{{ route('guru.kehadiran.kartu-kelas', $jadwal) }}" class="btn btn-ghost btn-sm"><i class="fas fa-id-card"></i> Cetak Kartu Kelas</a>
+        <a href="{{ route('guru.kehadiran.index') }}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> Kembali</a>
     </div>
 @endsection
 
@@ -43,27 +43,27 @@
     </div>
 
     <div class="card" style="margin-bottom:16px">
-        <div class="card-header"><h3>📷 Pemindai Kartu Identitas Siswa</h3></div>
+        <div class="card-header"><h3><i class="fas fa-qrcode" style="margin-right:8px;color:var(--navy)"></i>Pemindai Kartu Identitas Siswa</h3></div>
         <div class="card-body">
             <div data-presensi-qr data-mode="attendance" data-endpoint="{{ route('guru.kehadiran.scan', $jadwal) }}" data-can-record="{{ $canRecordAttendance ? 'true' : 'false' }}">
                 <div data-qr-reader style="width:100%;max-width:520px;margin:4px auto 12px"></div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                    <button type="button" class="btn btn-sm" data-qr-start @disabled(!$canRecordAttendance)>📷 Aktifkan kamera</button>
+                    <button type="button" class="btn btn-sm btn-primary" data-qr-start @disabled(!$canRecordAttendance)><i class="fas fa-camera"></i> Aktifkan kamera</button>
                     <button type="button" class="btn btn-ghost btn-sm" data-qr-switch hidden>Ganti kamera</button>
                     <button type="button" class="btn btn-ghost btn-sm" data-qr-stop disabled>Hentikan kamera</button>
-                    <input type="text" data-qr-payload autocomplete="off" @disabled(!$canRecordAttendance) placeholder="Atau scan QR kartu siswa dengan scanner USB" style="flex:1;min-width:220px">
+                    <input type="text" class="form-control" data-qr-payload autocomplete="off" @disabled(!$canRecordAttendance) placeholder="Atau scan QR kartu siswa dengan scanner USB" style="flex:1;min-width:220px">
                     <button type="button" class="btn btn-ghost btn-sm" data-qr-submit-manual @disabled(!$canRecordAttendance)>Catat QR</button>
                 </div>
-                <div data-qr-feedback role="status" aria-live="polite" style="margin-top:10px;padding:10px;border-radius:8px;background:#F2F4F7" data-kind="info">Arahkan Kartu Identitas Siswa ke kamera atau gunakan pemindai QR USB.</div>
-                <p style="margin:8px 0 0;color:#667085;font-size:12px">Scan terakhir: <strong data-latest-scan>Belum ada</strong></p>
+                <div data-qr-feedback role="status" aria-live="polite" class="guru-surface-box" style="margin-top:10px" data-kind="info">Arahkan Kartu Identitas Siswa ke kamera atau gunakan pemindai QR USB.</div>
+                <p style="margin:8px 0 0;color:var(--muted);font-size:12px">Scan terakhir: <strong data-latest-scan>Belum ada</strong></p>
             </div>
         </div>
     </div>
 
     <div class="card">
-        <div class="card-header"><h3>Daftar Siswa dan Status</h3><span class="tag tag-primary">{{ \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') }}</span></div>
+        <div class="card-header"><h3><i class="fas fa-users" style="margin-right:8px;color:var(--navy)"></i>Daftar Siswa dan Status</h3><span class="tag tag-primary">{{ \Carbon\Carbon::parse($tanggal)->translatedFormat('d F Y') }}</span></div>
         <div class="card-body tight">
-            <div class="table-wrapper"><table>
+            <div class="table-wrapper" role="region" aria-label="Daftar Siswa dan Status Kehadiran" tabindex="0"><table>
                 <thead>
                     <tr>
                         <th>Siswa &amp; Kartu</th>

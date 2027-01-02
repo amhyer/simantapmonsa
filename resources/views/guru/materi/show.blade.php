@@ -17,7 +17,7 @@
 @section('content')
     <div class="card" style="margin-bottom:16px">
         <div class="card-body">
-            <div style="font-size:12.5px;color:#667085;margin-bottom:12px">
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">
                 {{ \Carbon\Carbon::parse($materi->tanggal)->translatedFormat('l, d F Y') }} · Oleh {{ $materi->nama_guru }}
             </div>
             <div class="note" style="margin-bottom:16px">
@@ -26,7 +26,7 @@
             <div style="font-size:15px;line-height:1.7;white-space:pre-wrap">{{ $materi->materi_pokok }}</div>
             @if($materi->tautan_sumber)
                 <div style="margin-top:16px">
-                    <a href="{{ $materi->tautan_sumber }}" target="_blank" class="btn btn-gold btn-sm">🔗 Buka Sumber</a>
+                    <a href="{{ $materi->tautan_sumber }}" target="_blank" class="btn btn-gold btn-sm"><i class="fas fa-external-link-alt"></i> Buka Sumber</a>
                 </div>
             @endif
         </div>
