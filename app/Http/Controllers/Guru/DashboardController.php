@@ -185,7 +185,7 @@ class DashboardController extends Controller
         ];
 
         // Modul CBT: ringkasan disiapkan provider (engine `exam_*` atau `cbt_*`).
-        $cbtRingkasan = config('simantap.cbt_enabled', false) && Route::has('cbt.sessions.index')
+        $cbtRingkasan = modulAsesmenAktif() && Route::has('cbt.sessions.index')
             ? app(CbtDashboardProvider::class)->ringkasanGuru((int) auth()->id())
             : null;
 

@@ -25,42 +25,70 @@
         </div>
     </div>
 @else
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem">
+    @php
+        $totalKelas = $kelasList->count();
+        $totalAktif = $kelasList->where('aktif', true)->count();
+        $totalModul = (int) $kelasList->sum('modul_count');
+        $totalTugas = (int) $kelasList->sum('tugas_count');
+    @endphp
+
+    <div class="grid grid-3" style="margin-bottom:20px">
+        <div class="stat-card primary">
+            <i class="fas fa-chalkboard stat-icon"></i>
+            <div class="stat-label">Total Kelas</div>
+            <div class="stat-value">{{ $totalKelas }}</div>
+            <div class="stat-change">kelas digital dikelola</div>
+        </div>
+        <div class="stat-card ok">
+            <i class="fas fa-circle-check stat-icon"></i>
+            <div class="stat-label">Kelas Aktif</div>
+            <div class="stat-value">{{ $totalAktif }}</div>
+            <div class="stat-change">{{ $totalKelas - $totalAktif }} arsip</div>
+        </div>
+        <div class="stat-card gold">
+            <i class="fas fa-layer-group stat-icon"></i>
+            <div class="stat-label">Total Modul &amp; Tugas</div>
+            <div class="stat-value">{{ $totalModul + $totalTugas }}</div>
+            <div class="stat-change">{{ $totalModul }} modul · {{ $totalTugas }} tugas</div>
+        </div>
+    </div>
+
+    <div class="kelas-digital-grid">
         @foreach($kelasList as $kelas)
-            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div class="card kelas-digital-card">
                 <div class="card-body">
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;margin-bottom:.5rem">
-                        <div style="display:flex;gap:.375rem;flex-wrap:wrap">
-                            <span class="badge badge-blue">{{ $kelas->mata_pelajaran }}</span>
-                            <span class="badge badge-gray">{{ $kelas->rombel?->nama_rombel ?? $kelas->kelas }}</span>
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <span class="tag tag-primary">{{ $kelas->mata_pelajaran }}</span>
+                            <span class="tag tag-mut">{{ $kelas->rombel?->nama_rombel ?? $kelas->kelas }}</span>
                         </div>
-                        <span class="badge {{ $kelas->aktif ? 'badge-green' : 'badge-amber' }}">
+                        <span class="tag {{ $kelas->aktif ? 'tag-ok' : 'tag-gold' }}">
                             {{ $kelas->aktif ? 'Aktif' : 'Arsip' }}
                         </span>
                     </div>
 
-                    <h3 style="font-size:1.05rem;font-weight:700;color:#0f172a;margin:.25rem 0 .35rem">
-                        <a href="{{ route('guru.kelas-digital.show', $kelas) }}" style="color:inherit;text-decoration:none">
+                    <h3 class="kelas-digital-title">
+                        <a href="{{ route('guru.kelas-digital.show', $kelas) }}">
                             {{ $kelas->nama_kelas }}
                         </a>
                     </h3>
 
                     @if($kelas->deskripsi)
-                        <p style="font-size:.82rem;color:#64748b;margin-bottom:.75rem;line-height:1.45">
+                        <p class="kelas-digital-desc">
                             {{ \Illuminate\Support\Str::limit($kelas->deskripsi, 120) }}
                         </p>
                     @endif
 
-                    <div style="display:flex;gap:1rem;font-size:.8rem;color:#475569;padding-top:.65rem;border-top:1px solid #f1f5f9">
+                    <div class="kelas-digital-meta">
                         <span><strong>{{ $kelas->modul_count }}</strong> Modul</span>
                         <span><strong>{{ $kelas->tugas_count }}</strong> Tugas</span>
                         <span>Kode: <code>{{ $kelas->kode_kelas }}</code></span>
                     </div>
                 </div>
 
-                <div style="padding:.75rem 1.25rem;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-radius:0 0 12px 12px">
+                <div class="kelas-digital-footer">
                     <a href="{{ route('guru.kelas-digital.show', $kelas) }}" class="btn btn-primary btn-sm">Kelola Kelas</a>
-                    <div style="display:flex;gap:.35rem">
+                    <div style="display:flex;gap:6px">
                         <a href="{{ route('guru.kelas-digital.edit', $kelas) }}" class="btn btn-outline btn-sm">Ubah</a>
                     </div>
                 </div>

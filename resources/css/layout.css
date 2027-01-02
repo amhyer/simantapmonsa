@@ -1511,3 +1511,330 @@
             background: var(--card);
             border-top-color: var(--line);
         }
+
+        /* ============================================================
+           MODAL OVERLAY BERSAMA (ringan & mendukung dark mode)
+           ============================================================ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1050;
+            padding: 16px;
+        }
+        .modal-overlay .modal {
+            background: var(--card);
+            color: var(--text);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 540px;
+            box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+            border: 1px solid var(--line);
+            overflow: hidden;
+        }
+        .modal-overlay .modal-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--line);
+            background: var(--surface-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .modal-overlay .modal-header h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-overlay .modal-close {
+            background: transparent;
+            border: 0;
+            color: var(--muted);
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: var(--radius-sm);
+        }
+        .modal-overlay .modal-close:hover {
+            color: var(--text);
+            background: var(--surface-muted);
+        }
+        .modal-overlay .modal-body {
+            padding: 18px;
+        }
+        .modal-overlay .modal-footer {
+            padding: 12px 18px;
+            border-top: 1px solid var(--line);
+            background: var(--surface-subtle);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* ============================================================
+           DASBOR GURU: WORKSPACE 2 KOLOM
+           ============================================================ */
+        .guru-banner-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--info-soft);
+            color: var(--text);
+            border-radius: var(--radius-md);
+            border-left: 3px solid var(--navy);
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+        .guru-dash-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+        .guru-dash-main,
+        .guru-dash-rail {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+        .guru-dash-main > .card,
+        .guru-dash-rail > .card {
+            margin-bottom: 0;
+        }
+        .guru-status-link {
+            color: var(--text);
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.15s ease;
+        }
+        .guru-status-link:hover {
+            color: var(--navy);
+        }
+        html[data-theme="dark"] .guru-status-link:hover {
+            color: #93c5fd;
+        }
+        .guru-status-link .guru-status-arrow {
+            font-size: 11px;
+            color: var(--muted);
+            opacity: 0.7;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .guru-status-link:hover .guru-status-arrow {
+            opacity: 1;
+            transform: translateX(2px);
+        }
+        .guru-schedule-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--line);
+        }
+        .guru-schedule-item:last-child {
+            border-bottom: 0;
+        }
+        .guru-quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .guru-quick-actions .btn {
+            justify-content: flex-start;
+            text-align: left;
+            white-space: normal;
+            line-height: 1.3;
+        }
+        .guru-quick-actions .guru-quick-primary {
+            grid-column: 1 / -1;
+            justify-content: center;
+        }
+        @media (max-width: 1120px) {
+            .guru-dash-workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 480px) {
+            .guru-quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============================================================
+           INPUT NILAI CEPAT GURU
+           ============================================================ */
+        .input-nilai-toolbar {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 100px auto;
+            gap: 12px;
+            align-items: end;
+        }
+        @media (max-width: 900px) {
+            .input-nilai-toolbar {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 640px) {
+            .input-nilai-toolbar {
+                grid-template-columns: 1fr;
+            }
+        }
+        .input-nilai-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .input-nilai {
+            width: 82px;
+            padding: 7px 8px;
+            text-align: center;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--card);
+            color: var(--text);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .input-nilai:focus {
+            border-color: var(--gold);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.18);
+        }
+        .input-nilai.below-kkm {
+            border-color: var(--bad);
+            background: var(--bad-soft);
+        }
+        .input-nilai:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .predikat-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 12px;
+            background: var(--surface-muted);
+            color: var(--muted);
+        }
+        .predikat-A { background: var(--ok-soft); color: var(--ok); }
+        .predikat-B { background: var(--info-soft); color: var(--navy); }
+        .predikat-C { background: var(--gold-soft); color: var(--warn); }
+        .predikat-D { background: var(--bad-soft); color: var(--bad); }
+        html[data-theme="dark"] .predikat-A { color: #34d399; }
+        html[data-theme="dark"] .predikat-B { color: #93c5fd; }
+        html[data-theme="dark"] .predikat-C { color: #fbbf24; }
+        html[data-theme="dark"] .predikat-D { color: #f87171; }
+        .status-tuntas { color: var(--ok); font-weight: 600; }
+        .status-remidi { color: var(--bad); font-weight: 600; }
+        html[data-theme="dark"] .status-tuntas { color: #34d399; }
+        html[data-theme="dark"] .status-remidi { color: #f87171; }
+        .btn-save-ok {
+            background: var(--ok);
+            color: #fff;
+            border-color: var(--ok);
+        }
+        .btn-save-ok:hover:not(:disabled) {
+            filter: brightness(1.06);
+            color: #fff;
+        }
+        .unsaved-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            background: var(--warn-soft);
+            color: var(--warn);
+        }
+        html[data-theme="dark"] .unsaved-badge {
+            color: #fbbf24;
+        }
+
+        /* ============================================================
+           KELAS DIGITAL GURU (token-based + dark mode)
+           ============================================================ */
+        .kelas-digital-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+            gap: 16px;
+        }
+        .kelas-digital-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            margin-bottom: 0;
+        }
+        .kelas-digital-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 4px 0 6px;
+            line-height: 1.35;
+        }
+        .kelas-digital-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .kelas-digital-title a:hover {
+            color: var(--navy);
+        }
+        html[data-theme="dark"] .kelas-digital-title a:hover {
+            color: #93c5fd;
+        }
+        .kelas-digital-desc {
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .kelas-digital-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            padding-top: 10px;
+            border-top: 1px solid var(--line);
+        }
+        .kelas-digital-meta strong {
+            color: var(--text);
+        }
+        .kelas-digital-meta code {
+            font-size: 0.8rem;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: var(--surface-muted);
+            color: var(--text);
+        }
+        .kelas-digital-footer {
+            padding: 12px 18px;
+            background: var(--surface-subtle);
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-radius: 0 0 var(--radius) var(--radius);
+        }
+

@@ -32,12 +32,17 @@
         <div class="stat-card gold"><div class="stat-value" id="progressPct">0%</div><div class="stat-label">Progress</div></div>
     </div>
 
+    @php
+        $kkmGuru = (int) getKKM(auth()->id());
+        $terkunci = ! empty($semesterTerkunci);
+    @endphp
+
     <div class="card" style="margin-bottom:16px">
         <div class="card-header">
-            <h3>⚙️ Pengaturan Penilaian</h3>
+            <h3><i class="fas fa-sliders-h" style="margin-right:8px;color:var(--navy)"></i>Pengaturan Penilaian</h3>
         </div>
         <div class="card-body">
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end">
+            <div class="input-nilai-toolbar">
                 <div>
                     <label class="form-label" for="jenisNilai">Jenis Penilaian</label>
                     <select id="jenisNilai" class="form-control w-100" onchange="loadNilai()">
@@ -54,10 +59,12 @@
                 </div>
                 <div>
                     <label class="form-label" for="kkm">KKM</label>
-                    <input type="number" id="kkm" class="form-control" value="70" style="width:80px">
+                    <input type="number" id="kkm" class="form-control" min="0" max="100" value="{{ $kkmGuru }}" oninput="recalculateAllRows()" onchange="recalculateAllRows()">
                 </div>
                 <div>
-                    <button class="btn btn-primary" onclick="loadNilai()">🔄 Muat</button>
+                    <button type="button" class="btn btn-primary" onclick="loadNilai()">
+                        <i class="fas fa-rotate"></i> Muat
+                    </button>
                 </div>
             </div>
         </div>
@@ -65,150 +72,204 @@
 
     <div class="card" style="margin-bottom:16px">
         <div class="card-header">
-            <h3>📝 Tabel Input Nilai</h3>
-            <div style="display:flex;gap:8px">
-                <button class="btn btn-sm btn-secondary" onclick="bukaPaste()">📋 Tempel dari Excel</button>
-                <button class="btn btn-sm btn-secondary" onclick="isiSemua()">🔢 Isi Semua</button>
-                <button class="btn btn-sm" onclick="simpanSemua()" style="background:#059669;color:#fff">💾 Simpan Semua</button>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <h3><i class="fas fa-table" style="margin-right:8px;color:var(--navy)"></i>Tabel Input Nilai</h3>
+                <span id="unsavedBadge" class="unsaved-badge" style="display:none" role="status">
+                    <i class="fas fa-circle-dot" aria-hidden="true"></i> Belum disimpan
+                </span>
+            </div>
+            <div class="input-nilai-actions">
+                <button type="button" class="btn btn-sm btn-secondary" onclick="bukaPaste()" @disabled($terkunci)>
+                    <i class="fas fa-file-excel"></i> Tempel dari Excel
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="isiSemua()" @disabled($terkunci)>
+                    <i class="fas fa-list-ol"></i> Isi Semua
+                </button>
+                <button type="button" id="btnSimpanSemua" class="btn btn-sm btn-save-ok" onclick="simpanSemua()" @disabled($terkunci)>
+                    <i class="fas fa-save"></i> Simpan Semua
+                </button>
             </div>
         </div>
         <div class="card-body tight">
-            <div class="table-wrapper">
+            <div class="table-wrapper" role="region" aria-label="Tabel Input Nilai Siswa" tabindex="0">
                 <table style="width:100%;border-collapse:collapse" id="tabelNilai">
                     <thead>
-                        <tr style="background:#FAFBFD;border-bottom:1px solid #E4E7EC">
-                            <th style="padding:10px 14px;text-align:left;font-size:11px;text-transform:uppercase;color:#667085;width:50px">No</th>
-                            <th style="padding:10px 14px;text-align:left;font-size:11px;text-transform:uppercase;color:#667085">Nama Siswa</th>
-                            <th style="padding:10px 14px;text-align:left;font-size:11px;text-transform:uppercase;color:#667085;width:120px">NIS</th>
-                            <th style="padding:10px 14px;text-align:center;font-size:11px;text-transform:uppercase;color:#667085;width:100px">Nilai</th>
-                            <th style="padding:10px 14px;text-align:center;font-size:11px;text-transform:uppercase;color:#667085;width:80px">Predikat</th>
-                            <th style="padding:10px 14px;text-align:center;font-size:11px;text-transform:uppercase;color:#667085;width:100px">Status</th>
-                            <th style="padding:10px 14px;text-align:left;font-size:11px;text-transform:uppercase;color:#667085;width:150px">Keterangan</th>
+                        <tr>
+                            <th style="text-align:left;width:50px">No</th>
+                            <th style="text-align:left">Nama Siswa</th>
+                            <th style="text-align:left;width:120px">NIS</th>
+                            <th style="text-align:center;width:110px">Nilai</th>
+                            <th style="text-align:center;width:85px">Predikat</th>
+                            <th style="text-align:center;width:100px">Status</th>
+                            <th style="text-align:left;width:160px">Keterangan</th>
                         </tr>
                     </thead>
                     <tbody id="bodyNilai">
-                        <tr><td colspan="7" style="text-align:center;padding:30px;color:#888">Klik "Muat" untuk memuat data siswa</td></tr>
+                        <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">Klik "Muat" untuk memuat data siswa</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <div class="modal-overlay" id="modalPaste" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-overlay" id="modalPaste" style="display:none" role="dialog" aria-modal="true" aria-labelledby="modalPasteTitle" onclick="if(event.target===this)tutupPaste()">
         <div class="modal">
-            <div class="modal-header"><h3>📋 Tempel dari Excel</h3><button class="modal-close" onclick="tutupPaste()">&times;</button></div>
+            <div class="modal-header">
+                <h3 id="modalPasteTitle"><i class="fas fa-file-excel" style="color:var(--ok)"></i> Tempel dari Excel</h3>
+                <button type="button" class="modal-close" aria-label="Tutup" onclick="tutupPaste()">&times;</button>
+            </div>
             <div class="modal-body">
-                <p style="font-size:13px;color:#666;margin-bottom:10px">Copy kolom nama + nilai dari Excel, lalu paste di bawah ini:</p>
-                <textarea id="pasteData" rows="10" placeholder="Andi Nurul Fadhilah	85&#10;Muh. Rizky R.	92&#10;Siti Aisyah P.	65" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px;font-family:monospace;font-size:13px"></textarea>
-                <div style="margin-top:10px;font-size:12px;color:#888">Format: Nama [Tab] Nilai (per baris)</div>
+                <label class="form-label" for="pasteData" style="display:block;margin-bottom:8px;color:var(--muted);font-weight:500">
+                    Salin kolom nama + nilai dari Excel, lalu tempel di bawah ini:
+                </label>
+                <textarea id="pasteData" class="form-control" rows="10" placeholder="Andi Nurul Fadhilah	85&#10;Muh. Rizky R.	92&#10;Siti Aisyah P.	65" style="width:100%;font-family:monospace;font-size:13px"></textarea>
+                <div style="margin-top:10px;font-size:12px;color:var(--muted)">Format: Nama [Tab] Nilai (per baris)</div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="tutupPaste()">Batal</button>
-                <button class="btn btn-primary" onclick="applyPaste()">✅ Terapkan</button>
+                <button type="button" class="btn btn-secondary" onclick="tutupPaste()">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="applyPaste()"><i class="fas fa-check"></i> Terapkan</button>
             </div>
         </div>
     </div>
 
-    <div class="modal-overlay" id="modalIsiSemua" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-overlay" id="modalIsiSemua" style="display:none" role="dialog" aria-modal="true" aria-labelledby="modalIsiSemuaTitle" onclick="if(event.target===this)tutupIsiSemua()">
         <div class="modal">
-            <div class="modal-header"><h3>🔢 Isi Semua Siswa</h3><button class="modal-close" onclick="document.getElementById('modalIsiSemua').style.display='none'">&times;</button></div>
+            <div class="modal-header">
+                <h3 id="modalIsiSemuaTitle"><i class="fas fa-list-ol" style="color:var(--navy)"></i> Isi Semua Siswa</h3>
+                <button type="button" class="modal-close" aria-label="Tutup" onclick="tutupIsiSemua()">&times;</button>
+            </div>
             <div class="modal-body">
-                <p style="font-size:13px;color:#666;margin-bottom:10px">Masukkan nilai yang sama untuk semua siswa yang belum diisi:</p>
-                <input type="number" id="isiSemuaNilai" min="0" max="100" placeholder="Nilai" style="width:100%;padding:10px;border:1px solid #E4E7EC;border-radius:8px;font-size:16px">
+                <label class="form-label" for="isiSemuaNilai" style="display:block;margin-bottom:8px;color:var(--muted);font-weight:500">
+                    Masukkan nilai yang sama untuk semua siswa yang belum diisi:
+                </label>
+                <input type="number" id="isiSemuaNilai" class="form-control" min="0" max="100" placeholder="0 - 100" style="width:100%;font-size:16px">
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="document.getElementById('modalIsiSemua').style.display='none'">Batal</button>
-                <button class="btn btn-primary" onclick="applyIsiSemua()">✅ Terapkan</button>
+                <button type="button" class="btn btn-secondary" onclick="tutupIsiSemua()">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="applyIsiSemua()"><i class="fas fa-check"></i> Terapkan</button>
             </div>
         </div>
     </div>
-
-    <style>
-    .input-nilai {
-        width: 80px; padding: 7px 8px; text-align: center; border: 1px solid #E4E7EC;
-        border-radius: 6px; font-size: 13px; font-weight: 600;
-    }
-    .input-nilai:focus { border-color: #B8860B; outline: none; box-shadow: 0 0 0 2px rgba(184,134,11,.15); }
-    .input-nilai.below-kkm { border-color: var(--bad); background: #FEF2F2; }
-    .predikat-badge {
-        display: inline-block; width: 28px; height: 28px; line-height: 28px;
-        text-align: center; border-radius: 50%; font-weight: 700; font-size: 12px;
-    }
-    .predikat-A { background: #D1FAE5; color: #065F46; }
-    .predikat-B { background: #DBEAFE; color: #1E40AF; }
-    .predikat-C { background: #FEF3C7; color: #92400E; }
-    .predikat-D { background: #FEE2E2; color: var(--bad); }
-    .status-tuntas { color: #059669; font-weight: 600; }
-    .status-remidi { color: var(--bad); font-weight: 600; }
-    </style>
 
     <script>
     const CSRF = '{{ csrf_token() }}';
+    const DEFAULT_KKM = {{ $kkmGuru }};
+    const SEMESTER_TERKUNCI = @json($terkunci);
     let siswaData = [];
+    let hasUnsavedChanges = false;
+
+    function getCurrentKkm() {
+        const parsed = parseInt(document.getElementById('kkm').value, 10);
+        return Number.isNaN(parsed) ? DEFAULT_KKM : parsed;
+    }
+
+    function setUnsavedState(dirty) {
+        hasUnsavedChanges = Boolean(dirty) && !SEMESTER_TERKUNCI;
+        const badge = document.getElementById('unsavedBadge');
+        if (badge) {
+            badge.style.display = hasUnsavedChanges ? 'inline-flex' : 'none';
+        }
+    }
 
     function loadNilai() {
         const jenis = document.getElementById('jenisNilai').value;
         const judul = document.getElementById('judulPenilaian').value;
-        fetch(`/guru/input-nilai/data?jenis=${jenis}&judul=${encodeURIComponent(judul)}`, {
+        fetch(`/guru/input-nilai/data?jenis=${encodeURIComponent(jenis)}&judul=${encodeURIComponent(judul)}`, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         }).then(r => r.json()).then(data => {
-            siswaData = data.siswa;
+            siswaData = Array.isArray(data.siswa) ? data.siswa : [];
+            setUnsavedState(false);
             renderTabel();
-        });
+        }).catch(() => toast('Gagal memuat data siswa', 'error'));
     }
 
     function escHtml(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
-function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
+    function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
+
     function renderTabel() {
-        const kkm = parseInt(document.getElementById('kkm').value) || 70;
+        const kkm = getCurrentKkm();
         const tbody = document.getElementById('bodyNilai');
         let terisi = 0;
+
+        if (!siswaData.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted)">Belum ada siswa pada kelas Anda.</td></tr>';
+            updateStats(0);
+            return;
+        }
 
         tbody.innerHTML = siswaData.map((s, i) => {
             const val = s.nilai ?? '';
             const isFilled = val !== '' && val !== null;
+            const numVal = isFilled ? parseFloat(val) : null;
             if (isFilled) terisi++;
-            const predikat = s.predikat ?? getPredikat(val);
-            const status = isFilled ? (val >= kkm ? 'Tuntas' : 'Remidi') : '-';
-            const below = isFilled && val < kkm;
-            return `<tr style="border-bottom:1px solid #F2F4F7" data-siswa="${escAttr(s.siswa_id)}">
-                <td style="padding:8px 14px;font-size:12px;color:#888">${i + 1}</td>
-                <td style="padding:8px 14px;font-weight:600;font-size:13px">${escHtml(s.nama)}</td>
-                <td style="padding:8px 14px;font-size:12px;color:#888">${escHtml(s.nis)}</td>
-                <td style="padding:8px 14px;text-align:center">
+            const predikat = isFilled ? (s.predikat || getPredikat(numVal)) : '-';
+            const status = isFilled ? (numVal >= kkm ? 'Tuntas' : 'Remidi') : '-';
+            const below = isFilled && numVal < kkm;
+            const disabledAttr = SEMESTER_TERKUNCI ? 'disabled' : '';
+            const ketHtml = below
+                ? '<span class="status-remidi"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Perlu remidi</span>'
+                : '';
+
+            return `<tr data-siswa="${escAttr(s.siswa_id)}">
+                <td style="font-size:12px;color:var(--muted)">${i + 1}</td>
+                <td style="font-weight:600;font-size:13px">${escHtml(s.nama)}</td>
+                <td style="font-size:12px;color:var(--muted)">${escHtml(s.nis)}</td>
+                <td style="text-align:center">
                     <input type="number" class="input-nilai ${below ? 'below-kkm' : ''}"
-                           min="0" max="100" value="${val}"
+                           min="0" max="100" step="0.01" value="${escAttr(val)}"
                            data-siswa="${escAttr(s.siswa_id)}"
-                           onchange="updateRow(this)" onkeydown="navKey(event, this)">
+                           aria-label="Nilai ${escAttr(s.nama)}"
+                           ${disabledAttr}
+                           oninput="updateRow(this, true)" onchange="updateRow(this, true)" onkeydown="navKey(event, this)">
                 </td>
-                <td style="padding:8px 14px;text-align:center">
+                <td style="text-align:center">
                     <span class="predikat-badge predikat-${escAttr(predikat)}">${escHtml(predikat)}</span>
                 </td>
-                <td style="padding:8px 14px;text-align:center">
+                <td style="text-align:center">
                     <span class="status-${status.toLowerCase()}">${status}</span>
                 </td>
-                <td style="padding:8px 14px;font-size:12px;color:#888">${below ? '⚠️ Perlu remidi' : ''}</td>
+                <td style="font-size:12px;color:var(--muted)">${ketHtml}</td>
             </tr>`;
         }).join('');
 
         updateStats(terisi);
     }
 
-    function updateRow(input) {
-        const kkm = parseInt(document.getElementById('kkm').value) || 70;
-        const val = input.value ? parseFloat(input.value) : null;
+    function updateRow(input, markDirty = true) {
+        const kkm = getCurrentKkm();
+        const raw = (input.value ?? '').trim();
+        const parsed = raw !== '' ? parseFloat(raw) : null;
+        const val = parsed !== null && !Number.isNaN(parsed) ? parsed : null;
         const row = input.closest('tr');
-        const predikatEl = row.querySelectorAll('td')[3].querySelector('.predikat-badge');
-        const statusEl = row.querySelectorAll('td')[4];
+        if (!row) return;
+
+        const cells = row.querySelectorAll('td');
+        const predikatEl = cells[4] ? cells[4].querySelector('.predikat-badge') : null;
+        const statusEl = cells[5] || null;
+        const ketEl = cells[6] || null;
 
         const p = getPredikat(val);
-        predikatEl.textContent = p;
-        predikatEl.className = `predikat-badge predikat-${p}`;
+        if (predikatEl) {
+            predikatEl.textContent = p;
+            predikatEl.className = `predikat-badge predikat-${p}`;
+        }
 
+        const below = val !== null && val < kkm;
         const status = val !== null ? (val >= kkm ? 'Tuntas' : 'Remidi') : '-';
-        statusEl.innerHTML = `<span class="status-${status.toLowerCase()}">${status}</span>`;
+        if (statusEl) {
+            statusEl.innerHTML = `<span class="status-${status.toLowerCase()}">${status}</span>`;
+        }
+        if (ketEl) {
+            ketEl.innerHTML = below
+                ? '<span class="status-remidi"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Perlu remidi</span>'
+                : '';
+        }
 
-        input.className = `input-nilai ${val !== null && val < kkm ? 'below-kkm' : ''}`;
+        input.className = `input-nilai ${below ? 'below-kkm' : ''}`;
+
+        if (markDirty) {
+            setUnsavedState(true);
+        }
 
         let terisi = 0;
         document.querySelectorAll('.input-nilai').forEach(inp => {
@@ -217,9 +278,13 @@ function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
         updateStats(terisi);
     }
 
+    function recalculateAllRows() {
+        document.querySelectorAll('.input-nilai').forEach(inp => updateRow(inp, false));
+    }
+
     function updateStats(terisi) {
         const total = siswaData.length;
-        const belum = total - terisi;
+        const belum = Math.max(0, total - terisi);
         const pct = total > 0 ? Math.round(terisi / total * 100) : 0;
         document.getElementById('terisi').textContent = terisi;
         document.getElementById('belum').textContent = belum;
@@ -228,8 +293,8 @@ function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
 
     // Cermin rumus NilaiService::getPredikat (relatif terhadap KKM).
     function getPredikat(val) {
-        if (val === null || val === '' || val === undefined) return '-';
-        const kkm = parseInt(document.getElementById('kkm').value) || 70;
+        if (val === null || val === '' || val === undefined || Number.isNaN(val)) return '-';
+        const kkm = getCurrentKkm();
         const s = kkm * 0.1;
         if (val >= kkm + s * 2) return 'A';
         if (val >= kkm + s) return 'B';
@@ -240,7 +305,7 @@ function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
     function navKey(e, input) {
         if (e.key === 'Enter' || e.key === 'Tab') {
             e.preventDefault();
-            const inputs = [...document.querySelectorAll('.input-nilai')];
+            const inputs = [...document.querySelectorAll('.input-nilai:not(:disabled)')];
             const idx = inputs.indexOf(input);
             if (e.key === 'Enter' && idx < inputs.length - 1) {
                 inputs[idx + 1].focus();
@@ -251,13 +316,17 @@ function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
     }
 
     function simpanSemua() {
+        if (SEMESTER_TERKUNCI) {
+            return toast('Semester aktif terkunci (mode baca-saja).', 'error');
+        }
         const jenis = document.getElementById('jenisNilai').value;
         const judul = document.getElementById('judulPenilaian').value;
         const nilai = [];
         document.querySelectorAll('.input-nilai').forEach(input => {
             const sid = input.dataset.siswa;
-            const val = input.value !== '' ? parseFloat(input.value) : null;
-            nilai.push({ siswa_id: parseInt(sid), nilai: val });
+            const raw = (input.value ?? '').trim();
+            const val = raw !== '' ? parseFloat(raw) : null;
+            nilai.push({ siswa_id: parseInt(sid, 10), nilai: val });
         });
 
         fetch('/guru/input-nilai/simpan', {
@@ -266,6 +335,7 @@ function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
             body: JSON.stringify({ jenis, judul_penilaian: judul, nilai })
         }).then(r => r.json()).then(d => {
             if (d.success) {
+                setUnsavedState(false);
                 toast(d.message, 'success');
                 loadNilai();
             } else {
@@ -274,49 +344,58 @@ function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
         }).catch(() => toast('Error jaringan', 'error'));
     }
 
-    function bukaPaste() { document.getElementById('modalPaste').style.display = 'flex'; }
+    function bukaPaste() {
+        if (SEMESTER_TERKUNCI) return;
+        document.getElementById('modalPaste').style.display = 'flex';
+    }
     function tutupPaste() { document.getElementById('modalPaste').style.display = 'none'; }
 
     function applyPaste() {
+        if (SEMESTER_TERKUNCI) return;
         const raw = document.getElementById('pasteData').value;
         fetch('/guru/input-nilai/paste', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'X-Requested-With': 'XMLHttpRequest' },
             body: JSON.stringify({ data: raw })
         }).then(r => r.json()).then(d => {
-            d.parsed.forEach(item => {
+            (d.parsed || []).forEach(item => {
                 // Prioritaskan hasil pencocokan server (milik guru ini); fallback cocok nama lama.
                 let match = item.siswa_id
                     ? siswaData.find(s => s.siswa_id === item.siswa_id)
                     : null;
                 if (!match) {
-                    match = siswaData.find(s => s.nama.toLowerCase().includes(item.nama.toLowerCase()));
+                    match = siswaData.find(s => s.nama.toLowerCase().includes((item.nama || '').toLowerCase()));
                 }
                 if (match && item.nilai !== null) {
                     const input = document.querySelector(`.input-nilai[data-siswa="${match.siswa_id}"]`);
-                    if (input) {
+                    if (input && !input.disabled) {
                         input.value = item.nilai;
-                        updateRow(input);
+                        updateRow(input, true);
                     }
                 }
             });
             tutupPaste();
             toast('Data dari Excel diterapkan', 'success');
-        });
+        }).catch(() => toast('Gagal memproses tempelan data', 'error'));
     }
 
-    function isiSemua() { document.getElementById('modalIsiSemua').style.display = 'flex'; }
+    function isiSemua() {
+        if (SEMESTER_TERKUNCI) return;
+        document.getElementById('modalIsiSemua').style.display = 'flex';
+    }
+    function tutupIsiSemua() { document.getElementById('modalIsiSemua').style.display = 'none'; }
 
     function applyIsiSemua() {
+        if (SEMESTER_TERKUNCI) return;
         const val = parseFloat(document.getElementById('isiSemuaNilai').value);
-        if (isNaN(val)) return toast('Masukkan nilai', 'error');
+        if (Number.isNaN(val) || val < 0 || val > 100) return toast('Masukkan nilai antara 0 sampai 100', 'error');
         document.querySelectorAll('.input-nilai').forEach(input => {
-            if (input.value === '' || input.value === null) {
+            if (!input.disabled && (input.value === '' || input.value === null)) {
                 input.value = val;
-                updateRow(input);
+                updateRow(input, true);
             }
         });
-        document.getElementById('modalIsiSemua').style.display = 'none';
+        tutupIsiSemua();
         toast(`${val} diterapkan ke semua siswa yang kosong`, 'success');
     }
 
@@ -324,8 +403,8 @@ function escAttr(t) { return escHtml(t).replace(/"/g, '&quot;'); }
         const t = document.createElement('div');
         t.className = `toast toast-${type}`;
         t.textContent = msg;
-        t.style.cssText = 'position:fixed;bottom:20px;right:20px;padding:12px 18px;border-radius:8px;color:#fff;z-index:9999;font-size:13px';
-        if (type === 'success') t.style.background = '#22c55e';
+        t.style.cssText = 'position:fixed;bottom:20px;right:20px;padding:12px 18px;border-radius:8px;color:#fff;z-index:9999;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.2)';
+        if (type === 'success') t.style.background = 'var(--ok)';
         if (type === 'error') t.style.background = 'var(--bad)';
         document.body.appendChild(t);
         setTimeout(() => t.remove(), 3000);
