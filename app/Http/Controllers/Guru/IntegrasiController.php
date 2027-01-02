@@ -43,9 +43,33 @@ class IntegrasiController extends Controller
 
     public function connect(Request $request)
     {
+        $rawInput = trim((string) ($request->input('spreadsheet_url') ?? $request->input('google_sheet_url') ?? ''));
+        $request->merge(['spreadsheet_url' => $rawInput]);
+
         $validated = $request->validate([
-            'google_sheet_url' => 'required|url',
+            'spreadsheet_url' => [
+                'required',
+                'string',
+                'max:500',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $str = trim((string) $value);
+                    $isId = (bool) preg_match('/^[a-zA-Z0-9_-]{10,128}$/', $str);
+                    $scheme = strtolower((string) parse_url($str, PHP_URL_SCHEME));
+                    $isHttpUrl = filter_var($str, FILTER_VALIDATE_URL) !== false
+                        && in_array($scheme, ['http', 'https'], true);
+
+                    if (! $isId && ! $isHttpUrl) {
+                        $fail('Masukkan URL Google Spreadsheet (https://...) atau Spreadsheet ID yang valid.');
+                    }
+                },
+            ],
+            'sheet_name' => 'nullable|string|max:100',
         ]);
+
+        $normalizedUrl = preg_match('/^[a-zA-Z0-9_-]{10,128}$/', $validated['spreadsheet_url'])
+            ? 'https://docs.google.com/spreadsheets/d/'.$validated['spreadsheet_url'].'/edit'
+            : $validated['spreadsheet_url'];
+        $sheetName = trim((string) ($validated['sheet_name'] ?? ''));
 
         $guruId = auth()->id();
         $pengaturan = PengaturanGuru::firstOrCreate(
@@ -54,7 +78,8 @@ class IntegrasiController extends Controller
         );
 
         $sistem = $pengaturan->sistem ?? [];
-        $sistem['google_sheet_url'] = $validated['google_sheet_url'];
+        $sistem['google_sheet_url'] = $normalizedUrl;
+        $sistem['spreadsheet_name'] = $sheetName !== '' ? $sheetName : 'Sheet1';
         $sistem['terhubung_pada'] = now()->toDateTimeString();
 
         $pengaturan->update([
@@ -73,6 +98,7 @@ class IntegrasiController extends Controller
         if ($pengaturan) {
             $sistem = $pengaturan->sistem ?? [];
             unset($sistem['google_sheet_url']);
+            unset($sistem['spreadsheet_name']);
             unset($sistem['terhubung_pada']);
 
             $pengaturan->update([
@@ -164,12 +190,15 @@ class IntegrasiController extends Controller
             if ($pengaturan) {
                 $sistem = $pengaturan->sistem ?? [];
                 $riwayat = $sistem['riwayat_sinkron'] ?? [];
+                $totalBaris = collect($models)->sum(fn ($koleksi) => $koleksi->count());
                 array_unshift($riwayat, [
                     'waktu' => now()->toDateTimeString(),
+                    'jenis' => 'Full Sync',
                     'tipe' => 'full_sync',
                     'status' => 'berhasil',
                     // $models adalah array koleksi → hitung via collect(), bukan $models->sum->count().
-                    'jumlah' => collect($models)->sum(fn ($koleksi) => $koleksi->count()),
+                    'jumlah_baris' => $totalBaris,
+                    'jumlah' => $totalBaris,
                 ]);
                 $sistem['riwayat_sinkron'] = array_slice($riwayat, 0, 20);
                 $pengaturan->update(['sistem' => $sistem, 'pembaruan' => now()]);

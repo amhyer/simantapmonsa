@@ -179,11 +179,11 @@
                                 <tr>
                                     <td>{{ $riwayat['waktu'] instanceof \Carbon\Carbon ? $riwayat['waktu']->format('d M Y H:i') : $riwayat['waktu'] }}</td>
                                     <td>
-                                        <span class="tag tag-primary">{{ $riwayat['jenis'] }}</span>
+                                        <span class="tag tag-primary">{{ $riwayat['jenis'] ?? $riwayat['tipe'] ?? '-' }}</span>
                                     </td>
-                                    <td style="text-align:center">{{ $riwayat['jumlah_baris'] }}</td>
+                                    <td style="text-align:center">{{ $riwayat['jumlah_baris'] ?? $riwayat['jumlah'] ?? 0 }}</td>
                                     <td style="text-align:center">
-                                        @if($riwayat['status'] === 'berhasil')
+                                        @if(($riwayat['status'] ?? '') === 'berhasil')
                                             <span class="tag tag-ok">Berhasil</span>
                                         @else
                                             <span class="tag tag-bad">Gagal</span>
