@@ -9,7 +9,7 @@
             ['route' => 'ortu.rekap.index', 'icon' => 'lucide-bar-chart-2', 'label' => 'Rekap Kebiasaan'],
         ]],
         ['label' => 'PEMANTAUAN', 'items' => [
-            ['label' => 'Pemantauan Anak', 'icon' => 'lucide-eye', 'open' => true, 'children' => [
+            ['label' => 'Pemantauan Anak', 'icon' => 'lucide-eye', 'open' => request()->routeIs('ortu.nilai.*', 'ortu.kehadiran.*', 'ortu.catatan.*', 'ortu.laporan.*', 'ortu.tka-kesiapan.*', 'ortu.tka-riwayat.*', 'tka.parent.*'), 'children' => [
                 ['route' => 'ortu.nilai.index', 'icon' => 'lucide-trending-up', 'label' => 'Perkembangan Nilai'],
                 ['route' => 'ortu.kehadiran.index', 'icon' => 'lucide-calendar-check', 'label' => 'Kehadiran Anak'],
                 ['route' => 'ortu.catatan.index', 'icon' => 'lucide-sticky-note', 'label' => 'Catatan Guru'],
