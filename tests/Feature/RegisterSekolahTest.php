@@ -307,4 +307,30 @@ class RegisterSekolahTest extends TestCase
         $response = $this->post(route('sekolah.register.store'), $payload);
         $response->assertSessionHasErrors(['kepala_sekolah']);
     }
+
+    public function test_toggle_aktif_menolak_sekolah_pending_maupun_rejected_tanpa_verifikasi_npsn(): void
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        foreach (['pending', 'rejected'] as $idx => $status) {
+            $tenant = Tenant::create([
+                'uuid' => (string) Str::uuid(),
+                'npsn' => '4039990'.$idx,
+                'nama_sekolah' => 'Sekolah '.ucfirst($status),
+                'subdomain' => 'sekolah-'.$status.'-'.$idx,
+                'aktif' => false,
+                'meta' => [
+                    'approval_status' => $status,
+                    'npsn_verified' => false,
+                ],
+            ]);
+
+            $this->actingAs($superAdmin)
+                ->post(route('superadmin.tenants.toggle', $tenant->uuid))
+                ->assertRedirect()
+                ->assertSessionHas('error');
+
+            $this->assertFalse($tenant->fresh()->aktif, "Status {$status} tanpa verifikasi NPSN tidak boleh bisa diaktifkan lewat toggle.");
+        }
+    }
 }

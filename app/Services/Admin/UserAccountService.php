@@ -81,6 +81,15 @@ class UserAccountService
         $updated = 0;
         $skippedConflict = 0;
 
+        $domain = function_exists('platformEmailDomain') ? platformEmailDomain() : null;
+        if ($domain === null || $domain === '') {
+            return [
+                'checked' => 0,
+                'updated' => 0,
+                'skipped_conflict' => 0,
+            ];
+        }
+
         /** @var array<string, bool> $reservedCandidates */
         $reservedCandidates = [];
 
@@ -89,16 +98,9 @@ class UserAccountService
                 $q->whereNull('email')->orWhere('email', 'like', '%@erapor.id');
             })
             ->orderBy('id')
-            ->chunkById(200, function ($users) use ($dryRun, &$checked, &$updated, &$skippedConflict, &$reservedCandidates): void {
+            ->chunkById(200, function ($users) use ($dryRun, $domain, &$checked, &$updated, &$skippedConflict, &$reservedCandidates): void {
                 foreach ($users as $user) {
                     $checked++;
-
-                    $domain = function_exists('platformEmailDomain') ? platformEmailDomain() : null;
-                    if ($domain === null || $domain === '') {
-                        $skippedConflict++;
-
-                        continue;
-                    }
 
                     $candidate = $user->email !== null && $user->email !== ''
                         ? strtolower(str_replace('@erapor.id', '@'.$domain, (string) $user->email))

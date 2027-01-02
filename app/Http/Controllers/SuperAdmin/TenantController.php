@@ -260,12 +260,13 @@ class TenantController extends Controller
 
     public function toggleActive(Tenant $tenant)
     {
-        // Sekolah yang masih menunggu persetujuan pendaftaran tidak boleh
-        // diaktifkan lewat toggle — wajib lewat alur approve() dengan
+        // Sekolah yang masih pending atau ditolak tanpa verifikasi NPSN tidak
+        // boleh diaktifkan lewat toggle — wajib lewat alur approve() dengan
         // checklist verifikasi NPSN & surat tugas operator.
         $metaAwal = is_array($tenant->meta) ? $tenant->meta : [];
-        if (! $tenant->aktif && ($metaAwal['approval_status'] ?? null) === 'pending' && empty($metaAwal['npsn_verified'])) {
-            return back()->with('error', "Sekolah '{$tenant->nama_sekolah}' masih menunggu persetujuan. Verifikasi NPSN & surat tugas operator terlebih dahulu di halaman Kelola sekolah, lalu setujui pendaftarannya.");
+        $statusPersetujuan = $metaAwal['approval_status'] ?? null;
+        if (! $tenant->aktif && in_array($statusPersetujuan, ['pending', 'rejected'], true) && empty($metaAwal['npsn_verified'])) {
+            return back()->with('error', "Sekolah '{$tenant->nama_sekolah}' belum lolos verifikasi pendaftaran. Verifikasi NPSN & surat tugas operator terlebih dahulu di halaman Kelola sekolah, lalu setujui pendaftarannya.");
         }
 
         $tenant->aktif = ! $tenant->aktif;

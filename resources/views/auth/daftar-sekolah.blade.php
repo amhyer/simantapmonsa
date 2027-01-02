@@ -194,7 +194,7 @@
                     </span>
                 </label>
                 @error('setuju_syarat')
-                    <p style="color:#B42318;font-size:12px;margin:6px 0 0 24px">{{ $message }}</p>
+                    <p style="color:var(--bad);font-size:12px;margin:6px 0 0 24px">{{ $message }}</p>
                 @enderror
             </div>
 

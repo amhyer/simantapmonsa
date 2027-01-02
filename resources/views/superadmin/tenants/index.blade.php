@@ -136,8 +136,8 @@
                     @error('admin_user') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="form-group">
-                    <label for="fld-superadmin-tenants-admin-email" class="form-label">Email Admin</label>
-                    <input id="fld-superadmin-tenants-admin-email" type="email" name="admin_email" class="form-control @error('admin_email') is-invalid @enderror" value="{{ old('admin_email') }}" placeholder="Email asli administrator sekolah (wajib diisi)">
+                    <label for="fld-superadmin-tenants-admin-email" class="form-label">Email Admin @if(! platformEmailDomain())<span style="color:var(--bad)">*</span>@endif</label>
+                    <input id="fld-superadmin-tenants-admin-email" type="email" name="admin_email" class="form-control @error('admin_email') is-invalid @enderror" value="{{ old('admin_email') }}" @required(! platformEmailDomain()) placeholder="Email asli administrator sekolah (wajib diisi)">
                     @error('admin_email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="form-group">

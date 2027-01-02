@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
+use App\Services\Admin\UserAccountService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -138,5 +139,23 @@ class NormalizeLegacyEmailsCommandTest extends TestCase
     {
         $this->artisan('simantap:normalize-legacy-emails', ['--tenant' => '999999'])
             ->assertExitCode(1);
+    }
+
+    public function test_tanpa_platform_email_domain_command_menolak_dan_service_tidak_mengubah_data(): void
+    {
+        config(['simantap.platform_email_domain' => null]);
+
+        $user = User::factory()->siswa()->create([
+            'tenant_id' => null,
+            'nama_pengguna' => 'siswa.nullemail',
+            'email' => 'siswa.nullemail@erapor.id',
+        ]);
+
+        $this->artisan('simantap:normalize-legacy-emails')
+            ->assertExitCode(1);
+
+        $summary = app(UserAccountService::class)->normalizeLegacyEmails(false);
+        $this->assertSame(['checked' => 0, 'updated' => 0, 'skipped_conflict' => 0], $summary);
+        $this->assertSame('siswa.nullemail@erapor.id', $user->fresh()->email);
     }
 }

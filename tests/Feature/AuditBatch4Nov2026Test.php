@@ -139,6 +139,7 @@ class AuditBatch4Nov2026Test extends TestCase
             'email' => '  Operator.Merdeka@Sekolah.SCH.ID ',
             'kata_sandi' => 'SandiKuat123!@#',
             'kata_sandi_confirmation' => 'SandiKuat123!@#',
+            'setuju_syarat' => '1',
         ]);
 
         $tenantMerdeka = Tenant::where('npsn', '88776655')->firstOrFail();
@@ -785,6 +786,7 @@ class AuditBatch4Nov2026Test extends TestCase
             'email' => 'op@bintang07.sch.id',
             'kata_sandi' => 'SandiKuat123!@#',
             'kata_sandi_confirmation' => 'SandiKuat123!@#',
+            'setuju_syarat' => '1',
         ]);
 
         $pendingTenant = Tenant::where('npsn', '40398765')->firstOrFail();
