@@ -97,6 +97,7 @@ class DatabaseSeeder extends Seeder
                 'guru_id' => $guru->id,
                 'nama_guru' => $guru->nama_lengkap,
                 'nis' => $nis,
+                'nisn' => '009'.$nis,
                 'nama_peserta_didik' => $nama,
                 'jenis_kelamin' => $i % 2 == 0 ? 'L' : 'P',
                 'kelas' => 'Kelas 7A',
@@ -155,9 +156,81 @@ class DatabaseSeeder extends Seeder
         }
 
         $kuisList = [
-            ['judul' => 'Kuis Bilangan Bulat', 'bobot' => 20, 'materi_idx' => 0],
-            ['judul' => 'Kuis Operasi Hitung', 'bobot' => 25, 'materi_idx' => 1],
-            ['judul' => 'Kuis Pecahan', 'bobot' => 30, 'materi_idx' => 2],
+            [
+                'judul' => 'Kuis Bilangan Bulat',
+                'bobot' => 20,
+                'materi_idx' => 0,
+                'soal' => [
+                    [
+                        'jenis' => 'Pilihan Ganda',
+                        'pertanyaan' => 'Hasil dari (-12) + 19 adalah ...',
+                        'pilihan' => ['A' => '7', 'B' => '-7', 'C' => '31', 'D' => '-31'],
+                        'kunci' => 'A',
+                    ],
+                    [
+                        'jenis' => 'Pilihan Ganda',
+                        'pertanyaan' => 'Urutan bilangan bulat dari yang terkecil: -5, 3, -8, 0 adalah ...',
+                        'pilihan' => ['A' => '-5, -8, 0, 3', 'B' => '-8, -5, 0, 3', 'C' => '3, 0, -5, -8', 'D' => '0, 3, -5, -8'],
+                        'kunci' => 'B',
+                    ],
+                    [
+                        'jenis' => 'Pilihan Ganda',
+                        'pertanyaan' => 'Hasil dari (-6) × 7 adalah ...',
+                        'pilihan' => ['A' => '42', 'B' => '-42', 'C' => '13', 'D' => '-13'],
+                        'kunci' => 'B',
+                    ],
+                ],
+            ],
+            [
+                'judul' => 'Kuis Operasi Hitung',
+                'bobot' => 25,
+                'materi_idx' => 1,
+                'soal' => [
+                    [
+                        'jenis' => 'Pilihan Ganda',
+                        'pertanyaan' => 'Hasil dari 15 + 6 × 4 adalah ...',
+                        'pilihan' => ['A' => '84', 'B' => '39', 'C' => '25', 'D' => '44'],
+                        'kunci' => 'B',
+                    ],
+                    [
+                        'jenis' => 'Pilihan Ganda',
+                        'pertanyaan' => 'Hasil dari (24 - 9) ÷ 3 adalah ...',
+                        'pilihan' => ['A' => '5', 'B' => '21', 'C' => '8', 'D' => '15'],
+                        'kunci' => 'A',
+                    ],
+                    [
+                        'jenis' => 'Pilihan Ganda',
+                        'pertanyaan' => 'Hasil dari 40 - 18 ÷ 2 + 5 adalah ...',
+                        'pilihan' => ['A' => '16', 'B' => '36', 'C' => '26', 'D' => '31'],
+                        'kunci' => 'B',
+                    ],
+                ],
+            ],
+            [
+                'judul' => 'Kuis Pecahan',
+                'bobot' => 30,
+                'materi_idx' => 2,
+                'soal' => [
+                    [
+                        'jenis' => 'Pilihan Ganda',
+                        'pertanyaan' => 'Bentuk desimal dari 3/4 adalah ...',
+                        'pilihan' => ['A' => '0,25', 'B' => '0,50', 'C' => '0,75', 'D' => '0,80'],
+                        'kunci' => 'C',
+                    ],
+                    [
+                        'jenis' => 'Pilihan Ganda',
+                        'pertanyaan' => 'Hasil dari 1/2 + 1/4 adalah ...',
+                        'pilihan' => ['A' => '2/6', 'B' => '3/4', 'C' => '2/4', 'D' => '1/6'],
+                        'kunci' => 'B',
+                    ],
+                    [
+                        'jenis' => 'Pilihan Ganda',
+                        'pertanyaan' => 'Bentuk persen dari 2/5 adalah ...',
+                        'pilihan' => ['A' => '20%', 'B' => '25%', 'C' => '40%', 'D' => '50%'],
+                        'kunci' => 'C',
+                    ],
+                ],
+            ],
         ];
 
         foreach ($kuisList as $k) {
@@ -176,10 +249,10 @@ class DatabaseSeeder extends Seeder
                 // Waktu tutup kuis (timestamp), bukan durasi menit.
                 'batas_waktu' => now()->addDays(7),
                 'aktif' => true,
-                'jumlah_soal' => 10,
+                'jumlah_soal' => count($k['soal']),
                 'jenis' => 'Ulangan Harian',
                 'cara_nilai' => 'guru',
-                'soal' => [],
+                'soal' => $k['soal'],
             ]);
         }
 

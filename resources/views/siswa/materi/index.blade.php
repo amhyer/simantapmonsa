@@ -30,7 +30,7 @@
                 </div>
                 <div class="card-body">
                     <div style="font-size:12.5px;color:#667085;margin-bottom:10px">
-                        {{ \Carbon\Carbon::parse($m->tanggal)->translatedFormat('l, d F Y') }} · Kelas {{ $m->kelas }}
+                        {{ \Carbon\Carbon::parse($m->tanggal)->translatedFormat('l, d F Y') }} · Kelas {{ preg_replace('/^kelas\s+/i', '', (string) $m->kelas) }}
                     </div>
 
                     @if($m->pm)

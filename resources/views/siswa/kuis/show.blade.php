@@ -156,25 +156,41 @@
                 @endforeach
             @endif
 
-            <!-- Timer Countdown Display -->
-            <div class="card" style="margin-bottom:16px;background:var(--background);border:none">
-                <div class="card-body p-0">
-                    <div class="d-flex justify-content-between align-items-center px-3 py-2">
-                        <span>Waktu Tersisa</span>
-                        <div style="font-size:18px;font-weight:bold;color:var(--bad)" id="timerDisplay">
-                            @if($kuis->batas_waktu)
-                                {{ \Carbon\Carbon::parse($kuis->batas_waktu)->diffInSeconds(now()) }} detik
-                            @else
-                                00:00:00
-                            @endif
+            @if(count($soal) > 0)
+                <!-- Timer Countdown Display -->
+                <div class="card" style="margin-bottom:16px;background:var(--background);border:none">
+                    <div class="card-body p-0">
+                        <div class="d-flex justify-content-between align-items-center px-3 py-2">
+                            <span>Waktu Tersisa</span>
+                            <div style="font-size:18px;font-weight:bold;color:var(--bad)" id="timerDisplay">
+                                @if($kuis->batas_waktu)
+                                    @php
+                                        $sisaDetik = max(0, (int) now()->diffInSeconds(\Carbon\Carbon::parse($kuis->batas_waktu), false));
+                                        $sisaJam = intdiv($sisaDetik, 3600);
+                                        $sisaMenit = intdiv($sisaDetik % 3600, 60);
+                                        $sisaSisaDetik = $sisaDetik % 60;
+                                    @endphp
+                                    {{ sprintf('%02d:%02d:%02d', $sisaJam, $sisaMenit, $sisaSisaDetik) }}
+                                @else
+                                    00:00:00
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <button type="submit" class="btn btn-gold w-100" onclick="return confirm('Apakah Anda yakin ingin mengirim jawaban?')">
-                <i class="fas fa-paper-plane"></i> Kirim Jawaban
-            </button>
+                <button type="submit" class="btn btn-gold w-100" onclick="return confirm('Apakah Anda yakin ingin mengirim jawaban?')">
+                    <i class="fas fa-paper-plane"></i> Kirim Jawaban
+                </button>
+            @else
+                <div class="card" style="margin-bottom:16px">
+                    <div class="card-body" style="text-align:center;padding:32px;color:var(--muted)">
+                        <i class="fas fa-clipboard-list" style="font-size:32px;opacity:.35;margin-bottom:8px;display:block"></i>
+                        <b>Belum ada butir soal pada kuis ini.</b>
+                        <div style="font-size:13px;margin-top:4px">Silakan hubungi guru mata pelajaran untuk menambahkan soal kuis.</div>
+                    </div>
+                </div>
+            @endif
         </form>
     @endif
 

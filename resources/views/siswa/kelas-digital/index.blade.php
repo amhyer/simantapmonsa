@@ -26,7 +26,7 @@
             <div class="empty-state">
                 <div class="empty-state-icon"><x-lucide-school class="w-10 h-10" /></div>
                 <div class="empty-state-title">Belum Ada Kelas Digital</div>
-                <div class="empty-state-desc">Guru mata pelajaran kelas {{ $siswa->rombel?->nama_rombel ?? $siswa->kelas }} belum membuka kelas digital aktif.</div>
+                <div class="empty-state-desc">Guru mata pelajaran kelas {{ preg_replace('/^kelas\s+/i', '', (string) ($siswa->rombel?->nama_rombel ?? $siswa->kelas)) }} belum membuka kelas digital aktif.</div>
             </div>
         </div>
     </div>

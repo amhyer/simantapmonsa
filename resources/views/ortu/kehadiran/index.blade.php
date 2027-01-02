@@ -41,15 +41,26 @@
         <div class="card" style="margin:16px 0">
             <div class="card-header"><h3>Pengajuan izin / sakit</h3></div>
             <div class="card-body">
-                <p>Ajukan untuk hari ini atau tujuh hari sebelumnya. Kehadiran berubah hanya setelah wali kelas menyetujui. Jangan tulis rincian diagnosis atau data medis yang tidak diperlukan.</p>
-                <form method="POST" action="{{ route('ortu.kehadiran.izin.store') }}" style="display:grid;gap:8px">
+                <p style="font-size:13px;color:#667085;margin-bottom:12px">Ajukan untuk hari ini atau tujuh hari sebelumnya. Kehadiran berubah hanya setelah wali kelas menyetujui. Jangan tulis rincian diagnosis atau data medis yang tidak diperlukan.</p>
+                <form method="POST" action="{{ route('ortu.kehadiran.izin.store') }}" style="display:grid;gap:12px">
                     @csrf
                     <input type="hidden" name="siswa_id" value="{{ $anak->id }}">
-                    <label>Tanggal <input type="date" name="tanggal" min="{{ today()->subDays(7)->toDateString() }}" max="{{ today()->toDateString() }}" value="{{ old('tanggal', today()->toDateString()) }}" required></label>
-                    <label>Jenis <select name="jenis"><option value="I">Izin</option><option value="S">Sakit</option></select></label>
-                    <label>Alasan <input name="alasan" maxlength="500" value="{{ old('alasan') }}" required></label>
-                    @if($errors->any()) <div role="alert">{{ $errors->first() }}</div> @endif
-                    <button class="btn btn-sm" type="submit">Kirim ke wali kelas</button>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+                        <div class="form-group" style="margin-bottom:0">
+                            <label class="form-label" for="izin-tanggal" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Tanggal</label>
+                            <input id="izin-tanggal" class="form-control" type="date" name="tanggal" min="{{ today()->subDays(7)->toDateString() }}" max="{{ today()->toDateString() }}" value="{{ old('tanggal', today()->toDateString()) }}" required style="width:100%;padding:8px 10px;border:1px solid var(--line, #D0D5DD);border-radius:8px;background:#fff">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label class="form-label" for="izin-jenis" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Jenis</label>
+                            <select id="izin-jenis" class="form-control" name="jenis" style="width:100%;padding:8px 10px;border:1px solid var(--line, #D0D5DD);border-radius:8px;background:#fff"><option value="I" @selected(old('jenis') === 'I')>Izin</option><option value="S" @selected(old('jenis') === 'S')>Sakit</option></select>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0">
+                        <label class="form-label" for="izin-alasan" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:4px">Alasan</label>
+                        <input id="izin-alasan" class="form-control" name="alasan" maxlength="500" value="{{ old('alasan') }}" placeholder="Contoh: Acara keluarga atau istirahat di rumah" required style="width:100%;padding:8px 10px;border:1px solid var(--line, #D0D5DD);border-radius:8px;background:#fff">
+                    </div>
+                    @if($errors->any()) <div role="alert" style="color:var(--bad);font-size:13px">{{ $errors->first() }}</div> @endif
+                    <div><button class="btn btn-primary btn-sm" type="submit">Kirim ke wali kelas</button></div>
                 </form>
                 @if($pengajuan->isNotEmpty())
                     <div class="table-wrapper table-mobile-cards"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Status</th><th>Catatan wali</th></tr></thead><tbody>

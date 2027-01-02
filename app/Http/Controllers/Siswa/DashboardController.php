@@ -83,16 +83,15 @@ class DashboardController extends Controller
         })->values();
 
         // Portabel lintas database (dulu to_char() khusus PostgreSQL):
-        // ambil baris tahun berjalan lalu kelompokkan per bulan di PHP.
-        // Bentuk output identik: nama (Inggris, cth. "January"), H, S, I, A.
+        // ambil 12 bulan terakhir (lintas pergantian tahun ajaran) lalu kelompokkan per bulan di PHP.
         $kehadiranBulanan = Kehadiran::where('siswa_id', $siswa->id)
-            ->whereYear('tanggal', date('Y'))
+            ->where('tanggal', '>=', now()->subMonths(11)->startOfMonth()->toDateString())
             ->orderBy('tanggal')
             ->get()
             ->groupBy(fn ($k) => $k->tanggal->format('Y-m'))
             ->map(function ($items) {
                 return [
-                    'nama' => $items->first()->tanggal->translatedFormat('F'),
+                    'nama' => $items->first()->tanggal->translatedFormat('F Y'),
                     'H' => $items->where('status', 'H')->count(),
                     'S' => $items->where('status', 'S')->count(),
                     'I' => $items->where('status', 'I')->count(),

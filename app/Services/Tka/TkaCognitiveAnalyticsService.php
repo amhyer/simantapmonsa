@@ -510,13 +510,21 @@ class TkaCognitiveAnalyticsService
         }
 
         if ($assessments->isEmpty() && $simulations->isEmpty() && $dimensi->isNotEmpty()) {
+            $normalisasiDimensiSkor = static function (float $raw): float {
+                if ($raw <= 4.0) {
+                    return round((max(0.0, $raw) / 4.0) * 100.0, 2);
+                }
+
+                return round(min(100.0, max(0.0, $raw)), 2);
+            };
+
             foreach ($dimensi as $dim) {
                 $mappedInd = $this->mapToCognitiveIndicator((string) $dim->dimensi, '');
-                $skor100 = round(((float) $dim->skor / 4.0) * 100.0, 2);
+                $skor100 = $normalisasiDimensiSkor((float) $dim->skor);
                 $buckets[$mappedInd][] = $skor100;
             }
 
-            $avgDim = round($dimensi->avg(fn (Dimensi $d) => ((float) $d->skor / 4.0) * 100.0), 2);
+            $avgDim = round($dimensi->avg(fn (Dimensi $d) => $normalisasiDimensiSkor((float) $d->skor)), 2);
             $timeline[] = [
                 'tipe' => 'Pemetaan Profil Awal',
                 'judul' => 'Observasi Kesiapan Kognitif Guru',

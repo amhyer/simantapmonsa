@@ -199,6 +199,7 @@ Route::middleware(['auth', 'role:admin', 'force.password.change', 'mfa.setup', '
 
     // Penilaian, Perkembangan, Transkrip & Cetak Rapor (dikawal Feature Flag erapor)
     Route::middleware('tenant.feature:erapor')->group(function () {
+        Route::redirect('/erapor', '/admin/erapor/dashboard')->name('erapor.index');
         Route::get('/erapor/dashboard', [EraporDashboardController::class, 'index'])->name('erapor.dashboard');
         Route::get('/penilaian/status', [PenilaianController::class, 'status'])->name('penilaian.status');
         Route::get('/penilaian/statistik', [PenilaianController::class, 'statistik'])->name('penilaian.statistik');

@@ -7,7 +7,7 @@
 @endsection
 
 @section('page_title', $materi->judul)
-@section('page_subtitle', $materi->mata_pelajaran . ' · Kelas ' . $materi->kelas)
+@section('page_subtitle', $materi->mata_pelajaran . ' · Kelas ' . preg_replace('/^kelas\s+/i', '', (string) $materi->kelas))
 
 @section('header_actions')
     <a href="{{ route('siswa.materi.index') }}" class="btn btn-ghost btn-sm">← Kembali</a>
