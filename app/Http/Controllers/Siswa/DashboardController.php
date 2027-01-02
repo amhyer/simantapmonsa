@@ -90,8 +90,12 @@ class DashboardController extends Controller
             ->get()
             ->groupBy(fn ($k) => $k->tanggal->format('Y-m'))
             ->map(function ($items) {
+                $firstDate = $items->first()->tanggal;
+
                 return [
-                    'nama' => $items->first()->tanggal->translatedFormat('F Y'),
+                    'nama' => $firstDate->year === (int) date('Y')
+                        ? $firstDate->translatedFormat('F')
+                        : $firstDate->translatedFormat('F Y'),
                     'H' => $items->where('status', 'H')->count(),
                     'S' => $items->where('status', 'S')->count(),
                     'I' => $items->where('status', 'I')->count(),
