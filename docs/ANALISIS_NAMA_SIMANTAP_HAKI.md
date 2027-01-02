@@ -299,3 +299,133 @@ lebih aman.
 > Dokumen ini adalah hasil penelusuran web publik per 2 Januari 2027.
 > Keputusan final merek hanya berada di tangan pemeriksa DJKI setelah
 > penelusuran PDKI resmi dan pemeriksaan substantif.
+
+---
+
+## Addendum — Bagaimana jika sekolah lain ikut menggunakan melalui pendaftaran sekolah?
+
+Pertanyaan ini krusial karena penggunaan oleh banyak sekolah **memperbesar**
+dampak risiko nama, sekaligus menuntut tata kelola lisensi dan data yang
+jelas. Temuan di bawah adalah kondisi kode saat ini (terverifikasi di repo).
+
+### A. Kondisi pendaftaran & branding saat ini
+
+- **Alur `/daftar-sekolah`** (`RegisterSekolahController`, throttle + honeypot):
+  NPSN divalidasi format (8 digit, bukan angka sama berulang) dan keunikan di
+  `tenants`/`sekolah_settings`, tetapi **belum dicek ke referensi eksternal
+  Kemendikdasmen** — meta mencatat `npsn_verified: false`. Tenant dan akun
+  admin sekolah dibuat **nonaktif**, menunggu verifikasi email (tautan 24 jam)
+  dan — secara bawaan `SIMANTAP_SCHOOL_REGISTRATION_REQUIRE_APPROVAL=true` —
+  persetujuan Super Admin. Pendaftar mendapat uji coba (bawaan 30 hari,
+  paket standar, kuota 500 siswa / 2 GB yang dapat diubah Super Admin).
+  Subdomain dibatasi 3–30 karakter, unik, dan tidak boleh memakai nama
+  cadangan sistem (`admin`, `cbt`, `erapor`, `simantap`, dst.).
+- **Branding per sekolah sudah white-label sebagian**: di konteks tenant,
+  header dan halaman login menampilkan **nama sekolah tenant** (bukan nama
+  platform), dan dokumen cetak rapor memakai `SekolahSettings` sekolah
+  bersangkutan. Nama platform (`platformBrandName()`: pengaturan
+  `platform_name` Super Admin, lalu `APP_NAME`, dengan normalisasi
+  `SIMANTAP_MONSA → SIMANTAP` di mode multi-sekolah) tampil terutama di
+  domain utama, pesan validasi, footer, email, dan metadata teknis.
+- **Domain kustom per sekolah sudah didukung** (`domain_kustom` + verifikasi
+  DNS di panel Super Admin dan `IdentifyTenant`) — sekolah dapat memakai
+  domainnya sendiri.
+- **Pola email `@simantap.sch.id`** masih digenerate untuk akun tertentu
+  (admin tenant buatan Super Admin: `@<subdomain>.simantap.sch.id`; pengguna
+  massal: `…@simantap.sch.id`) — inilah titik yang ikut mewarisi persoalan
+  kelayakan `.sch.id` untuk platform multi-sekolah (Bagian 2c).
+- **Syarat & Ketentuan + Kebijakan Privasi** sudah ada dan ditautkan dari
+  formulir (`legal.syarat`, `legal.privasi`), antara lain memuat tanggung
+  jawab admin sekolah atas kebenaran data peserta didik, persetujuan
+  orang tua/wali bila diperlukan, dan pencadangan berkala. Namun
+  persetujuannya masih model *browsewrap* (“dengan mendaftar, Anda
+  menyetujui…”) tanpa kotak centang dan tanpa catatan versi persetujuan.
+
+### B. Implikasi HAKI/merek bila sekolah lain bergabung
+
+1. **Eksposur bentrokan naik seiring jumlah sekolah.** Makin luas nama
+   “SIMANTAP” dipakai secara komersial untuk jasa yang sama, makin mudah
+   pemilik penggunaan terdahulu (BBPMP Jatim, UIN SGD, dst.) menyadari dan
+   mengajukan keberatan pada masa pengumuman merek, serta makin kuat kesan
+   penggunaan berskala nasional di kelas yang sama.
+2. **Sekolah tenant adalah pengguna di bawah lisensi Anda, bukan pemilik
+   nama.** Bila merek platform sudah terdaftar, UU 20/2016 Pasal 42–45
+   mengharuskan perjanjian lisensi tertulis dan **pencatatan lisensi ke DJKI**
+   agar berlaku terhadap pihak ketiga; penerima lisensi wajib menjaga
+   kualitas layanan agar citra merek tidak turun. Penggunaan oleh penerima
+   lisensi dianggap penggunaan oleh pemilik merek — membantu kewajiban
+   pemakaian, tetapi menuntut kontrol kualitas nyata.
+3. **Sebelum merek terdaftar, Anda tidak dapat memberikan “lisensi” apa pun.**
+   Syarat & Ketentuan harus menyatakan: nama/platform adalah milik/pengendali
+   pengelola, sekolah tidak memperoleh hak kepemilikan atas nama tersebut,
+   dan sekolah wajib mengikuti arahan penggantian nama bila terjadi.
+4. **Hierarki brand adalah mitigasi terbaik dan sebagian sudah ada:**
+   identitas depan = nama/logo sekolah (milik sekolah), platform tampil
+   kecil sebagai penyedia (“Didukung oleh …”). Ini sekaligus mencegah kesan
+   sekolah-sekolah tenant adalah sub-unit sekolah inti atau produk resmi
+   kementerian. Catatan: domain utama tanpa konteks tenant saat ini
+   menampilkan sekolah tenant aktif tertua sebagai nama — untuk pendaftaran
+   publik multi-sekolah, domain utama sebaiknya menampilkan brand platform,
+   bukan satu sekolah tertentu.
+5. **Biaya ganti nama tumbuh mengikuti jumlah tenant**: email `@simantap.sch.id`
+   yang sudah terlanjur menjadi identitas login, issuer TOTP (`APP_NAME`),
+   berkas `SIMANTAP-Bridge.exe`, dan PDF rapor lama. Karena itu keputusan
+   nama jauh lebih murah sebelum pendaftaran dibuka massal; transisi yang
+   aman adalah nama tampil diganti dulu, email lama dipertahankan sebagai
+   alias login.
+
+### C. Verifikasi identitas sekolah pendaftar
+
+NPSN bersifat publik — siapa pun dapat mengetik NPSN sekolah lain dengan
+emailnya sendiri. Validasi format + gerbang persetujuan Super Admin
+(bawaan aktif) adalah pengaman utama saat ini, tetapi untuk pendaftaran
+publik sebaiknya ditambah checklist persetujuan: cocokkan NPSN ke referensi
+Kemendikdasmen (nama, jenjang, alamat), minta surat tugas operator dari
+kepala sekolah, dan tandai `npsn_verified` hanya setelah cocok. Perlu juga
+diingat pendaftar adalah operator — perjanjian layanan idealnya diketahui/
+disetujui kepala sekolah selaku pimpinan satuan pendidikan, bukan operator
+semata.
+
+### D. Data pribadi anak (UU 27/2022)
+
+Dengan banyak sekolah, peran hukumnya tegas: **sekolah = Pengendali Data
+Pribadi**, **pengelola platform = Prosesor Data Pribadi** (memproses atas
+nama sekolah). Data anak adalah data pribadi bersifat spesifik dan
+pemrosesannya wajib mendapat persetujuan orang tua/wali (Pasal 25 UU PDP).
+Syarat & Ketentuan saat ini sudah meletakkan tanggung jawab kebenaran data
+dan persetujuan kepada admin sekolah — awal yang baik — tetapi untuk
+multi-sekolah tambahkan klausul prosesor: pemrosesan hanya atas instruksi
+sekolah, kerahasiaan, daftar sub-prosesor (hosting, Google Sheets, layanan
+AI), langkah keamanan, kewajiban memberi tahu sekolah **segera** bila terjadi
+kegagalan pelindungan data agar sekolah dapat memenuhi kewajiban
+pemberitahuan 3×24 jam kepada subjek data dan lembaga (Pasal 46), serta
+pengembalian/penghapusan data saat keluar. Isolasi antar-tenant saat ini
+sudah ditegakkan `tenant_id` di seluruh query — pertahankan sebagai bukti
+kepatuhan.
+
+### E. Checklist sebelum pendaftaran sekolah dibuka luas
+
+- [ ] Putuskan nama platform (Bagian 4) dan luluskan penelusuran PDKI.
+- [ ] Amankan domain platform brand baru (`.id` + `.com` bila tersedia);
+      subdomain tenant di bawahnya; domain kustom sekolah tetap opsional.
+- [ ] Berhenti menggenerate email `@simantap.sch.id` untuk tenant/pengguna
+      baru; email lama tetap diterima sebagai alias.
+- [ ] Domain utama menampilkan brand platform, bukan sekolah tenant pertama.
+- [ ] Persetujuan Super Admin tetap **nyala**; checklist verifikasi NPSN
+      eksternal + surat tugas operator sebelum `npsn_verified`.
+- [ ] Kotak centang Syarat & Ketentuan pada formulir + log persetujuan
+      (pengguna, versi dokumen, waktu, IP).
+- [ ] Klausul lisensi merek non-eksklusif, larangan klaim kepemilikan nama,
+      kewajiban mengikuti rebrand, standar kualitas, dan pengakhiran.
+- [ ] Klausul prosesor data (Bagian D) dan jalur keluar: ekspor + penghapusan
+      data sekolah.
+
+Sumber tambahan addendum: UU 28/2014 (Pasal 83, pencatatan lisensi hak
+cipta); UU 20/2016 Pasal 42–45 (ilslawfirm.co.id; yaplegal.id; hukumonline);
+UU 27/2022 Pasal 1, 4, 25, 46 (pasal.id; literasihukum.com; mekari.com).
+Kode yang dikutip: `app/Http/Controllers/Auth/RegisterSekolahController.php`,
+`app/Http/Controllers/SuperAdmin/TenantController.php`,
+`app/Providers/AppServiceProvider.php`, `app/helpers.php`
+(`platformBrandName`), `app/Http/Middleware/IdentifyTenant.php`,
+`config/simantap.php`, `resources/views/auth/daftar-sekolah.blade.php`,
+`resources/views/legal/syarat-ketentuan.blade.php`.
