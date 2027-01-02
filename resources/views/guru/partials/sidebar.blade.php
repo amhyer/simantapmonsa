@@ -1,4 +1,4 @@
-﻿@php
+@php
     $adalahWaliKelas = guruAdalahWaliKelas();
     $menuGuru = [
         ['label' => 'MENU UTAMA', 'items' => [
@@ -31,7 +31,7 @@
             ['route' => 'guru.dimensi.index', 'icon' => 'lucide-sprout', 'label' => 'Profil Lulusan'],
         ]],
         ['label' => 'ASESMEN', 'items' => [
-            ['label' => 'Asesmen & Nilai', 'icon' => 'lucide-clipboard-check', 'open' => true, 'children' => [
+            ['label' => 'Asesmen & Nilai', 'icon' => 'lucide-clipboard-check', 'open' => request()->routeIs('guru.input-nilai.*', 'guru.nilai.*', 'guru.nilai-erapor.*', 'guru.p5.*', 'guru.cek-penilaian.*', 'guru.kuis.*', 'guru.analisis.*'), 'children' => [
                 ['route' => 'guru.input-nilai.index', 'active_routes' => ['guru.input-nilai.*', 'guru.nilai.*'], 'icon' => 'lucide-keyboard', 'label' => 'Nilai Harian (Input & Daftar)'],
                 ['route' => 'guru.nilai-erapor.index', 'icon' => 'lucide-file-text', 'label' => 'Input Nilai e-Rapor'],
                 ['route' => 'guru.p5.index', 'icon' => 'lucide-sparkles', 'label' => 'Input Projek P5'],
