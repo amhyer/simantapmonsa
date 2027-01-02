@@ -15,8 +15,8 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Services\Exam\CbtDashboardProvider;
 use App\Services\NilaiService;
+use App\Services\SemesterAktifService;
 use App\Support\SchoolLevel;
-use Illuminate\Support\Facades\Route;
 
 class DashboardController extends Controller
 {
@@ -48,6 +48,7 @@ class DashboardController extends Controller
                 'saran' => null,
                 'cbtUjian' => [],
                 'cbtHasil' => [],
+                'periodeRapor' => null,
             ]);
         }
 
@@ -108,7 +109,7 @@ class DashboardController extends Controller
 
         // Modul CBT: data disiapkan provider (engine `exam_*` atau tabel lama,
         // dipilih lewat simantap.exam_engine_readers).
-        $cbtAktif = config('simantap.cbt_enabled', false) && Route::has('cbt.student.index');
+        $cbtAktif = modulAsesmenAktif();
         $cbtUjian = $cbtAktif ? $this->cbt->ujianTersedia($siswa) : [];
         $cbtHasil = $cbtAktif ? $this->cbt->hasilTerbaru($siswa->id) : [];
 
@@ -124,10 +125,17 @@ class DashboardController extends Controller
             : null;
         $nipWali = $ptkWali?->nip ?? ($waliUser && preg_match('/^\d{8,}$/', (string) $waliUser->nama_pengguna) ? $waliUser->nama_pengguna : '-');
 
-        $defaultTingkat = SchoolLevel::tingkatForJenjang(SchoolLevel::current())[0] ?? 1;
-        $tingkatAngka = SchoolLevel::parseTingkat($rombelRow?->tingkat, (string) ($siswa->kelas ?? '')) ?? $defaultTingkat;
-        $faseKode = SchoolLevel::faseUntukKelas($tingkatAngka);
-        $faseLabel = "Tingkat {$tingkatAngka} (Fase {$faseKode})";
+        $tingkatAngka = SchoolLevel::parseTingkat($rombelRow?->tingkat, (string) ($siswa->kelas ?? ''))
+            ?? SchoolLevel::parseTingkat(null, (string) ($rombelRow?->nama_rombel ?? ''));
+        if ($tingkatAngka !== null) {
+            $faseKode = SchoolLevel::faseUntukKelas($tingkatAngka);
+            $faseLabel = "Tingkat {$tingkatAngka} (Fase {$faseKode})";
+        } else {
+            // Label kelas tidak memuat angka tingkat: tampilkan apa adanya,
+            // jangan mengarang tingkat pertama jenjang (mis. selalu "Tingkat 1").
+            $kelasLabel = trim((string) ($siswa->kelas ?? ''));
+            $faseLabel = $kelasLabel !== '' ? "Kelas {$kelasLabel}" : '-';
+        }
 
         $infoAkademik = [
             'status_rombel' => $rombelRow?->jenis_rombel ?? 'Reguler',
@@ -136,17 +144,23 @@ class DashboardController extends Controller
             'nip_wali' => $nipWali,
         ];
 
+        // Rekap mengikuti periode semester aktif; tanpa periode aktif baru
+        // memakai seluruh riwayat nilai yang ada.
+        $periodeRapor = app(SemesterAktifService::class)->currentPeriode();
+
         $eraporRows = NilaiErapot::where('siswa_id', $siswa->id)
             ->whereNotNull('nilai_akhir')
+            ->when($periodeRapor, fn ($q) => $q->where('semester', $periodeRapor['semester'])
+                ->where('tahun_ajaran', $periodeRapor['tahun_ajaran']))
             ->get();
         $sumberRapor = $eraporRows->isNotEmpty()
             ? $eraporRows->pluck('nilai_akhir')->map(fn ($v) => (float) $v)
-            : $nilaiPerMapel->pluck('rata_rata')->map(fn ($v) => (float) $v);
+            : ($periodeRapor ? collect() : $nilaiPerMapel->pluck('rata_rata')->map(fn ($v) => (float) $v));
 
         $rekapRaporSemester = [
             'total_mapel' => $eraporRows->isNotEmpty()
                 ? $eraporRows->pluck('mata_pelajaran')->unique()->count()
-                : $nilaiPerMapel->count(),
+                : ($periodeRapor ? 0 : $nilaiPerMapel->count()),
             'rata_rata' => $sumberRapor->isNotEmpty() ? round($sumberRapor->avg(), 2) : 0,
             'tertinggi' => $sumberRapor->isNotEmpty() ? round($sumberRapor->max(), 2) : 0,
             'terendah' => $sumberRapor->isNotEmpty() ? round($sumberRapor->min(), 2) : 0,
@@ -156,7 +170,7 @@ class DashboardController extends Controller
             'siswa', 'kehadiran', 'totalHadir', 'rataRata',
             'jumlahNilai', 'materiTerbaru', 'kuisAktif', 'hasilKuis',
             'nilaiPerMapel', 'kehadiranBulanan', 'saran', 'kkm',
-            'cbtUjian', 'cbtHasil', 'infoAkademik', 'rekapRaporSemester'
+            'cbtUjian', 'cbtHasil', 'infoAkademik', 'rekapRaporSemester', 'periodeRapor'
         ));
     }
 

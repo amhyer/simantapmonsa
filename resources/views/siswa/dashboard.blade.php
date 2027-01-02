@@ -16,7 +16,7 @@
         </div>
     @else
 
-    @if(config('simantap.cbt_enabled', false) && Route::has('cbt.student.index') && count($cbtUjian) > 0)
+    @if(modulAsesmenAktif() && count($cbtUjian) > 0)
         <div style="background:linear-gradient(135deg, var(--violet, #6D28D9) 0%, #4C1D95 100%);color:#fff;border-radius:12px;padding:18px 22px;margin-bottom:20px;box-shadow:0 4px 15px rgba(109,40,217,0.25)">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px">
                 <div style="display:flex;align-items:center;gap:14px">
@@ -117,10 +117,10 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h3><i class="fas fa-book-reader" style="margin-right:8px;color:var(--gold)"></i>Rekap Nilai Rapor Semester Ini</h3>
-                    @if(\Illuminate\Support\Facades\Route::has('siswa.rapor.unduh'))
+                    <h3><i class="fas fa-book-reader" style="margin-right:8px;color:var(--gold)"></i>Rekap Nilai Rapor{{ isset($periodeRapor) && $periodeRapor ? ' · '.$periodeRapor['semester'].' '.$periodeRapor['tahun_ajaran'] : '' }}</h3>
+                    @if(tenantFeatureEnabled('erapor'))
                         <a href="{{ route('siswa.rapor.unduh') }}" class="btn btn-sm btn-primary" style="background:var(--violet,#6D28D9);border-color:var(--violet,#6D28D9)">
-                            <i class="fas fa-file-download"></i> Download Rapor Semester Ini
+                            <i class="fas fa-file-download"></i> Download Rapor
                         </a>
                     @endif
                 </div>
@@ -143,7 +143,7 @@
                             <div style="font-size:20px;font-weight:800;color:var(--bad);margin-top:4px">{{ formatAngka($rekapRaporSemester['terendah'], 2) }}</div>
                         </div>
                     </div>
-                    @if(\Illuminate\Support\Facades\Route::has('siswa.rapor.capaian'))
+                    @if(tenantFeatureEnabled('erapor'))
                         <div style="margin-top:12px;display:flex;justify-content:flex-end">
                             <a href="{{ route('siswa.rapor.capaian') }}" style="font-size:12.5px;font-weight:700;color:var(--violet,#6D28D9);text-decoration:none">
                                 Lihat Rekap Capaian & Deskripsi Rapor Selengkapnya &rarr;
@@ -367,7 +367,7 @@
         </div>
     </div>
     
-    @if(config('simantap.cbt_enabled', false) && Route::has('cbt.student.index'))
+    @if(modulAsesmenAktif())
     {{-- CBT Ujian Section (modul mati / rute tak terdaftar: kartu disembunyikan) --}}
     <div class="card">
         <div class="card-header">

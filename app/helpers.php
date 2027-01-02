@@ -12,6 +12,7 @@ use App\Services\Platform\PlatformSettingService;
 use App\Services\SemesterAktifService;
 use App\Support\SchemaTableCache;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
 
 if (! function_exists('tenantCacheScope')) {
     function tenantCacheScope(?int $tenantId = null): string
@@ -386,6 +387,24 @@ if (! function_exists('modulAsesmenAktif')) {
     function modulAsesmenAktif(): bool
     {
         return (bool) config('simantap.cbt_enabled', false) && tenantFeatureEnabled('cbt');
+    }
+}
+
+if (! function_exists('modulElearningAktif')) {
+    /**
+     * Apakah e-learning (Kelas Digital) tersedia di menu siswa.
+     *
+     * Catatan: flag tenant yang tersedia di panel superadmin adalah
+     * `erapor`, `cbt`, `ai`, `presensi`; rute kelas digital TIDAK punya
+     * gerbang feature. Karena `tenantFeatureEnabled()` bernilai true bila
+     * flag belum pernah diset, helper ini praktis hanya mensyaratkan rute
+     * kelas digital terdaftar; flag `e-learning`/`cbt` yang eksplisit false
+     * tetap menyembunyikan item menu (bukan izin data).
+     */
+    function modulElearningAktif(): bool
+    {
+        return Route::has('siswa.kelas-digital.index')
+            && (tenantFeatureEnabled('e-learning') || tenantFeatureEnabled('cbt'));
     }
 }
 

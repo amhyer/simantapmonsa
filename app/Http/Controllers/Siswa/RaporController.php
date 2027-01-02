@@ -17,21 +17,30 @@ class RaporController extends Controller
 {
     use HasSiswaLookup;
 
-    private function tahunDefault(): string
+    /**
+     * Periode bawaan halaman rapor mengikuti semester aktif sekolah.
+     *
+     * Sebelumnya hard-coded "Ganjil" + tahun kalender (`date('Y')`), sehingga
+     * di semester Genap (Jan–Jun) halaman tampil kosong dan tahun ajaran
+     * bawaan melompat ke tahun berikutnya.
+     *
+     * @return array{semester: string, tahun_ajaran: string}
+     */
+    private function periodeDefault(): array
     {
-        $tahun = (int) date('Y');
-
-        return $tahun.'/'.($tahun + 1);
+        return app(RaporCetakService::class)->periodeDefault();
     }
 
     public function capaian(Request $request)
     {
+        $periode = $this->periodeDefault();
+
         $siswa = $this->getSiswa();
         if (! $siswa) {
             return view('siswa.rapor.capaian', [
                 'siswa' => null,
-                'semester' => 'Ganjil',
-                'tahunAjaran' => $this->tahunDefault(),
+                'semester' => $periode['semester'],
+                'tahunAjaran' => $periode['tahun_ajaran'],
                 'nilaiRapor' => collect(),
                 'nilaiP5' => collect(),
                 'ekskul' => null,
@@ -39,8 +48,8 @@ class RaporController extends Controller
             ]);
         }
 
-        $semester = $request->query('semester', 'Ganjil');
-        $tahunAjaran = $request->query('tahun_ajaran', $this->tahunDefault());
+        $semester = $request->query('semester', $periode['semester']);
+        $tahunAjaran = $request->query('tahun_ajaran', $periode['tahun_ajaran']);
 
         $nilaiRapor = NilaiErapot::where('siswa_id', $siswa->id)
             ->when($request->filled('semester'), fn ($q) => $q->where('semester', $semester))
@@ -68,9 +77,10 @@ class RaporController extends Controller
 
     public function unduh(Request $request)
     {
+        $periode = $this->periodeDefault();
         $siswa = $this->getSiswa();
-        $semester = $request->query('semester', 'Ganjil');
-        $tahunAjaran = $request->query('tahun_ajaran', $this->tahunDefault());
+        $semester = $request->query('semester', $periode['semester']);
+        $tahunAjaran = $request->query('tahun_ajaran', $periode['tahun_ajaran']);
         $sekolah = SekolahSettings::first();
 
         $jmlMapel = $siswa
@@ -96,8 +106,9 @@ class RaporController extends Controller
         $siswa = $this->getSiswa();
         abort_if(! $siswa, 404, 'Data siswa belum terhubung.');
 
-        $semester = $request->query('semester', 'Ganjil');
-        $tahunAjaran = $request->query('tahun_ajaran', $this->tahunDefault());
+        $periode = $this->periodeDefault();
+        $semester = $request->query('semester', $periode['semester']);
+        $tahunAjaran = $request->query('tahun_ajaran', $periode['tahun_ajaran']);
 
         $nilai = NilaiErapot::where('siswa_id', $siswa->id)
             ->when($request->filled('semester'), fn ($q) => $q->where('semester', $semester))
@@ -135,8 +146,9 @@ class RaporController extends Controller
         $siswa = $this->getSiswa();
         abort_if(! $siswa, 404, 'Data siswa belum terhubung.');
 
-        $semester = $request->query('semester', 'Ganjil');
-        $tahunAjaran = $request->query('tahun_ajaran', $this->tahunDefault());
+        $periode = $this->periodeDefault();
+        $semester = $request->query('semester', $periode['semester']);
+        $tahunAjaran = $request->query('tahun_ajaran', $periode['tahun_ajaran']);
         $sekolah = SekolahSettings::first();
         $raporConfig = CetakController::ambilConfigRapor($sekolah);
         $penilaian = P5Penilaian::where('siswa_id', $siswa->id)

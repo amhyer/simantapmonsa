@@ -210,7 +210,7 @@ class CommandPaletteService
             ['title' => 'Jurnal Mengajar Harian', 'category' => 'Pembelajaran', 'route' => 'guru.perangkat.jurnal.index', 'icon' => 'fas fa-book-reader', 'keywords' => 'jurnal harian catatan mengajar cetak pdf'],
             ['title' => 'Tujuan Pembelajaran (TP Cepat)', 'category' => 'Pembelajaran', 'route' => 'guru.tp.index', 'icon' => 'fas fa-bullseye', 'keywords' => 'tp tujuan kurikulum'],
             ['title' => 'Materi Ajar', 'category' => 'Pembelajaran', 'route' => 'guru.materi.index', 'icon' => 'fas fa-book-open', 'keywords' => 'bahan ajar modul'],
-            ['title' => 'Profil Lulusan', 'category' => 'Pembelajaran', 'route' => 'guru.dimensi.index', 'icon' => 'fas fa-seedling', 'keywords' => 'dimensi p5 pembelajaran mendalam'],
+            ['title' => 'Profil Lulusan', 'category' => 'Pembelajaran', 'route' => 'tka.dimensions.index', 'feature' => 'cbt', 'icon' => 'fas fa-seedling', 'keywords' => 'dimensi p5 pembelajaran mendalam'],
             ['title' => 'Input Nilai Cepat', 'category' => 'Asesmen', 'route' => 'guru.input-nilai.index', 'icon' => 'fas fa-keyboard', 'keywords' => 'nilai formatif sumatif'],
             ['title' => 'Input Nilai e-Rapor', 'category' => 'Asesmen', 'route' => 'guru.nilai-erapor.index', 'icon' => 'fas fa-file-signature', 'feature' => 'erapor', 'keywords' => 'nilai rapor akhir'],
             ['title' => 'Input Projek P5', 'category' => 'Asesmen', 'route' => 'guru.p5.index', 'icon' => 'fas fa-star', 'feature' => 'erapor', 'keywords' => 'kokurikuler p5'],

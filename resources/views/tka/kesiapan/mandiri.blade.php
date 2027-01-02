@@ -16,9 +16,11 @@
         <a href="{{ route('ortu.tka-kesiapan.index') }}" class="btn btn-sm btn-primary">
             <i class="fas fa-compass"></i> Kesiapan Belajar TKA
         </a>
-        <a href="{{ route('ortu.tka-riwayat.index') }}" class="btn btn-sm btn-secondary">
-            <i class="fas fa-brain"></i> Riwayat Simulasi &amp; Kognitif
-        </a>
+        @if(\Illuminate\Support\Facades\Route::has('ortu.tka-riwayat.index'))
+            <a href="{{ route('ortu.tka-riwayat.index') }}" class="btn btn-sm btn-secondary">
+                <i class="fas fa-brain"></i> Riwayat Simulasi &amp; Kognitif
+            </a>
+        @endif
     </div>
 @endif
 @include('tka.kesiapan._disclaimer')

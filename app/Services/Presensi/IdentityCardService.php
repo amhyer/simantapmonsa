@@ -369,6 +369,7 @@ class IdentityCardService
         $jkLabel = match ($siswa->jenis_kelamin) {
             'L' => 'Laki-laki',
             'P' => 'Perempuan',
+            default => '-',
         };
 
         return [

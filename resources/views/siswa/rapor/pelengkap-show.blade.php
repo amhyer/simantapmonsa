@@ -22,9 +22,31 @@
         <button onclick="window.print()" style="padding:8px 16px;cursor:pointer;font-weight:bold">Cetak / Simpan PDF</button>
     </div>
 
+    @php
+        // Jenjang mengikuti jenjang sekolah aktif, bukan hard-code SD.
+        // Kementerian mengikuti pengaturan rapor seperti kop rapor admin:
+        // Kemendikdasmen sebagai bawaan, Kemendikbudristek hanya bila
+        // dikonfigurasi sekolah. Madrasah berada di bawah Kementerian Agama.
+        $jenjangSekolah = 'SD';
+        $labelJenjang = 'Sekolah Dasar';
+        $kementerian = 'KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH';
+        try {
+            $jenjangSekolah = \App\Support\SchoolLevel::current();
+            $labelJenjang = \App\Support\SchoolLevel::labelSekolah($jenjangSekolah);
+            $cfgRapor = \App\Http\Controllers\Admin\CetakController::ambilConfigRapor($sekolah ?? null);
+            if (($cfgRapor['kementerian'] ?? 'Kemendikdasmen') === 'Kemendikbudristek') {
+                $kementerian = 'KEMENTERIAN PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI';
+            }
+            if (in_array($jenjangSekolah, ['MI', 'MTs', 'MA'], true)) {
+                $kementerian = 'KEMENTERIAN AGAMA REPUBLIK INDONESIA';
+            }
+        } catch (\Throwable $e) {
+            // Pertahankan label bawaan SD bila konteks sekolah tidak tersedia.
+        }
+    @endphp
     <div class="cover-box">
         <h1>RAPOR PESERTA DIDIK</h1>
-        <h2>SEKOLAH DASAR (SD)</h2>
+        <h2>{{ strtoupper($labelJenjang) }} ({{ $jenjangSekolah }})</h2>
         <p style="margin:12px 0;font-size:15px"><strong>{{ $sekolah->nama_sekolah ?? config('app.name', 'SEKOLAH DASAR') }}</strong></p>
         <p style="font-size:13px">NPSN: {{ $sekolah->npsn ?? '-' }}</p>
 
@@ -34,7 +56,7 @@
         <div style="margin-top:12px;font-size:14px">NISN / NIS:</div>
         <div class="nama-box" style="font-size:15px">{{ $siswa->nisn ?? '-' }} / {{ $siswa->nis ?? '-' }}</div>
 
-        <p style="margin-top:28px;font-size:14px;font-weight:bold">KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH<br>REPUBLIK INDONESIA</p>
+        <p style="margin-top:28px;font-size:14px;font-weight:bold">{{ $kementerian }}<br>REPUBLIK INDONESIA</p>
     </div>
 
     @php

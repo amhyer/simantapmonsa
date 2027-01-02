@@ -96,6 +96,7 @@
                                 <div class="bar" style="margin-top:8px">
                                     <span class="fill {{ $data['avg'] >= 75 ? 'fill-ok' : ($data['avg'] >= 50 ? 'fill-warn' : 'fill-bad') }}" style="width:{{ $data['avg'] }}%"></span>
                                 </div>
+                                <a href="{{ route('siswa.nilai.detail', $jenis) }}" style="display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:var(--navy)">Lihat Detail &rarr;</a>
                             </div>
                         @endif
                     @endforeach
