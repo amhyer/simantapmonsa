@@ -181,13 +181,22 @@
                 </div>
             </div>
 
-            <p style="font-size:12.5px;color:#475467;line-height:1.55;margin:0 0 14px;text-align:center">
-                Dengan mendaftar, Anda menyetujui
-                <a href="{{ route('legal.syarat') }}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-weight:600">Syarat &amp; Ketentuan</a>
-                serta
-                <a href="{{ route('legal.privasi') }}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-weight:600">Kebijakan Privasi</a>
-                {{ platformBrandName() }}.
-            </p>
+            <div style="margin:14px 0">
+                <label for="setuju_syarat" style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#475467;line-height:1.55;cursor:pointer;text-align:left">
+                    <input type="checkbox" name="setuju_syarat" value="1" id="setuju_syarat" required @checked(old('setuju_syarat')) style="margin-top:2px;flex-shrink:0">
+                    <span>
+                        Saya menyetujui
+                        <a href="{{ route('legal.syarat') }}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-weight:600">Syarat &amp; Ketentuan</a>
+                        serta
+                        <a href="{{ route('legal.privasi') }}" target="_blank" rel="noopener noreferrer" style="color:var(--navy);font-weight:600">Kebijakan Privasi</a>
+                        {{ platformBrandName() }} (versi {{ config('simantap.legal_terms_version', '1.0') }}),
+                        dan menyatakan data sekolah yang saya isi adalah benar.
+                    </span>
+                </label>
+                @error('setuju_syarat')
+                    <p style="color:#B42318;font-size:12px;margin:6px 0 0 24px">{{ $message }}</p>
+                @enderror
+            </div>
 
             <button type="submit" class="btn-submit">
                 ✓ Daftarkan Sekolah Sekarang

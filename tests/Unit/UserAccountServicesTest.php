@@ -24,10 +24,15 @@ class UserAccountServicesTest extends TestCase
         $this->assertSame('budi.2', $gen->resolveUniqueUsername('budi', $takenUsernames));
         $this->assertSame('ani', $gen->resolveUniqueUsername('ani', $takenUsernames));
 
+        // Tanpa domain email platform terkonfigurasi: tidak ada email fiktif.
+        config(['simantap.platform_email_domain' => null]);
+        $this->assertNull($gen->resolveUniqueEmail('Budi', []));
+
+        config(['simantap.platform_email_domain' => 'platform.example.test']);
         $takenEmails = [
-            'budi@simantap.sch.id' => true,
+            'budi@platform.example.test' => true,
         ];
-        $this->assertSame('budi.1@simantap.sch.id', $gen->resolveUniqueEmail('Budi', $takenEmails));
+        $this->assertSame('budi.1@platform.example.test', $gen->resolveUniqueEmail('Budi', $takenEmails));
     }
 
     public function test_resolve_ptk_role_and_display_name_classify_kepsek_tendik_and_guru(): void

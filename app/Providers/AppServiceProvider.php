@@ -30,6 +30,7 @@ use App\Modules\Tenant\Contexts\TenantContext;
 use App\Modules\Tenant\Models\Tenant;
 use App\Modules\Tenant\Scopes\TenantScope;
 use App\Modules\Tenant\Support\TenantExistenceCache;
+use App\Modules\Tenant\Support\TenantMode;
 use App\Observers\NilaiErapotObserver;
 use App\Policies\ApiKeyPolicy;
 use App\Policies\CbtQuestionBankPolicy;
@@ -235,27 +236,22 @@ class AppServiceProvider extends ServiceProvider
                     }
                 ));
             } elseif ($user) {
-                $namaSekolah = Cache::remember(
-                    'root-sekolah-nama',
-                    300,
-                    function () use ($defaultNamaSekolah) {
-                        // Domain utama tanpa konteks tenant: pakai sekolah inti
-                        // (tenant aktif tertua) agar tidak bergantung urutan baris
-                        // yang bisa menampilkan sekolah lain (mis. Mongisidi 2).
-                        $primaryTenantId = Tenant::query()
-                            ->where('aktif', true)
-                            ->orderBy('id')
-                            ->value('id');
+                // Domain utama pada mode multi-sekolah adalah portal platform:
+                // tampilkan brand platform, bukan sekolah tenant mana pun.
+                // Perilaku lama (sekolah inti) hanya untuk mode satu-sekolah.
+                if (TenantMode::isMultiSchool()) {
+                    $namaSekolah = $defaultNamaSekolah;
+                } else {
+                    $namaSekolah = Cache::remember(
+                        'root-sekolah-nama',
+                        300,
+                        function () use ($defaultNamaSekolah) {
+                            $settings = SekolahSettings::query()->first(['nama_sekolah']);
 
-                        $settings = $primaryTenantId !== null
-                            ? SekolahSettings::withoutGlobalScope(TenantScope::class)
-                                ->where('tenant_id', $primaryTenantId)
-                                ->first(['nama_sekolah'])
-                            : SekolahSettings::query()->first(['nama_sekolah']);
-
-                        return $settings?->nama_sekolah ?: $defaultNamaSekolah;
-                    }
-                );
+                            return $settings?->nama_sekolah ?: $defaultNamaSekolah;
+                        }
+                    );
+                }
             }
 
             $view->with('activeTab', activeAdminTab())
@@ -280,27 +276,21 @@ class AppServiceProvider extends ServiceProvider
                     }
                 );
             } else {
-                $namaSekolah = Cache::remember(
-                    'root-sekolah-nama',
-                    300,
-                    function () use ($defaultNamaSekolah) {
-                        // Domain utama tanpa konteks tenant: pakai sekolah inti
-                        // (tenant aktif tertua) agar tidak bergantung urutan baris
-                        // yang bisa menampilkan sekolah lain (mis. Mongisidi 2).
-                        $primaryTenantId = Tenant::query()
-                            ->where('aktif', true)
-                            ->orderBy('id')
-                            ->value('id');
+                // Domain utama (portal) pada mode multi-sekolah menampilkan
+                // brand platform; mode satu-sekolah tetap nama sekolahnya.
+                if (TenantMode::isMultiSchool()) {
+                    $namaSekolah = $defaultNamaSekolah;
+                } else {
+                    $namaSekolah = Cache::remember(
+                        'root-sekolah-nama',
+                        300,
+                        function () use ($defaultNamaSekolah) {
+                            $settings = SekolahSettings::query()->first(['nama_sekolah']);
 
-                        $settings = $primaryTenantId !== null
-                            ? SekolahSettings::withoutGlobalScope(TenantScope::class)
-                                ->where('tenant_id', $primaryTenantId)
-                                ->first(['nama_sekolah'])
-                            : SekolahSettings::query()->first(['nama_sekolah']);
-
-                        return $settings?->nama_sekolah ?: $defaultNamaSekolah;
-                    }
-                );
+                            return $settings?->nama_sekolah ?: $defaultNamaSekolah;
+                        }
+                    );
+                }
             }
 
             $view->with('layoutNamaSekolah', $namaSekolah);

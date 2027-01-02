@@ -483,6 +483,7 @@ class AuditRemediationNov2026Test extends TestCase
             'jenjang' => 'SD',
             'admin_nama' => 'Admin Prov Baru',
             'admin_user' => 'admin_prov_baru',
+            'admin_email' => 'admin@sdn-prov-baru.sch.id',
             'admin_password' => 'SandiKuat#2026',
         ])->assertRedirect(route('superadmin.tenants.index'));
 

@@ -596,13 +596,18 @@ class PresensiMesinKaryawanService
         return $candidate;
     }
 
-    private function resolveUniqueEmail(string $username): string
+    private function resolveUniqueEmail(string $username): ?string
     {
-        $candidate = strtolower($username).'@simantap.sch.id';
+        $domain = function_exists('platformEmailDomain') ? platformEmailDomain() : null;
+        if ($domain === null || $domain === '') {
+            return null;
+        }
+
+        $candidate = strtolower($username).'@'.$domain;
         $counter = 1;
 
         while (User::withTrashed()->whereRaw('LOWER(email) = ?', [$candidate])->exists()) {
-            $candidate = strtolower($username).'.'.$counter.'@simantap.sch.id';
+            $candidate = strtolower($username).'.'.$counter.'@'.$domain;
             $counter++;
         }
 

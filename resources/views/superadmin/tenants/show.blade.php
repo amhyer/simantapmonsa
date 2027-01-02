@@ -83,7 +83,7 @@
 </div>
 
 @if($tenant->isPendingApproval())
-    <div class="alert alert-warning" style="margin-bottom:20px;background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;padding:16px 20px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div class="alert alert-warning" id="verifikasi-pendaftaran" style="margin-bottom:20px;background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;padding:16px 20px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
         <div>
             <b><i class="fas fa-user-clock"></i> Pendaftaran Sekolah Ini Menunggu Persetujuan Manual Super Admin</b>
             <div style="font-size:13px;margin-top:4px">
@@ -92,11 +92,19 @@
             </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <form method="POST" action="{{ route('superadmin.tenants.approve', $tenant->uuid) }}" style="display:inline">
+            <form method="POST" action="{{ route('superadmin.tenants.approve', $tenant->uuid) }}" style="display:block;min-width:290px">
                 @csrf
                 @if(!$tenant->isEmailVerified())
                     <input type="hidden" name="force_approve" value="1">
                 @endif
+                <label style="display:flex;gap:7px;align-items:flex-start;font-size:12.5px;margin-bottom:7px;cursor:pointer">
+                    <input type="checkbox" name="cek_npsn_referensi" value="1" required style="margin-top:2px;flex-shrink:0">
+                    <span>Nama, jenjang, dan alamat sekolah sudah cocok dengan NPSN <b>{{ $tenant->npsn }}</b> di <a href="https://referensi.data.kemdikbud.go.id/pendidikan/npsn/{{ urlencode($tenant->npsn) }}" target="_blank" rel="noopener noreferrer" style="color:#92400E;text-decoration:underline">Referensi Kemendikdasmen</a>.</span>
+                </label>
+                <label style="display:flex;gap:7px;align-items:flex-start;font-size:12.5px;margin-bottom:10px;cursor:pointer">
+                    <input type="checkbox" name="cek_surat_tugas_operator" value="1" required style="margin-top:2px;flex-shrink:0">
+                    <span>Operator pendaftar adalah petugas resmi sekolah (surat tugas/penugasan dari kepala sekolah sudah diperiksa).</span>
+                </label>
                 <button type="submit" class="btn btn-sm" style="background:#059669;color:#fff;font-weight:700">
                     <i class="fas fa-check-circle"></i> {{ $tenant->isEmailVerified() ? 'Setujui & Aktifkan Sekolah' : 'Setujui Manual (Tanpa Tunggu Email)' }}
                 </button>

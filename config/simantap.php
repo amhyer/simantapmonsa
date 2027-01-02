@@ -59,6 +59,18 @@ return [
     'school_registration_default_kuota_siswa' => max(10, (int) env('SIMANTAP_SCHOOL_DEFAULT_KUOTA_SISWA', 500)),
     'school_registration_default_kuota_storage_mb' => max(100, (int) env('SIMANTAP_SCHOOL_DEFAULT_KUOTA_STORAGE_MB', 2048)),
 
+    // Versi Syarat & Ketentuan + Kebijakan Privasi yang berlaku. Dicatat pada
+    // meta tenant (`legal_consent`) setiap sekolah mendaftar mandiri.
+    'legal_terms_version' => env('SIMANTAP_LEGAL_TERMS_VERSION', '1.0'),
+
+    // Domain email sintetis platform untuk akun yang dibuat TANPA email nyata
+    // (mis. `username@<domain-ini>`). Sengaja kosong (null) secara bawaan:
+    // sistem tidak lagi membuat email fiktif `@simantap.sch.id` untuk akun
+    // baru — administrator sekolah wajib memakai email asli, dan akun massal
+    // tanpa email dibiarkan `email = null`. Isi dengan domain platform baru
+    // (mis. `sekolara.id`) hanya bila mailbox sintetis memang dikehendaki.
+    'platform_email_domain' => env('SIMANTAP_PLATFORM_EMAIL_DOMAIN'),
+
     // Masa tenggang (hari) setelah tgl_kedaluwarsa sebelum akses sekolah diblokir 402.
     // Default 0 (blokir tepat setelah kedaluwarsa); di produksi multi-sekolah disarankan 7 hari
     // dan dapat diubah langsung lewat Super Admin -> Pengaturan Global Platform.

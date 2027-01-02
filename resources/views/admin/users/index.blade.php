@@ -133,8 +133,7 @@
                         @endphp
                         @foreach($users as $idx => $u)
                             @php
-                                $rawEmail = $u->email ?: ($u->nama_pengguna . '@simantap.sch.id');
-                                $emailTampil = str_replace('@erapor.id', '@simantap.sch.id', $rawEmail);
+                                $emailTampil = trim((string) $u->email) !== '' ? trim((string) $u->email) : '—';
                                 $isOnline = $u->terakhir_masuk && $u->terakhir_masuk->greaterThanOrEqualTo(now()->subMinutes(15));
                                 $userKelasLabel = $studentClasses[$u->id] ?? trim((string) $u->kelas_mata_pelajaran);
                             @endphp
@@ -381,7 +380,7 @@
 
                 <div class="form-group" style="margin-bottom:16px">
                     <label class="form-label" for="modal_email">e-mail (Opsional)</label>
-                    <input type="email" name="email" id="modal_email" class="form-control" placeholder="contoh@simantap.sch.id">
+                    <input type="email" name="email" id="modal_email" class="form-control" placeholder="email@sekolah.sch.id (opsional)">
                 </div>
 
                 <input type="hidden" name="kelas_mata_pelajaran" id="modal_kelas">
@@ -557,7 +556,7 @@
         const nama = opt.getAttribute('data-nama') || '';
         document.getElementById('modal_username').value = uname;
         document.getElementById('modal_nama').value = nama;
-        if (uname) document.getElementById('modal_email').value = uname + '@simantap.sch.id';
+        document.getElementById('modal_email').value = '';
     }
     function onSelectSiswaModal(sel) {
         const opt = sel.options[sel.selectedIndex];
@@ -568,7 +567,7 @@
         document.getElementById('modal_username').value = uname;
         document.getElementById('modal_nama').value = nama;
         document.getElementById('modal_kelas').value = kelas;
-        if (uname) document.getElementById('modal_email').value = uname + '@simantap.sch.id';
+        document.getElementById('modal_email').value = '';
         const siswaInput = document.getElementById('modal_terhubung_siswa');
         siswaInput.disabled = false;
         siswaInput.value = opt.value;

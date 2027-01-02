@@ -64,6 +64,7 @@ class FasePerbaikanHardeningTest extends TestCase
             'telepon' => '0411-555010',
             'admin_nama' => 'Operator SMPN 12',
             'admin_user' => 'admin_smpn12uji',
+            'admin_email' => 'admin@smpn12uji.sch.id',
             'admin_password' => 'Password123!',
         ])->assertRedirect(route('superadmin.tenants.index'));
 

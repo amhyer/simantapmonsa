@@ -537,3 +537,22 @@ if (! function_exists('platformBrandName')) {
         return $appName;
     }
 }
+
+if (! function_exists('platformEmailDomain')) {
+    /**
+     * Domain email sintetis platform (`config('simantap.platform_email_domain')`).
+     *
+     * Mengembalikan null bila belum diatur — artinya sistem TIDAK boleh
+     * membuat email fiktif untuk akun baru (pengganti perilaku lama
+     * `@simantap.sch.id`). Akun tanpa email nyata dibiarkan `email = null`
+     * (kolom `users.email` memang nullable); administrator sekolah wajib
+     * memakai email aslinya.
+     */
+    function platformEmailDomain(): ?string
+    {
+        $domain = strtolower(trim((string) config('simantap.platform_email_domain', '')));
+        $domain = ltrim($domain, '@');
+
+        return $domain !== '' ? $domain : null;
+    }
+}

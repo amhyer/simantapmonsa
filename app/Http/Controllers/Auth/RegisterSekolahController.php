@@ -98,6 +98,9 @@ class RegisterSekolahController extends Controller
             'email' => 'required|email|max:255|unique:users,email',
             'telepon' => 'nullable|string|max:20',
             'kata_sandi' => ['required', 'string', 'confirmed', Password::defaults()],
+            // Persetujuan eksplisit Syarat & Ketentuan + Kebijakan Privasi
+            // (kotak centang wajib pada formulir; dicatat ke meta tenant).
+            'setuju_syarat' => ['accepted'],
         ], [
             'npsn.digits' => 'NPSN harus terdiri dari 8 digit angka.',
             'npsn.regex' => 'Format NPSN tidak valid menurut standar referensi Kemendikdasmen.',
@@ -111,6 +114,7 @@ class RegisterSekolahController extends Controller
             'email.unique' => 'Email ini sudah terdaftar di '.platformBrandName().'.',
             'kata_sandi.min' => 'Kata sandi minimal 8 karakter.',
             'kata_sandi.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'setuju_syarat.accepted' => 'Anda harus menyetujui Syarat & Ketentuan dan Kebijakan Privasi terlebih dahulu untuk mendaftar.',
         ]);
 
         $subdomain = strtolower(trim($validated['subdomain']));
@@ -175,6 +179,14 @@ class RegisterSekolahController extends Controller
                     'email_verification_sent_at' => now()->toIso8601String(),
                     'email_verification_expires_at' => now()->addHours(24)->toIso8601String(),
                     'ip' => $request->ip(),
+                    // Jejak persetujuan hukum pendaftar: versi dokumen yang
+                    // disetujui, waktu, IP, dan user-agent saat mendaftar.
+                    'legal_consent' => [
+                        'terms_version' => (string) config('simantap.legal_terms_version', '1.0'),
+                        'agreed_at' => now()->toIso8601String(),
+                        'ip' => $request->ip(),
+                        'user_agent' => substr((string) $request->userAgent(), 0, 255),
+                    ],
                 ],
             ]);
 

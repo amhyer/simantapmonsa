@@ -47,6 +47,7 @@ class RegisterSekolahTest extends TestCase
             'email' => 'iseng@example.test',
             'kata_sandi' => 'PasswordSuper123!',
             'kata_sandi_confirmation' => 'PasswordSuper123!',
+            'setuju_syarat' => true,
         ])->assertNotFound();
 
         $this->assertSame(0, Tenant::query()->count());
@@ -86,6 +87,7 @@ class RegisterSekolahTest extends TestCase
             'telepon' => '081234567890',
             'kata_sandi' => 'PasswordSuper123!',
             'kata_sandi_confirmation' => 'PasswordSuper123!',
+            'setuju_syarat' => true,
         ];
 
         $response = $this->post(route('sekolah.register.store'), $payload);
@@ -151,6 +153,7 @@ class RegisterSekolahTest extends TestCase
             'email' => 'operator@verifikasi.sch.id',
             'kata_sandi' => 'PasswordSuper123!',
             'kata_sandi_confirmation' => 'PasswordSuper123!',
+            'setuju_syarat' => true,
         ]);
 
         $tenant = Tenant::where('npsn', '40318881')->firstOrFail();
@@ -191,6 +194,7 @@ class RegisterSekolahTest extends TestCase
             'email' => 'operator@otomatis.sch.id',
             'kata_sandi' => 'PasswordSuper123!',
             'kata_sandi_confirmation' => 'PasswordSuper123!',
+            'setuju_syarat' => true,
         ]);
 
         $tenant = Tenant::where('npsn', '40318882')->firstOrFail();
@@ -277,6 +281,7 @@ class RegisterSekolahTest extends TestCase
             'email' => 'adminbaru@sekolah.sch.id',
             'kata_sandi' => 'Password123!',
             'kata_sandi_confirmation' => 'Password123!',
+            'setuju_syarat' => true,
         ];
 
         $response = $this->post(route('sekolah.register.store'), $payload);
@@ -296,6 +301,7 @@ class RegisterSekolahTest extends TestCase
             'email' => 'operator@sdcontoh.sch.id',
             'kata_sandi' => 'Password123!',
             'kata_sandi_confirmation' => 'Password123!',
+            'setuju_syarat' => true,
         ];
 
         $response = $this->post(route('sekolah.register.store'), $payload);

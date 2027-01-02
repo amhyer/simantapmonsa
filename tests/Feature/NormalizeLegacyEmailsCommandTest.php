@@ -13,6 +13,13 @@ class NormalizeLegacyEmailsCommandTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['simantap.platform_email_domain' => 'platform.example.test']);
+    }
+
     protected function tearDown(): void
     {
         TenantContext::clear();
@@ -57,7 +64,7 @@ class NormalizeLegacyEmailsCommandTest extends TestCase
         $trashed = User::factory()->guru()->create([
             'tenant_id' => null,
             'nama_pengguna' => 'lama.aktif',
-            'email' => 'bentrok@simantap.sch.id',
+            'email' => 'bentrok@platform.example.test',
         ]);
         $trashed->delete();
 
@@ -84,7 +91,7 @@ class NormalizeLegacyEmailsCommandTest extends TestCase
             ->assertExitCode(0);
 
         $this->assertNull($conflictUser->fresh()->email);
-        $this->assertSame('siswa.valid@simantap.sch.id', $validLegacy->fresh()->email);
+        $this->assertSame('siswa.valid@platform.example.test', $validLegacy->fresh()->email);
         $this->assertNull($superAdmin->fresh()->email);
     }
 
@@ -97,7 +104,7 @@ class NormalizeLegacyEmailsCommandTest extends TestCase
         User::factory()->guru()->create([
             'tenant_id' => $tenantB->id,
             'nama_pengguna' => 'guru.sama',
-            'email' => 'guru.sama@simantap.sch.id',
+            'email' => 'guru.sama@platform.example.test',
         ]);
         $tenantBLegacy = User::factory()->siswa()->create([
             'tenant_id' => $tenantB->id,
@@ -122,7 +129,7 @@ class NormalizeLegacyEmailsCommandTest extends TestCase
             ->assertExitCode(0);
 
         $this->assertNull($tenantAConflict->fresh()->email);
-        $this->assertSame('siswa.tenanta@simantap.sch.id', $tenantAValid->fresh()->email);
+        $this->assertSame('siswa.tenanta@platform.example.test', $tenantAValid->fresh()->email);
         // Tenant B tidak ikut tersentuh karena dibatasi --tenant=A.
         $this->assertSame('siswa.tenantb@erapor.id', $tenantBLegacy->fresh()->email);
     }

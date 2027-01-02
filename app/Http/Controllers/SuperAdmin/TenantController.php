@@ -260,6 +260,14 @@ class TenantController extends Controller
 
     public function toggleActive(Tenant $tenant)
     {
+        // Sekolah yang masih menunggu persetujuan pendaftaran tidak boleh
+        // diaktifkan lewat toggle — wajib lewat alur approve() dengan
+        // checklist verifikasi NPSN & surat tugas operator.
+        $metaAwal = is_array($tenant->meta) ? $tenant->meta : [];
+        if (! $tenant->aktif && ($metaAwal['approval_status'] ?? null) === 'pending' && empty($metaAwal['npsn_verified'])) {
+            return back()->with('error', "Sekolah '{$tenant->nama_sekolah}' masih menunggu persetujuan. Verifikasi NPSN & surat tugas operator terlebih dahulu di halaman Kelola sekolah, lalu setujui pendaftarannya.");
+        }
+
         $tenant->aktif = ! $tenant->aktif;
         $meta = is_array($tenant->meta) ? $tenant->meta : [];
         if ($tenant->aktif && ($meta['approval_status'] ?? null) === 'pending') {
@@ -286,11 +294,31 @@ class TenantController extends Controller
             return back()->with('error', "Email operator sekolah '{$tenant->nama_sekolah}' belum diverifikasi. Minta operator memverifikasi email terlebih dahulu atau gunakan persetujuan manual (force_approve).");
         }
 
+        // Checklist verifikasi manual wajib sebelum pendaftaran disetujui:
+        // (1) NPSN cocok dengan Referensi Kemendikdasmen, (2) operator
+        // pendaftar adalah petugas resmi sekolah. force_approve hanya
+        // melewatkan verifikasi email, tidak melewatkan checklist ini.
+        $request->validate([
+            'cek_npsn_referensi' => ['accepted'],
+            'cek_surat_tugas_operator' => ['accepted'],
+        ], [
+            'cek_npsn_referensi.accepted' => 'Konfirmasikan terlebih dahulu bahwa nama, jenjang, dan alamat sekolah cocok dengan data NPSN di Referensi Kemendikdasmen.',
+            'cek_surat_tugas_operator.accepted' => 'Konfirmasikan terlebih dahulu bahwa operator pendaftar adalah petugas resmi sekolah (memiliki surat tugas/penugasan dari kepala sekolah).',
+        ]);
+
         $meta = is_array($tenant->meta) ? $tenant->meta : [];
         $meta['approval_status'] = 'approved';
         $meta['approved_at'] = now()->toIso8601String();
         $meta['approved_by'] = auth()->id();
         $meta['npsn_verified'] = true;
+        $meta['npsn_verified_at'] = now()->toIso8601String();
+        $meta['npsn_verified_by'] = auth()->id();
+        $meta['npsn_verification_checklist'] = [
+            'referensi_kemdikdasmen' => true,
+            'surat_tugas_operator' => true,
+            'checked_at' => now()->toIso8601String(),
+            'checked_by' => auth()->id(),
+        ];
 
         DB::transaction(function () use ($tenant, $meta) {
             $tenant->update([
@@ -470,9 +498,21 @@ class TenantController extends Controller
         $validated = $request->validated();
 
         $subdomain = strtolower($validated['subdomain']);
+        // Email administrator sekolah baru tidak lagi dibuat fiktif sebagai
+        // `@<subdomain>.simantap.sch.id`. Bila email tidak diisi eksplisit,
+        // email sintetis hanya dibuat pada domain platform yang dikonfigurasi
+        // operator server (SIMANTAP_PLATFORM_EMAIL_DOMAIN).
         $adminEmail = ! empty($validated['admin_email'])
             ? strtolower(trim($validated['admin_email']))
-            : strtolower(trim($validated['admin_user'])).'@'.$subdomain.'.simantap.sch.id';
+            : (platformEmailDomain()
+                ? strtolower(trim($validated['admin_user'])).'@'.$subdomain.'.'.platformEmailDomain()
+                : null);
+
+        if ($adminEmail === null || $adminEmail === '') {
+            return back()->withErrors([
+                'admin_email' => 'Email administrator sekolah wajib diisi. Email fiktif tidak lagi dibuat otomatis — isi email asli sekolah, atau atur SIMANTAP_PLATFORM_EMAIL_DOMAIN di server.',
+            ])->withInput();
+        }
 
         if (User::withTrashed()->where('email', $adminEmail)->exists()) {
             return back()->withErrors([

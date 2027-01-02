@@ -53,7 +53,18 @@ class TenantCreateCommand extends Command
 
         $adminNama = $this->option('admin-nama') ?: $this->ask('Nama Lengkap Admin', "Admin {$nama}");
         $adminUser = $this->option('admin-user') ?: $this->ask('Username Admin', "admin_{$subdomain}");
-        $adminEmail = $this->option('admin-email') ?: $this->ask('Email Admin', "admin@{$subdomain}.sch.id");
+        $adminEmail = $this->option('admin-email');
+        if (! $adminEmail) {
+            $platformDomain = function_exists('platformEmailDomain') ? platformEmailDomain() : null;
+            $adminEmail = $platformDomain
+                ? $this->ask('Email Admin', "admin@{$subdomain}.{$platformDomain}")
+                : $this->ask('Email Admin (wajib, email asli sekolah)');
+        }
+        if (trim((string) $adminEmail) === '') {
+            $this->error('Email admin wajib diisi. Email fiktif tidak lagi dibuat otomatis — isi --admin-email atau atur SIMANTAP_PLATFORM_EMAIL_DOMAIN.');
+
+            return self::FAILURE;
+        }
         $adminPass = $this->option('admin-pass') ?: $this->secret('Password Admin (min 8 karakter)') ?: 'Admin123!';
 
         if (User::where('nama_pengguna', $adminUser)->exists()) {

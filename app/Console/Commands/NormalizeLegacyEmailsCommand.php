@@ -24,10 +24,16 @@ class NormalizeLegacyEmailsCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Normalisasi email pengguna legacy (NULL atau @erapor.id) menjadi @simantap.sch.id secara satu kali.';
+    protected $description = 'Normalisasi email pengguna legacy (NULL atau @erapor.id) menjadi email pada domain platform terkonfigurasi (SIMANTAP_PLATFORM_EMAIL_DOMAIN).';
 
     public function handle(UserAccountService $accounts): int
     {
+        if (! function_exists('platformEmailDomain') || platformEmailDomain() === null) {
+            $this->error('SIMANTAP_PLATFORM_EMAIL_DOMAIN belum diatur. Email fiktif @simantap.sch.id tidak lagi dibuat — atur domain email platform terlebih dahulu, lalu jalankan ulang perintah ini.');
+
+            return self::FAILURE;
+        }
+
         $dryRun = (bool) $this->option('dry-run');
         $tenantOption = $this->option('tenant');
 

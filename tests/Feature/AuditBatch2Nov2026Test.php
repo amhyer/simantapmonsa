@@ -147,7 +147,7 @@ class AuditBatch2Nov2026Test extends TestCase
 
     public function test_p0_3_dan_p2_10_superadmin_email_default_unik_dan_hapus_user_tenant_aman_dari_fk(): void
     {
-        config(['simantap.multi_tenant_enabled' => true]);
+        config(['simantap.multi_tenant_enabled' => true, 'simantap.platform_email_domain' => 'platform.example.test']);
         $superAdmin = User::factory()->superAdmin()->create();
         $otherSuperAdmin = User::factory()->superAdmin()->create();
 
@@ -179,11 +179,11 @@ class AuditBatch2Nov2026Test extends TestCase
 
         $this->assertDatabaseHas('users', [
             'tenant_id' => $tenant1->id,
-            'email' => 'operator@sdn-satu-uji.simantap.sch.id',
+            'email' => 'operator@sdn-satu-uji.platform.example.test',
         ]);
         $this->assertDatabaseHas('users', [
             'tenant_id' => $tenant2->id,
-            'email' => 'operator@sdn-dua-uji.simantap.sch.id',
+            'email' => 'operator@sdn-dua-uji.platform.example.test',
         ]);
 
         // P0 #3: Hapus guru yang memiliki CbtQuestionBank & CbtTestSession (FK RESTRICT)

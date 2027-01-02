@@ -64,7 +64,10 @@ class UserAccountService
 
     /**
      * Normalisasi email legacy (NULL atau berakhiran `@erapor.id`) menjadi
-     * `@simantap.sch.id` secara bertahap (chunkById) untuk konteks sekolah aktif.
+     * email pada domain platform terkonfigurasi (`SIMANTAP_PLATFORM_EMAIL_DOMAIN`)
+     * secara bertahap (chunkById) untuk konteks sekolah aktif. Bila domain
+     * belum diatur, akun tidak diubah (dilewati) — tidak ada lagi pembuatan
+     * email fiktif `@simantap.sch.id`.
      *
      * Indeks `users_email_unique` bersifat global di seluruh tenant dan mencakup
      * baris soft-deleted, sehingga pengecekan bentrokan memakai `User::withTrashed()`
@@ -90,11 +93,18 @@ class UserAccountService
                 foreach ($users as $user) {
                     $checked++;
 
-                    $candidate = $user->email !== null && $user->email !== ''
-                        ? strtolower(str_replace('@erapor.id', '@simantap.sch.id', (string) $user->email))
-                        : strtolower(trim((string) $user->nama_pengguna)).'@simantap.sch.id';
+                    $domain = function_exists('platformEmailDomain') ? platformEmailDomain() : null;
+                    if ($domain === null || $domain === '') {
+                        $skippedConflict++;
 
-                    if ($candidate === '@simantap.sch.id') {
+                        continue;
+                    }
+
+                    $candidate = $user->email !== null && $user->email !== ''
+                        ? strtolower(str_replace('@erapor.id', '@'.$domain, (string) $user->email))
+                        : strtolower(trim((string) $user->nama_pengguna)).'@'.$domain;
+
+                    if ($candidate === '@'.$domain) {
                         $skippedConflict++;
 
                         continue;

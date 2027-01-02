@@ -91,6 +91,7 @@ class MultiSchoolStage2FlowsTest extends TestCase
             'email' => 'op@nusantara01.sch.id',
             'kata_sandi' => 'SandiKuat123!@#',
             'kata_sandi_confirmation' => 'SandiKuat123!@#',
+            'setuju_syarat' => true,
         ]);
 
         $tenant = Tenant::where('npsn', '71000003')->firstOrFail();

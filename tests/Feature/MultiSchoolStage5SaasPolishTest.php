@@ -155,6 +155,7 @@ class MultiSchoolStage5SaasPolishTest extends TestCase
             'email' => 'op@sdn1mandiri.sch.id',
             'kata_sandi' => 'SandiKuat#2026',
             'kata_sandi_confirmation' => 'SandiKuat#2026',
+            'setuju_syarat' => true,
             '_reg_ts' => (string) (now()->timestamp - 10),
         ]);
 
@@ -225,6 +226,7 @@ class MultiSchoolStage5SaasPolishTest extends TestCase
             'email' => 'bot@sdnbottes.sch.id',
             'kata_sandi' => 'SandiKuat#2026',
             'kata_sandi_confirmation' => 'SandiKuat#2026',
+            'setuju_syarat' => true,
         ];
 
         // 1. Honeypot terisi

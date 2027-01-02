@@ -36,14 +36,23 @@ class UserBulkGeneratorService
     }
 
     /**
+     * Email sintetis unik pada domain platform terkonfigurasi
+     * (`SIMANTAP_PLATFORM_EMAIL_DOMAIN`). Mengembalikan null bila domain
+     * belum diatur — akun baru dibiarkan tanpa email fiktif.
+     *
      * @param  array<string, mixed>  $takenLowercaseKeys
      */
-    public function resolveUniqueEmail(string $username, array $takenLowercaseKeys): string
+    public function resolveUniqueEmail(string $username, array $takenLowercaseKeys): ?string
     {
-        $candidate = strtolower($username).'@simantap.sch.id';
+        $domain = function_exists('platformEmailDomain') ? platformEmailDomain() : null;
+        if ($domain === null || $domain === '') {
+            return null;
+        }
+
+        $candidate = strtolower($username).'@'.$domain;
         $counter = 1;
         while (isset($takenLowercaseKeys[strtolower($candidate)])) {
-            $candidate = strtolower($username).'.'.$counter.'@simantap.sch.id';
+            $candidate = strtolower($username).'.'.$counter.'@'.$domain;
             $counter++;
         }
 

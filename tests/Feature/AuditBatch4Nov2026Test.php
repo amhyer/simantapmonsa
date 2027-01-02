@@ -852,12 +852,23 @@ class AuditBatch4Nov2026Test extends TestCase
             ->assertSee('SDN Bintang Timur 07')
             ->assertSee('Menunggu Persetujuan');
 
+        // Checklist verifikasi NPSN & surat tugas operator wajib sebelum disetujui
         $this->actingAs($superAdmin)
             ->post(route('superadmin.tenants.approve', $pendingTenant->uuid))
+            ->assertSessionHasErrors(['cek_npsn_referensi', 'cek_surat_tugas_operator']);
+        $this->assertFalse($pendingTenant->fresh()->aktif);
+
+        $this->actingAs($superAdmin)
+            ->post(route('superadmin.tenants.approve', $pendingTenant->uuid), [
+                'cek_npsn_referensi' => true,
+                'cek_surat_tugas_operator' => true,
+            ])
             ->assertRedirect();
 
         $pendingTenant->refresh();
         $this->assertTrue($pendingTenant->aktif);
+        $this->assertTrue((bool) ($pendingTenant->meta['npsn_verified'] ?? false));
+        $this->assertTrue((bool) ($pendingTenant->meta['npsn_verification_checklist']['referensi_kemdikdasmen'] ?? false));
         $this->assertSame('approved', $pendingTenant->approvalStatus());
         $this->assertTrue(
             (bool) User::withoutGlobalScopes()->where('nama_pengguna', 'op_bintang07')->value('aktif')

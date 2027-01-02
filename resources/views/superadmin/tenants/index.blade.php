@@ -137,7 +137,7 @@
                 </div>
                 <div class="form-group">
                     <label for="fld-superadmin-tenants-admin-email" class="form-label">Email Admin</label>
-                    <input id="fld-superadmin-tenants-admin-email" type="email" name="admin_email" class="form-control @error('admin_email') is-invalid @enderror" value="{{ old('admin_email') }}" placeholder="Otomatis: username@simantap.sch.id">
+                    <input id="fld-superadmin-tenants-admin-email" type="email" name="admin_email" class="form-control @error('admin_email') is-invalid @enderror" value="{{ old('admin_email') }}" placeholder="Email asli administrator sekolah (wajib diisi)">
                     @error('admin_email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="form-group">
@@ -330,12 +330,9 @@
                                 <td style="padding:11px 14px;text-align:center;white-space:nowrap">
                                     <div style="display:inline-flex;gap:5px;justify-content:center;align-items:center">
                                         @if($tenant->isPendingApproval())
-                                            <form method="POST" action="{{ route('superadmin.tenants.approve', $tenant->uuid) }}" style="display:inline">
-                                                @csrf
-                                                <button type="submit" class="btn btn-xs btn-primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:700" title="Setujui pendaftaran dan aktifkan sekolah">
-                                                    <i class="fas fa-check"></i> Setujui
-                                                </button>
-                                            </form>
+                                            <a href="{{ route('superadmin.tenants.show', $tenant->uuid) }}#verifikasi-pendaftaran" class="btn btn-xs btn-primary" style="background:#059669;border-color:#059669;color:#fff;font-weight:700" title="Buka halaman Kelola untuk verifikasi NPSN & surat tugas operator, lalu setujui pendaftaran">
+                                                <i class="fas fa-check"></i> Verifikasi &amp; Setujui
+                                            </a>
                                             <form method="POST" action="{{ route('superadmin.tenants.reject', $tenant->uuid) }}" style="display:inline">
                                                 @csrf
                                                 <button type="submit" class="btn btn-xs btn-outline-danger" title="Tolak pendaftaran sekolah">
